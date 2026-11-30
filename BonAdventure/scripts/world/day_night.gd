@@ -16,13 +16,18 @@ extends Node
 ## indoors (user, 9 Nov 2026: indoors at night lit the outside like noon).
 ## The fill is local (user, 10 Nov 2026: the street seen through the hospital door was still lit
 ## like day while the same street seen outdoors was night): the global ambient always keeps the
-## outdoor value, and one ReflectionProbe ("Indoor fill", ambient colour only, captures nothing)
-## is fitted to the building around the player with rays (_fit_room()). Pixels inside its box
-## take the indoor fill and everything outside the walls keeps the time of day's light. One
-## probe, no light, hidden outdoors.
-## The renderer allocates the whole reflection atlas for it, so project.godot keeps that atlas at
-## one 16 px slot (18 Nov 2026: the defaults, 64 slots of 256 px, cost 257 MB of GPU memory; see
-## docs/guides/performance/README.md). A second probe needs reflection_count raised.
+## outdoor value, and up to FILL_PROBES ReflectionProbes ("Indoor fill", ambient colour only,
+## capture nothing) cover the building around the player (_fit_room()). Pixels inside their
+## boxes take the indoor fill and everything outside the walls keeps the time of day's light.
+## No light is added, and the probes are hidden outdoors.
+## Since 30 Nov 2026 the boxes come from the building's own covered floor plan, measured once per
+## building and kept, so every spot inside a building is lit the same whatever door the player
+## used (user screenshots: hospital stairs half lit, chapel lit along a 1 m strip of the aisle,
+## pizzeria kitchen left in night light; see "The indoor fill" above _fit_room()).
+## The renderer allocates the whole reflection atlas for them, so project.godot keeps that atlas
+## at FILL_PROBES (2) slots of 16 px (18 Nov 2026: the defaults, 64 slots of 256 px, cost 257 MB
+## of GPU memory; see docs/guides/performance/README.md). The Compatibility renderer blends at
+## most two probes on one mesh, so FILL_PROBES stays 2.
 ##
 ## Use: Main.build_world() calls setup(main); Main._ready() calls bind_town(apartment, player)
 ## before the render batchers run. The clock (scripts/ui/day_clock.gd) uses set_time(),
@@ -72,16 +77,29 @@ const INDOOR_BLEND_SPEED := 1.0
 const INDOOR_RAY_LENGTH := 30.0
 ## How far the side rays look for walls (the airport hall and supermarket are about 40 m wide).
 const INDOOR_WALL_REACH := 40.0
-## Fitting the indoor fill box: walls are looked for this far from the player, through at most
-## ROOM_MAX_WALLS walls per side (rooms off a corridor are inside as long as a roof covers the
-## space between two walls). The side rays run ROOM_CEILING_GAP below the ceiling, so they hit
-## the wall above a door instead of leaving through it. The box ends ROOM_MARGIN inside the
-## outer walls' inner faces, so their outside faces keep the outdoor light.
-const ROOM_REACH := 60.0
-const ROOM_MAX_WALLS := 8
-const ROOM_CEILING_GAP := 0.3
-const ROOM_MARGIN := 0.05
-const ROOM_SKY_STEP := 1.5
+## The indoor fill (_fit_room()): the building's floor plan is measured in cells FILL_CELL
+## wide, at most FILL_MAX_CELLS of them within FILL_REACH of the player, FILL_RAYS_PER_FRAME
+## rays a frame. It is covered by at most FILL_PROBES boxes, each reaching FILL_HEIGHT above and
+## below the player's head. Outer faces are pulled in up to FILL_SNAP to the outer walls (rays at
+## the head and FILL_LOW lower, under window sills) and end FILL_OUTSIDE outside the wall line,
+## so windows and their surrounds set in the wall keep the fill while the street seen through a
+## door keeps the time of day (the wall: FILL_WALL_SHARE of the hits within FILL_WALL_SPREAD,
+## _snap_face()). Outdoors the probes are hidden, so the wall's outside never shows the fill. A kept floor plan is used again within
+## FILL_REUSE_HEIGHT of the height it was measured at; at most FILL_KEPT are kept.
+const FILL_PROBES := 2
+const FILL_CELL := 1.0
+const FILL_MAX_CELLS := 5000
+const FILL_REACH := 70.0
+const FILL_RAYS_PER_FRAME := 150
+const FILL_HEIGHT := 30.0
+const FILL_SNAP := 1.6
+const FILL_LOW := 1.0
+const FILL_REUSE_HEIGHT := 3.0
+const FILL_KEPT := 40
+const FILL_WALL_SHARE := 0.3
+const FILL_WALL_SPREAD := 0.3
+const FILL_OUTSIDE := 0.3
+const _FILL_STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 ## The sun and moon fade indoors (no shadows stop them at the roof; sun since 25 Nov 2026,
 ## improvement plan GFX-03); this share of their strength is added to the outdoor ambient
 ## meanwhile, so the street seen through a door is about as bright as when standing in it.
@@ -152,7 +170,9 @@ var disc_material: ShaderMaterial
 var cloud_materials: Array[StandardMaterial3D] = []
 ## 0 outdoors, 1 under a roof (blended).
 var indoor := 0.0
-## The indoor fill: a ReflectionProbe whose box is fitted to the building around the player.
+## The indoor fill: up to FILL_PROBES ReflectionProbes whose boxes cover the building around
+## the player; room_probe is the first (checks read it).
+var room_probes: Array[ReflectionProbe] = []
 var room_probe: ReflectionProbe
 ## The view distance (set_view_distance()); 0 = unlimited.
 var view_distance := 0.0
@@ -179,6 +199,11 @@ var _player: Node3D
 var _ray: PhysicsRayQueryParameters3D
 var _fit_ray: PhysicsRayQueryParameters3D
 var _disc_dir := Vector3.UP
+## Measured buildings, kept for the session: {"head": Vector3, "boxes": Array of [Transform3D, size]}.
+var _fits: Array = []
+## The floor plan being measured (empty when none): head, basis, queue, next, seen, covered.
+var _job: Dictionary = {}
+var _last_job_from := Vector3.INF
 
 
 ## Builds the sun, sky and environment under `game` and starts at the shared "now" (game_clock.gd),
@@ -227,7 +252,7 @@ func bind_town(town: Node3D, player: Node3D) -> void:
 		# A ray that starts inside a wall passes out of it (no back faces), so the walls
 		# along a side can be found one after another.
 		_fit_ray.hit_back_faces = false
-		_make_room_probe()
+		_make_room_probes()
 	bind_lamps(town, true)
 	_bind_sky(town)
 	_lamp_level = -1.0
@@ -327,6 +352,8 @@ func _process(delta: float) -> void:
 			_since_refresh = 0.0
 			_apply()
 	_place_disc()
+	if not _job.is_empty():
+		_measure_step()
 	if _ray != null:
 		_since_probe += delta
 		if _since_probe >= INDOOR_PROBE_INTERVAL:
@@ -529,38 +556,44 @@ func _apply() -> void:
 		time_changed.emit(minute)
 
 
-## The indoor fill probe: ambient colour only. It captures nothing (cull mask 0) and adds no
-## reflection, so moving it costs one transform write.
-func _make_room_probe() -> void:
-	if room_probe != null:
+## The indoor fill probes: ambient colour only. They capture nothing (cull mask 0) and add no
+## reflection, so moving one costs one transform write.
+func _make_room_probes() -> void:
+	if not room_probes.is_empty():
 		return
-	room_probe = ReflectionProbe.new()
-	room_probe.name = "Indoor fill"
-	room_probe.update_mode = ReflectionProbe.UPDATE_ONCE
-	room_probe.cull_mask = 0
-	room_probe.intensity = 0.0
-	room_probe.blend_distance = 0.0
-	room_probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
-	room_probe.visible = false
-	room_probe.set_meta("fitted", false)
-	add_child(room_probe)
+	for i in FILL_PROBES:
+		var probe := ReflectionProbe.new()
+		probe.name = "Indoor fill" if i == 0 else "Indoor fill %d" % (i + 1)
+		probe.update_mode = ReflectionProbe.UPDATE_ONCE
+		probe.cull_mask = 0
+		probe.intensity = 0.0
+		probe.blend_distance = 0.0
+		probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+		probe.visible = false
+		probe.set_meta("fitted", false)
+		add_child(probe)
+		room_probes.append(probe)
+	room_probe = room_probes[0]
 
 
-## Ambient fill. The environment always keeps the outdoor value; the indoor fill probe around
-## the player's building blends toward the "indoor" values under a roof. The direct light keeps
+## Ambient fill. The environment always keeps the outdoor value; the indoor fill probes around
+## the player's building blend toward the "indoor" values under a roof. The direct light keeps
 ## its outdoor colour; the sun or moon fades indoors, where it would otherwise shine through the
 ## roof, and part of it moves into the outdoor ambient meanwhile.
 func _apply_fill() -> void:
 	var light_fade := _outdoor_light_energy * indoor
 	_write(environment, "ambient_light_color", _outdoor_color)
 	_write(environment, "ambient_light_energy", _outdoor_energy + light_fade * LIGHT_FILL_SHARE)
-	if room_probe != null:
-		var shown: bool = indoor > 0.0 and room_probe.get_meta("fitted")
-		if room_probe.visible != shown:
-			room_probe.visible = shown
+	# Every fill probe gets the same values, so where two boxes meet nothing changes.
+	var fill_color := _outdoor_color.lerp(_indoor_color, indoor).srgb_to_linear()
+	var fill_energy := lerpf(_outdoor_energy, _indoor_energy, indoor)
+	for probe in room_probes:
+		var shown: bool = indoor > 0.0 and probe.get_meta("fitted")
+		if probe.visible != shown:
+			probe.visible = shown
 		# The probe takes its colour as given; the environment converts its colour to linear.
-		_write(room_probe, "ambient_color", _outdoor_color.lerp(_indoor_color, indoor).srgb_to_linear())
-		_write(room_probe, "ambient_color_energy", lerpf(_outdoor_energy, _indoor_energy, indoor))
+		_write(probe, "ambient_color", fill_color)
+		_write(probe, "ambient_color_energy", fill_energy)
 	_write(sun, "light_color", _outdoor_light)
 	_write(sun, "light_energy", _outdoor_light_energy - light_fade)
 
@@ -607,100 +640,238 @@ func _probe_indoor() -> void:
 		if _solid(space, from, from + side * INDOOR_WALL_REACH):
 			walls += 1
 	_indoor_target = 1.0 if walls >= 3 else 0.0
-	if _indoor_target > 0.0 and room_probe != null and not in_room_fill(from):
+	if _indoor_target > 0.0 and not room_probes.is_empty() and not in_room_fill(from):
 		_fit_room(space, from)
 
 
-## Whether `point` is inside the fitted indoor fill box (0.2 m in from its faces).
+## Whether `point` is inside a fitted indoor fill box (0.2 m in from its faces).
 func in_room_fill(point: Vector3) -> bool:
-	if room_probe == null or not room_probe.get_meta("fitted"):
-		return false
-	var local := room_probe.global_transform.affine_inverse() * point
-	var half := room_probe.size * 0.5 - Vector3.ONE * 0.2
+	for probe in room_probes:
+		if probe.get_meta("fitted") and _in_box(probe.global_transform, probe.size, point, 0.2):
+			return true
+	return false
+
+
+static func _in_box(box: Transform3D, size: Vector3, point: Vector3, inset: float) -> bool:
+	var local := box.affine_inverse() * point
+	var half := size * 0.5 - Vector3.ONE * inset
 	return absf(local.x) <= half.x and absf(local.y) <= half.y and absf(local.z) <= half.z
 
 
-## Fits the indoor fill box to the building around `from` (the player's head): turned to the
-## nearest wall, out to the outer wall on each side (_room_reach()), from just under the
-## player's floor to the highest roof above. The fill keeps the usual blend: a building entered
-## from outside warms up in about a second, a refit inside the same building does not flash.
+## The indoor fill (30 Nov 2026). Until then one box was fitted with rays from wherever the player
+## first stood indoors, and it depended on that spot: under the chapel's ridge beam its side rays
+## met the roof slopes 0.5 m away (a 1 m strip down the aisle), in the hospital lobby it ended
+## where its one line through the player met open sky (half the stairs left in night light), and
+## the pizzeria's box held the kitchen or not depending on the door used. Now the fill follows the
+## building's own shape, the same from every spot inside:
+## 1. Floor plan: cells FILL_CELL wide on a grid turned to the nearest wall, flooded out from the
+##    player's cell at head height. A cell is covered when a static roof is overhead (_roofed()).
+##    Walls do not stop the flood (inner rooms, kitchens and stairwells are under the same roof);
+##    open sky does, so the street, yards and open patios stay out.
+## 2. Boxes: at most FILL_PROBES. One box around the plan, or two with one straight cut across
+##    it, whichever takes in the fewest open cells (an L-shaped building keeps its open corner
+##    outdoors). Every covered cell is inside a box.
+## 3. Outer faces are pulled in to the outer walls (_snap_face()), so the ground outside a door
+##    keeps the time of day's light (a strip FILL_OUTSIDE wide at the threshold takes the fill).
+## 4. Height: FILL_HEIGHT above and below the head, so the floors above and below and the
+##    stairwells between them share the fill (the boxes only stand on covered ground).
+## The plan is measured over a few frames (about 1,400 rays, 10 frames, for the hospital) and kept, so each
+## building is measured once a session. Roofed ground outside the walls (a canopy, a covered
+## porch) is part of the plan and takes the fill, like light from the doorway.
 func _fit_room(space: PhysicsDirectSpaceState3D, from: Vector3) -> void:
-	var up := _static_hit(space, from, from + Vector3.UP * INDOOR_RAY_LENGTH)
-	if up.is_empty():
+	for fit in _fits:
+		if absf(fit.head.y - from.y) < FILL_REUSE_HEIGHT:
+			for box in fit.boxes:
+				if _in_box(box[0], box[1], from, 0.0):
+					_show_fit(fit)
+					return
+	# A spot a fresh plan left outside its boxes (the edge of a canopy) is not measured again.
+	if not _job.is_empty() or from.distance_to(_last_job_from) < FILL_CELL:
 		return
-	var ceiling: float = up.position.y
-	var down := _static_hit(space, from, from + Vector3.DOWN * INDOOR_RAY_LENGTH)
-	var bottom: float = (down.position.y if not down.is_empty() else from.y - 1.6) - 0.3
-	var top := ceiling
-	var above: Vector3 = up.position
-	for i in ROOM_MAX_WALLS:
-		var hit := _static_hit(space, above + Vector3.UP * 0.02, above + Vector3.UP * INDOOR_RAY_LENGTH)
-		if hit.is_empty():
-			break
-		above = hit.position
-		top = above.y
-	top += 0.5
-	var level := from
-	level.y = maxf(from.y - 0.4, ceiling - ROOM_CEILING_GAP)
+	_last_job_from = from
 	var axis := Vector3.RIGHT
 	var nearest := INF
 	for side in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
-		var hit := _static_hit(space, level, level + side * INDOOR_WALL_REACH)
+		var hit := _static_hit(space, from, from + side * INDOOR_WALL_REACH)
 		if hit.is_empty():
 			continue
 		var normal: Vector3 = hit.normal * Vector3(1, 0, 1)
-		var distance := level.distance_to(hit.position)
+		var distance := from.distance_to(hit.position)
 		if normal.length() > 0.5 and distance < nearest:
 			nearest = distance
 			axis = normal.normalized()
-	var basis := Basis(axis, Vector3.UP, axis.cross(Vector3.UP))
-	var x_plus := _room_reach(space, level, basis.x)
-	var x_minus := _room_reach(space, level, -basis.x)
-	var z_plus := _room_reach(space, level, basis.z)
-	var z_minus := _room_reach(space, level, -basis.z)
-	var size := Vector3(x_plus + x_minus + 2.0 * ROOM_MARGIN, top - bottom, z_plus + z_minus + 2.0 * ROOM_MARGIN)
-	var center := level + basis.x * (x_plus - x_minus) * 0.5 + basis.z * (z_plus - z_minus) * 0.5
-	center.y = (top + bottom) * 0.5
-	room_probe.global_transform = Transform3D(basis, center)
-	room_probe.size = size
-	room_probe.set_meta("fitted", true)
-	_apply_fill()
+	_job = {"head": from, "basis": Basis(axis, Vector3.UP, axis.cross(Vector3.UP)), "queue": [Vector2i.ZERO],
+		"next": 0, "seen": {Vector2i.ZERO: true}, "covered": {}}
+	_measure_step()
 
 
-## How far the building reaches from `origin` along `direction`. The walls along that side are
-## found one after another; the gaps between them are checked for open sky (no roof overhead)
-## at their middle and every ROOM_SKY_STEP. The box stops at the wall before the first gap with
-## open sky. Sky before the first wall (an open side, or a ray out through a tall opening) ends
-## it at the last covered step.
-func _room_reach(space: PhysicsDirectSpaceState3D, origin: Vector3, direction: Vector3) -> float:
-	var walls: Array[float] = []
-	var start := origin
-	while walls.size() < ROOM_MAX_WALLS:
-		var hit := _static_hit(space, start, origin + direction * ROOM_REACH)
-		if hit.is_empty():
-			break
-		var distance := origin.distance_to(hit.position)
-		walls.append(distance)
-		start = origin + direction * (distance + 0.02)
-	var gap_start := 0.0
-	for i in walls.size() + 1:
-		var gap_end: float = walls[i] if i < walls.size() else ROOM_REACH
-		var d := gap_start + ROOM_SKY_STEP * 0.5
-		var covered := gap_start
-		var open := false
-		while not open and d < gap_end:
-			if _roofed(space, origin + direction * d):
-				covered = d
+## Floods the floor plan on, at most FILL_RAYS_PER_FRAME cells a frame; fits the boxes when done.
+func _measure_step() -> void:
+	if not is_instance_valid(_player) or not _player.is_inside_tree():
+		_job = {}
+		return
+	var space := _player.get_world_3d().direct_space_state
+	var queue: Array = _job.queue
+	var seen: Dictionary = _job.seen
+	var covered: Dictionary = _job.covered
+	var rays := 0
+	while _job.next < queue.size() and rays < FILL_RAYS_PER_FRAME and covered.size() < FILL_MAX_CELLS:
+		var cell: Vector2i = queue[_job.next]
+		_job.next += 1
+		rays += 1
+		if not _roofed(space, _cell_point(cell, 0.0)):
+			continue
+		covered[cell] = true
+		for step in _FILL_STEPS:
+			var next_cell: Vector2i = cell + step
+			if not seen.has(next_cell) and Vector2(next_cell).length() * FILL_CELL <= FILL_REACH:
+				seen[next_cell] = true
+				queue.append(next_cell)
+	if _job.next < queue.size() and covered.size() < FILL_MAX_CELLS:
+		return
+	var head: Vector3 = _job.head
+	var basis: Basis = _job.basis
+	var boxes := []
+	for rect in _cover(covered):
+		# Faces in metres from the head along basis.x (u) and basis.z (v): [+u, -u, +v, -v].
+		var lo: Vector2i = rect.lo
+		var hi: Vector2i = rect.hi
+		var faces := [(hi.x + 0.5) * FILL_CELL, (lo.x - 0.5) * FILL_CELL, (hi.y + 0.5) * FILL_CELL, (lo.y - 0.5) * FILL_CELL]
+		var centre := Vector2(faces[0] + faces[1], faces[2] + faces[3]) * 0.5
+		for i in 4:
+			if not rect.cut[i]:
+				faces[i] = _snap_face(space, rect, i, faces[i], centre)
+		var size := Vector3(faces[0] - faces[1], FILL_HEIGHT * 2.0, faces[2] - faces[3])
+		var middle: Vector3 = head + basis.x * (faces[0] + faces[1]) * 0.5 + basis.z * (faces[2] + faces[3]) * 0.5
+		boxes.append([Transform3D(basis, middle), size])
+	var fit := {"head": head, "boxes": boxes}
+	_fits.append(fit)
+	if _fits.size() > FILL_KEPT:
+		_fits.pop_front()
+	_job = {}
+	_show_fit(fit)
+
+
+## The head-height point at the centre of floor plan cell `cell` (`drop` metres lower).
+func _cell_point(cell: Vector2i, drop: float) -> Vector3:
+	var basis: Basis = _job.basis
+	return _job.head + basis.x * (cell.x * FILL_CELL) + basis.z * (cell.y * FILL_CELL) + Vector3.DOWN * drop
+
+
+## At most FILL_PROBES cell rectangles covering every covered cell: the plan's bounding rectangle,
+## or two from one straight cut, whichever holds the fewest open cells. A plan flooded from one
+## cell is connected, so every column and row between its ends holds covered cells.
+## Each: {"lo": Vector2i, "hi": Vector2i (inclusive), "cut": [+u, -u, +v, -v] faces on the cut}.
+static func _cover(covered: Dictionary) -> Array:
+	var lo := Vector2i(1 << 20, 1 << 20)
+	var hi := -lo
+	for cell: Vector2i in covered:
+		lo = Vector2i(mini(lo.x, cell.x), mini(lo.y, cell.y))
+		hi = Vector2i(maxi(hi.x, cell.x), maxi(hi.y, cell.y))
+	var whole := {"lo": lo, "hi": hi, "cut": [false, false, false, false]}
+	if covered.is_empty() or FILL_PROBES < 2:
+		return [whole] if not covered.is_empty() else []
+	var best := [whole]
+	var best_open := (hi.x - lo.x + 1) * (hi.y - lo.y + 1) - covered.size()
+	for along in 2:
+		# along 0: cuts between columns (u); 1: between rows (v). span[i] = [min, max] of the
+		# other coordinate in line i.
+		var count := (hi.x - lo.x + 1) if along == 0 else (hi.y - lo.y + 1)
+		var span := []
+		for i in count:
+			span.append([1 << 20, -(1 << 20)])
+		for cell: Vector2i in covered:
+			var line := (cell.x - lo.x) if along == 0 else (cell.y - lo.y)
+			var other := cell.y if along == 0 else cell.x
+			span[line][0] = mini(span[line][0], other)
+			span[line][1] = maxi(span[line][1], other)
+		var before := []
+		var low := 1 << 20
+		var high := -(1 << 20)
+		for i in count:
+			low = mini(low, span[i][0])
+			high = maxi(high, span[i][1])
+			before.append([low, high])
+		low = 1 << 20
+		high = -(1 << 20)
+		var after := []
+		after.resize(count)
+		for i in range(count - 1, -1, -1):
+			low = mini(low, span[i][0])
+			high = maxi(high, span[i][1])
+			after[i] = [low, high]
+		for cut in range(1, count):
+			var area: int = cut * (before[cut - 1][1] - before[cut - 1][0] + 1) + (count - cut) * (after[cut][1] - after[cut][0] + 1)
+			var open := area - covered.size()
+			if open >= best_open:
+				continue
+			best_open = open
+			if along == 0:
+				var x := lo.x + cut
+				best = [{"lo": Vector2i(lo.x, before[cut - 1][0]), "hi": Vector2i(x - 1, before[cut - 1][1]), "cut": [true, false, false, false]},
+					{"lo": Vector2i(x, after[cut][0]), "hi": Vector2i(hi.x, after[cut][1]), "cut": [false, true, false, false]}]
 			else:
-				open = true
-			d += ROOM_SKY_STEP
-		if not open:
-			open = not _roofed(space, origin + direction * (gap_start + gap_end) * 0.5)
-		if open:
-			return covered if i == 0 else gap_start
-		if i < walls.size():
-			gap_start = walls[i]
-	return walls[walls.size() - 1] if not walls.is_empty() else ROOM_REACH
+				var z := lo.y + cut
+				best = [{"lo": Vector2i(before[cut - 1][0], lo.y), "hi": Vector2i(before[cut - 1][1], z - 1), "cut": [false, false, true, false]},
+					{"lo": Vector2i(after[cut][0], z), "hi": Vector2i(after[cut][1], hi.y), "cut": [false, false, false, true]}]
+	return best
+
+
+## Pulls an outer face (index [+u, -u, +v, -v], at `face` metres from the head) in to the outer
+## wall: rays from half a cell outside the face run inward at the head and FILL_LOW lower, every
+## second cell along it, at most FILL_SNAP in and never past the box's middle. The wall is the
+## outermost line that at least FILL_WALL_SHARE of the hits reach (within FILL_WALL_SPREAD), so a
+## few buttresses or planters outside do not count and rays through a door (hitting what stands
+## inside) fall behind it; the box ends FILL_OUTSIDE outside it (window surrounds stand a little
+## proud of the wall; 30 Nov 2026 render: 5 cm inside it left the chapel's front stained glass and
+## fanlight in night light). With no hit the face stays.
+func _snap_face(space: PhysicsDirectSpaceState3D, rect: Dictionary, index: int, face: float, centre: Vector2) -> float:
+	var basis: Basis = _job.basis
+	var head: Vector3 = _job.head
+	var sign := 1.0 if index % 2 == 0 else -1.0
+	var normal: Vector3 = (basis.x if index < 2 else basis.z) * sign
+	var across: Vector3 = basis.z if index < 2 else basis.x
+	var middle: float = centre.x if index < 2 else centre.y
+	var first: int = rect.lo.y if index < 2 else rect.lo.x
+	var last: int = rect.hi.y if index < 2 else rect.hi.x
+	var outer := sign * face + 0.5 * FILL_CELL
+	var inner := maxf(sign * face - FILL_SNAP, sign * middle)
+	var hits: Array[float] = []
+	var spots := range(first, last + 1, 2)
+	if spots.back() != last:
+		spots.append(last)
+	for spot in spots:
+		for drop in [0.0, FILL_LOW]:
+			var base: Vector3 = head + across * (spot * FILL_CELL) + Vector3.DOWN * drop
+			var hit := _static_hit(space, base + normal * outer, base + normal * inner)
+			if not hit.is_empty():
+				hits.append((hit.position - head).dot(normal))
+	if hits.is_empty():
+		return face
+	hits.sort()
+	hits.reverse()
+	var wall := hits[0]
+	for h in hits:
+		var near := 0
+		for other in hits:
+			if other <= h and other >= h - FILL_WALL_SPREAD:
+				near += 1
+		if near >= FILL_WALL_SHARE * hits.size():
+			wall = h
+			break
+	return sign * minf(wall + FILL_OUTSIDE, sign * face)
+
+
+## Puts the fill probes on a measured building's boxes (unused probes are left out).
+func _show_fit(fit: Dictionary) -> void:
+	for i in room_probes.size():
+		var probe := room_probes[i]
+		var fitted: bool = i < fit.boxes.size()
+		if fitted:
+			probe.global_transform = fit.boxes[i][0]
+			probe.size = fit.boxes[i][1]
+		probe.set_meta("fitted", fitted)
+	_apply_fill()
 
 
 func _roofed(space: PhysicsDirectSpaceState3D, point: Vector3) -> bool:

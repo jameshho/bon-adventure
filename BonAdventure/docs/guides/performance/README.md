@@ -76,7 +76,7 @@ baseline, made slightly softer (sun 0.62 → 0.56, ambient 0.50 → 0.54).
 | Part | Where |
 | --- | --- |
 | Cycle length, sun path, keyframe colors, lamp glow, indoor values | `data/day_night.json` (edit this to tune the look) |
-| Sun / moon, sky, fog, ambient, lamps, indoor probe and local indoor fill, time API | `scripts/world/day_night.gd` (`Main.day_night`) |
+| Sun / moon, sky, fog, ambient, lamps, indoor probe and local indoor fill (floor-plan boxes since 30 Nov 2026), time API | `scripts/world/day_night.gd` (`Main.day_night`) |
 | HUD clock and time panel | `scripts/ui/day_clock.gd` (`Main.day_clock`; phrases `hud.clock_*`; icons `sun`, `moon`, `pause`, `minus`, `plus`) |
 | Check / views and frame times | `docs/evidence/day-night-20261109/verify.gd` (`run_checks.py --only day_night`), `capture.gd` |
 
@@ -148,10 +148,39 @@ baseline, made slightly softer (sun 0.62 → 0.56, ambient 0.50 → 0.54).
   (the box ends 5 cm inside it). Vertically it reaches from the player's floor to the top
   roof. About 150 rays per fit, once per building entered. While the moon is faded, half its
   strength is added to the outdoor ambient, so the street seen from a door matches the street
-  itself. Limits: the box is one rectangle, so an L-shaped building's outdoor corner and a
-  covered porch can share the fill; lower floors seen down a stairwell keep the outdoor
-  ambient; other buildings' interiors seen from the street are not filled. Views:
-  `docs/evidence/indoor-fill-20261110/capture.gd`.
+  itself. Views: `docs/evidence/indoor-fill-20261110/capture.gd`. *(The fitting described in
+  this bullet was replaced on 30 Nov 2026; see the next bullet.)*
+- **Indoor fill follows the building's floor plan (30 Nov 2026).** User screenshots at 21:00
+  and 23:00 showed interiors split into warm and night-blue parts: the hospital's first flight of
+  stairs grey from halfway up, the chapel warm only along a strip of the aisle, the Pizza and
+  Burger kitchen behind the counter in night light. Cause: the one box was fitted from wherever
+  the player first stood indoors and kept until they left it, so its size depended on the spot
+  and the door used. Measured with `docs/evidence/interior-light-20261130/probe.gd`: under the
+  chapel's ridge beam the side rays met the roof slopes 0.5 m away (a box 1 m wide); from the
+  hospital lobby the box ended at x 84.4, halfway along the stairs (x 77 to 92); entered from
+  the east side, the pizzeria's box stopped at the counter wall. Pixels outside the box got the
+  night ambient with the moon already faded, so the miss showed as grey-blue. **Now**
+  (`day_night.gd` `_fit_room()`) the fill comes from the building's covered floor plan, the
+  same from every spot inside it: 1 m cells on a grid turned to the nearest wall are flooded
+  out from the player at head height, and a cell belongs to the plan when a static roof is
+  overhead (walls do not stop it, open sky does). Up to two boxes (`FILL_PROBES`, two
+  `ReflectionProbe`s, `room_probes`) cover every cell of the plan: one box, or two with one
+  straight cut, whichever takes in the fewest open cells. Each outer face is pulled in to the
+  outer wall by rays from just outside it (the wall is the outermost line that 30 % of the hits
+  reach, so buttresses and planters outside do not count) and ends 0.3 m outside it: window
+  surrounds stand proud of the wall (5 cm inside it left the chapel's front stained glass and
+  fanlight dark in the first render), and outdoors the probes are hidden anyway. The street
+  seen through a door keeps the time of day, apart from a 0.3 m strip at the threshold. The boxes reach 30 m above and below the head, so
+  stairwells and other floors share the fill. The plan takes about 1,400 rays for the hospital
+  (150 a frame, about 10 frames, 1 ms a frame on desktop). Each building's plan is kept for
+  the session (at most 40), so a building is measured once. `project.godot` `reflection_count` is now 2
+  (two 16 px slots). The Compatibility renderer blends at most two probes on a mesh, so two
+  is the limit. Limits: roofed ground joined to the building (an entrance canopy, eaves, a
+  covered porch) takes the fill like light from the doorway; a building that needs more than
+  two boxes (the hospital's cross plan) keeps open corners between its wings inside a box;
+  other buildings' interiors seen from the street are not filled. Checks and views:
+  [interior-light-20261130](../../evidence/interior-light-20261130/sheet.png) (hospital
+  stairs, chapel nave and door, pizzeria counter at 21:00, 23:00 and 12:00).
 - **Cost:** while time runs, everything refreshes 4 times a second and writes only values
   that changed. A paused clock writes nothing except an indoor blend. Night has no sun
   shadows, so it is cheaper than day.
@@ -1103,7 +1132,8 @@ this probe captures nothing (cull mask 0, intensity 0). **Changed:** `project.go
 `rendering/reflections/reflection_atlas/reflection_size=16` and `reflection_count=1` (all
 platforms and tiers; the probe, its fitted box and its colours are untouched). A second
 ReflectionProbe would need `reflection_count` raised; one that shows real reflections would need
-a larger `reflection_size`.
+a larger `reflection_size`. (30 Nov 2026: raised to 2 for the second indoor fill probe, two 16 px
+slots; see "Indoor fill follows the building's floor plan".)
 
 Measured natively (M5, Compatibility, full town, Low, noon, 1560×720, one run per column, the
 probe held back and then released in the same run;

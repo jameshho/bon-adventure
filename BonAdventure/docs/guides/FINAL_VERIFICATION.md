@@ -8601,3 +8601,38 @@ the checkout, untracked, not this work. Evidence:
   cannot be saved).
 - **Not checked:** a real phone (does it still get killed?), memory over a long walk on the web,
   how returning buildings look in the fog, the full suite.
+
+## Indoor fill follows the building's floor plan — 30 November 2026
+
+User screenshots at 21:00 and 23:00 showed interiors split into warm and night-blue parts: the
+hospital stairs grey from halfway up the first flight, the chapel warm only along the aisle, the Pizza and
+Burger kitchen in night light. Cause and design:
+[performance guide](performance/README.md#day-night-cycle--9-november-2026) ("Indoor fill
+follows the building's floor plan"). Changed: `scripts/world/day_night.gd` (`_fit_room()`,
+`_measure_step()`, `_cover()`, `_snap_face()`, `_show_fit()`, two fill probes `room_probes`;
+`room_probe` stays the first), `project.godot` (`reflection_count=2`). Full town
+(`dev_focus.txt` = `all`). Evidence: [interior-light-20261130](../evidence/interior-light-20261130/sheet.png).
+
+- **Before (old fit, `probe.gd` on the old code):** chapel box 1.0 m wide from the aisle (7.5 m
+  from beside the pews); hospital box ended at x 84.4 from the lobby (stairs run x 77 to 92) and
+  was a 6.9 m strip from the west wing; the Pizza and Burger box held the kitchen when fitted from
+  the counter but not from the east half of the dining room.
+- **New check `interior-light-20261130/probe.gd`** (headless, on the finished code): 0 failures.
+  Hospital from three spots, chapel from two, pizzeria from two: the stairs' top and landing, the
+  second floor, both hospital wings, the chapel's four corners and roof space, the pizzeria
+  kitchen and both ends of the dining room are in the fill; the street south and east of the
+  hospital, the garden in front of and beside the chapel, the pizzeria's open patio and the
+  street in front of it and outside the supermarket door are not. Measuring a building took 4
+  (chapel) to 10 (hospital, supermarket) frames.
+- **Views `capture.gd`** (native window, 21:00 / 23:00 / 12:00): hospital stairs, chapel nave,
+  chapel door from above the aisle, pizzeria counter and kitchen are evenly lit; the garden seen
+  through the chapel door stays night.
+- **Existing check `day_night`** (`run_checks.py --only day_night`): 63 PASS, 1 FAIL, "lamps
+  share 5 glow material(s)" (the check allows 1 to 4). The lamp glow materials are made by
+  `bind_lamps()`, which this change does not touch; not investigated. Every indoor line passes
+  (fill shown around the player, the street outside the supermarket door outside it, night
+  ambient and sky kept, sun and moon faded). Godot crashed on exit after the summary (exit -6),
+  judged by the summary.
+- **Not checked:** the other buildings by eye (probe and views cover hospital, chapel, pizzeria,
+  supermarket), a web build (frame time of the measuring frames there), the full suite.
+

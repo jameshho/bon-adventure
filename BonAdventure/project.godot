@@ -161,7 +161,7 @@ common/physics_interpolation=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 reflections/reflection_atlas/reflection_size=16
-reflections/reflection_atlas/reflection_count=1
+reflections/reflection_atlas/reflection_count=2
 limits/opengl/max_renderable_lights=256
 
 [shader_globals]
