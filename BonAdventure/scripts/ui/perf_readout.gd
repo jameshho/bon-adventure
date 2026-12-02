@@ -5,7 +5,8 @@ extends CanvasLayer
 ## engine's own memory (RAM: Godot's allocations; on the web the page's whole WebAssembly memory)
 ## and, on the web, recent restarts by the browser (both 25 Nov 2026), refreshed
 ## twice a second in the top-left corner under the minimap label.
-## On: the page address has ?perf=1 (web), F3 toggles it, or the Settings checkbox "Show FPS".
+## On: the page address has ?perf=1 (web; ?perf=tour also runs the phone speed test,
+## perf_tour.gd), F3 toggles it, or the Settings checkbox "Show FPS".
 ## Never saved. render_culling.gd attaches it when the town is built.
 
 const NODE_NAME := "Perf readout"
@@ -14,6 +15,7 @@ const DESIGN := Vector2(1100, 800)
 ## Restarts by the browser counted over this many seconds (web).
 const RESTART_WINDOW := 3600.0
 const WebResume := preload("res://scripts/core/web_resume.gd")
+const PerfTour := preload("res://scripts/ui/perf_tour.gd")
 
 var _label: Label
 var _panel: PanelContainer
@@ -29,7 +31,14 @@ static func attach(game: Node) -> void:
 	var readout := new()
 	readout.name = NODE_NAME
 	game.add_child(readout)
-	readout.set_shown(_asked_by_page())
+	var asked := _page_value()
+	readout.set_shown(asked in ["1", "true", "on", "yes", "tour"])
+	# The phone speed test (perf_tour.gd, 1 Dec 2026): ?perf=tour, or VT_PERF_TOUR=1 natively.
+	if PerfTour.asked(asked) and game.get_node_or_null(PerfTour.NODE_NAME) == null:
+		readout.set_shown(true)
+		var tour := PerfTour.new()
+		game.add_child(tour)
+		tour.setup(game)
 
 
 ## The readout of the running game, if any (the Settings checkbox).
@@ -38,11 +47,12 @@ static func find(tree: SceneTree) -> Node:
 	return found
 
 
-static func _asked_by_page() -> bool:
+## The page address's ?perf= value (web), else "".
+static func _page_value() -> String:
 	if not OS.has_feature("web"):
-		return false
+		return ""
 	var value: Variant = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('perf') || ''", true)
-	return str(value) in ["1", "true", "on", "yes"]
+	return str(value)
 
 
 func _init() -> void:
@@ -90,8 +100,10 @@ func _process(delta: float) -> void:
 	_slowest = maxf(_slowest, delta)
 	if _elapsed < REFRESH:
 		return
-	var draws := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
-	var triangles := Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+	# RenderingServer, not the Performance monitors: those returned the same stale draw count in
+	# every view (PERF-01 desktop probe, 25 Nov 2026).
+	var draws := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	var triangles := float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	var camera := get_viewport().get_camera_3d()
 	var view := "view %d m" % roundi(camera.far) if camera != null else ""
 	var scale := get_viewport().scaling_3d_scale

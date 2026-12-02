@@ -141,6 +141,13 @@ func _process(delta: float) -> void:
 	_last_add = Time.get_ticks_msec()
 	_busy = false
 
+## Nothing is being added or prepared and no unit is waiting within reach of the player's last
+## checked spot (the phone speed test, perf_tour.gd, measures only after this).
+func settled() -> bool:
+	if _busy or main._adding_unit or not _last_spot.is_finite():
+		return false
+	return _next_unit(_last_spot) == ""
+
 ## Metres (world) beyond which a loaded unit is freed: FREE_RADIUS, or further while the view is
 ## longer (flying high).
 func _free_reach() -> float:

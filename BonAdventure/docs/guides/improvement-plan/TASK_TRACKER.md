@@ -105,7 +105,7 @@ The common rollback for every task is to revert that milestone's single commit. 
 - **Acceptance:** each runs once from the runner; results go in TEST_RESULTS.
 - **Notes:** each new registration needs one run to set its baseline. Ask the user first.
 
-### PERF-01 Repeatable performance probe + phone procedure (A1, C gap, Completed on desktop 25 Nov, `cd9a6d62`; web and phone runs not done)
+### PERF-01 Repeatable performance probe + phone procedure (A1, C gap, Completed on desktop 25 Nov, `cd9a6d62`; 1 Dec: automatic phone speed test `?perf=tour` built, [procedure](PERFORMANCE_BASELINE.md#phone-speed-test-1-dec-2026); phone run not done yet)
 - **Objective:** a baseline that every later change can be compared against.
 - **Files:**
   - New `docs/evidence/perf-baseline-<date>/probe.gd` writing to `user://`. It never writes into the repo, unlike the old `benchmark.gd`.

@@ -323,6 +323,11 @@ the export templates copied in), then serve the folder over HTTPS or `localhost`
   the phone-friendly one (no sun shadows, a 130 m fogged view that grows when flying high). Add
   `?perf=1` to the address (or press F3, or Settings → Show FPS) for an fps / draw-call readout
   ([setting and numbers](docs/guides/performance/README.md#one-graphics-setting-and-the-flight-view--23-november-2026)).
+  **Phone speed test (1 Dec 2026, PERF-01):** `?perf=tour` instead, with a profile that finished the
+  welcome tutorial: once the town is playable the game visits six fixed views by itself (about two
+  minutes; don't touch the screen) and shows a results card with Copy
+  (`scripts/ui/perf_tour.gd`; natively `VT_PERF_TOUR=1`;
+  [procedure](docs/guides/improvement-plan/PERFORMANCE_BASELINE.md#phone-speed-test-1-dec-2026)).
 - **WebGL context loss (14 Nov 2026, user: "reduce + recover"):** a phone browser can drop the
   game's graphics (low memory, or the tab was in the background), and Godot then only showed
   "WebGL context lost, please reload the page". *Reduce:* on the web, Label3D font sizes share a

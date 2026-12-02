@@ -85,4 +85,36 @@ These are still open after the 25 Nov desktop run, and they remain the PERF-01 t
 - **Once per run:** load time to playable.
 - **Conditions:** `dev_focus.txt` = `all`, native 1560×720, vsync off for frame time. Report the vsync-capped value separately.
 - **Output:** written to `user://` with the commit hash, so a phone or web run can be compared under the same conditions.
-- **Phone procedure:** the user opens the web build with `?perf=1`, stands at the same spots (the probe prints how to reach them) and notes the readout.
+- **Phone procedure:** superseded on 1 Dec 2026 by the automatic [phone speed test](#phone-speed-test-1-dec-2026).
+
+## Phone speed test (1 Dec 2026)
+
+`scripts/ui/perf_tour.gd` runs the probe's six views inside the game, so a phone needs no
+standing at spots by hand:
+
+1. Open the published web build with `?perf=tour` at the end of the address, in the phone's browser
+   (not the installed app, whose address cannot be changed).
+2. Choose a profile that finished the welcome tutorial. Hold the phone in landscape and do not
+   touch it.
+3. After about two minutes a **Speed test** card shows the results. Tap **Copy** and paste the text
+   (or take a screenshot), and note the phone model, the browser and whether it was charging.
+
+**What it measures:** the time from opening the page to playable. Then for each view: frame time
+p50 / p95 / max, frames over 33 ms, draw calls, triangles and GPU memory, over 300 frames. It
+waits for nearby loading to settle first (`nearby_units.gd settled()`, at most 20 s). At the end
+it records GPU and page memory.
+
+**Differences from the desktop probe:**
+- On the web the frame time cannot go below the screen's refresh (vsync), so a phone at
+  60 Hz reads at least 16.7 ms.
+- In flight the plane keeps moving, so buildings may load during the measurement, as they do in
+  real play.
+
+Afterwards the plane is parked again, the player goes back to where they stood and the clock is
+put back. Natively, `docs/evidence/phone-speed-test-20261201/verify.gd` runs it once.
+
+### Results
+
+| Date | Device | Browser | Playable s | Street p50/p95 | Bedroom | Mahjong | Zoo | Flight 40 m | Flight 100 m | GPU / page MB | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 Dec | Apple M5 Mac, native, nearby loading on | none | 9.7 (engine start) | 9.0 / 10.9 | 8.9 / 16.2 | 9.3 / 11.2 | 9.2 / 12.0 | 14.2 / 16.5 | 13.5 / 16.5 | 378 / 660 | the tour's own check, not a phone; [card](../../evidence/phone-speed-test-20261201/results-card-mac.png) |
