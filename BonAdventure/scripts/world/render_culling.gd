@@ -33,6 +33,15 @@ extends RefCounted
 ## - Door leaves (17 Nov 2026): each door in Main.doors moves as one node, so its own static meshes
 ##   (slab, panels, mouldings, handles: 35 per home door) are merged into one mesh per material
 ##   under the door node (merge_door_leaves()); the frames around them were already batched.
+## - Vehicles (1 Dec 2026, flight draws): a parked road vehicle is 60-340 meshes with 6-25
+##   materials, never batched because it drives. merge_vehicle_parts() merges its fixed parts into
+##   one mesh per material under the vehicle ("Merged body"), as the door leaves, and each wheel's
+##   and door's parts under that wheel or door; lamps, glowing beacons, aircraft and two-wheelers
+##   stay as they are.
+## - Covered interiors (1 Dec 2026, flight draws): word props and labels in a building unit with a
+##   roof above them get FLIGHT_HIDDEN_LAYER (tag_covered_interiors()), and so do batches holding
+##   only such pieces; vehicle_controls.gd drops that layer from the camera while flying high,
+##   where roofs hide them anyway. On foot the camera draws every layer as before.
 ## Nodes, collision, word areas, door metadata and interior roots are untouched;
 ## merged originals are only hidden, so the minimap still reads them (meta "render_batch" names
 ## each one's batch instance: show_batched() hides a merged prop's copies for a while). Animals,
@@ -97,6 +106,17 @@ const SKIPPED_SCENE_DIRS: Array[String] = ["res://scenes/animals/", "res://scene
 const SKIPPED_ROOTS: Array[String] = ["Vehicles", "People"]
 # Toggled at runtime by Main (lifted while the learner is under it).
 const UNBATCHED_NAMES: Array[String] = ["Home roof"]
+## Render layer of covered interior word props and labels (layer 19; the fitting booth's curtain
+## uses 20). vehicle_controls.gd update_flight_view() takes it out of the camera's cull mask.
+const FLIGHT_HIDDEN_LAYER := 1 << 18
+## Vehicle parts left out of merge_vehicle_parts(): headlamps (vehicle_headlights.gd swaps the
+## materials of meshes under nodes named like its LAMP_NAME) and any glowing mesh (the beacons
+## emergency_lights.gd flashes are emissive).
+const VehicleDoor := preload("res://scripts/world/vehicle_door.gd")
+const VehicleHeadlights := preload("res://scripts/world/vehicle_headlights.gd")
+## Physics frames between a part's batching and its roof rays (tag_covered_interiors()): the
+## hospital's and school's upper floors were not yet in the physics space at build() (1 Dec 2026).
+const COVER_DELAY_FRAMES := 10
 
 var affected := 0
 var simplified := 0
@@ -104,6 +124,13 @@ var merged := 0
 var batches := 0
 var leaf_merged := 0
 var leaf_meshes := 0
+var vehicle_merged := 0
+var vehicle_meshes := 0
+var covered_tagged := 0
+## Static batch -> how many of its pieces tag_covered_interiors() moved (a batch can hold
+## pieces of several parts, so this adds up over calls).
+var _covered_batch_pieces := {}
+var _lamp_name := RegEx.create_from_string(VehicleHeadlights.LAMP_NAME)
 var _radii := {}
 var _unit_box := BoxMesh.new()
 var _unit_meshes := {}
@@ -166,9 +193,18 @@ func build(game: Node3D) -> void:
 					parts.append(part)
 			_batch_unit(game, parts, key)
 	merge_door_leaves(game.apartment, game.doors)
+	merge_vehicle_parts(game.apartment)
+	var unit_registry := ModularTownScript.registry()
+	var unit_parts: Array = []
+	for key in game.apartment.get_meta("loaded_units", []):
+		for path in unit_registry.get(key, {}).get("parts", []):
+			var part: Node = game.apartment.get_node_or_null(NodePath(path))
+			if part != null:
+				unit_parts.append(part)
+	_tag_covered_later(game, unit_parts)
 	if OS.has_feature("web"):
 		share_label_sizes(game)
-	print("Render culling: %d props trimmed, %d building shell pieces kept (%.0f ms), %d round meshes simplified, %d meshes in %d static batches, %d door-leaf meshes in %d" % [affected, shell_kept, shell_usec / 1000.0, simplified, merged, batches, leaf_merged, leaf_meshes])
+	print("Render culling: %d props trimmed, %d building shell pieces kept (%.0f ms), %d round meshes simplified, %d meshes in %d static batches, %d door-leaf meshes in %d, %d vehicle meshes in %d" % [affected, shell_kept, shell_usec / 1000.0, simplified, merged, batches, leaf_merged, leaf_meshes, vehicle_merged, vehicle_meshes])
 	_apply_ranges(_note_ranged(game.apartment))
 	apply_view(game)
 	PerfReadout.attach(game)
@@ -263,6 +299,10 @@ func add_parts(game: Node3D, parts: Array, key: String) -> void:
 	for part in roots:
 		if is_instance_valid(part):
 			merge_door_leaves(part, game.doors)
+	for part in parts:
+		if is_instance_valid(part):
+			merge_vehicle_parts(part)
+	_tag_covered_later(game, parts)
 	# The unit's ranges are trimmed as the rest of the town's.
 	var found: Array[GeometryInstance3D] = _note_ranged(container)
 	for part in parts:
@@ -593,6 +633,144 @@ func merge_door_leaves(root: Node, doors: Dictionary) -> int:
 	return count
 
 
+## Vehicles (see the header): each road vehicle under `root` (or `root` itself) not merged yet
+## gets its fixed parts merged into one mesh per material ("Merged body", meta "leaf_merge"),
+## a child of the vehicle, so it still drives, parks and resets with it. Each wheel (word_key
+## "wheel", turned by road_vehicle_physics.gd) and each door (vehicle_door.gd) turns as one node,
+## so its own parts are merged under it ("Merged wheel", "Merged door"). Left alone: other word
+## props on the vehicle, headlamps and glowing parts (_vehicle_part_kept()), glass, and meshes the
+## door partition switched off (layers 0). Aircraft (rotors, propeller, control surfaces) and
+## two-wheelers (lean, fork, grips) are left whole. Once per vehicle (meta "parts_merged").
+## Returns the number of meshes merged.
+func merge_vehicle_parts(root: Node) -> int:
+	if not root.is_inside_tree():
+		return 0
+	var count := 0
+	for vehicle in root.get_tree().get_nodes_in_group("driveable_vehicles"):
+		if vehicle != root and not root.is_ancestor_of(vehicle):
+			continue
+		if vehicle.has_meta("parts_merged") or not vehicle is Node3D:
+			continue
+		vehicle.set_meta("parts_merged", true)
+		if vehicle.is_aircraft() or vehicle.has_rider():
+			continue
+		var before := [leaf_merged, leaf_meshes]
+		# The body (wheels have a word_key and doors a script, so it leaves them out), then each
+		# wheel and door on its own: they turn as one node each.
+		count += _merge_leaf(vehicle, {}, _vehicle_part_kept, "Merged body")
+		for child in vehicle.get_children():
+			if str(child.get_meta("word_key", "")) == "wheel" and child is Node3D:
+				count += _merge_leaf(child, {}, _vehicle_part_kept, "Merged wheel")
+		for door in vehicle.find_children("*", "Node3D", true, false):
+			if door.get_script() == VehicleDoor:
+				count += _merge_leaf(door, {}, _vehicle_part_kept, "Merged door")
+		vehicle_meshes += leaf_meshes - before[1]
+		leaf_merged = before[0]
+		leaf_meshes = before[1]
+	vehicle_merged += count
+	return count
+
+
+func _vehicle_part_kept(node: Node) -> bool:
+	if node.get_script() == VehicleDoor or str(node.name) in ["StudyArea", VehicleHeadlights.NODE_NAME, "EmergencyLights"] \
+			or _lamp_name.search(str(node.name)) != null:
+		return true
+	if not node is MeshInstance3D:
+		return false
+	var mesh_node := node as MeshInstance3D
+	if mesh_node.layers == 0:
+		return true
+	var material := mesh_node.material_override if mesh_node.material_override != null else mesh_node.get_active_material(0)
+	return material is BaseMaterial3D and (material as BaseMaterial3D).emission_enabled
+
+
+# tag_covered_interiors() for `parts` once COVER_DELAY_FRAMES physics frames have passed.
+func _tag_covered_later(game: Node3D, parts: Array) -> void:
+	for i in COVER_DELAY_FRAMES:
+		await game.get_tree().physics_frame
+	if not is_instance_valid(game):
+		return
+	_start_outdoor_rays(game)
+	var count := 0
+	for part in parts:
+		if is_instance_valid(part):
+			count += tag_covered_interiors(part)
+	print("Render culling: %d covered interior pieces drawn only below the flight height" % count)
+
+
+## Covered interiors (see the header): in a building unit part, every Label3D and every word prop
+## (outermost word_key node; not vehicles, animals or characters) with a roof above it moves its
+## visible geometry from layer 1 to FLIGHT_HIDDEN_LAYER; a static batch whose pieces all moved
+## follows them. Once per node (meta "flight_hidden"). Returns the number of pieces moved.
+func tag_covered_interiors(part: Node) -> int:
+	if _space == null or not part.is_inside_tree():
+		return 0
+	var count := 0
+	var batch_pieces := _covered_batch_pieces
+	var pending: Array = [part]
+	while not pending.is_empty():
+		var node: Node = pending.pop_back()
+		if _skipped_scene(node) or node.is_in_group("driveable_vehicles"):
+			continue
+		var geometry: Array = []
+		if node is Label3D:
+			geometry = [node]
+		elif node.has_meta("word_key") and node is Node3D:
+			geometry = node.find_children("*", "GeometryInstance3D", true, false)
+			if node is GeometryInstance3D:
+				geometry.append(node)
+		if geometry.is_empty():
+			pending.append_array(node.get_children())
+			continue
+		var box := _geometry_box(geometry)
+		# A whole building or room can carry a word ("hospital"): look inside it instead.
+		if box.get_longest_axis_size() > RANGED_MAX_SIZE and not node is Label3D:
+			pending.append_array(node.get_children())
+			continue
+		if not _covered(box):
+			# A word room has its own ceiling: its props may still be covered.
+			if not node is Label3D:
+				pending.append_array(node.get_children())
+			continue
+		for piece: GeometryInstance3D in geometry:
+			if piece.has_meta("flight_hidden"):
+				continue
+			if piece.has_meta("render_batch"):
+				var entry: Array = piece.get_meta("render_batch")
+				if is_instance_valid(entry[0]):
+					batch_pieces[entry[0]] = batch_pieces.get(entry[0], 0) + 1
+			if piece.layers == 1:
+				piece.layers = FLIGHT_HIDDEN_LAYER
+				piece.set_meta("flight_hidden", true)
+				count += 1
+	for batch in batch_pieces.keys():
+		if not is_instance_valid(batch):
+			batch_pieces.erase(batch)
+			continue
+		if batch.layers == 1 and batch.multimesh != null and batch_pieces[batch] >= batch.multimesh.instance_count:
+			batch.layers = FLIGHT_HIDDEN_LAYER
+			batch.set_meta("flight_hidden", true)
+	covered_tagged += count
+	return count
+
+
+func _geometry_box(geometry: Array) -> AABB:
+	var box := AABB()
+	var first := true
+	for piece: GeometryInstance3D in geometry:
+		var piece_box: AABB = piece.global_transform * piece.get_aabb()
+		box = piece_box if first else box.merge(piece_box)
+		first = false
+	return box
+
+
+# A roof above the box: an up ray from just over its top meets collision.
+func _covered(box: AABB) -> bool:
+	var top := Vector3(box.get_center().x, box.end.y + 0.05, box.get_center().z)
+	var query := PhysicsRayQueryParameters3D.create(top, top + Vector3.UP * SKY_CHECK)
+	return not _space.intersect_ray(query).is_empty()
+
+
 func _under_skipped(node: Node) -> bool:
 	var walk := node
 	while walk != null:
@@ -602,7 +780,7 @@ func _under_skipped(node: Node) -> bool:
 	return false
 
 
-func _merge_leaf(door: Node3D, doors: Dictionary) -> int:
+func _merge_leaf(door: Node3D, doors: Dictionary, skip := Callable(), title := "Merged leaf") -> int:
 	var groups := {}
 	var pending: Array = door.get_children()
 	var to_door := door.global_transform.affine_inverse()
@@ -610,7 +788,8 @@ func _merge_leaf(door: Node3D, doors: Dictionary) -> int:
 		var node: Node = pending.pop_back()
 		if doors.has(node) or node.is_processing() or node.is_physics_processing() \
 				or node.has_meta("keep_own_draw") or node.has_meta("word_key") or _skipped_scene(node) \
-				or (node is Node3D and not (node as Node3D).visible):
+				or (node is Node3D and not (node as Node3D).visible) \
+				or (skip.is_valid() and skip.call(node)):
 			continue
 		if node is MeshInstance3D:
 			_collect_leaf(node as MeshInstance3D, to_door, groups)
@@ -625,7 +804,7 @@ func _merge_leaf(door: Node3D, doors: Dictionary) -> int:
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, entry.surfaces[surface_key])
 			mesh.surface_set_material(mesh.get_surface_count() - 1, surface_key[0])
 		var leaf := MeshInstance3D.new()
-		leaf.name = "Merged leaf"
+		leaf.name = title
 		leaf.mesh = mesh
 		leaf.cast_shadow = key[0]
 		leaf.visibility_range_end = key[1]

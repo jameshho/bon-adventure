@@ -1,6 +1,7 @@
 # Garden performance and reference polish — 2026-10-19
 
-> **Current sections (23 Nov 2026):** [one graphics setting and the flight view](#one-graphics-setting-and-the-flight-view--23-november-2026),
+> **Current sections (23 Nov 2026):** [one graphics setting and the flight view](#one-graphics-setting-and-the-flight-view--23-november-2026)
+> and [flight draw calls](#flight-draw-calls--1-december-2026) (1 Dec 2026),
 > [GPU memory on the web](#gpu-memory-on-the-web--14-november-2026),
 > [nearby buildings on phones](#built--17-november-2026) and
 > [freeing far buildings and far plush meshes](#built--26-november-2026-freeing-far-buildings-and-far-plush-meshes),
@@ -659,6 +660,8 @@ Triangles stay about the same (short ranges still hide small props), but **draw 
 5–6× the street view** while the whole town is in sight; this is the frame-rate risk on a phone.
 Earlier (14 Nov, High) the zoo/park look-back measured 5,841 draws. **Not measured:** a phone or
 the web build. If flying is slow there, lower `FLIGHT_VIEW_MAX` (one constant).
+Since 1 Dec 2026 vehicles and covered interiors cost less in flight: see
+[flight draw calls](#flight-draw-calls--1-december-2026).
 
 ## Graphics tiers: Low default, High kept — 14 November 2026
 
@@ -1219,3 +1222,58 @@ Improvement plan PERF-03 and PERF-06. Probe, every run and its conditions:
   building is not drawing. It stays with the whole unit hidden. It is CPU work not yet traced
   (word areas, interactables, room lookup and the HUD's first text are candidates).
   Not measured on a phone.
+
+## Flight draw calls — 1 December 2026
+
+A breakdown of the flight views ([evidence](../../evidence/flight-draws-20261201/README.md)).
+The plane was held at 40 m and 100 m, and each category was hidden in turn
+(`RenderingServer.get_rendering_info`).
+
+**Where the draws came from:**
+- **Vehicles:** 44% at 40 m and 33% at 100 m. Vehicles are never batched, and a bus or truck is
+  300+ meshes.
+- **From 100 m:** word props and labels inside buildings drawn under the roofs (32%), and
+  building shells (18%).
+- **Other groups:** trees, mostly the public garden (16% at 40 m), and the base town (13%).
+- **Local lights:** cost nothing.
+
+Two cuts, both in `render_culling.gd`:
+
+- **Vehicle part merge** (`merge_vehicle_parts()`, from `build()` and `add_parts()`):
+  - **Merged:** each road vehicle's fixed parts become one mesh per material under the vehicle
+    ("Merged body"), with the door-leaf code (`_merge_leaf()`, now with a skip test and a name).
+    Each wheel (word_key "wheel", turned by `road_vehicle_physics.gd`) and each vehicle door
+    (`vehicle_door.gd`) gets its own merged mesh under it.
+  - **Kept as they were:**
+    - headlamps (`vehicle_headlights.gd` `LAMP_NAME`, whose materials it swaps);
+    - emissive parts (the beacons `emergency_lights.gd` flashes);
+    - glass;
+    - other word props;
+    - meshes the door partition switched off;
+    - aircraft and two-wheelers (rotors, propeller, control surfaces, lean, fork).
+  - **Result:** 2,657 meshes became 183. Close-ups look the same, merged or not.
+- **Covered interiors** (`tag_covered_interiors()`, 10 physics frames after batching):
+  - **Tagged:** in each building unit, labels and word props with collision above them (an up ray)
+    move from layer 1 to `FLIGHT_HIDDEN_LAYER` (layer 19; the fitting booth uses 20), and so does
+    a static batch made only of such pieces.
+  - **Not tested as a whole:** a word object over 10 m (a whole building) or an uncovered word
+    room. The objects inside them are tested instead.
+  - **When they are hidden:** `vehicle_controls.gd` `update_flight_view()` takes the layer out of
+    the camera's cull mask while the aircraft is `INTERIOR_HIDE_HEIGHT` (60 m) or more above the
+    town, and puts it back below `INTERIOR_SHOW_HEIGHT` (50 m) or out of the aircraft.
+  - **Cameras copying the cull mask:** minigame cameras that copy the player camera's cull mask
+    run on foot, when the layer is in.
+
+**Measured** (desktop probe, M5, other Godot runs alongside):
+- **Flight:** 40 m 4,687 → 3,650 draws (−22%), 100 m 4,279 → 2,702 (−37%).
+- **Pinned breakdown views:** 2,919 → 2,109 and 5,104 → 3,277.
+- **Video memory:** 380 MB, against 372 MB on 25 Nov; the vehicle share of that was not separated.
+- **Not measured:** a phone or the web build.
+
+**Still large in flight:**
+- **Interior word props in static batches shared with untagged pieces:** the hospital alone is
+  588 draws at 100 m. Giving them their own batches would add draws on foot.
+- **Building shells:** about 850 at 100 m.
+- **The public garden:** about 480 at 40 m.
+- **The bus, school bus and truck:** still about 100 each (wheels and glass).
+
