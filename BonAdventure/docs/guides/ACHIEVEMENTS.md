@@ -195,6 +195,37 @@ pig head", the rest designed to fit the game; then no white accents, head centre
 `assets/stamps/source/` has a `.gdignore`: the picture, the trace and the scripts are not imported
 or exported.
 
+## Rewards: pocket money (decided 1 Dec 2026, not built)
+
+The user chose this from three options on 1 Dec 2026. They turned down **milestone-only unlocks**
+(no currency) and **spendable stars**, because stars would then mean both a rating and money.
+Players earn **dollars** and spend them at the town's real shop tills. They pay with the existing
+money panel, so hearing a price and counting it out in the learned language is part of buying.
+Rewards encourage practice, not grinding.
+
+| Topic | Decision | Status |
+| --- | --- | --- |
+| Currency | Pocket money in dollars and cents. No new currency: stars stay a rating that unlocks levels ([progression](MINIGAMES.md#progression)), stamps stay finds, and XP stays the Passport total | Decided |
+| Earning | A finished minigame session pays by its stars. Town missions pay a bonus, which steers players to games they have played least. Each egg put in the barn's crate pays a little, and a golden egg pays more | Decided |
+| Anti-grind | Only the first 3 paid sessions of each game per day pay | Proposed (from the options shown to the user) |
+| Spending | At the shops' tills: outfits and accessories at the clothing store, furniture for set spots in BonBon's room at the furniture store, new records at the electronics store, and later a plush friend who moves in. Each purchase uses the money panel (`cashier_session.gd`) | Decided |
+| Today's free items | **Some become rewards**: a starter set of the 10 outfits and 7 records stays free and the rest must be bought (user, 1 Dec 2026; the recommendation was to keep them all free) | Decided; which items stay free is **open** |
+| Not for sale | Journal stickers (earned by finding words) and town stamps | Decided |
+| Results card | Shows the money earned as its `coins` reward ([results card](MINIGAMES.md#results-screen)) | Decided |
+| Amounts, prices, caps | Pay per star, the mission bonus, egg values and item prices; prices to sit in the word price tiers (`data/shops.json`) | **Open**: to tune when built |
+
+**Data and saves needed:**
+- `data/rewards.json`: the catalogue, each item with `id`, `kind` (outfit, accessory, furniture,
+  record, friend), `store` and `price`.
+- A per-profile `wallet.json` in `save_store.gd` `PROFILE_FILES`: `cents`, today's paid count per
+  game, `owned` item ids and a short log. New and existing profiles start with the starter set
+  owned.
+
+**Open questions for the user:**
+- Which outfits and records stay free.
+- Whether a player keeps an outfit they are already wearing when it becomes a reward.
+- Whether Grocery Run's orders and free shopping keep using play money or take from the wallet.
+
 ## The Passport window
 
 `passport_panel.gd`: the corner button (a booklet, top-right second row left of the map,
@@ -216,6 +247,7 @@ min(h / 800, w / 1100), every button at least 52 px.
 | P2 | Restaurants (Alta Cocina), warehouse and school have no coin: ask the user for spots or drop them |
 | P2 | The chapel bell is silent: its `rung` signal is ready for a sound cue in `data/sounds.json` |
 | P2 | No keyboard shortcut for the Passport (the button only); a key needs a new input action |
-| P2 | XP has no use yet (no levels or rewards to spend it on) |
+| P2 | XP has no use yet. The rewards decision ([pocket money](#rewards-pocket-money-decided-1-dec-2026-not-built), 1 Dec 2026) keeps it as the Passport total only |
+| P2 | Build [pocket money](#rewards-pocket-money-decided-1-dec-2026-not-built) once its open questions are answered |
 | P3 | Mission stars on the map can overlap a place's name pill (the School star) |
 | P3 | Not tested on a real phone or the web export |
