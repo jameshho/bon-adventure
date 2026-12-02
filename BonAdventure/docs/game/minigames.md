@@ -535,3 +535,26 @@ the game puts you back just inside, facing Nico, and asks whether to stop; Esc a
 | Progression | Built 24 Nov (user design). Animals by [word tier](#word-tiers): L1 3 requests, tier-2 animals (bear, elephant, giraffe, lion, monkey, panda, snake, tiger, zebra) · L2 5 requests, tier-2 animals · L3 5 requests, tiers 2–3 (adds bear cub, deer, flamingo, gorilla, kangaroo, red panda, rhinoceros) · L4 6 requests, every zoo animal (adds the tier-4 capybara). Nico always hands the food over. Stars from first-try requests |
 | Results card | *Animals Fed!* "You helped Nico feed the hungry animals!" |
 | Town mission | "Help Nico feed the hungry animals at the zoo!" |
+
+## Ears Up!
+
+*豎起耳仔 · ¡Para la oreja!* — **Sunny (golden retriever), at home** — *designed 1 Dec 2026 with
+the user (option A of three: home, showroom, anywhere in town); not built yet*
+
+The first listening-first game. Sunny says a word aloud (its [spoken clip](../guides/VOICE.md),
+no text shown) and the player finds that object in BonBon's house and taps it (E, a click or a
+tap). A wrong tap says that object's own word aloud and pops its name over it, then Sunny asks
+again. A big speaker button plays the word again as often as wanted. Leaving the house mid-game
+puts the player back inside and asks whether to stop, as in Grocery Run and Feeding Time!.
+
+| Learning card | |
+| --- | --- |
+| Purpose | Recognise a word by ear alone and connect it to the real object in the home. |
+| Words | Home objects that have a spoken clip; rooms, walls, floors and outdoor words are left out by category (generated list once built) |
+| Tracked in the journal | Yes, in the shared word memory like every other game (user, 1 Dec 2026): the word heard. Right when the first object tapped is the one asked; a wrong first tap is a miss; holding EN or "Show me" (the written word) counts as translated. Replays are free |
+| Session | 4–6 requests by level; a request counts when its first tap is right |
+| Missing clips | Only words with a clip are asked. No "!" and a greyed picker tile while spoken words are off, still downloading on the web, or too few home words have clips. With the Spoken words volume at 0, Sunny's greeting asks to turn it up |
+| Progression | L1 4 requests in one room (kitchen or living room), tiers 1–2, the written word shown after one wrong tap · L2 6 requests in one room, tiers 1–2 · L3 6 requests anywhere in the house, all tiers · L4 two objects said back to back, found in that order (no phrase clips needed). Stars from first-tap finds |
+| Results card | *Sharp Ears!* "You found everything Sunny asked for!" |
+| Town mission | "Play Ears Up! with Sunny at home" |
+| Reuse | `minigame_host.gd` (Sunny), the leave-at-the-edge check, the interaction controller's `word_filter`, `sound.gd` `say_word()` / `has_voice()`, `WordMemory.order()`, `PracticeLog`, `GameProgress` levels, `PopWord3D`, the results card and `bon_style.gd`; no new 3D assets |
