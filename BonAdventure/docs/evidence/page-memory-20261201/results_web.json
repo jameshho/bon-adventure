@@ -1,0 +1,62 @@
+[
+  {
+    "t_s": 1,
+    "nodes": 4,
+    "objects": 1428,
+    "resources": 73,
+    "stage": "engine",
+    "units": 0,
+    "userfs_mb": 0,
+    "video_mb": 15.7,
+    "wasm_mb": 95.8,
+    "js_heap_mb": 107.7,
+    "rss_mb": {
+      "browser": 191,
+      "renderer": 787,
+      "GPU": 126,
+      "network.mojom.NetworkService": 60,
+      "storage.mojom.StorageService": 34,
+      "audio.mojom.AudioService": 45
+    }
+  },
+  {
+    "t_s": 14,
+    "nodes": 40435,
+    "objects": 59296,
+    "resources": 7607,
+    "stage": "town at home",
+    "units": 5,
+    "userfs_mb": 29.3,
+    "video_mb": 253.3,
+    "wasm_mb": 412.3,
+    "js_heap_mb": 194,
+    "rss_mb": {
+      "browser": 200,
+      "renderer": 1329,
+      "GPU": 311,
+      "network.mojom.NetworkService": 59,
+      "storage.mojom.StorageService": 32,
+      "audio.mojom.AudioService": 42
+    }
+  },
+  {
+    "t_s": 22,
+    "nodes": 41051,
+    "objects": 62676,
+    "resources": 9020,
+    "stage": "at restaurants",
+    "units": 6,
+    "userfs_mb": 68.5,
+    "video_mb": 243.8,
+    "wasm_mb": 412.3,
+    "js_heap_mb": 226,
+    "rss_mb": {
+      "browser": 176,
+      "renderer": 1186,
+      "GPU": 333,
+      "network.mojom.NetworkService": 57,
+      "storage.mojom.StorageService": 31,
+      "audio.mojom.AudioService": 39
+    }
+  }
+]

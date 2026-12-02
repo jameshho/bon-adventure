@@ -4,6 +4,7 @@
 > [GPU memory on the web](#gpu-memory-on-the-web--14-november-2026),
 > [nearby buildings on phones](#built--17-november-2026) and
 > [freeing far buildings and far plush meshes](#built--26-november-2026-freeing-far-buildings-and-far-plush-meshes),
+> [page memory: what fills it](#page-memory-what-fills-it--1-december-2026) (1 Dec 2026),
 > [indoor visibility](#indoor-visibility-hide-far-keep-near--14-november-2026),
 > [low anti-aliasing and indoor batching](#low-anti-aliasing-and-indoor-batching--17-november-2026),
 > [day-night cycle](#day-night-cycle--9-november-2026) and [lighting and sky](#lighting-and-sky).
@@ -1219,3 +1220,50 @@ Improvement plan PERF-03 and PERF-06. Probe, every run and its conditions:
   building is not drawing. It stays with the whole unit hidden. It is CPU work not yet traced
   (word areas, interactables, room lookup and the HUD's first text are candidates).
   Not measured on a phone.
+
+## Page memory: what fills it — 1 December 2026
+
+Measured, then trims 1–3 built the same day (the user left the choice to the session). Details,
+numbers and scripts: [page-memory-20261201](../../evidence/page-memory-20261201/README.md).
+
+- **Web build, town at the home:** 412 MB of WebAssembly memory (the high-water mark; it never
+  shrinks), 167–194 MB of JS heap (holds the in-memory file system: `index.pck` 49 MB and all of
+  `user://`), 253 MB of WebGL. Desktop Chrome on an M5, not a phone.
+- **Godot's own memory (native, 9 units, 47k nodes, 511 MB):** nodes ≈ 136 MB (MeshInstance3D
+  ≈ 2.9 KB each; Area3D with its shape 14 KB each, 2,681 of them = 36 MB), font glyph caches
+  63 MB (CPU images), collision ≈ 20 MB (the physics copy is 3.7 × the faces), script data ≈ 8 MB
+  serialized. Meshes keep no CPU copy.
+
+**Built (1 Dec 2026)**, measured before and after natively and on the web walk's first stops:
+
+1. **Far plush mesh files no longer pile up** (`sculpt_cache.gd` `_drop_files()`): a file is
+   deleted once its mesh is gone from memory and no stripped plush loads it back. Before, every
+   unit freed and loaded again (and every rebuilt plush) saved new files and kept the old: 2,203
+   files and 182 MB after one native walk. Now 400 files and 31 MB at the end, 269–681 on the
+   way. On the web the files go to `/tmp/far_meshes/` (in memory, outside `user://`), so they are
+   never copied to IndexedDB or restored into the page at the next start; the old
+   `user://far_meshes/` is emptied at the first strip. Web: `user://` 29 → 38.6 MB at the first
+   stop (68.5 before), far meshes 22.7 MB in `/tmp`.
+2. **Web sounds that are not kept** (`sound.gd`, "Web memory"): Godot 4.7 never frees a Web Audio
+   sample once played (nothing calls `unregister_stream_as_sample`), so dropping a stream frees
+   nothing. Spoken words and the minigames' music now play as streams on the web (nothing
+   decoded and kept), and only the last 8 voice clips stay loaded. The town, loading and record
+   player tracks stay samples: they play while buildings load, and a long frame would make a
+   stream stutter. Saves up to 42 MB of music (six game tracks) and ~70 KB per word said.
+3. **Hidden static-batch originals freed on the web** (`indoor_visibility.gd` `_free_measured()`,
+   `render_culling.gd` `freeable()`): once an object is measured, its batched originals that are
+   childless and under no word are freed; their parent keeps the batch link, box and batch entry,
+   so re-measuring and `show_batched()` still work. 4,021 freed at the home (≈ 10.6 MB static
+   memory); kept: 2,823 door-leaf and garden originals, 2,460 under words (word pictures and
+   poster close-ups copy them), 667 in no measured object. `VT_FREE_BATCHED=1` forces it natively.
+
+Also fixed: the web build's start-up script error ("Failed to load script main.gd":
+`palette_snap.gd` preloaded `res://tools/material_palette.gd`, which the Web preset leaves out; it
+now loads it only when a bake runs).
+
+**Open trims** (expected saving, ranked; [details](../../evidence/page-memory-20261201/README.md#ranked-trims)):
+smaller glyph caches 20–40 MB; cap the web sculpt cache 30–70 (skipped for now: it costs PERF-03's
+faster arrivals); fewer Area3Ds 20–30; a lower start peak ≈ 40; free the door-leaf and garden
+originals too (≈ 8); then the pack, collision, script data and a custom export template (≈ 10–20
+each). The ☾ on the school's labels is missing from the Chinese subset font
+(`tools/build_cjk_font.py`): an empty box on the web.

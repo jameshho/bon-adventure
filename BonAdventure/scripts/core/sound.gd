@@ -44,7 +44,15 @@ extends Node
 ## sends silence the whole time. The Web preset's head script keeps window.bonAudioContexts; while
 ## none of this service's players plays, it is suspended (checked every WEB_IDLE_CHECK s), and
 ## _web_wake() resumes it before any play. Every game sound goes through this service.
+## Web memory (1 Dec 2026, docs/evidence/page-memory-20261201): Godot plays web sounds as Web Audio
+## samples, decoded whole to float32 (a 53 s track: 9 MB), and never frees a sample once played.
+## So spoken words and the minigames' music play as streams (mixed by Godot, nothing kept; see
+## _stream_on_web()), and only the last VOICE_KEEP voice clips stay loaded. The town, loading and
+## record player tracks stay samples: they play while buildings load, when a long frame would
+## make a stream stutter. Sound effects stay samples (about 50 short cues, kept once each).
 const PATH := "res://data/sounds.json"
+## Voice clips kept loaded (most recent first); older ones are dropped and loaded again if said.
+const VOICE_KEEP := 8
 const WEB_IDLE_CHECK := 0.5
 const Board := preload("res://scripts/learning/activity_board.gd")
 ## Music players play here; it sends to their cue's bus (Music). Added at run time.
@@ -82,6 +90,8 @@ var town_track := "town"
 var _duck_tween: Tween
 var _streams: Dictionary = {}
 var _voice_player: AudioStreamPlayer
+## Voice cue ids in _streams, oldest first (at most VOICE_KEEP).
+var _voice_kept: Array = []
 ## Every player this service made (looping and one-shot), to know whether anything plays.
 var _players: Array = []
 var _web := OS.has_feature("web")
@@ -329,7 +339,7 @@ func looping(cue_id: String, at: Node3D) -> AudioStreamPlayer3D:
 ## Plays a music track ("town", "loading"; the catalogue's music.tracks), fading out the one
 ## playing. Asking for the track already playing keeps it going. Returns false and plays nothing
 ## while music is off, in a check (the tree runs a script) or when the track has no sound.
-func play_music(track: String) -> bool:
+func play_music(track: String, streamed := false) -> bool:
 	if not bool(music.get("enabled", false)) or get_tree() == null or get_tree().get_script() != null:
 		return false
 	var current: AudioStreamPlayer = _music_players.get(track)
@@ -350,6 +360,7 @@ func play_music(track: String) -> bool:
 		_music_players[track] = current
 	var cue: Dictionary = cues[cue_id]
 	current.stream = clip
+	_stream_on_web(current, streamed)
 	current.bus = _duck_bus(str(cue.get("bus", "Music")))
 	current.set_meta("sound_cue", cue_id)
 	var target := float(cue.get("volume_db", 0.0))
@@ -372,7 +383,8 @@ func activity_track(id: String) -> String:
 
 func _on_activity_started(id: String) -> void:
 	if _music_now != "loading":
-		play_music(activity_track(id))
+		# Streamed on the web: a game's track is heard only while the player sits at the game.
+		play_music(activity_track(id), true)
 
 func _on_activity_ended(_id: String, _summary: Dictionary) -> void:
 	if _music_now != "loading":
@@ -572,6 +584,10 @@ func say_word(key: String, lang: String) -> bool:
 	var cue_id := "voice.%s.%s" % [lang, voice_file(key)]
 	if not _streams.has(cue_id):
 		_streams[cue_id] = load(voice_path(key, lang))
+	_voice_kept.erase(cue_id)
+	_voice_kept.append(cue_id)
+	while _voice_kept.size() > VOICE_KEEP:
+		_streams.erase(_voice_kept.pop_front())
 	var clip: AudioStream = _streams[cue_id]
 	if clip == null:
 		return false
@@ -582,6 +598,7 @@ func say_word(key: String, lang: String) -> bool:
 		_players.append(_voice_player)
 	_voice_player.stop()
 	_voice_player.stream = clip
+	_stream_on_web(_voice_player, true)
 	_voice_player.bus = str(voice.get("bus", "Voice"))
 	_voice_player.volume_db = float(voice.get("volume_db", 0.0))
 	_voice_player.set_meta("sound_cue", cue_id)
@@ -589,6 +606,12 @@ func say_word(key: String, lang: String) -> bool:
 	_voice_player.play()
 	duck_music(clip.get_length())
 	return true
+
+## On the web, plays `player` as a stream (true) or as a Web Audio sample (false); elsewhere the
+## project default. See "Web memory" in the header.
+func _stream_on_web(player: AudioStreamPlayer, streamed: bool) -> void:
+	if _web:
+		player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM if streamed else AudioServer.PLAYBACK_TYPE_SAMPLE
 
 func _loop_name(cue_id: String) -> String:
 	return "Sound " + cue_id.replace(".", " ")

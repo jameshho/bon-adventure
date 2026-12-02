@@ -31,10 +31,16 @@ extends Node
 ##   within SCAN_BUDGET_USEC per frame (again for a unit added later by Main.add_unit:
 ##   unit_added); nothing hides before that is done. Visibility changes are spread over frames
 ##   within TOGGLE_BUDGET_USEC (more when revealing).
+## - Web memory (1 Dec 2026, docs/evidence/page-memory-20261201): once an object is measured, the
+##   batched originals RenderCulling.freeable() allows are freed (each hidden MeshInstance3D
+##   cost ~3 KB and a renderer instance). Their parent keeps what they gave the object (meta
+##   "render_freed_links": batch index -> pieces, "render_freed_box"), read again when the
+##   object is measured again, and RenderCulling keeps their batch entries for show_batched().
 ## Hooked once from main.gd after the render trim; read-only use of main's doors, player,
 ## apartment, active_vehicle.
 
 const ModularTown := preload("res://scripts/world/modular_town.gd")
+const RenderCulling := preload("res://scripts/world/render_culling.gd")
 
 const CHECK_INTERVAL := 0.25
 const HIDE_AFTER_CHECKS := 2
@@ -74,8 +80,13 @@ var _part_paths := {}
 ## Piece key [material id, mesh id, Vector3i position] -> batch chunk index.
 var _pieces := {}
 ## Work over frames, first in first out: ["batch", index, next instance] or
-## ["object", node, depth, stack, chunk index or -1, box, linked batches].
+## ["object", node, depth, stack, chunk index or -1, box, linked batches, is a unit part,
+## batched originals to free once measured: [node, batch index, box]].
 var _jobs: Array = []
+## Frees batched originals once measured (RenderCulling.free_originals(): the web).
+var _free_originals := RenderCulling.free_originals()
+## Batched originals freed so far (checks and the memory probe).
+var freed_originals := 0
 var _timer := 0.0
 var _inside_checks := 0
 var _hiding := false
@@ -177,7 +188,7 @@ func _add_unit_parts(paths: Array) -> void:
 				index = i
 		if index >= 0:
 			_unlink(index)
-		_jobs.append(["object", node, 0, [node], index, AABB(), {}, true])
+		_jobs.append(["object", node, 0, [node], index, AABB(), {}, true, []])
 
 
 func _add_object(node: Node3D, depth: int) -> void:
@@ -197,7 +208,7 @@ func _add_object(node: Node3D, depth: int) -> void:
 		_chunks.append(chunk)
 		_movers.append(chunk)
 		return
-	_jobs.append(["object", node, depth, [node], -1, AABB(), {}, false])
+	_jobs.append(["object", node, depth, [node], -1, AABB(), {}, false, []])
 
 
 func _new_chunk(node: Node3D) -> Dictionary:
@@ -288,6 +299,13 @@ func _scan_object(job: Array) -> bool:
 		if not is_instance_valid(item):
 			continue
 		var node: Node = item
+		# Originals freed under this node when it was measured before.
+		if node.has_meta("render_freed_links"):
+			var freed_box: AABB = node.get_meta("render_freed_box")
+			job[5] = freed_box if job[5].size == Vector3.ZERO else job[5].merge(freed_box)
+			var freed: Dictionary = node.get_meta("render_freed_links")
+			for batch_index in freed:
+				job[6][batch_index] = int(job[6].get(batch_index, 0)) + int(freed[batch_index])
 		if node is GeometryInstance3D:
 			var box: AABB = node.global_transform * node.get_aabb()
 			if box.size != Vector3.ZERO:
@@ -297,6 +315,8 @@ func _scan_object(job: Array) -> bool:
 				var key := _piece_key(node.material_override, mesh, node.global_position)
 				if _pieces.has(key):
 					job[6][_pieces[key]] = int(job[6].get(_pieces[key], 0)) + 1
+					if _free_originals and node != job[1] and RenderCulling.freeable(node, _town):
+						job[8].append([node, _pieces[key], box])
 		stack.append_array(node.get_children())
 	return stack.is_empty()
 
@@ -319,6 +339,7 @@ func _finish_object(job: Array) -> void:
 		_chunks.append(_new_chunk(node))
 		index = _chunks.size() - 1
 	var chunk: Dictionary = _chunks[index]
+	_free_measured(job[8])
 	chunk.box = box
 	chunk.part = is_part
 	chunk.ready = box.size != Vector3.ZERO
@@ -328,6 +349,25 @@ func _finish_object(job: Array) -> void:
 		_chunks[batch_index].links.append(index)
 		_chunks[batch_index].claimed += job[6][batch_index]
 	_dirty = true
+
+
+## Frees the batched originals an object's measuring found (see "Web memory" in the header); the
+## parent of each keeps its batch link and box.
+func _free_measured(found: Array) -> void:
+	for entry in found:
+		if not is_instance_valid(entry[0]):
+			continue
+		var node: MeshInstance3D = entry[0]
+		var parent := node.get_parent()
+		var links: Dictionary = parent.get_meta("render_freed_links", {})
+		links[entry[1]] = int(links.get(entry[1], 0)) + 1
+		parent.set_meta("render_freed_links", links)
+		var box: AABB = entry[2]
+		if parent.has_meta("render_freed_box"):
+			box = (parent.get_meta("render_freed_box") as AABB).merge(box)
+		parent.set_meta("render_freed_box", box)
+		RenderCulling.free_original(node)
+		freed_originals += 1
 
 
 func _unlink(index: int) -> void:

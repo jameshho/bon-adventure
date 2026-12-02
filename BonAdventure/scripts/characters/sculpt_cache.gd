@@ -58,8 +58,12 @@ static var _mesh_files := {}
 ## Mesh file -> WeakRef of the mesh loaded from it, so characters that shared a mesh share it again.
 static var _file_meshes := {}
 static var _next_file := 0
-## Where strip() keeps the meshes of far characters; emptied at the first strip of a launch.
+## Where strip() keeps the meshes of far characters natively; emptied at the first strip of a
+## launch. On the web they go to strip_folder()'s MEMFS folder instead (1 Dec 2026).
 const STRIP_FOLDER := "user://far_meshes/"
+## The web's folder: outside /userfs, so the files are never copied to IndexedDB and never restored
+## into the page at the next start (docs/evidence/page-memory-20261201).
+const WEB_STRIP_FOLDER := "/tmp/far_meshes/"
 
 ## Off in the editor, and with the environment variable VT_SCULPT_CACHE=0 (always build); on the
 ## web only where the browser keeps user:// (IndexedDB), else every write is wasted.
@@ -128,6 +132,7 @@ static func forget_freed() -> void:
 		if not is_instance_id_valid(id):
 			_stripped.erase(id)
 	_drop_unused()
+	_drop_files()
 
 ## Forgets shared entries whose characters (costumes) are all gone, so their meshes can be freed.
 static func _drop_unused() -> void:
@@ -430,10 +435,12 @@ static func strip(root: Node3D) -> bool:
 		return false
 	if _next_file == 0:
 		_next_file = 1
-		if DirAccess.dir_exists_absolute(STRIP_FOLDER):
-			for file in DirAccess.get_files_at(STRIP_FOLDER):
-				DirAccess.remove_absolute(STRIP_FOLDER + file)
-		DirAccess.make_dir_recursive_absolute(STRIP_FOLDER)
+		# Also the old web folder in user://, from builds before 1 Dec 2026 (kept in IndexedDB).
+		for folder in [STRIP_FOLDER, strip_folder()]:
+			if DirAccess.dir_exists_absolute(folder):
+				for file in DirAccess.get_files_at(folder):
+					DirAccess.remove_absolute(folder + file)
+		DirAccess.make_dir_recursive_absolute(strip_folder())
 	var files := {}
 	var nodes: Array = root.find_children("*", "MeshInstance3D", true, false)
 	for node: MeshInstance3D in nodes:
@@ -451,7 +458,29 @@ static func strip(root: Node3D) -> bool:
 	if _built.has(id):
 		_built[id].meshes = {}
 	_drop_unused()
+	_drop_files()
 	return true
+
+## The folder strip() saves to (see STRIP_FOLDER).
+static func strip_folder() -> String:
+	return WEB_STRIP_FOLDER if OS.has_feature("web") else STRIP_FOLDER
+
+## Deletes the saved meshes nobody can need again (1 Dec 2026): the mesh is gone from memory (so
+## no character can strip it again) and no stripped character loads it back. Without this the
+## folder grew all session: every unit freed and loaded again, every rebuilt character, saved new
+## files and kept the old ones (182 MB after one walk across town).
+static func _drop_files() -> void:
+	var needed := {}
+	for id in _stripped:
+		for file in _stripped[id].values():
+			needed[file] = true
+	for file in _file_meshes.keys():
+		if (_file_meshes[file] as WeakRef).get_ref() == null and not needed.has(file):
+			DirAccess.remove_absolute(file)
+			_file_meshes.erase(file)
+	for mesh_id in _mesh_files.keys():
+		if (_mesh_files[mesh_id][0] as WeakRef).get_ref() == null:
+			_mesh_files.erase(mesh_id)
 
 ## Gives `root` its meshes back (loaded once per file, shared between characters).
 static func unstrip(root: Node3D) -> bool:
@@ -479,7 +508,7 @@ static func _file_of(mesh: Mesh) -> String:
 	var known: Array = _mesh_files.get(mesh.get_instance_id(), [])
 	if not known.is_empty() and (known[0] as WeakRef).get_ref() == mesh:
 		return known[1]
-	var file := STRIP_FOLDER + str(_next_file) + ".res"
+	var file := strip_folder() + str(_next_file) + ".res"
 	_next_file += 1
 	if ResourceSaver.save(mesh, file, ResourceSaver.FLAG_COMPRESS) != OK:
 		return ""
