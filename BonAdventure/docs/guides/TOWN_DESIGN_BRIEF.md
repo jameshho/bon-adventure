@@ -1486,7 +1486,8 @@ delivers it into a container; leaving the area with an egg in hand drops it ("oh
 the egg"). User decisions (24 Nov 2026): a **separate coop in the paddock** (not inside the barn,
 not a lean-to); the **egg crate is in the barn**; hens **lay over time**, about 3–4 eggs when the
 player comes back after about 15 minutes, the 5th, 6th and 7th egg at a lower chance; a **rare
-golden egg**; **no reward for now** (stars may be added later as a currency). This changes the
+golden egg**; **no reward for now** (stars may be added later as a currency; superseded 1 Dec 2026:
+delivered eggs will pay [pocket money](ACHIEVEMENTS.md#rewards-pocket-money-decided-1-dec-2026-not-built), not built yet). This changes the
 brief's "barn primarily tools/hay/supplies, not animal housing" and "no additional farm
 buildings": the barn itself stays supplies-only and the coop is a small farm structure.
 

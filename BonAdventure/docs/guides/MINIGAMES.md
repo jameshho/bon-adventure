@@ -381,8 +381,9 @@ locks the player while it shows, Esc = Continue) and `scripts/learning/session_w
 - **No new words** (a replay): the card becomes *Great Practice!* "You practiced 12 familiar
   words!" with one *Vocabulary practice* bubble, never "0 new words".
 - **Rewards**: a town mission done by this game (`missions.gd`, the user's "quests") shows as a
-  *Quest complete* bubble, *Quest updated!* with the mission's text, and its XP. Coins and stars
-  are not designed yet (user: finalize later); the card takes them when they exist:
+  *Quest complete* bubble, *Quest updated!* with the mission's text, and its XP. Since 1 Dec 2026
+  the design is decided but not built: pocket money will show as `coins`
+  ([rewards](ACHIEVEMENTS.md#rewards-pocket-money-decided-1-dec-2026-not-built)). The card takes them when they exist:
   `rewards` = `[{"kind": "quest", "text"}, {"kind": "xp", "amount"}, {"kind": "coins", "amount"}, {"kind": "stars", "amount"}]`.
 - A game that recorded no words (e.g. started from the picker, which pauses the practice tracker)
   shows no word stats or list, only the accomplishment and any reward.
