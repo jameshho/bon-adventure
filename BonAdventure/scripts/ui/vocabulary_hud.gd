@@ -180,8 +180,6 @@ var keyboard_hints := false
 ## keyboard. add_name_tag(button, phrase id); other HUD owners call it too (the ▶ picker, the
 ## Passport).
 var name_tags: Array = []
-## The gear and book buttons' boxes (size and margins follow the window in _layout_hud).
-var corner_styles: Array = []
 var bookmarks: Dictionary = {}
 var bookmark_vocabulary: Dictionary = {}
 var bookmark_aliases: Dictionary = {}
@@ -285,15 +283,7 @@ func _ready() -> void:
     popup_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
     popup_panel.visible = false
     ui_root.add_child(popup_panel)
-    var card := StyleBoxFlat.new()
-    card.bg_color = BonStyle.SKY
-    card.border_color = BonStyle.RIM
-    card.set_border_width_all(5)
-    card.set_corner_radius_all(28)
-    card.shadow_color = Color(0.1, 0.27, 0.32, 0.22)
-    card.shadow_size = 14
-    card.shadow_offset = Vector2(0, 5)
-    card.anti_aliasing = true
+    var card := BonStyle.lift(BonStyle.flat(BonStyle.SKY, 28, 5, false), 14, 5.0)
     card.content_margin_left = 34
     card.content_margin_right = 34
     card.content_margin_top = 28
@@ -942,26 +932,10 @@ func cluster_hidden(button: Control) -> bool:
     var cover: Rect2 = cluster_cover.call()
     return cover.has_area() and cover.intersects(Rect2(button.position, button.size))
 
-## The top-right gear and book and the bottom-right buttons: a cream square with a white rim and
-## an INK icon; pressed turns green with a white icon (UI art style, 18 Nov 2026; sized in
-## _layout_hud).
+## The top-right gear and book and the bottom-right buttons: BonStyle.corner_button() (soft blue
+## square, white rim, INK icon; pressed turns green with a white icon; sized in _layout_hud).
 func style_corner_button(button: Button) -> void:
-    var looks := {"normal": BonStyle.SKY, "hover": BonStyle.SKY_TOP, "pressed": BonStyle.GREEN_BOTTOM}
-    for state in looks:
-        var style := make_ui_card(looks[state], BonStyle.RIM, 12)
-        style.set_border_width_all(4)
-        style.shadow_color = Color(0.1, 0.27, 0.32, 0.25)
-        style.shadow_size = 6
-        style.shadow_offset = Vector2(0, 3)
-        style.anti_aliasing = true
-        corner_styles.append(style)
-        button.add_theme_stylebox_override(state, style)
-    button.add_theme_stylebox_override("hover_pressed", button.get_theme_stylebox("pressed"))
-    button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-    for name in ["icon_normal_color", "icon_hover_color", "icon_focus_color"]:
-        button.add_theme_color_override(name, BonStyle.INK)
-    for name in ["icon_pressed_color", "icon_hover_pressed_color"]:
-        button.add_theme_color_override(name, Color.WHITE)
+    BonStyle.corner_button(button)
 
 # Canonical dictionary key for the open card. The interaction controller shows
 # English as journal_english(key) and Spanish as vocabulary[key], so match both.
@@ -1021,20 +995,7 @@ func _draw_bookmark_star() -> void:
 ## A big light card (the journal and the F1 guide): `fill` inside a thick white rim with a soft
 ## shadow (UI art style, 18 Nov 2026). A StyleBoxFlat so _layout_hud can set its margins.
 func make_light_card(fill: Color, corners: int) -> StyleBoxFlat:
-    var card := make_ui_card(fill, BonStyle.RIM, corners)
-    card.set_border_width_all(6)
-    card.shadow_color = Color(0.1, 0.27, 0.32, 0.3)
-    card.shadow_size = 18
-    card.shadow_offset = Vector2(0, 6)
-    card.anti_aliasing = true
-    return card
-
-func make_ui_card(fill: Color, outline: Color, corners: int) -> StyleBoxFlat:
-    var card := StyleBoxFlat.new()
-    card.bg_color = fill
-    card.border_color = outline
-    card.set_border_width_all(2)
-    card.set_corner_radius_all(corners)
+    var card := BonStyle.lift(BonStyle.flat(fill, corners, 6, false), 18, 6.0, 0.3)
     card.content_margin_left = 17
     card.content_margin_right = 17
     card.content_margin_top = 14
@@ -1399,8 +1360,7 @@ func _help_label(text: String, size: int, color: Color, weight := 600) -> Label:
 
 ## A small chip box: `fill` with a rim of `edge` (BonStyle.flat()), `radius` corners.
 func _chip_box(fill: Color, edge: Color, rim: int, radius: float, pad: float) -> StyleBoxFlat:
-    var look := BonStyle.flat(fill, roundi(radius), rim, false)
-    look.border_color = edge
+    var look := BonStyle.flat(fill, roundi(radius), rim, false, edge)
     look.content_margin_left = pad
     look.content_margin_right = pad
     look.content_margin_top = 0
@@ -1416,9 +1376,7 @@ func make_keycap(token: String, s: Dictionary) -> Control:
     cap.custom_minimum_size = Vector2(chip, chip)
     cap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
     if not help_touch:
-        var look := _chip_box(BonStyle.RIM, BonStyle.SKY_EDGE, 1, 6.0 * help_scale, s.key_pad)
-        look.border_width_bottom = maxi(2, roundi(3 * help_scale))
-        cap.add_theme_stylebox_override("panel", look)
+        cap.add_theme_stylebox_override("panel", BonStyle.keycap(help_scale, s.key_pad))
         cap.add_child(_chip_text(text, s.key, BonStyle.INK))
         return cap
     var spec: Array = TOUCH_CHIPS.get(token, ["hud", "", ""])
@@ -1698,14 +1656,7 @@ func _draw_key_hint(hint: Control) -> void:
     var font_size := roundi(side * (0.56 if key.length() == 1 else 0.42))
     var text_size: Vector2 = font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
     var width := maxf(side, text_size.x + side * 0.5)
-    var box := StyleBoxFlat.new()
-    box.bg_color = BonStyle.INK
-    box.border_color = BonStyle.RIM
-    box.set_border_width_all(maxi(2, roundi(side * 0.09)))
-    box.set_corner_radius_all(roundi(side * 0.5))
-    box.anti_aliasing = true
-    box.shadow_color = Color(0.1, 0.27, 0.32, 0.25)
-    box.shadow_size = roundi(side * 0.08)
+    var box := BonStyle.lift(BonStyle.flat(BonStyle.INK, roundi(side * 0.5), maxi(2, roundi(side * 0.09)), false), side * 0.08, 0.0, 0.25)
     box.draw(hint.get_canvas_item(), Rect2(Vector2(center.x - width * 0.5, 0), Vector2(width, side)))
     var baseline := Vector2(center.x - text_size.x * 0.5, center.y + (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5)
     hint.draw_string(font, baseline, key, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
@@ -1744,14 +1695,7 @@ func _draw_name_tag(tag: Control) -> void:
         font_size = maxi(9, floori(font_size * room / text_size.x))
         text_size = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
     var width := text_size.x + tall * 0.6
-    var box := StyleBoxFlat.new()
-    box.bg_color = BonStyle.CREAM
-    box.border_color = BonStyle.RIM
-    box.set_border_width_all(maxi(2, roundi(tall * 0.08)))
-    box.set_corner_radius_all(roundi(tall * 0.5))
-    box.anti_aliasing = true
-    box.shadow_color = Color(0.1, 0.27, 0.32, 0.25)
-    box.shadow_size = roundi(tall * 0.12)
+    var box := BonStyle.lift(BonStyle.flat(BonStyle.CREAM, roundi(tall * 0.5), maxi(2, roundi(tall * 0.08)), false), tall * 0.12, 0.0, 0.25)
     var center_x: float = tag.size.x * 0.5
     box.draw(tag.get_canvas_item(), Rect2(Vector2(center_x - width * 0.5, 0), Vector2(width, tall)))
     var baseline := Vector2(center_x - text_size.x * 0.5, tall * 0.5 + (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5)

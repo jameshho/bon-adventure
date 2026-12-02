@@ -331,7 +331,7 @@ func _hud_button(title: String, handler: Callable) -> Button:
 	hud.ui_root.add_child(button)
 	return button
 
-## The corner buttons' box (hud.style_corner_button) or `colors` [fill, edge] for every state.
+## The corner buttons' box (BonStyle.corner_box()) or `colors` [fill, edge] for every state.
 func _styles(colors: Variant) -> Dictionary:
 	var looks := {}
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:
@@ -339,13 +339,7 @@ func _styles(colors: Variant) -> Dictionary:
 		var edge: Color = BonStyle.RIM if colors == null else colors[1]
 		if state == "pressed" or state == "hover_pressed":
 			fill = fill.darkened(0.12)
-		var look: StyleBoxFlat = hud.make_ui_card(fill, edge, 12)
-		look.set_border_width_all(4)
-		look.shadow_color = Color(0.1, 0.27, 0.32, 0.25)
-		look.shadow_size = 6
-		look.shadow_offset = Vector2(0, 3)
-		look.anti_aliasing = true
-		looks[state] = look
+		looks[state] = BonStyle.corner_box(fill, edge)
 	return looks
 
 func _apply_styles(button: Button, looks: Dictionary) -> void:

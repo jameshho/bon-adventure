@@ -155,16 +155,11 @@ func _layout() -> void:
 	_close_button.position = Vector2(_bar.end.x - button - 6 * _k, _bar.position.y + (h - button) * 0.5)
 	_close_button.add_theme_font_size_override("font_size", int(24 * _k))
 	for kind in ["normal", "hover", "pressed", "disabled"]:
-		var style := StyleBoxFlat.new()
 		# A cream round ✕, like the money panel's (user's mockup, 18 Nov 2026).
-		style.bg_color = Color("fbf1e1") if kind != "hover" else Color("fff8ee")
+		var fill := Color("fbf1e1") if kind != "hover" else Color("fff8ee")
 		if kind == "pressed":
-			style.bg_color = Color("f1e2c8")
-		style.anti_aliasing = true
-		style.border_color = EDGE
-		style.set_border_width_all(maxi(3, int(4 * _k)))
-		style.set_corner_radius_all(int(button * 0.5))
-		_close_button.add_theme_stylebox_override(kind, style)
+			fill = Color("f1e2c8")
+		_close_button.add_theme_stylebox_override(kind, BonStyle.flat(fill, int(button * 0.5), maxi(3, int(4 * _k)), false, EDGE))
 	_close_button.add_theme_color_override("font_color", INK)
 	_close_button.add_theme_color_override("font_hover_color", INK)
 	queue_redraw()
@@ -284,13 +279,7 @@ func _draw() -> void:
 
 ## Bottom bar: the box's status lamp, the title and how-to line, and the ✕.
 func _draw_bar() -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = FILL
-	style.border_color = EDGE
-	style.set_border_width_all(maxi(3, int(4 * _k)))
-	style.set_corner_radius_all(int(_bar.size.y * 0.5))
-	style.shadow_color = Color(0.1, 0.27, 0.32, 0.25)
-	style.shadow_size = int(8 * _k)
+	var style := BonStyle.lift(BonStyle.flat(FILL, int(_bar.size.y * 0.5), maxi(3, int(4 * _k)), false, EDGE), int(8 * _k), 0.0, 0.25)
 	draw_style_box(style, _bar)
 	var lamp := _bar.position + Vector2(_bar.size.y * 0.5, _bar.size.y * 0.5)
 	draw_circle(lamp, 9 * _k, GOOD if _solved else Color("ff5a4a"))
@@ -314,14 +303,8 @@ func _draw_success() -> void:
 	var card_size := Vector2(text_w + 96 * _k, 76 * _k)
 	var at := Vector2((size.x - card_size.x) * 0.5, size.y * 0.035 - 16 * _k * (1.0 - t))
 	var card := Rect2(at, card_size)
-	var style := StyleBoxFlat.new()
 	# "Repaired!" in a cream pill with a green tick (the money panel's request pill).
-	style.bg_color = Color(Color("fbf1e1"), t)
-	style.border_color = Color(EDGE, t)
-	style.set_border_width_all(maxi(3, int(4 * _k)))
-	style.set_corner_radius_all(int(card_size.y * 0.5))
-	style.shadow_color = Color(0.1, 0.27, 0.32, 0.25 * t)
-	style.shadow_size = int(10 * _k)
+	var style := BonStyle.lift(BonStyle.flat(Color(Color("fbf1e1"), t), int(card_size.y * 0.5), maxi(3, int(4 * _k)), false, Color(EDGE, t)), int(10 * _k), 0.0, 0.25 * t)
 	draw_style_box(style, card)
 	var mark := card.position + Vector2(34 * _k, card_size.y * 0.5)
 	draw_circle(mark, 14 * _k, Color(GOOD, t))

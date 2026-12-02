@@ -113,18 +113,71 @@ static func theme() -> Theme:
 
 ## A soft-blue StyleBoxFlat with a white rim and a soft shadow, for in-game panels whose layout
 ## code resizes StyleBoxFlat fields (radius, margins); BonBox kinds "soft" / "card" otherwise.
-## `fill`: SKY (cards and buttons), GREEN_BOTTOM (on / go), CORAL_BOTTOM (leave).
-static func flat(fill: Color = SKY, radius := 18, rim := 4, shadow := true) -> StyleBoxFlat:
+## `fill`: SKY (cards and buttons), GREEN_BOTTOM (on / go), CORAL_BOTTOM (leave); `edge` is the
+## rim's colour (RIM, or a panel's own edge such as SKY_EDGE).
+static func flat(fill: Color = SKY, radius := 18, rim := 4, shadow := true, edge: Color = RIM) -> StyleBoxFlat:
 	var look := StyleBoxFlat.new()
 	look.bg_color = fill
-	look.border_color = RIM
+	look.border_color = edge
 	look.set_border_width_all(rim)
 	look.set_corner_radius_all(radius)
 	look.anti_aliasing = true
 	if shadow:
-		look.shadow_color = Color(0.1, 0.27, 0.32, 0.22)
-		look.shadow_size = 8
-		look.shadow_offset = Vector2(0, 3)
+		lift(look, 8)
+	return look
+
+## Gives `look` the soft teal shadow under every raised part: `size` px, `drop` px down, `alpha`
+## (0.22 cards, 0.25 HUD buttons and bars). Returns `look`.
+static func lift(look: StyleBoxFlat, size: float, drop := 3.0, alpha := 0.22) -> StyleBoxFlat:
+	look.shadow_color = Color(0.1, 0.27, 0.32, alpha)
+	look.shadow_size = roundi(size)
+	look.shadow_offset = Vector2(0, drop)
+	return look
+
+## A HUD corner button's box (the gear, journal, map, ▶, Passport, Run, the inspect buttons):
+## `fill` with a 4 px `edge` rim, radius 12 and a soft shadow; the HUD resizes its corners and
+## margins with the button (vocabulary_hud.gd size_corner_button()).
+static func corner_box(fill: Color = SKY, edge: Color = RIM) -> StyleBoxFlat:
+	var look := lift(flat(fill, 12, 4, false, edge), 6, 3.0, 0.25)
+	look.content_margin_left = 17
+	look.content_margin_right = 17
+	look.content_margin_top = 14
+	look.content_margin_bottom = 14
+	return look
+
+## Styles an icon-only HUD corner button: soft blue, lighter on hover, green when pressed; an
+## INK icon that turns white while pressed.
+static func corner_button(button: Button) -> void:
+	var looks := {"normal": SKY, "hover": SKY_TOP, "pressed": GREEN_BOTTOM}
+	for state in looks:
+		button.add_theme_stylebox_override(state, corner_box(looks[state]))
+	button.add_theme_stylebox_override("hover_pressed", button.get_theme_stylebox("pressed"))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	for name in ["icon_normal_color", "icon_hover_color", "icon_focus_color"]:
+		button.add_theme_color_override(name, INK)
+	for name in ["icon_pressed_color", "icon_hover_pressed_color"]:
+		button.add_theme_color_override(name, Color.WHITE)
+
+## A finger-sized scroll bar (AGENTS.md: 24 px × the window factor, never under 14 px) in the
+## theme's soft blue look, for a ScrollContainer whose list must scroll (it also drags).
+static func style_scrollbar(scroll: ScrollContainer, f: float) -> void:
+	var width := maxf(24.0 * f, 14.0)
+	for bar: ScrollBar in [scroll.get_v_scroll_bar(), scroll.get_h_scroll_bar()]:
+		var type := "VScrollBar" if bar is VScrollBar else "HScrollBar"
+		for part in ["scroll", "grabber", "grabber_highlight", "grabber_pressed"]:
+			bar.add_theme_stylebox_override(part, theme().get_stylebox(part, type))
+	scroll.get_v_scroll_bar().custom_minimum_size.x = width
+	scroll.get_h_scroll_bar().custom_minimum_size.y = width
+
+## A keyboard key cap (the F1 guide's keys): a white cap with a thin SKY_EDGE rim and a thicker
+## bottom edge, `pad` px each side; `s` is the guide's scale.
+static func keycap(s: float, pad: float) -> StyleBoxFlat:
+	var look := flat(RIM, roundi(6.0 * s), 1, false, SKY_EDGE)
+	look.border_width_bottom = maxi(2, roundi(3 * s))
+	look.content_margin_left = pad
+	look.content_margin_right = pad
+	look.content_margin_top = 0
+	look.content_margin_bottom = 0
 	return look
 
 ## Sets a Button's four states as flat() boxes: `fill` normal, lighter on hover, darker pressed,

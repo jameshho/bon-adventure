@@ -86,7 +86,9 @@ Build with `BonStyle`; never style a Button or panel by hand again.
 
 In-game panels set `theme = BonStyle.theme()` on their root: every Label inside defaults to `INK`
 Fredoka 600 and every Button without overrides is a soft blue pill with a white rim. Code that
-resizes `StyleBoxFlat` fields uses `BonStyle.flat()` / `flat_button()`.
+resizes `StyleBoxFlat` fields uses `BonStyle.flat()` / `flat_button()` (`flat(fill, radius, rim,
+shadow, edge)`; `BonStyle.lift(look, size, drop, alpha)` sets its soft teal shadow). Since 1 Dec 2026
+(UI-05) no HUD or panel script makes its own `StyleBoxFlat`.
 
 | Part | Look | Call |
 | --- | --- | --- |
@@ -105,6 +107,9 @@ resizes `StyleBoxFlat` fields uses `BonStyle.flat()` / `flat_button()`.
 | **Pastel icon** | The mockups' icon look (user, 24 Nov 2026): a thick `INK` outline (4.5 of 64) with pastel fills (sky blue `bfe6fa`, cream, a gold accent), never tinted by the button. The journal (a book with a gold star and ribbon; HUD button and the journal's title) and the speaker (the word card) | `BonStyle.icon_texture("journal" / "speaker")` |
 | **Key hint** | A small `INK` circle (a pill for "Esc", "F9") with a white rim and a white key letter on a HUD button's bottom-left corner. Only while playing with a keyboard (user, 24 Nov 2026): hidden after a touch, back after a key press; the key is read from the input map | `vocabulary_hud.gd` `add_key_hint()` |
 | **Name tag** | A small cream pill with a white rim and the button's short name in `INK` 600 (`hud.name_*`, `passport.title`) over the bottom edge of an icon-only HUD button (gear, journal, map, ▶ picker, Passport). The opposite of the key hint: shown for touch players (no tooltips), hidden after a key press (P3-16, 25 Nov 2026; [view](../evidence/touch-fixes-20261125/README.md)) | `vocabulary_hud.gd` `add_name_tag()` |
+| **Corner button** | The HUD's icon-only squares (gear, journal, map, ▶, Passport, Run, inspect): soft blue, white rim (4), radius 12 (resized with the button), soft shadow; lighter on hover, green with a white icon when pressed | `BonStyle.corner_button(button)`; the box alone `BonStyle.corner_box(fill, edge)` |
+| **Key cap** | A keyboard key in the F1 guide: white cap, thin `SKY_EDGE` rim, thicker bottom edge | `BonStyle.keycap(scale, pad)` |
+| **Scroll bar** | Finger-sized (24 × `f`, never under 14 px) in the theme's soft blue; the list also scrolls by dragging | `BonStyle.style_scrollbar(scroll, f)` |
 | **Slider** | Thick cream track that fills green up to a big white knob with a green rim; finger-sized | `BonStyle.style_slider(slider, f)` |
 
 Decorations (sprout, daisy, check badge, flags, gamepad, plus, journal, speaker, knob) are SVG text in

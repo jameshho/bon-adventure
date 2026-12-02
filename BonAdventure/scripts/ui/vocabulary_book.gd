@@ -1358,7 +1358,7 @@ func _scale_detail() -> void:
 	(detail.get_node("Fold") as Control).custom_minimum_size.x = 26 * f
 	detail.add_theme_constant_override("separation", roundi(8 * f))
 	(detail_scroll.get_node("Word side") as VBoxContainer).add_theme_constant_override("separation", roundi(8 * f))
-	detail_scroll.get_v_scroll_bar().custom_minimum_size.x = maxf(24.0 * f, 14.0)
+	BonStyle.style_scrollbar(detail_scroll, f)
 	_font(detail_foreign, 40)
 	_font(detail_reading, 20)
 	_font(detail_native, 24)
@@ -1412,16 +1412,14 @@ class MiniBar extends Control:
 			value = clampf(v, 0.0, 1.0)
 			queue_redraw()
 
-	var track := StyleBoxFlat.new()
-	var fill := StyleBoxFlat.new()
+	var track: StyleBoxFlat
+	var fill: StyleBoxFlat
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var BonStyleScript: GDScript = load("res://scripts/ui/bon_style.gd")
-		track.bg_color = BonStyleScript.CREAM_DEEP
-		fill.bg_color = BonStyleScript.GREEN_BOTTOM
-		track.anti_aliasing = true
-		fill.anti_aliasing = true
+		track = BonStyleScript.flat(BonStyleScript.CREAM_DEEP, 0, 0, false)
+		fill = BonStyleScript.flat(BonStyleScript.GREEN_BOTTOM, 0, 0, false)
 
 	func _draw() -> void:
 		var radius := roundi(size.y * 0.5)
