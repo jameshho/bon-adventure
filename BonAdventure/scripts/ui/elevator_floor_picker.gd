@@ -268,16 +268,11 @@ func _layout() -> void:
 	_close_button.position = Vector2(_bar.end.x - button - 6 * _k, _bar.position.y + (h - button) * 0.5)
 	_close_button.add_theme_font_size_override("font_size", int(24 * _k))
 	for kind in ["normal", "hover", "pressed", "disabled"]:
-		var style := StyleBoxFlat.new()
 		# A cream round ✕, like the money panel's (user's mockup, 18 Nov 2026).
-		style.bg_color = Color("fbf1e1") if kind != "hover" else Color("fff8ee")
+		var fill := Color("fbf1e1") if kind != "hover" else Color("fff8ee")
 		if kind == "pressed":
-			style.bg_color = Color("f1e2c8")
-		style.anti_aliasing = true
-		style.border_color = EDGE
-		style.set_border_width_all(maxi(3, int(4 * _k)))
-		style.set_corner_radius_all(int(button * 0.5))
-		_close_button.add_theme_stylebox_override(kind, style)
+			fill = Color("f1e2c8")
+		_close_button.add_theme_stylebox_override(kind, BonStyle.flat(fill, int(button * 0.5), maxi(3, int(4 * _k)), false, EDGE))
 	_close_button.add_theme_color_override("font_color", INK)
 	_close_button.add_theme_color_override("font_hover_color", INK)
 	queue_redraw()
@@ -291,13 +286,7 @@ func _draw() -> void:
 				continue
 			var radius := minf(rect.size.x, rect.size.y) * 0.42
 			draw_arc(rect.get_center(), radius, 0.0, TAU, 48, Color(BonStyle.RIM, 0.9), maxf(3.0, 4.0 * _k), true)
-	var style := StyleBoxFlat.new()
-	style.bg_color = FILL
-	style.border_color = EDGE
-	style.set_border_width_all(maxi(3, int(4 * _k)))
-	style.set_corner_radius_all(int(_bar.size.y * 0.5))
-	style.shadow_color = Color(0.1, 0.27, 0.32, 0.25)
-	style.shadow_size = int(8 * _k)
+	var style := BonStyle.lift(BonStyle.flat(FILL, int(_bar.size.y * 0.5), maxi(3, int(4 * _k)), false, EDGE), int(8 * _k), 0.0, 0.25)
 	draw_style_box(style, _bar)
 	var x := _bar.position.x + 28 * _k
 	var room := _close_button.position.x - x - 12 * _k

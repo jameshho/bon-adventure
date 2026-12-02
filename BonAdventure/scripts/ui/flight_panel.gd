@@ -149,13 +149,7 @@ func _init() -> void:
 	visibility_changed.connect(_on_resized)
 
 func _style(color: Color, border: Color = EDGE, width: int = 4, radius: int = 20) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.anti_aliasing = true
-	style.bg_color = color
-	style.border_color = border
-	style.set_border_width_all(width)
-	style.set_corner_radius_all(radius)
-	return style
+	return BonStyle.flat(color, radius, width, false, border)
 
 func _label(color: Color) -> Label:
 	var label := Label.new()

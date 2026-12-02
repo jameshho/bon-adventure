@@ -77,14 +77,7 @@ func _init() -> void:
 	anchor_bottom = 1.0
 	card = PanelContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(FILL, .94)
-	style.border_color = EDGE
-	style.set_border_width_all(4)
-	style.set_corner_radius_all(24)
-	style.anti_aliasing = true
-	style.shadow_color = Color(0.1, 0.27, 0.32, 0.22)
-	style.shadow_size = 10
+	var style := BonStyle.lift(BonStyle.flat(Color(FILL, .94), 24, 4, false, EDGE), 10, 0.0)
 	style.set_content_margin_all(12)
 	card.add_theme_stylebox_override("panel", style)
 	add_child(card)
@@ -143,12 +136,7 @@ func _label(font_size: int, color: Color) -> Label:
 	return label
 
 func _box(color: Color, border: Color, width: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.border_color = border
-	box.set_border_width_all(width)
-	box.set_corner_radius_all(18)
-	box.anti_aliasing = true
+	var box := BonStyle.flat(color, 18, width, false, border)
 	box.set_content_margin_all(8)
 	return box
 

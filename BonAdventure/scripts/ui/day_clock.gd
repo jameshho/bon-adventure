@@ -155,15 +155,7 @@ func _style_button(button: Button, fill: Color, edge: Color) -> void:
 
 
 func _box(fill: Color, edge: Color, radius: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = edge
-	style.set_border_width_all(4)
-	style.set_corner_radius_all(radius)
-	style.anti_aliasing = true
-	style.shadow_color = Color(0.1, 0.27, 0.32, 0.22)
-	style.shadow_size = 6
-	style.shadow_offset = Vector2(0, 3)
+	var style := BonStyle.lift(BonStyle.flat(fill, radius, 4, false, edge), 6)
 	_styles.append(style)
 	return style
 
