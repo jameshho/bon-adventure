@@ -248,6 +248,11 @@ User requests (vehicles workstream). Check: `docs/evidence/town-checks/check_veh
 - Status and help lines (`vehicle.status_*`, `toast.driving_help`, `toast.helicopter_help`,
   `help.get_out`, `help.heli_exit`) now say E works while moving / in flight; new line
   `vehicle.status_heli_crash`.
+- The HUD status line (`hud.set_flight_status()`) is set on boarding and cleared in
+  `VehicleControls.complete_vehicle_exit()`, which every exit (E, door walk-out, unstuck) ends
+  in; Main's 0.25 s poll keeps it current in between (1 Dec 2026: before, an exit left the old
+  line up until the next poll, e.g. "TURBOPROP • Boarding cockpit..." in a screenshot right
+  after leaving a reset plane; [check](../evidence/vehicle-status-text-20261201/verify.gd)).
 
 ## More parked vehicles — 14 November 2026
 

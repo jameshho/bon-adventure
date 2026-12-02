@@ -134,6 +134,7 @@ static func board(main, next_vehicle: DriveableVehicle) -> bool:
 	next_vehicle.occupied = true
 	next_vehicle.begin_boarding()
 	player.board_vehicle(next_vehicle)
+	hud.set_flight_status(next_vehicle.flight_status())
 	if next_vehicle.fixed_wing:
 		hud.flash_quest_message(UiText.t("toast.turboprop_fly"))
 	elif next_vehicle.helicopter:
@@ -154,6 +155,8 @@ static func complete_vehicle_exit(main, vehicle: DriveableVehicle, point: Vector
 	main.player.leave_vehicle(point)
 	main.active_vehicle = null
 	main.interaction.clear_card()
+	# Every exit path ends here; clear the status line now instead of on Main's next 0.25 s poll.
+	main.hud.set_flight_status("")
 	main.hud.flash_quest_message(UiText.t("toast.exited"))
 
 ## A stopped vehicle with every exit blocked (GAME-05, 25 Nov 2026): the last-resort unstuck
