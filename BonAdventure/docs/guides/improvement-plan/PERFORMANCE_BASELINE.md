@@ -50,6 +50,40 @@ Frame time is over 300 frames after a 240-frame settle. Draw calls and triangles
 - **The zoo row** faced away from the animals: its screenshot shows Central Park with no animals in view. The probe now turns toward them, and the next run will replace this row.
 - **Godot exited with 137 (killed)** after `quit()` on every run. The results were already written.
 
+## Flight draw cuts: 1 Dec 2026 (desktop)
+
+The same probe, run once after two cuts found by a
+[flight draw breakdown](../../evidence/flight-draws-20261201/README.md):
+
+- vehicles' fixed parts are merged per material;
+- covered interior word props and labels are not drawn above 60 m.
+
+Conditions are as above, except:
+- branch `claude/recursing-kare-ce5c08` on `4f6c3ad9`;
+- other Claude sessions were running Godot at the same time, so frame times are noisy;
+- the zoo row faced the animals this time.
+
+| View | p50 ms | p95 ms | Draws | Tris (M) | Draws on 25 Nov |
+| --- | --- | --- | --- | --- | --- |
+| Street at spawn | 7.36 | 14.73 | 1,023 | 0.50 | 710 (content added since; see below) |
+| Home bedroom | 6.96 | 11.19 | 619 | 0.24 | 591 |
+| Mahjong yard | 13.41 | 17.96 | 1,248 | 0.90 | 1,280 |
+| Zoo, facing 29 animals | 10.25 | 17.90 | 901 | 0.92 | (faced away) |
+| **Flight 40 m** | 13.53 | 17.08 | **3,650** | 1.00 | **4,687 (−22%)** |
+| **Flight 100 m** | 12.11 | 16.46 | **2,702** | 0.66 | **4,279 (−37%)** |
+
+**Other readings:**
+- **Video memory:** 380–381 MB (textures 119 MB, buffers 261 MB), against 372–373 MB on
+  25 Nov. The merged vehicle meshes hold their own copies of the parts' vertices, but the share
+  of the 8 MB that is theirs was not separated from content added since 25 Nov.
+- **Load:** 11.7 s to the first frame.
+
+**Caveats:**
+- **The street row** is not comparable: about 1,000 draws on foot was already the 1 Dec reading
+  before these cuts, from content merged since 25 Nov. It was not traced here.
+- **The pinned breakdown views** (plane held still) gave 2,919 → 2,109 at 40 m and
+  5,104 → 3,277 at 100 m.
+
 ## Earlier records
 
 The table below collects the most recent numbers recorded before this programme, with their source and date.

@@ -1,0 +1,440 @@
+{
+  "100 m": {
+    "camera_at": "(-4.0, 110.0, 64.0)",
+    "categories": {
+      "animals": {
+        "draws": 25.25,
+        "in_view": 26,
+        "nodes": 473,
+        "surfaces_in_view": 26
+      },
+      "base town (roads, park, zoo, sky)": {
+        "draws": 412.25,
+        "in_view": 407,
+        "nodes": 827,
+        "surfaces_in_view": 412
+      },
+      "building props (words)": {
+        "draws": 811.125,
+        "in_view": 1055,
+        "nodes": 5747,
+        "surfaces_in_view": 1058
+      },
+      "buildings": {
+        "draws": 844.25,
+        "in_view": 755,
+        "nodes": 6025,
+        "surfaces_in_view": 766
+      },
+      "labels": {
+        "draws": 68.375,
+        "in_view": 467,
+        "nodes": 705,
+        "surfaces_in_view": 467
+      },
+      "outdoor props (words)": {
+        "draws": 75.25,
+        "in_view": 73,
+        "nodes": 358,
+        "surfaces_in_view": 76
+      },
+      "plush characters": {
+        "draws": 22.875,
+        "in_view": 22,
+        "nodes": 1411,
+        "surfaces_in_view": 22
+      },
+      "trees and vegetation": {
+        "draws": 383.25,
+        "in_view": 383,
+        "nodes": 1021,
+        "surfaces_in_view": 384
+      },
+      "vehicles": {
+        "draws": 658.375,
+        "in_view": 541,
+        "nodes": 1132,
+        "surfaces_in_view": 878
+      }
+    },
+    "details": {
+      "base town (roads, park, zoo, sky) / Building outline eave": {
+        "draws": 35.25,
+        "nodes": 64,
+        "surfaces_in_view": 34
+      },
+      "base town (roads, park, zoo, sky) / ParkZoo": {
+        "draws": 156.25,
+        "nodes": 393,
+        "surfaces_in_view": 158
+      },
+      "base town (roads, park, zoo, sky) / Swan boat": {
+        "draws": 106.25,
+        "nodes": 106,
+        "surfaces_in_view": 106
+      },
+      "building props (words) / airport": {
+        "draws": 86.25,
+        "nodes": 477,
+        "surfaces_in_view": 147
+      },
+      "building props (words) / chapel": {
+        "draws": 26.25,
+        "nodes": 137,
+        "surfaces_in_view": 39
+      },
+      "building props (words) / hospital": {
+        "draws": 588.25,
+        "nodes": 1904,
+        "surfaces_in_view": 625
+      },
+      "building props (words) / supermarket": {
+        "draws": 21.25,
+        "nodes": 403,
+        "surfaces_in_view": 94
+      },
+      "buildings / airport": {
+        "draws": 290.25,
+        "nodes": 515,
+        "surfaces_in_view": 213
+      },
+      "buildings / bakery": {
+        "draws": 64.25,
+        "nodes": 281,
+        "surfaces_in_view": 63
+      },
+      "buildings / bank": {
+        "draws": 46.25,
+        "nodes": 241,
+        "surfaces_in_view": 45
+      },
+      "buildings / clothing": {
+        "draws": 42.25,
+        "nodes": 356,
+        "surfaces_in_view": 41
+      },
+      "buildings / furniture": {
+        "draws": 43.25,
+        "nodes": 96,
+        "surfaces_in_view": 42
+      },
+      "buildings / school": {
+        "draws": 40.25,
+        "nodes": 77,
+        "surfaces_in_view": 39
+      },
+      "buildings / sports": {
+        "draws": 48.25,
+        "nodes": 130,
+        "surfaces_in_view": 47
+      },
+      "buildings / supermarket": {
+        "draws": 88.25,
+        "nodes": 165,
+        "surfaces_in_view": 87
+      },
+      "buildings / warehouse": {
+        "draws": 106.25,
+        "nodes": 199,
+        "surfaces_in_view": 106
+      },
+      "labels / airport": {
+        "draws": 11.25,
+        "nodes": 112,
+        "surfaces_in_view": 112
+      },
+      "labels / hospital": {
+        "draws": 3.25,
+        "nodes": 62,
+        "surfaces_in_view": 62
+      },
+      "labels / school": {
+        "draws": 5.875,
+        "nodes": 102,
+        "surfaces_in_view": 102
+      },
+      "labels / supermarket": {
+        "draws": 3.25,
+        "nodes": 36,
+        "surfaces_in_view": 34
+      },
+      "labels / warehouse": {
+        "draws": 2.25,
+        "nodes": 52,
+        "surfaces_in_view": 52
+      },
+      "trees and vegetation / PublicGarden": {
+        "draws": 380.625,
+        "nodes": 784,
+        "surfaces_in_view": 381
+      },
+      "vehicles / Ambulance": {
+        "draws": 60.25,
+        "nodes": 40,
+        "surfaces_in_view": 71
+      },
+      "vehicles / Bus": {
+        "draws": 109.625,
+        "nodes": 79,
+        "surfaces_in_view": 142
+      },
+      "vehicles / Delivery truck": {
+        "draws": 37.25,
+        "nodes": 16,
+        "surfaces_in_view": 36
+      },
+      "vehicles / Helicopter": {
+        "draws": 63.25,
+        "nodes": 65,
+        "surfaces_in_view": 65
+      },
+      "vehicles / SchoolBus": {
+        "draws": 95.25,
+        "nodes": 64,
+        "surfaces_in_view": 127
+      },
+      "vehicles / Truck": {
+        "draws": 96.25,
+        "nodes": 70,
+        "surfaces_in_view": 122
+      },
+      "vehicles / Turboprop": {
+        "draws": 61.25,
+        "nodes": 60,
+        "surfaces_in_view": 60
+      },
+      "vehicles / Vehicles": {
+        "draws": 50.25,
+        "nodes": 29,
+        "surfaces_in_view": 59
+      }
+    },
+    "floor": 56.0,
+    "local_lights": {
+      "count": 149,
+      "draws": 0.875
+    },
+    "total": 3277.25,
+    "triangles_m": 1.148402,
+    "view_m": 329.155822753906
+  },
+  "40 m": {
+    "camera_at": "(-4.0, 48.0, 63.0)",
+    "categories": {
+      "animals": {
+        "draws": 24.0,
+        "in_view": 43,
+        "nodes": 473,
+        "surfaces_in_view": 45
+      },
+      "base town (roads, park, zoo, sky)": {
+        "draws": 356.0,
+        "in_view": 339,
+        "nodes": 827,
+        "surfaces_in_view": 344
+      },
+      "building props (words)": {
+        "draws": 180.5,
+        "in_view": 124,
+        "nodes": 5747,
+        "surfaces_in_view": 124
+      },
+      "buildings": {
+        "draws": 249.0,
+        "in_view": 145,
+        "nodes": 6025,
+        "surfaces_in_view": 155
+      },
+      "labels": {
+        "draws": 105.75,
+        "in_view": 31,
+        "nodes": 705,
+        "surfaces_in_view": 31
+      },
+      "outdoor props (words)": {
+        "draws": 66.0,
+        "in_view": 70,
+        "nodes": 358,
+        "surfaces_in_view": 73
+      },
+      "plush characters": {
+        "draws": 20.0,
+        "in_view": 22,
+        "nodes": 1411,
+        "surfaces_in_view": 22
+      },
+      "trees and vegetation": {
+        "draws": 458.625,
+        "in_view": 477,
+        "nodes": 1021,
+        "surfaces_in_view": 478
+      },
+      "vehicles": {
+        "draws": 476.25,
+        "in_view": 251,
+        "nodes": 1132,
+        "surfaces_in_view": 457
+      }
+    },
+    "details": {
+      "animals / black_bear_adult_clay_rigged": {
+        "draws": -13.0,
+        "nodes": 5,
+        "surfaces_in_view": 7
+      },
+      "base town (roads, park, zoo, sky) / Northern sky cloud": {
+        "draws": -13.0,
+        "nodes": 7,
+        "surfaces_in_view": 7
+      },
+      "base town (roads, park, zoo, sky) / ParkZoo": {
+        "draws": 155.5,
+        "nodes": 393,
+        "surfaces_in_view": 174
+      },
+      "base town (roads, park, zoo, sky) / Parking bay stripe": {
+        "draws": -7.0,
+        "nodes": 25,
+        "surfaces_in_view": 9
+      },
+      "base town (roads, park, zoo, sky) / Road center marking": {
+        "draws": 7.0,
+        "nodes": 58,
+        "surfaces_in_view": 21
+      },
+      "base town (roads, park, zoo, sky) / Swan boat": {
+        "draws": 85.0,
+        "nodes": 106,
+        "surfaces_in_view": 106
+      },
+      "building props (words) / chapel": {
+        "draws": 19.0,
+        "nodes": 137,
+        "surfaces_in_view": 39
+      },
+      "building props (words) / electronics": {
+        "draws": -2.0,
+        "nodes": 57,
+        "surfaces_in_view": 13
+      },
+      "building props (words) / playground": {
+        "draws": 25.0,
+        "nodes": 100,
+        "surfaces_in_view": 45
+      },
+      "building props (words) / supermarket": {
+        "draws": 24.0,
+        "nodes": 403,
+        "surfaces_in_view": 26
+      },
+      "buildings / RelocatedSites": {
+        "draws": -5.0,
+        "nodes": 16,
+        "surfaces_in_view": 15
+      },
+      "buildings / barn": {
+        "draws": 16.0,
+        "nodes": 363,
+        "surfaces_in_view": 37
+      },
+      "buildings / chapel": {
+        "draws": 10.0,
+        "nodes": 73,
+        "surfaces_in_view": 30
+      },
+      "buildings / electronics": {
+        "draws": 18.0,
+        "nodes": 70,
+        "surfaces_in_view": 35
+      },
+      "buildings / supermarket": {
+        "draws": 17.0,
+        "nodes": 165,
+        "surfaces_in_view": 32
+      },
+      "labels / ParkZoo": {
+        "draws": -7.0,
+        "nodes": 7,
+        "surfaces_in_view": 7
+      },
+      "labels / supermarket": {
+        "draws": -6.0,
+        "nodes": 36,
+        "surfaces_in_view": 7
+      },
+      "outdoor props (words) / ParkZoo": {
+        "draws": 0.0,
+        "nodes": 99,
+        "surfaces_in_view": 20
+      },
+      "outdoor props (words) / WashingtonStatue": {
+        "draws": -11.0,
+        "nodes": 25,
+        "surfaces_in_view": 9
+      },
+      "plush characters / BonBon": {
+        "draws": 2.0,
+        "nodes": 22,
+        "surfaces_in_view": 22
+      },
+      "trees and vegetation / ParkZoo": {
+        "draws": -8.0,
+        "nodes": 120,
+        "surfaces_in_view": 12
+      },
+      "trees and vegetation / PublicGarden": {
+        "draws": 437.25,
+        "nodes": 784,
+        "surfaces_in_view": 454
+      },
+      "vehicles / Ambulance": {
+        "draws": 39.0,
+        "nodes": 40,
+        "surfaces_in_view": 26
+      },
+      "vehicles / Bus": {
+        "draws": 90.375,
+        "nodes": 79,
+        "surfaces_in_view": 142
+      },
+      "vehicles / Parked car (electronics)": {
+        "draws": -14.0,
+        "nodes": 32,
+        "surfaces_in_view": 13
+      },
+      "vehicles / Road-side car (north west)": {
+        "draws": -14.0,
+        "nodes": 32,
+        "surfaces_in_view": 13
+      },
+      "vehicles / SchoolBus": {
+        "draws": 73.625,
+        "nodes": 64,
+        "surfaces_in_view": 127
+      },
+      "vehicles / Truck": {
+        "draws": 44.0,
+        "nodes": 70,
+        "surfaces_in_view": 17
+      },
+      "vehicles / Turboprop": {
+        "draws": 39.25,
+        "nodes": 60,
+        "surfaces_in_view": 60
+      },
+      "vehicles / Vehicles": {
+        "draws": 29.0,
+        "nodes": 29,
+        "surfaces_in_view": 59
+      }
+    },
+    "floor": 58.0,
+    "local_lights": {
+      "count": 149,
+      "draws": -19.125
+    },
+    "total": 2109.0,
+    "triangles_m": 1.321958,
+    "view_m": 216.481842041016
+  }
+}

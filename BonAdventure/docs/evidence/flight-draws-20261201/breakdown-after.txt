@@ -1,0 +1,91 @@
+DRAWS step: main added at 9902 ms
+DRAWS step: 40 frames at 14797 ms
+DRAWS step: boarding at 14822 ms
+DRAWS step: boarded at 19147 ms
+DRAWS step: 40 m settled at 21857 ms, can draw true
+DRAWS 40 m: total 2109, 1.32 M tris, camera (-4.0, 48.0, 63.0) far 216
+DRAWS 40 m | building props (words)                  180 draws ( 8.6%) |  5747 nodes,  124 in view,   124 surfaces in view
+DRAWS 40 m | labels                                  106 draws ( 5.0%) |   705 nodes,   31 in view,    31 surfaces in view
+DRAWS 40 m | plush characters                         20 draws ( 0.9%) |  1411 nodes,   22 in view,    22 surfaces in view
+DRAWS 40 m | vehicles                                476 draws (22.6%) |  1132 nodes,  251 in view,   457 surfaces in view
+DRAWS 40 m | buildings                               249 draws (11.8%) |  6025 nodes,  145 in view,   155 surfaces in view
+DRAWS 40 m | trees and vegetation                    459 draws (21.7%) |  1021 nodes,  477 in view,   478 surfaces in view
+DRAWS 40 m | outdoor props (words)                    66 draws ( 3.1%) |   358 nodes,   70 in view,    73 surfaces in view
+DRAWS 40 m | base town (roads, park, zoo, sky)       356 draws (16.9%) |   827 nodes,  339 in view,   344 surfaces in view
+DRAWS 40 m | animals                                  24 draws ( 1.1%) |   473 nodes,   43 in view,    45 surfaces in view
+DRAWS 40 m | all classified hidden: 58 left; sum of category savings 1936 of 2109
+DRAWS 40 m | local lights (149) hidden saves -19
+DRAWS 40 m |   trees and vegetation / PublicGarden                   437 draws |   784 nodes,   454 surfaces in view
+DRAWS 40 m |   base town (roads, park, zoo, sky) / ParkZoo           156 draws |   393 nodes,   174 surfaces in view
+DRAWS 40 m |   vehicles / Bus                                         90 draws |    79 nodes,   142 surfaces in view
+DRAWS 40 m |   vehicles / SchoolBus                                   74 draws |    64 nodes,   127 surfaces in view
+DRAWS 40 m |   base town (roads, park, zoo, sky) / Swan boat          85 draws |   106 nodes,   106 surfaces in view
+DRAWS 40 m |   vehicles / Turboprop                                   39 draws |    60 nodes,    60 surfaces in view
+DRAWS 40 m |   vehicles / Vehicles                                    29 draws |    29 nodes,    59 surfaces in view
+DRAWS 40 m |   building props (words) / playground                    25 draws |   100 nodes,    45 surfaces in view
+DRAWS 40 m |   building props (words) / chapel                        19 draws |   137 nodes,    39 surfaces in view
+DRAWS 40 m |   buildings / barn                                       16 draws |   363 nodes,    37 surfaces in view
+DRAWS 40 m |   buildings / electronics                                18 draws |    70 nodes,    35 surfaces in view
+DRAWS 40 m |   buildings / supermarket                                17 draws |   165 nodes,    32 surfaces in view
+DRAWS 40 m |   buildings / chapel                                     10 draws |    73 nodes,    30 surfaces in view
+DRAWS 40 m |   vehicles / Ambulance                                   39 draws |    40 nodes,    26 surfaces in view
+DRAWS 40 m |   building props (words) / supermarket                   24 draws |   403 nodes,    26 surfaces in view
+DRAWS 40 m |   plush characters / BonBon                               2 draws |    22 nodes,    22 surfaces in view
+DRAWS 40 m |   base town (roads, park, zoo, sky) / Road center marking      7 draws |    58 nodes,    21 surfaces in view
+DRAWS 40 m |   outdoor props (words) / ParkZoo                         0 draws |    99 nodes,    20 surfaces in view
+DRAWS 40 m |   vehicles / Truck                                       44 draws |    70 nodes,    17 surfaces in view
+DRAWS 40 m |   buildings / RelocatedSites                             -5 draws |    16 nodes,    15 surfaces in view
+DRAWS 40 m |   building props (words) / electronics                   -2 draws |    57 nodes,    13 surfaces in view
+DRAWS 40 m |   vehicles / Road-side car (north west)                 -14 draws |    32 nodes,    13 surfaces in view
+DRAWS 40 m |   vehicles / Parked car (electronics)                   -14 draws |    32 nodes,    13 surfaces in view
+DRAWS 40 m |   trees and vegetation / ParkZoo                         -8 draws |   120 nodes,    12 surfaces in view
+DRAWS 40 m |   outdoor props (words) / WashingtonStatue              -11 draws |    25 nodes,     9 surfaces in view
+DRAWS 40 m |   base town (roads, park, zoo, sky) / Parking bay stripe     -7 draws |    25 nodes,     9 surfaces in view
+DRAWS 40 m |   animals / black_bear_adult_clay_rigged                -13 draws |     5 nodes,     7 surfaces in view
+DRAWS 40 m |   labels / ParkZoo                                       -7 draws |     7 nodes,     7 surfaces in view
+DRAWS 40 m |   labels / supermarket                                   -6 draws |    36 nodes,     7 surfaces in view
+DRAWS 40 m |   base town (roads, park, zoo, sky) / Northern sky cloud    -13 draws |     7 nodes,     7 surfaces in view
+DRAWS step: 100 m settled at 30804 ms, can draw true
+DRAWS 100 m: total 3277, 1.15 M tris, camera (-4.0, 110.0, 64.0) far 329
+DRAWS 100 m | building props (words)                  811 draws (24.8%) |  5747 nodes, 1055 in view,  1058 surfaces in view
+DRAWS 100 m | labels                                   68 draws ( 2.1%) |   705 nodes,  467 in view,   467 surfaces in view
+DRAWS 100 m | plush characters                         23 draws ( 0.7%) |  1411 nodes,   22 in view,    22 surfaces in view
+DRAWS 100 m | vehicles                                658 draws (20.1%) |  1132 nodes,  541 in view,   878 surfaces in view
+DRAWS 100 m | buildings                               844 draws (25.8%) |  6025 nodes,  755 in view,   766 surfaces in view
+DRAWS 100 m | trees and vegetation                    383 draws (11.7%) |  1021 nodes,  383 in view,   384 surfaces in view
+DRAWS 100 m | outdoor props (words)                    75 draws ( 2.3%) |   358 nodes,   73 in view,    76 surfaces in view
+DRAWS 100 m | base town (roads, park, zoo, sky)       412 draws (12.6%) |   827 nodes,  407 in view,   412 surfaces in view
+DRAWS 100 m | animals                                  25 draws ( 0.8%) |   473 nodes,   26 in view,    26 surfaces in view
+DRAWS 100 m | all classified hidden: 56 left; sum of category savings 3301 of 3277
+DRAWS 100 m | local lights (149) hidden saves 1
+DRAWS 100 m |   building props (words) / hospital                     588 draws |  1904 nodes,   625 surfaces in view
+DRAWS 100 m |   trees and vegetation / PublicGarden                   381 draws |   784 nodes,   381 surfaces in view
+DRAWS 100 m |   buildings / airport                                   290 draws |   515 nodes,   213 surfaces in view
+DRAWS 100 m |   base town (roads, park, zoo, sky) / ParkZoo           156 draws |   393 nodes,   158 surfaces in view
+DRAWS 100 m |   building props (words) / airport                       86 draws |   477 nodes,   147 surfaces in view
+DRAWS 100 m |   vehicles / Bus                                        110 draws |    79 nodes,   142 surfaces in view
+DRAWS 100 m |   vehicles / SchoolBus                                   95 draws |    64 nodes,   127 surfaces in view
+DRAWS 100 m |   vehicles / Truck                                       96 draws |    70 nodes,   122 surfaces in view
+DRAWS 100 m |   labels / airport                                       11 draws |   112 nodes,   112 surfaces in view
+DRAWS 100 m |   base town (roads, park, zoo, sky) / Swan boat         106 draws |   106 nodes,   106 surfaces in view
+DRAWS 100 m |   buildings / warehouse                                 106 draws |   199 nodes,   106 surfaces in view
+DRAWS 100 m |   labels / school                                         6 draws |   102 nodes,   102 surfaces in view
+DRAWS 100 m |   building props (words) / supermarket                   21 draws |   403 nodes,    94 surfaces in view
+DRAWS 100 m |   buildings / supermarket                                88 draws |   165 nodes,    87 surfaces in view
+DRAWS 100 m |   vehicles / Ambulance                                   60 draws |    40 nodes,    71 surfaces in view
+DRAWS 100 m |   vehicles / Helicopter                                  63 draws |    65 nodes,    65 surfaces in view
+DRAWS 100 m |   buildings / bakery                                     64 draws |   281 nodes,    63 surfaces in view
+DRAWS 100 m |   labels / hospital                                       3 draws |    62 nodes,    62 surfaces in view
+DRAWS 100 m |   vehicles / Turboprop                                   61 draws |    60 nodes,    60 surfaces in view
+DRAWS 100 m |   vehicles / Vehicles                                    50 draws |    29 nodes,    59 surfaces in view
+DRAWS 100 m |   labels / warehouse                                      2 draws |    52 nodes,    52 surfaces in view
+DRAWS 100 m |   buildings / sports                                     48 draws |   130 nodes,    47 surfaces in view
+DRAWS 100 m |   buildings / bank                                       46 draws |   241 nodes,    45 surfaces in view
+DRAWS 100 m |   buildings / furniture                                  43 draws |    96 nodes,    42 surfaces in view
+DRAWS 100 m |   buildings / clothing                                   42 draws |   356 nodes,    41 surfaces in view
+DRAWS 100 m |   building props (words) / chapel                        26 draws |   137 nodes,    39 surfaces in view
+DRAWS 100 m |   buildings / school                                     40 draws |    77 nodes,    39 surfaces in view
+DRAWS 100 m |   vehicles / Delivery truck                              37 draws |    16 nodes,    36 surfaces in view
+DRAWS 100 m |   base town (roads, park, zoo, sky) / Building outline eave     35 draws |    64 nodes,    34 surfaces in view
+DRAWS 100 m |   labels / supermarket                                    3 draws |    36 nodes,    34 surfaces in view
+DRAWS done

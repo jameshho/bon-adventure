@@ -214,6 +214,12 @@ const FLIGHT_VIEW_EASE := 1.5
 ## the town stays below the plane and fades into haze ahead (23 Nov 2026).
 const FLIGHT_TILT_PER_METRE := 0.0025
 const FLIGHT_TILT_MAX := 0.45
+## Covered interiors (1 Dec 2026, flight draws): word props and labels under a roof
+## (render_culling.gd FLIGHT_HIDDEN_LAYER) are not drawn while the aircraft is at least
+## INTERIOR_HIDE_HEIGHT metres above the town, where roofs hide them; they are drawn again below
+## INTERIOR_SHOW_HEIGHT (the gap keeps them from flickering at one height) and out of the aircraft.
+const INTERIOR_HIDE_HEIGHT := 60.0
+const INTERIOR_SHOW_HEIGHT := 50.0
 const RenderCulling := preload("res://scripts/world/render_culling.gd")
 
 ## Every frame (main._process).
@@ -225,10 +231,17 @@ static func update_flight_view(main, delta: float) -> void:
 	var target: float = RenderCulling.VIEW_DISTANCE
 	var tilt := 0.0
 	var vehicle = main.active_vehicle
+	var interiors_shown := true
 	if is_instance_valid(vehicle) and vehicle.is_aircraft():
 		var height: float = maxf(0.0, vehicle.global_position.y - main.apartment.global_position.y)
 		target = minf(FLIGHT_VIEW_MAX, RenderCulling.VIEW_DISTANCE + height * FLIGHT_VIEW_PER_METRE)
 		tilt = minf(FLIGHT_TILT_MAX, height * FLIGHT_TILT_PER_METRE)
+		var shown := camera.cull_mask & RenderCulling.FLIGHT_HIDDEN_LAYER != 0
+		interiors_shown = height < (INTERIOR_HIDE_HEIGHT if shown else INTERIOR_SHOW_HEIGHT)
+	if interiors_shown:
+		camera.cull_mask |= RenderCulling.FLIGHT_HIDDEN_LAYER
+	else:
+		camera.cull_mask &= ~RenderCulling.FLIGHT_HIDDEN_LAYER
 	main.player.flight_tilt = lerpf(main.player.flight_tilt, tilt, 1.0 - exp(-FLIGHT_VIEW_EASE * delta))
 	if absf(camera.far - target) < 0.5:
 		return

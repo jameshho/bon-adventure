@@ -1,0 +1,7 @@
+VEH Bus: 7 merged meshes, 0.00% of pixels differ between merged and original parts
+VEH Taxi: 6 merged meshes, 0.00% of pixels differ between merged and original parts
+VEH Ambulance: 2 merged meshes, 0.00% of pixels differ between merged and original parts
+VEH Parked car (electronics): 6 merged meshes, 0.01% of pixels differ between merged and original parts
+VEH Taxi: 4 of 4 wheels have their merged mesh under the wheel node
+VEH Taxi drove 0.2 m (active vehicle Taxi)
+VEH done
