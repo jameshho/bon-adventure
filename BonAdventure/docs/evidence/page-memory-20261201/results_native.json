@@ -1,0 +1,670 @@
+{
+  "copies": {
+    "mesh_16mb_static_mb": 0.0,
+    "shape_12mb_faces_static_mb": 44.0
+  },
+  "data_json": {
+    "file_mb": 0.6,
+    "parsed_mb": 6.6
+  },
+  "fonts": {
+    "data_mb": 1.2,
+    "glyph_images_mb": 62.9,
+    "size_caches": 158
+  },
+  "nodes_by_class": {
+    "Area3D": 2681,
+    "BoneAttachment3D": 22,
+    "Button": 161,
+    "CSGPolygon3D": 44,
+    "CollisionShape3D": 4555,
+    "ColorRect": 23,
+    "Control": 92,
+    "HBoxContainer": 101,
+    "Label": 240,
+    "Label3D": 314,
+    "Marker3D": 27,
+    "MeshInstance3D": 22305,
+    "MultiMeshInstance3D": 2116,
+    "Node": 459,
+    "Node3D": 11811,
+    "OmniLight3D": 56,
+    "Panel": 19,
+    "PanelContainer": 65,
+    "PhysicalBoneSimulator3D": 20,
+    "Skeleton3D": 20,
+    "Sprite3D": 42,
+    "StaticBody3D": 1829,
+    "TextureRect": 122,
+    "VBoxContainer": 98,
+    "VisibleOnScreenNotifier3D": 37
+  },
+  "per_node_bytes": {
+    "Area3D + CollisionShape3D": 14068,
+    "Label3D": 16376,
+    "MeshInstance3D (shared mesh)": 2927,
+    "Node (scripted, empty)": 939,
+    "Node3D": 1347,
+    "StaticBody3D + CollisionShape3D": 5373
+  },
+  "resources_by_class": {
+    "ArrayMesh": {
+      "count": 1555,
+      "mb": 70.7
+    },
+    "BoxMesh": {
+      "count": 2897,
+      "mb": 2.1
+    },
+    "BoxShape3D": {
+      "count": 2675,
+      "mb": 0.0
+    },
+    "CapsuleMesh": {
+      "count": 3,
+      "mb": 0.1
+    },
+    "CompressedTexture2D": {
+      "count": 1,
+      "mb": 1.0
+    },
+    "ConcavePolygonShape3D": {
+      "count": 102,
+      "mb": 5.3
+    },
+    "ConvexPolygonShape3D": {
+      "count": 718,
+      "mb": 0.2
+    },
+    "CylinderMesh": {
+      "count": 614,
+      "mb": 3.0
+    },
+    "CylinderShape3D": {
+      "count": 438,
+      "mb": 0.0
+    },
+    "DPITexture": {
+      "count": 3,
+      "mb": 0.0
+    },
+    "FontFile": {
+      "count": 4,
+      "mb": 64.1
+    },
+    "GDScript": {
+      "count": 124,
+      "mb": 0.0
+    },
+    "Image": {
+      "count": 190,
+      "mb": 0.0
+    },
+    "ImageTexture": {
+      "count": 68,
+      "mb": 2.3
+    },
+    "MultiMesh": {
+      "count": 2116,
+      "mb": 0.9
+    },
+    "NoiseTexture2D": {
+      "count": 7,
+      "mb": 2.5
+    },
+    "PlaneMesh": {
+      "count": 7,
+      "mb": 0.0
+    },
+    "PrismMesh": {
+      "count": 14,
+      "mb": 0.0
+    },
+    "QuadMesh": {
+      "count": 38,
+      "mb": 0.0
+    },
+    "Shader": {
+      "count": 16,
+      "mb": 0.0
+    },
+    "ShaderMaterial": {
+      "count": 226,
+      "mb": 0.0
+    },
+    "Skin": {
+      "count": 20,
+      "mb": 0.0
+    },
+    "SphereMesh": {
+      "count": 141,
+      "mb": 1.7
+    },
+    "SphereShape3D": {
+      "count": 227,
+      "mb": 0.0
+    },
+    "StandardMaterial3D": {
+      "count": 1154,
+      "mb": 0.0
+    },
+    "StyleBox": {
+      "count": 94,
+      "mb": 0.0
+    },
+    "StyleBoxEmpty": {
+      "count": 98,
+      "mb": 0.0
+    },
+    "StyleBoxFlat": {
+      "count": 379,
+      "mb": 0.0
+    },
+    "TorusMesh": {
+      "count": 39,
+      "mb": 0.6
+    },
+    "ViewportTexture": {
+      "count": 4,
+      "mb": 4.7
+    }
+  },
+  "script_containers": {
+    "top": {
+      "res://scripts/characters/clay_animator.gd ._rest": {
+        "kb": 14,
+        "nodes": 20
+      },
+      "res://scripts/characters/plush_costume.gd ._body": {
+        "kb": 774,
+        "nodes": 15
+      },
+      "res://scripts/characters/plush_costume.gd ._crown": {
+        "kb": 516,
+        "nodes": 15
+      },
+      "res://scripts/core/main.gd .vocabulary": {
+        "kb": 29,
+        "nodes": 1
+      },
+      "res://scripts/core/main.gd .vocabulary_categories": {
+        "kb": 30,
+        "nodes": 1
+      },
+      "res://scripts/core/sound.gd .cues": {
+        "kb": 25,
+        "nodes": 1
+      },
+      "res://scripts/objects/baked_multimesh.gd .instance_buffer": {
+        "kb": 403,
+        "nodes": 12
+      },
+      "res://scripts/player/interaction_controller.gd .vocabulary": {
+        "kb": 29,
+        "nodes": 1
+      },
+      "res://scripts/player/interaction_controller.gd .vocabulary_categories": {
+        "kb": 30,
+        "nodes": 1
+      },
+      "res://scripts/player/seating_controller.gd .by_node": {
+        "kb": 59,
+        "nodes": 1
+      },
+      "res://scripts/player/seating_controller.gd .seats": {
+        "kb": 55,
+        "nodes": 1
+      },
+      "res://scripts/ui/vocabulary_hud.gd .bookmark_english_index": {
+        "kb": 32,
+        "nodes": 1
+      },
+      "res://scripts/ui/vocabulary_hud.gd .bookmark_vocabulary": {
+        "kb": 29,
+        "nodes": 1
+      },
+      "res://scripts/ui/word_pictures.gd .categories": {
+        "kb": 30,
+        "nodes": 1
+      },
+      "res://scripts/ui/word_pictures.gd .targets": {
+        "kb": 38,
+        "nodes": 1
+      },
+      "res://scripts/world/indoor_visibility.gd ._chunks": {
+        "kb": 3935,
+        "nodes": 1
+      },
+      "res://scripts/world/indoor_visibility.gd ._movers": {
+        "kb": 19,
+        "nodes": 1
+      },
+      "res://scripts/world/indoor_visibility.gd ._pieces": {
+        "kb": 1636,
+        "nodes": 1
+      },
+      "res://scripts/world/town_zones.gd .by_id": {
+        "kb": 11,
+        "nodes": 1
+      },
+      "res://scripts/world/town_zones.gd .zones": {
+        "kb": 11,
+        "nodes": 1
+      }
+    },
+    "total_mb_serialized": 7.7
+  },
+  "stages": [
+    {
+      "buffer_mb": 6.2,
+      "nodes": 2,
+      "objects": 1563,
+      "orphans": 0,
+      "resources": 45,
+      "rss_mb": 177.5,
+      "stage": "engine",
+      "static_max_mb": 70.8,
+      "static_mb": 38.7,
+      "texture_mb": 7.8,
+      "units": [],
+      "video_mb": 14.1
+    },
+    {
+      "buffer_mb": 155.1,
+      "nodes": 40430,
+      "objects": 59501,
+      "orphans": 0,
+      "resources": 7599,
+      "rss_mb": 645.0,
+      "stage": "town at home",
+      "static_max_mb": 439.2,
+      "static_mb": 393.3,
+      "texture_mb": 56.0,
+      "units": [
+        "home",
+        "restaurants",
+        "library",
+        "barn",
+        "mystery"
+      ],
+      "video_mb": 211.0
+    },
+    {
+      "buffer_mb": 141.4,
+      "nodes": 41048,
+      "objects": 62869,
+      "orphans": 1790,
+      "resources": 9012,
+      "rss_mb": 484.2,
+      "stage": "at restaurants",
+      "static_max_mb": 444.5,
+      "static_mb": 412.7,
+      "texture_mb": 56.0,
+      "units": [
+        "home",
+        "restaurants",
+        "library",
+        "barn",
+        "police",
+        "supermarket"
+      ],
+      "video_mb": 197.5
+    },
+    {
+      "buffer_mb": 138.7,
+      "nodes": 42283,
+      "objects": 62503,
+      "orphans": 701,
+      "resources": 8367,
+      "rss_mb": 541.4,
+      "stage": "at library",
+      "static_max_mb": 471.1,
+      "static_mb": 417.4,
+      "texture_mb": 62.5,
+      "units": [
+        "home",
+        "restaurants",
+        "library",
+        "barn",
+        "mystery",
+        "bank"
+      ],
+      "video_mb": 201.3
+    },
+    {
+      "buffer_mb": 170.8,
+      "nodes": 57765,
+      "objects": 85299,
+      "orphans": 701,
+      "resources": 11673,
+      "rss_mb": 744.0,
+      "stage": "at school",
+      "static_max_mb": 549.0,
+      "static_mb": 528.5,
+      "texture_mb": 86.8,
+      "units": [
+        "home",
+        "restaurants",
+        "library",
+        "barn",
+        "mystery",
+        "bank",
+        "school",
+        "hospital",
+        "warehouse",
+        "playground",
+        "sports"
+      ],
+      "video_mb": 257.7
+    },
+    {
+      "buffer_mb": 166.4,
+      "nodes": 50903,
+      "objects": 80531,
+      "orphans": 4159,
+      "resources": 11342,
+      "rss_mb": 617.3,
+      "stage": "at hospital",
+      "static_max_mb": 574.8,
+      "static_mb": 518.9,
+      "texture_mb": 82.7,
+      "units": [
+        "home",
+        "barn",
+        "mystery",
+        "bank",
+        "school",
+        "hospital",
+        "warehouse",
+        "playground",
+        "sports",
+        "furniture",
+        "bakery",
+        "electronics"
+      ],
+      "video_mb": 249.1
+    },
+    {
+      "buffer_mb": 180.1,
+      "nodes": 68881,
+      "objects": 106420,
+      "orphans": 4159,
+      "resources": 15219,
+      "rss_mb": 653.3,
+      "stage": "at police",
+      "static_max_mb": 619.4,
+      "static_mb": 609.5,
+      "texture_mb": 90.0,
+      "units": [
+        "home",
+        "barn",
+        "mystery",
+        "bank",
+        "school",
+        "hospital",
+        "warehouse",
+        "playground",
+        "sports",
+        "furniture",
+        "bakery",
+        "electronics",
+        "police",
+        "supermarket",
+        "restaurants",
+        "clothing",
+        "chapel"
+      ],
+      "video_mb": 270.1
+    },
+    {
+      "buffer_mb": 187.6,
+      "nodes": 62020,
+      "objects": 92005,
+      "orphans": 0,
+      "resources": 12537,
+      "rss_mb": 585.8,
+      "stage": "at bank",
+      "static_max_mb": 622.9,
+      "static_mb": 565.3,
+      "texture_mb": 89.8,
+      "units": [
+        "home",
+        "barn",
+        "mystery",
+        "bank",
+        "school",
+        "hospital",
+        "warehouse",
+        "playground",
+        "sports",
+        "furniture",
+        "bakery",
+        "electronics",
+        "restaurants",
+        "library"
+      ],
+      "video_mb": 277.4
+    },
+    {
+      "buffer_mb": 206.3,
+      "nodes": 75763,
+      "objects": 112334,
+      "orphans": 0,
+      "resources": 15743,
+      "rss_mb": 909.9,
+      "stage": "at supermarket",
+      "static_max_mb": 652.3,
+      "static_mb": 635.7,
+      "texture_mb": 90.5,
+      "units": [
+        "home",
+        "barn",
+        "mystery",
+        "bank",
+        "school",
+        "hospital",
+        "warehouse",
+        "playground",
+        "sports",
+        "furniture",
+        "bakery",
+        "electronics",
+        "restaurants",
+        "library",
+        "supermarket",
+        "clothing",
+        "police",
+        "chapel",
+        "airport"
+      ],
+      "video_mb": 296.8
+    },
+    {
+      "buffer_mb": 121.5,
+      "nodes": 51328,
+      "objects": 77745,
+      "orphans": 0,
+      "resources": 10394,
+      "rss_mb": 483.1,
+      "stage": "at sports",
+      "static_max_mb": 652.3,
+      "static_mb": 523.9,
+      "texture_mb": 79.7,
+      "units": [
+        "barn",
+        "mystery",
+        "bank",
+        "school",
+        "hospital",
+        "warehouse",
+        "playground",
+        "sports",
+        "furniture",
+        "bakery",
+        "electronics",
+        "airport"
+      ],
+      "video_mb": 201.2
+    },
+    {
+      "buffer_mb": 113.9,
+      "nodes": 43358,
+      "objects": 68857,
+      "orphans": 0,
+      "resources": 9326,
+      "rss_mb": 384.5,
+      "stage": "at airport",
+      "static_max_mb": 652.3,
+      "static_mb": 494.2,
+      "texture_mb": 79.7,
+      "units": [
+        "school",
+        "hospital",
+        "warehouse",
+        "playground",
+        "airport",
+        "chapel",
+        "clothing",
+        "supermarket"
+      ],
+      "video_mb": 193.6
+    },
+    {
+      "buffer_mb": 142.5,
+      "nodes": 60053,
+      "objects": 91566,
+      "orphans": 0,
+      "resources": 12330,
+      "rss_mb": 393.2,
+      "stage": "at barn",
+      "static_max_mb": 652.3,
+      "static_mb": 564.3,
+      "texture_mb": 90.3,
+      "units": [
+        "school",
+        "hospital",
+        "warehouse",
+        "playground",
+        "chapel",
+        "barn",
+        "mystery",
+        "library",
+        "bank",
+        "home",
+        "electronics",
+        "bakery",
+        "restaurants"
+      ],
+      "video_mb": 232.8
+    },
+    {
+      "buffer_mb": 177.9,
+      "nodes": 60758,
+      "objects": 94779,
+      "orphans": 0,
+      "resources": 12702,
+      "rss_mb": 483.4,
+      "stage": "at chapel",
+      "static_max_mb": 652.3,
+      "static_mb": 576.0,
+      "texture_mb": 90.5,
+      "units": [
+        "school",
+        "hospital",
+        "warehouse",
+        "playground",
+        "chapel",
+        "barn",
+        "home",
+        "restaurants",
+        "airport",
+        "clothing",
+        "supermarket",
+        "police"
+      ],
+      "video_mb": 268.3
+    },
+    {
+      "buffer_mb": 140.4,
+      "nodes": 66781,
+      "objects": 104748,
+      "orphans": 1732,
+      "resources": 14006,
+      "rss_mb": 405.3,
+      "stage": "at playground",
+      "static_max_mb": 652.3,
+      "static_mb": 603.7,
+      "texture_mb": 90.5,
+      "units": [
+        "school",
+        "hospital",
+        "warehouse",
+        "playground",
+        "chapel",
+        "barn",
+        "home",
+        "restaurants",
+        "airport",
+        "sports",
+        "bakery",
+        "furniture",
+        "electronics",
+        "bank",
+        "mystery"
+      ],
+      "video_mb": 230.8
+    },
+    {
+      "buffer_mb": 147.6,
+      "nodes": 59945,
+      "objects": 93956,
+      "orphans": 0,
+      "resources": 12063,
+      "rss_mb": 230.0,
+      "stage": "at mystery",
+      "static_max_mb": 652.3,
+      "static_mb": 568.7,
+      "texture_mb": 90.3,
+      "units": [
+        "school",
+        "hospital",
+        "playground",
+        "barn",
+        "home",
+        "restaurants",
+        "sports",
+        "bakery",
+        "furniture",
+        "electronics",
+        "bank",
+        "mystery",
+        "library"
+      ],
+      "video_mb": 237.9
+    },
+    {
+      "buffer_mb": 132.7,
+      "nodes": 47346,
+      "objects": 77086,
+      "orphans": 0,
+      "resources": 9616,
+      "rss_mb": 182.5,
+      "stage": "at home",
+      "static_max_mb": 652.3,
+      "static_mb": 510.6,
+      "texture_mb": 90.3,
+      "units": [
+        "school",
+        "playground",
+        "barn",
+        "home",
+        "restaurants",
+        "electronics",
+        "bank",
+        "mystery",
+        "library"
+      ],
+      "video_mb": 223.0
+    }
+  ]
+}

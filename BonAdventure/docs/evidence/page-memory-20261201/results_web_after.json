@@ -1,0 +1,94 @@
+[
+  {
+    "t_s": 2,
+    "far_files": -1,
+    "far_mb": 0,
+    "nodes": 4,
+    "objects": 1429,
+    "resources": 74,
+    "stage": "engine",
+    "stripped": 0,
+    "units": 0,
+    "userfs_mb": 0,
+    "video_mb": 15.7,
+    "wasm_mb": 95.8,
+    "js_heap_mb": 107.7,
+    "rss_mb": {
+      "browser": 188,
+      "renderer": 856,
+      "GPU": 125,
+      "network.mojom.NetworkService": 59,
+      "storage.mojom.StorageService": 34,
+      "audio.mojom.AudioService": 46
+    }
+  },
+  {
+    "t_s": 15,
+    "far_files": -1,
+    "far_mb": 0,
+    "nodes": 36423,
+    "objects": 55037,
+    "resources": 7314,
+    "stage": "town at home",
+    "stripped": 0,
+    "units": 5,
+    "userfs_mb": 30.8,
+    "video_mb": 255.6,
+    "wasm_mb": 412.3,
+    "js_heap_mb": 186.9,
+    "rss_mb": {
+      "browser": 110,
+      "renderer": 747,
+      "GPU": 240,
+      "network.mojom.NetworkService": 39,
+      "storage.mojom.StorageService": 20,
+      "audio.mojom.AudioService": 30
+    }
+  },
+  {
+    "t_s": 20,
+    "far_files": 269,
+    "far_mb": 22.7,
+    "nodes": 37832,
+    "objects": 58817,
+    "resources": 8602,
+    "stage": "at restaurants",
+    "stripped": 8,
+    "units": 6,
+    "userfs_mb": 38.6,
+    "video_mb": 246.6,
+    "wasm_mb": 412.3,
+    "js_heap_mb": 212.9,
+    "rss_mb": {
+      "browser": 124,
+      "renderer": 984,
+      "GPU": 360,
+      "network.mojom.NetworkService": 37,
+      "storage.mojom.StorageService": 20,
+      "audio.mojom.AudioService": 31
+    }
+  },
+  {
+    "t_s": 25,
+    "far_files": 253,
+    "far_mb": 20.8,
+    "nodes": 39788,
+    "objects": 59790,
+    "resources": 8512,
+    "stage": "at library",
+    "stripped": 4,
+    "units": 7,
+    "userfs_mb": 43.3,
+    "video_mb": 287.7,
+    "wasm_mb": 412.3,
+    "js_heap_mb": 207.2,
+    "rss_mb": {
+      "browser": 125,
+      "renderer": 980,
+      "GPU": 379,
+      "network.mojom.NetworkService": 37,
+      "storage.mojom.StorageService": 20,
+      "audio.mojom.AudioService": 31
+    }
+  }
+]

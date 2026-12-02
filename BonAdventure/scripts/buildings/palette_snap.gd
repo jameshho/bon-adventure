@@ -10,7 +10,10 @@ extends RefCounted
 ## lights and textured surfaces, and colours further than LIMIT from the palette (listed by
 ## tools/palette_report.gd). Found materials are never changed in place (they are shared):
 ## each one gets one recoloured copy, which the bake routes back into materials/palette/.
-const MaterialPalette = preload("res://tools/material_palette.gd")
+## tools/material_palette.gd is loaded only when snap() runs (a bake): the Web preset leaves
+## tools/* out, and a preload here made the building scripts, and so main.gd, fail to compile
+## on the web (1 Dec 2026, docs/evidence/page-memory-20261201).
+const PALETTE_PATH := "res://tools/material_palette.gd"
 const ModularTown = preload("res://scripts/world/modular_town.gd")
 const LIMIT := 0.06
 const SHELL_CATEGORIES := ["Building Parts"]
@@ -28,8 +31,9 @@ static func shell_word(key: String) -> bool:
 
 ## Returns {"recoloured": surfaces changed, "colours": distinct colours changed, "kept": far colours}.
 static func snap(town: Node3D, unit: String, limit := LIMIT) -> Dictionary:
-	var targets := MaterialPalette.palette_targets()
-	var state := {"copies": {}, "targets": targets, "limit": limit, "recoloured": 0, "kept": {}}
+	var palette: Script = load(PALETTE_PATH)
+	var targets: Array = palette.palette_targets()
+	var state := {"palette": palette, "copies": {}, "targets": targets, "limit": limit, "recoloured": 0, "kept": {}}
 	var parts: Array = ModularTown.registry()[unit].parts
 	for index in parts.size():
 		var part := ModularTown.building(town, unit, index)
@@ -70,17 +74,18 @@ static func _walk(node: Node, part: Node, state: Dictionary) -> void:
 
 ## The recoloured copy of `material`, or null when it stays.
 static func _copy(material: Material, state: Dictionary):
-	if not material is BaseMaterial3D or material.get_class() not in MaterialPalette.CLASSES:
+	var palette: Script = state.palette
+	if not material is BaseMaterial3D or material.get_class() not in palette.CLASSES:
 		return null
 	var m := material as BaseMaterial3D
 	if m.albedo_texture != null or m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.emission_enabled:
 		return null
 	var path := m.resource_path
-	if not (path == "" or path.begins_with(MaterialPalette.FOLDER) or path.begins_with("res://scenes/town/")):
+	if not (path == "" or path.begins_with(palette.FOLDER) or path.begins_with("res://scenes/town/")):
 		return null
 	if state.copies.has(m):
 		return state.copies[m]
-	var best := MaterialPalette.nearest(m.albedo_color, state.targets)
+	var best: Array = palette.nearest(m.albedo_color, state.targets)
 	if best[2] > state.limit:
 		state.kept[m.albedo_color.to_html(false)] = true
 		return null

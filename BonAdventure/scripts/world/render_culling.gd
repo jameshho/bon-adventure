@@ -35,12 +35,15 @@ extends RefCounted
 ##   under the door node (merge_door_leaves()); the frames around them were already batched.
 ## Nodes, collision, word areas, door metadata and interior roots are untouched;
 ## merged originals are only hidden, so the minimap still reads them (meta "render_batch" names
-## each one's batch instance: show_batched() hides a merged prop's copies for a while). Animals,
+## each one's batch instance: show_batched() hides a merged prop's copies for a while). On the web
+## (minimap off) indoor_visibility.gd frees the originals freeable() allows once it has measured
+## them (1 Dec 2026, page memory: ~17,000 hidden nodes with the whole town). Animals,
 ## characters, vehicles, the player, doors, processing/swivel nodes and the
 ## toggled Home roof are never merged. Rules: docs/guides/performance/README.md; measured
 ## in docs/guides/FINAL_VERIFICATION.md ("render trim").
 
 const ModularTownScript := preload("res://scripts/world/modular_town.gd")
+const Features := preload("res://scripts/core/features.gd")
 const SMALL_PROP_SIZE := 1.0
 const SMALL_PROP_RANGE := 60.0
 const MID_PROP_SIZE := 3.0
@@ -737,21 +740,54 @@ func _collect_leaf(node: MeshInstance3D, to_door: Transform3D, groups: Dictionar
 ## "render_batch": [batch, index]): the copy shrinks to nothing and comes back at its pose. For
 ## code that hides a static prop for a while (the welcome tutorial's mahjong table, 14 Nov 2026);
 ## hiding the prop's node alone leaves its merged copy drawn.
+## Freed originals (free_original()) count too: their parent keeps their entries.
 static func show_batched(root: Node, on: bool) -> void:
-	var nodes: Array = root.find_children("*", "MeshInstance3D", true, false)
+	var nodes: Array = root.find_children("*", "", true, false)
 	nodes.append(root)
 	for node in nodes:
-		if not node.has_meta("render_batch"):
-			continue
-		var entry: Array = node.get_meta("render_batch")
-		var batch := entry[0] as MultiMeshInstance3D
-		if not is_instance_valid(batch):
-			continue
-		var index := int(entry[1])
-		if not node.has_meta("render_batch_pose"):
-			node.set_meta("render_batch_pose", batch.multimesh.get_instance_transform(index))
-		var pose: Transform3D = node.get_meta("render_batch_pose")
-		batch.multimesh.set_instance_transform(index, pose if on else Transform3D(Basis.from_scale(Vector3.ZERO), pose.origin))
+		var entries: Array = node.get_meta("render_freed_batches", [])
+		if node.has_meta("render_batch"):
+			entries = entries + [node.get_meta("render_batch")]
+		for entry in entries:
+			var batch := entry[0] as MultiMeshInstance3D
+			if not is_instance_valid(batch):
+				continue
+			var index := int(entry[1])
+			# The pose is kept in the entry (an Array, shared with the meta) the first time.
+			if entry.size() < 3:
+				entry.append(batch.multimesh.get_instance_transform(index))
+			var pose: Transform3D = entry[2]
+			batch.multimesh.set_instance_transform(index, pose if on else Transform3D(Basis.from_scale(Vector3.ZERO), pose.origin))
+
+## Whether batched originals are freed once indoor_visibility.gd has measured them: on the web
+## while the minimap (which reads them) is off; VT_FREE_BATCHED=1 / 0 forces it (memory checks).
+static func free_originals() -> bool:
+	var forced := OS.get_environment("VT_FREE_BATCHED")
+	if forced != "":
+		return forced == "1"
+	return OS.has_feature("web") and not Features.MINIMAP
+
+## Whether the batched original `node` may be freed: a childless MeshInstance3D drawn by a static
+## batch (meta "render_batch"; not a door leaf or the garden's), under no vocabulary word (meta
+## "word_key": word pictures and poster close-ups copy a word's meshes) below `town`.
+static func freeable(node: Node, town: Node) -> bool:
+	if not node is MeshInstance3D or node.get_child_count() > 0 or not node.has_meta("render_batch"):
+		return false
+	var up := node.get_parent()
+	while up != null and up != town:
+		if up.has_meta("word_key"):
+			return false
+		up = up.get_parent()
+	return up == town
+
+## Frees the batched original `node`; its parent keeps its batch entry for show_batched().
+static func free_original(node: MeshInstance3D) -> void:
+	var parent := node.get_parent()
+	var kept: Array = parent.get_meta("render_freed_batches", [])
+	kept.append(node.get_meta("render_batch"))
+	parent.set_meta("render_freed_batches", kept)
+	parent.remove_child(node)
+	node.free()
 
 
 func _dynamic(node: Node, doors: Dictionary) -> bool:
