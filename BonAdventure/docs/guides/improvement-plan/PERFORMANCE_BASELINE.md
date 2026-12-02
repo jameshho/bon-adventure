@@ -46,7 +46,7 @@ Frame time is over 300 frames after a 240-frame settle. Draw calls and triangles
   - Run 2: a script error on the removed `graphics` setting.
   - Run 3: the `Performance` draw monitors returned a stale 710 draws for every view. Fixed by using `RenderingServer.get_rendering_info`.
   - Run 4 is the one recorded here.
-- **Process and physics times are not reported.** The `TIME_PROCESS` monitor read 9–19 ms while the frames were 5–14 ms, so it is stale like the draw monitor. A real CPU profile is still needed.
+- **Process and physics times are not reported.** The `TIME_PROCESS` monitor read 9–19 ms while the frames were 5–14 ms, so it is stale like the draw monitor. A real CPU profile was taken on 1 Dec 2026 (below).
 - **The zoo row** faced away from the animals: its screenshot shows Central Park with no animals in view. The probe now turns toward them, and the next run will replace this row.
 - **Godot exited with 137 (killed)** after `quit()` on every run. The results were already written.
 
@@ -84,6 +84,32 @@ Conditions are as above, except:
 - **The pinned breakdown views** (plane held still) gave 2,919 → 2,109 at 40 m and
   5,104 → 3,277 at 100 m.
 
+## CPU per script: 1 Dec 2026 (desktop)
+
+- **Evidence:** [cpu-profile-20261201](../../evidence/cpu-profile-20261201/README.md), which has the probe, the parser, the full tables and the proposed fixes.
+- **Method:** Godot's GDScript profiler (`-d`, `scripts` profiler) over 300 frames per view.
+- **Conditions:**
+  - commit `4f6c3ad9`, otherwise as in M0: M5, 1560×720, vsync off, 2 pm paused, `VT_FOCUS=all`;
+  - other Godot sessions were running, so read the shares rather than the absolute times.
+
+| View | Mean frame ms | Draws | GDScript ms/frame | Share |
+| --- | --- | --- | --- | --- |
+| Street at spawn | 8.50 | 1,105 | 0.64 | 8 % |
+| Zoo (facing the lake, few animals on screen) | 7.17 | 935 | 0.54 | 8 % |
+| Home bedroom | 7.56 | 619 | 0.53 | 7 % |
+
+**Top costs** (self ms per frame, street / zoo / bedroom):
+
+1. `park_animals.gd`: 0.15 / 0.10 / 0.12. All 43 animals run every frame, even indoors. This is P3-01's far-animal skip.
+2. `touch_controls.gd` `_update_hud_buttons`: 0.08–0.09. It restyles every frame and creates a new focus stylebox each frame.
+3. `player_controller.gd` `_physics_process`: 0.11 / 0.05 / 0.02.
+4. `door_animator.gd` `animate`: 0.03. It loops over every door every frame (P3-01).
+5. `clay_animator.gd`: 0.06 at the zoo with about 5 animals posed. ANIM-06 is low priority until a pen-facing run.
+
+`main.gd`'s room lookup, `plush_life.gd` and NPC chatter each cost 0.005 ms or less.
+
+**Conclusion:** about 92 % of the desktop frame is engine work (rendering, physics, skinning, UI layout), not scripts. These draw-call numbers differ from M0 because this run used a different commit and views settled differently. They are not a new draw baseline.
+
 ## Earlier records
 
 The table below collects the most recent numbers recorded before this programme, with their source and date.
@@ -109,7 +135,7 @@ These are still open after the 25 Nov desktop run, and they remain the PERF-01 t
 - **Any phone or tablet:** FPS, frame time, video MB (`?perf=1`), context-loss rate, startup time.
 - **The web build since 23 Nov:** frame time on foot and in flight, the hitch when a building loads mid-walk, the stall when a late building is first seen.
 - **A long web session:** video memory growth while `nearby_units` loads buildings.
-- **CPU time per script:** no profiler capture exists (`_process` cost of animals, doors, room lookup).
+- **CPU time per script on the web or a phone.** The desktop profile is above (1 Dec 2026); the engine-side split (physics, skinning, UI layout) is still unmeasured.
 - **Physics time;** `Main._ready` and static batching time on the current town.
 
 ## Proposed probe (PERF-01)
