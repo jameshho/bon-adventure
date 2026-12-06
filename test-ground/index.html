@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-<script>window.TEST_ROUND=9;window.TEST_KNOBS='';</script>
+<script>window.TEST_ROUND=10;window.TEST_KNOBS='';</script>
 <script>
 // TEMPORARY TEST VERSION (5 Dec 2026): runs the phone speed test (?perf=tour) on every open and
 // shows a large TEST banner with its progress and results. Remove by republishing the live build.
 (function () {
 	try {
 		var u = new URL(window.location.href);
-		if (u.searchParams.get('perf') !== 'tour' || u.searchParams.get('diag') !== '1' || u.searchParams.get('part') !== 'ground') {
-			u.searchParams.set('diag', '1');
+		if (u.searchParams.get('perf') !== 'tour' || u.searchParams.get('heat') !== '1' || u.searchParams.get('part') !== 'ground' || u.searchParams.get('diag')) {
+			u.searchParams.delete('diag');
+			u.searchParams.set('heat', '1');
 			u.searchParams.set('part', 'ground');
 			u.searchParams.set('perf', 'tour');
 			history.replaceState(null, '', u.toString());
@@ -53,7 +54,8 @@
 			return play.apply(this, arguments);
 		};
 	} catch (e) {}
-	var status ='Let the phone cool for 10 minutes first. Pick BonBon, then put the phone down. Don’t touch the screen until the results appear (5–10 minutes). This test stays on the ground (31 steps, no flight).';
+	var capped = /[?&]fps=30\b/.test(window.location.search);
+	var status = (capped ? 'RUN 2 of 2: capped at 30 fps. ' : 'RUN 1 of 2: normal speed. ') + 'Let the phone cool for 10 minutes first. Pick BonBon, then put the phone down. Don’t touch the screen until the results appear (about 7 minutes, 13 steps; it stays 3 minutes at the mahjong yard).';
 	var collecting = false;
 	var lines = [];
 	function el(id) { return document.getElementById(id); }
@@ -77,7 +79,7 @@
 				if (line.indexOf('PERF TOUR RESULTS') === 0) {
 					collecting = true;
 					lines = [];
-					status = 'Finished! Tap Copy and send the results to Claude.';
+					status = capped ? 'Finished run 2! Tap Copy and send the results to Claude.' : 'Finished run 1! Tap Copy and send the results to Claude. Then let the phone cool 10 minutes and open boomingpodcast.com/test-ground/?fps=30 for run 2.';
 					step = 'DONE';
 					show();
 				} else if (collecting) {
@@ -138,9 +140,10 @@
 
 
 
+
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>TEST - Bon Adventure ground test (round 9)</title>
+		<title>TEST - Bon Adventure ground test (round 10)</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -522,7 +525,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":51420168,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":51422760,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
