@@ -2,10 +2,10 @@
 	"_comment": "Written by tools/bake_town_map.gd (do not edit by hand). frame: the picture assets/maps/town_map.png covers town x from west (left edge) to east and z from north (top edge) to south; places: each building's standing point outside its entrance (at) and its door, in town coordinates (Main's Apartment frame, +X west / +Z north); games: where each minigame's NPC (or box) stands. Used by scripts/ui/town_map_panel.gd and guide_arrow.gd.",
 	"frame": {
 		"east": -195.3,
-		"north": 290.5,
+		"north": 326.2,
 		"pixels": [
 			1400,
-			1138
+			1269
 		],
 		"south": -20.3,
 		"west": 187.1
@@ -20,8 +20,12 @@
 			84.7
 		],
 		"family_dr_li": [
-			52.3,
+			53.0,
 			219.3
+		],
+		"feeding_nico": [
+			-73.7,
+			124.1
 		],
 		"flight_bruno": [
 			-100.1,
@@ -36,7 +40,7 @@
 			28.1
 		],
 		"lineup_rocco": [
-			-152.0,
+			-152.1,
 			77.8
 		],
 		"mahjong_mei": [
@@ -53,11 +57,15 @@
 		],
 		"restaurant_twinkle": [
 			-33.3,
-			36.7
+			36.8
 		],
 		"shop_supermarket": [
 			-130.0,
 			121.4
+		],
+		"teller_bank": [
+			127.9,
+			111.9
 		],
 		"warehouse_ramon": [
 			-43.9,

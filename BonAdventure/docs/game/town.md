@@ -219,6 +219,13 @@ the science room (left of the entrance) has a framed mountain picture and a cont
 place of a bare wall triangle and a green blob, and its Biology and Geography plaques are named
 ([view](../evidence/civic-fixes-20261123/after-school-left-front-wall.png),
 [record](../guides/TOWN_DESIGN_BRIEF.md#civic-fixes-garage-school-police-lockers-warehouse-cabinet-zoo-gate--23-november-2026)).
+Since 6 Dec the school is a campus: Wing A (two classrooms, nurse's room, toilets, lockers) and
+Wing B (music room with instruments, art room, library with computers) on either side, a
+courtyard playground (with swings you can ride) in the middle, an open canteen behind it, then a sports court and an
+outdoor pool with a shower hut; a bus stop, bike rack and flagpole out front. Nine new words
+(locker, instruments, pool things)
+([aerial view](../evidence/school-campus-20261206/aerial-back.png),
+[record](../guides/TOWN_DESIGN_BRIEF.md#school-campus-expansion--6-december-2026)).
 [Grammar Classroom](../guides/GRAMMAR_CLASS.md) ·
 [floor plan](../guides/TOWN_DESIGN_BRIEF.md#school-single-divider-layout--26-october-2026)
 

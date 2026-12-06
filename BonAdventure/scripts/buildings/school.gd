@@ -9,7 +9,7 @@ extends RefCounted
 ## scale 1.3 applies). The shell runs x -12..12, front wall z -12.2 (entrance at x 0), rear
 ## wall z 5.675 (inner face about 5.55); the divider stands at x 0 from z -3.2 to the rear wall.
 ## The general classroom is the x < 0 half.
-const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap"]
+const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours"]
 
 ## Lana, the sheep teacher, under Buildings/School.
 const LANA := "TeacherLana"
@@ -294,3 +294,695 @@ func _plaque_name(plaque: Node3D, text: String, back: bool) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "school")
+
+
+# ------------------------------------------------------------------ campus expansion
+## The campus behind the kept front block (user, 6 Dec 2026: "expand the school quite dramatically
+## ... cafe, a middle playground, classrooms, music room with instruments, a swimming pool at the
+## back"; approved program and zones: docs/guides/TOWN_DESIGN_BRIEF.md "School campus expansion").
+## Everything stands under Buildings/School/Campus in school-local coordinates (town = local +
+## (10, 0, 233.1)); nothing else moves except one flower bed in Wing A's footprint. Single storey,
+## open doorways, plain boxes in the school's own colours (render_culling merges them), props
+## from the vocabulary prefabs. Rideable swings (playground_swing.gd) since campus_swings.
+const CAMPUS := "Campus"
+const PROPS := "res://scenes/props/vocabulary/%s.tscn"
+const WING_H := 4.2
+const WALL_T := .25
+const FY := .06
+const DOOR_W := 2.4
+const DOOR_H := 2.8
+## Wings: courtyard wall x (doorways) and outer wall x; both run WING_Z.
+const WING_A := Vector2(14.5, 27.5)
+const WING_B := Vector2(-14.5, -27.5)
+const WING_Z := Vector2(-12.2, 28.0)
+const C_WALL := Color("d6e2df")
+const C_GLASS := Color("91b6c2")
+const C_FLOOR := Color("e7e9e3")
+const C_ROOF := Color("7d2a3a")
+const C_TRIM := Color("fbf5ea")
+const C_IRON := Color("33454d")
+const C_STONE := Color("c9b79c")
+const C_WOOD := Color("b97f4a")
+const C_WOOD_DARK := Color("7a4a22")
+const C_BLUE := Color("2f87cf")
+const C_CORAL := Color("e0614f")
+const C_SUN := Color("f7cf3f")
+const C_LEAF := Color("5aa83a")
+const C_SKY := Color("dff3f4")
+const C_WATER := Color("1ab4c5")
+const C_SAND := Color("e8d3a0")
+const C_WHITE := Color("fbfcf8")
+## The courtyard swing set (centre, school-local).
+const SWING_SET := Vector3(-.5, .07, 17.0)
+
+var _sign_template: Label3D
+
+## Phase 1: the two wings (shells, rooms' walls and doorways, roofs, walkway canopies, signs) and
+## the flower bed that stood where Wing A's courtyard wall goes.
+func campus_wings(town: Node3D, game) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var campus := Node3D.new()
+	campus.name = CAMPUS
+	school.add_child(campus)
+	_find_sign_template(school)
+	# The flower bed (and its blossoms) at x 13.8..15.3, z -10.2 moves in front of Wing A.
+	var site: Node3D = town.get_node("RelocatedSites/School")
+	var shift := Vector3(6.6, 0, -3.3)
+	var moved := 0
+	for node in site.get_children():
+		if node is Node3D and (String(node.name).begins_with("Flower bed") or String(node.name).begins_with("Flower blossom")):
+			var p: Vector3 = school.to_local(node.global_position)
+			if p.x > 12.5 and p.x < 16.5 and p.z > -11.5 and p.z < -9.0:
+				node.global_position = school.to_global(p + shift)
+				moved += 1
+	var wing_a := _wing(game, campus, "Wing A", WING_A, [[-12.2, -2.0, -10.2, "CLASSROOM"], [-2.0, 8.0, -0.2, "CLASSROOM"], [8.0, 17.0, 10.0, "NURSE"], [17.0, 28.0, 19.6, "RESTROOMS"]])
+	var wing_b := _wing(game, campus, "Wing B", WING_B, [[-12.2, 2.0, 0.0, "LIBRARY"], [2.0, 15.0, 4.0, "MUSIC"], [15.0, 28.0, 17.4, "ART"]])
+	print("campus_wings: wings %s, %s; flower bed parts moved %d" % [wing_a.name, wing_b.name, moved])
+
+## Phase 2: the rooms' contents (two classrooms, nurse, restrooms, library with computers, music,
+## art), lockers and a water fountain under the walkway.
+func campus_rooms(town: Node3D, game) -> void:
+	var campus: Node3D = town.get_node("Buildings/School/" + CAMPUS)
+	_find_sign_template(town.get_node("Buildings/School"))
+	var a: Node3D = campus.get_node("Wing A")
+	var b: Node3D = campus.get_node("Wing B")
+	_classroom(game, a.get_node("Room 1"), -2.0, false)
+	_classroom(game, a.get_node("Room 2"), 8.0, true)
+	_nurse(game, a.get_node("Room 3"))
+	_restrooms(game, a.get_node("Room 4"))
+	_library(game, b.get_node("Room 1"))
+	_music(game, b.get_node("Room 2"))
+	_art(game, b.get_node("Room 3"))
+	_lockers(game, a, 14.5, -1.0, 13.8)
+	_lockers(game, b, -14.5, 1.0, 9.0)
+	# Water fountain under Wing A's walkway, between the lockers and the restrooms.
+	var fountain := _word_root(a, "Water fountain", "water fountain", Vector3(14.1, 0, 17.2), Vector3(.5, 1.05, .6), Vector3(0, .52, 0))
+	_solid(game, fountain, "Fountain body", Vector3(0, .42, 0), Vector3(.4, .84, .5), C_TRIM)
+	_part(game, fountain, "Fountain basin", Vector3(-.03, .88, 0), Vector3(.46, .08, .56), Color("c9d3d6"))
+	_part(game, fountain, "Fountain spout", Vector3(-.05, .97, .12), Vector3(.06, .1, .06), C_IRON)
+	print("campus_rooms: classrooms, nurse, restrooms, library, music, art, lockers, fountain")
+
+## Phase 3: the courtyard playground and the canteen behind it.
+func campus_grounds(town: Node3D, game) -> void:
+	var campus: Node3D = town.get_node("Buildings/School/" + CAMPUS)
+	_find_sign_template(town.get_node("Buildings/School"))
+	var yard := Node3D.new()
+	yard.name = "Courtyard"
+	campus.add_child(yard)
+	_courtyard(game, yard)
+	var canteen := Node3D.new()
+	canteen.name = "Canteen"
+	campus.add_child(canteen)
+	_canteen(game, canteen)
+	print("campus_grounds: courtyard playground and canteen")
+
+## Phase 4: the sports court, the pool and the front lot (flagpole, bike rack, bus stop).
+func campus_sports(town: Node3D, game) -> void:
+	var campus: Node3D = town.get_node("Buildings/School/" + CAMPUS)
+	_find_sign_template(town.get_node("Buildings/School"))
+	for title in ["Sports court", "Pool", "Front lot"]:
+		var node := Node3D.new()
+		node.name = title
+		campus.add_child(node)
+	_court(game, campus.get_node("Sports court"))
+	_pool(game, campus.get_node("Pool"))
+	_front_lot(game, campus.get_node("Front lot"))
+	print("campus_sports: court, pool, front lot")
+
+## Finish: faces the new parts brought into shared planes, and the palette snap for the new colours.
+func campus_finish(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "school", 4)
+	preload("res://scripts/buildings/palette_snap.gd").snap(town, "school")
+
+## Two rideable swings in the courtyard (6 Dec 2026, the campus follow-up): the town playground's
+## swing set (scripts/world/playground_swing.gd, seat metas as in scenes/town/playground.scn) built
+## here with plain parts. The beam runs north-south between the slide and the merry-go-round, so
+## the seats swing east-west over the open middle of the play mat.
+func campus_swings(town: Node3D, game) -> void:
+	var yard: Node3D = town.get_node("Buildings/School/" + CAMPUS + "/Courtyard")
+	var set_root := _word_root(yard, "Swing set", "swing", SWING_SET, Vector3(7.4, 4.3, 3.0), Vector3(0, 2.15, 0))
+	# Built along local X like the playground's set, then turned so the beam runs along z.
+	set_root.rotation.y = PI / 2
+	_solid(game, set_root, "Swing beam", Vector3(0, 4.15, 0), Vector3(7.4, .16, .16), C_IRON)
+	for x in [-3.55, 3.55]:
+		_part(game, set_root, "Beam end block", Vector3(x, 4.15, 0), Vector3(.24, .24, .24), C_SUN)
+		for side in [-1.0, 1.0]:
+			var leg := _solid(game, set_root, "Swing leg", Vector3(x, 2.075, .71 * side), Vector3(.12, 4.4, .12), C_BLUE)
+			leg.rotation.x = -atan2(1.42, 3.95) * side
+			_part(game, set_root, "Leg foot", Vector3(x, .05, 1.42 * side), Vector3(.3, .1, .3), C_IRON)
+	var swings := 0
+	for x in [-1.3, 1.3]:
+		var swing := Node3D.new()
+		swing.name = "Swing"
+		swing.set_script(preload("res://scripts/world/playground_swing.gd"))
+		set_root.add_child(swing, true)
+		swing.position = Vector3(x, 4.0, 0)
+		var seat := _part(game, swing, "Swing seat", Vector3(0, -3.2, 0), Vector3(.9, .07, .38), C_CORAL, "seat")
+		seat.set_meta("sit_enabled", true)
+		seat.set_meta("sit_label", "swing")
+		seat.set_meta("sit_position", Vector3(0, .06, 0))
+		seat.set_meta("sit_forward", Vector3(0, 0, -1))
+		seat.set_meta("sit_reach", Vector2(2.4, 1.8))
+		seat.set_meta("stand_position", Vector3(0, -.8, -1.7))
+		seat.set_meta("sit_message", "seats.swing_message")
+		seat.set_meta("seated_hint", "seats.swing_hint")
+		seat.set_meta("playground_swing", swing)
+		swing.seat = seat
+		for rx in [-.4, .4]:
+			_part(game, swing, "Swing hanger", Vector3(rx, -.06, 0), Vector3(.08, .12, .08), C_IRON)
+			_cyl(game, swing, "Swing rope", Vector3(rx, -1.6, 0), .02, 3.08, C_IRON)
+			_part(game, swing, "Seat clip", Vector3(rx, -3.12, 0), Vector3(.06, .1, .06), C_IRON)
+		swings += 1
+	print("campus_swings: %d rideable swings at %s" % [swings, SWING_SET])
+
+## The restroom stalls in the meadow blue, so the white toilets stand out (the 6 Dec views showed
+## pale stalls against pale walls).
+func campus_restroom_colours(town: Node3D, game) -> void:
+	var room: Node3D = town.get_node("Buildings/School/" + CAMPUS + "/Wing A/Room 4")
+	var count := 0
+	# Duplicate titles are renamed (@Node3D@…), so the partitions are found by where _restrooms put them.
+	for part in room.get_children():
+		if part is Node3D and absf(part.position.z - 26.97) < .01 and absf(part.position.y - 1.3) < .01:
+			for mesh in part.find_children("*", "MeshInstance3D", true, false):
+				mesh.material_override = game.material_for(C_BLUE)
+			count += 1
+	print("campus_restroom_colours: %d partitions" % count)
+
+# --------------------------------------------------------------- campus helpers
+
+## A solid box part (Main's box() with collision) under `parent`.
+func _solid(game, parent: Node3D, title: String, pos: Vector3, size: Vector3, color: Color, word := "") -> Node3D:
+	var part: Node3D = game.box(title, Vector3.ZERO, size, color, word, true)
+	part.reparent(parent, false)
+	part.position = pos
+	return part
+
+func _cyl(game, parent: Node3D, title: String, pos: Vector3, radius: float, height: float, color: Color, word := "", solid := false) -> Node3D:
+	var part: Node3D = game.cylinder(title, Vector3.ZERO, radius, height, color, word, solid)
+	part.reparent(parent, false)
+	part.position = pos
+	return part
+
+## A word root with a pick area (collision layer 2, as the vocabulary prefabs) for an object
+## built from several plain parts.
+func _word_root(parent: Node3D, title: String, word: String, pos: Vector3, area: Vector3, centre := Vector3.ZERO) -> Node3D:
+	var root := Node3D.new()
+	root.name = title
+	root.position = pos
+	root.set_meta("word_key", word)
+	root.set_meta("learning_object", true)
+	parent.add_child(root, true)
+	var body := Area3D.new()
+	body.name = "Interaction"
+	body.collision_layer = 2
+	body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var cube := BoxShape3D.new()
+	cube.size = area
+	shape.shape = cube
+	shape.position = centre
+	body.add_child(shape)
+	root.add_child(body)
+	return root
+
+## A vocabulary prefab at `pos` with its front (the prefab's -Z) toward `facing` (local x/z).
+func _prefab(parent: Node3D, file: String, title: String, pos: Vector3, facing: Vector2, size := 1.0) -> Node3D:
+	var node: Node3D = load(PROPS % file).instantiate()
+	node.name = title
+	parent.add_child(node, true)
+	node.position = pos
+	node.rotation.y = atan2(-facing.x, -facing.y)
+	node.scale = Vector3.ONE * size
+	return node
+
+func _find_sign_template(school: Node3D) -> void:
+	# The bake loads the town in the learner's language, so the sign may read its translation.
+	var names := ["GENERAL CLASSROOM", "AULA GENERAL", "普通課室"]
+	for node in school.get_node("ApprovedShell").find_children("*", "Label3D", true, false):
+		if node.text in names:
+			_sign_template = node
+	assert(_sign_template != null, "campus: GENERAL CLASSROOM sign not found")
+
+## A room sign in the classroom-sign style (English source text; translated at load from
+## data/sign_translations.json), its lettering toward `facing`.
+func _sign(parent: Node3D, text: String, pos: Vector3, facing: Vector2) -> Label3D:
+	var label: Label3D = _sign_template.duplicate()
+	# The template is already translated (sign_language.gd): drop its group and sign_* metas so the
+	# copy is translated from its own English text, not shown as the template's sign.
+	for group in label.get_groups():
+		label.remove_from_group(group)
+	for meta in label.get_meta_list():
+		if str(meta).begins_with("sign_"):
+			label.remove_meta(meta)
+	label.name = text.capitalize() + " sign"
+	label.text = text
+	parent.add_child(label)
+	label.position = pos
+	label.rotation = Vector3(0, atan2(facing.x, facing.y), 0)
+	return label
+
+## A straight wall of thickness WALL_T along x (`along_x`) or z at `fixed`, from a0 to a1, height h,
+## with door openings ([centre, width]) and, when `windows`, a glass band with mullions.
+func _wall(game, parent: Node3D, title: String, along_x: bool, fixed: float, a0: float, a1: float, h: float, gaps := [], windows := false) -> void:
+	var start := a0
+	for gap in gaps:
+		var g0: float = gap[0] - gap[1] * .5
+		var g1: float = gap[0] + gap[1] * .5
+		_wall_run(game, parent, title, along_x, fixed, start, g0, h, windows)
+		_solid(game, parent, title + " header", _at(along_x, (g0 + g1) * .5, (DOOR_H + h) * .5, fixed), _span(along_x, g1 - g0, h - DOOR_H, WALL_T), C_WALL)
+		for side in [g0, g1]:
+			_part(game, parent, "Doorway trim", _at(along_x, side, DOOR_H * .5, fixed), _span(along_x, .12, DOOR_H, WALL_T + .06), C_TRIM)
+		start = g1
+	_wall_run(game, parent, title, along_x, fixed, start, a1, h, windows)
+
+func _wall_run(game, parent: Node3D, title: String, along_x: bool, fixed: float, a0: float, a1: float, h: float, windows: bool) -> void:
+	var length := a1 - a0
+	if length < .02:
+		return
+	var mid := (a0 + a1) * .5
+	if not windows or length < 2.0:
+		_solid(game, parent, title, _at(along_x, mid, h * .5, fixed), _span(along_x, length, h, WALL_T), C_WALL)
+		return
+	_solid(game, parent, title + " base", _at(along_x, mid, .55, fixed), _span(along_x, length, 1.1, WALL_T), C_WALL)
+	_solid(game, parent, title + " glass", _at(along_x, mid, 2.0, fixed), _span(along_x, length, 1.8, WALL_T * .5), C_GLASS, "window")
+	_solid(game, parent, title + " top", _at(along_x, mid, (2.9 + h) * .5, fixed), _span(along_x, length, h - 2.9, WALL_T), C_WALL)
+	var panes := maxi(1, int(round(length / 2.4)))
+	for i in range(1, panes):
+		_part(game, parent, "Mullion", _at(along_x, a0 + length * i / panes, 2.0, fixed), _span(along_x, .1, 1.8, WALL_T), C_TRIM)
+	_part(game, parent, "Window sill", _at(along_x, mid, 1.07, fixed), _span(along_x, length, .06, WALL_T + .14), C_TRIM)
+
+func _at(along_x: bool, a: float, y: float, fixed: float) -> Vector3:
+	return Vector3(a, y, fixed) if along_x else Vector3(fixed, y, a)
+
+func _span(along_x: bool, length: float, h: float, t: float) -> Vector3:
+	return Vector3(length, h, t) if along_x else Vector3(t, h, length)
+
+## A wing: floor, outer walls with windows, a courtyard wall with one doorway per room, room
+## dividers, ceiling and roof, a walkway canopy along the courtyard and a sign over each doorway.
+## rooms: [z0, z1, doorway z, sign]. Each room gets an empty node "Room n" for its contents.
+func _wing(game, campus: Node3D, title: String, xs: Vector2, rooms: Array) -> Node3D:
+	var wing := Node3D.new()
+	wing.name = title
+	campus.add_child(wing)
+	var inner := xs.x
+	var outer := xs.y
+	var out := signf(outer - inner)
+	var x0 := minf(inner, outer)
+	var x1 := maxf(inner, outer)
+	var cx := (x0 + x1) * .5
+	var w := x1 - x0
+	var z0 := WING_Z.x
+	var z1 := WING_Z.y
+	var cz := (z0 + z1) * .5
+	var length := z1 - z0
+	var t := WALL_T * .5
+	_solid(game, wing, "Wing floor", Vector3(cx, FY - .1, cz), Vector3(w, .2, length), C_FLOOR)
+	_wall(game, wing, "Outer wall", false, outer, z0, z1, WING_H, [], true)
+	var doors := []
+	for room in rooms:
+		doors.append([room[2], DOOR_W])
+	_wall(game, wing, "Courtyard wall", false, inner, z0, z1, WING_H, doors, false)
+	_wall(game, wing, "Front wall", true, z0, x0 + t, x1 - t, WING_H, [], true)
+	_wall(game, wing, "Rear wall", true, z1, x0 + t, x1 - t, WING_H, [], true)
+	for i in range(1, rooms.size()):
+		_wall(game, wing, "Room divider", true, rooms[i][0], x0 + t, x1 - t, WING_H)
+	_part(game, wing, "Wing ceiling", Vector3(cx, WING_H - .03, cz), Vector3(w - WALL_T, .06, length - WALL_T), C_TRIM)
+	_solid(game, wing, "Wing roof", Vector3(cx, WING_H + .12, cz), Vector3(w + .5, .24, length + .5), C_ROOF)
+	# Walkway canopy along the courtyard (z 6..28), posts on the courtyard side.
+	var canopy_x := inner - out * 1.05
+	_part(game, wing, "Walkway canopy", Vector3(canopy_x, 3.7, 17.0), Vector3(1.9, .12, 22.0), C_TRIM)
+	for z in [6.5, 12.0, 17.0, 22.5, 27.5]:
+		_cyl(game, wing, "Canopy post", Vector3(inner - out * 1.9, 1.82, z), .08, 3.64, C_IRON, "", true)
+	for i in rooms.size():
+		var room := Node3D.new()
+		room.name = "Room %d" % (i + 1)
+		wing.add_child(room)
+		_sign(wing, rooms[i][3], Vector3(inner - out * (t + .03), 3.15, rooms[i][2]), Vector2(-out, 0))
+	return wing
+
+## A classroom on Wing A: board on the +z wall at `board_z`, 3 x 3 desks facing it, a teacher's desk.
+func _classroom(game, room: Node3D, board_z: float, second: bool) -> void:
+	var board := _board(game, room, Vector3(21.0, 2.1, board_z - WALL_T * .5 - .04), Vector3(5.0, 2.0, .05), BOARD_COLOR, BOARD_FRAME)
+	board.name = "Wing whiteboard"
+	board.remove_meta("grammar_board")
+	for r in 3:
+		var z := board_z - 2.6 - r * 2.6
+		for c in 3:
+			var x := 18.0 + c * 3.0
+			_prefab(room, "desk", "Desk", Vector3(x, FY, z), Vector2(0, -1))
+			_prefab(room, "chair", "Chair", Vector3(x, FY, z - .95), Vector2(0, 1))
+	_prefab(room, "desk", "Teacher desk", Vector3(25.6, FY, board_z - 1.9), Vector2(0, 1))
+	_prefab(room, "notebook", "Notebook", Vector3(18.0, FY + .86, board_z - 2.6), Vector2(0, -1), .45)
+	_prefab(room, "pencil", "Pencil", Vector3(21.3, FY + .86, board_z - 5.2), Vector2(1, 0), .35)
+	if second:
+		_prefab(room, "globe", "Globe", Vector3(25.6, FY + .86, board_z - 1.9), Vector2(0, -1), .55)
+		_prefab(room, "backpack", "Backpack", Vector3(19.1, FY, board_z - 8.4), Vector2(0, -1), .6)
+	else:
+		_prefab(room, "book", "Book", Vector3(25.3, FY + .86, board_z - 1.9), Vector2(0, -1), .45)
+		_prefab(room, "ruler", "Ruler", Vector3(24.1, FY + .86, board_z - 7.8), Vector2(1, 0), .4)
+
+func _nurse(game, room: Node3D) -> void:
+	_prefab(room, "bed", "Nurse bed", Vector3(25.9, FY, 14.6), Vector2(-1, 0), .85)
+	_prefab(room, "bed", "Nurse bed", Vector3(25.9, FY, 10.6), Vector2(-1, 0), .85)
+	_part(game, room, "Bed curtain", Vector3(25.6, 1.3, 12.6), Vector3(3.2, 2.2, .05), C_SKY)
+	_prefab(room, "desk", "Nurse desk", Vector3(18.6, FY, 16.3), Vector2(0, -1))
+	_prefab(room, "chair", "Nurse chair", Vector3(18.6, FY, 15.35), Vector2(0, 1))
+	_prefab(room, "thermometer", "Thermometer", Vector3(18.2, FY + .86, 16.3), Vector2(0, -1), .3)
+	_prefab(room, "bandage", "Bandage", Vector3(19.1, FY + .86, 16.4), Vector2(0, -1), .4)
+	var cabinet := _solid(game, room, "Medicine cabinet", Vector3(22.2, .96, 16.55), Vector3(1.6, 1.8, .5), C_TRIM)
+	_part(game, cabinet, "Cabinet cross", Vector3(0, .35, -.26), Vector3(.5, .14, .02), C_CORAL)
+	_part(game, cabinet, "Cabinet cross", Vector3(0, .35, -.262), Vector3(.14, .5, .02), C_CORAL)
+	_prefab(room, "first_aid_kit", "First aid kit", Vector3(22.2, 1.86, 16.55), Vector2(0, -1), .5)
+
+func _restrooms(game, room: Node3D) -> void:
+	# Three stalls on the rear wall (inner face z 27.875), partitions 1.8 deep.
+	for x in [22.5, 24.1, 25.7]:
+		_solid(game, room, "Stall partition", Vector3(x, 1.3, 26.97), Vector3(.06, 2.0, 1.8), C_SKY)
+	for i in 3:
+		var xc: float = [23.3, 24.9, 26.55][i]
+		var toilet := _cyl(game, room, "Toilet", Vector3(xc, FY + .21, 27.25), .22, .42, C_WHITE, "toilet", true)
+		_part(game, toilet, "Toilet tank", Vector3(0, .45, .42), Vector3(.5, .55, .2), C_WHITE)
+		_part(game, toilet, "Toilet seat", Vector3(0, .22, 0), Vector3(.46, .04, .46), C_WOOD)
+	# Basins along the divider (inner face z 17.125).
+	_solid(game, room, "Basin counter", Vector3(19.0, FY + .42, 17.45), Vector3(5.0, .84, .6), C_TRIM)
+	for x in [17.4, 19.0, 20.6]:
+		_part(game, room, "Basin", Vector3(x, FY + .86, 17.45), Vector3(.6, .05, .42), C_SKY)
+		var tap := _part(game, room, "Faucet", Vector3(x, FY + .97, 17.25), Vector3(.06, .2, .06), C_IRON, "faucet")
+		_part(game, tap, "Faucet spout", Vector3(0, .08, .08), Vector3(.05, .04, .16), C_IRON)
+	_part(game, room, "Soap", Vector3(21.3, FY + .93, 17.3), Vector3(.12, .16, .08), C_CORAL, "soap")
+	_part(game, room, "Restroom mirror", Vector3(19.0, 1.9, 17.15), Vector3(4.6, 1.0, .03), Color("d9e8ee"), "mirror")
+
+func _library(game, room: Node3D) -> void:
+	for z in [-9.6, -7.4, -5.2, -3.0, -0.8]:
+		_prefab(room, "bookshelf", "Library bookshelf", Vector3(-27.0, FY, z), Vector2(1, 0), .9)
+	for spot in [Vector2(-21.5, -6.5), Vector2(-21.5, -2.0)]:
+		var table := _solid(game, room, "Reading table", Vector3(spot.x, FY + .76, spot.y), Vector3(2.6, .06, 1.2), C_WOOD, "reading table")
+		for lx in [-1.15, 1.15]:
+			_part(game, table, "Table leg", Vector3(lx, -.38, 0), Vector3(.08, .72, 1.0), C_WOOD_DARK)
+		for side in [-1.0, 1.0]:
+			_prefab(room, "chair", "Library chair", Vector3(spot.x - .7, FY, spot.y + side * .95), Vector2(0, -side))
+			_prefab(room, "chair", "Library chair", Vector3(spot.x + .7, FY, spot.y + side * .95), Vector2(0, -side))
+		_prefab(room, "book", "Library book", Vector3(spot.x - .5, FY + .8, spot.y), Vector2(0, -1), .45)
+	# Computer corner on the front wall (inner face z -12.075).
+	var bench := _solid(game, room, "Computer desk", Vector3(-20.5, FY + .76, -11.5), Vector3(6.4, .06, .9), C_WOOD)
+	for lx in [-3.0, 0.0, 3.0]:
+		_part(game, bench, "Desk leg", Vector3(lx, -.38, 0), Vector3(.08, .72, .8), C_WOOD_DARK)
+	for x in [-22.6, -20.5, -18.4]:
+		_prefab(room, "computer", "Computer", Vector3(x, FY + .79, -11.7), Vector2(0, 1), .7)
+		_prefab(room, "keyboard", "Keyboard", Vector3(x, FY + .79, -11.2), Vector2(0, 1), .55)
+		_prefab(room, "mouse", "Mouse", Vector3(x + .55, FY + .79, -11.2), Vector2(0, 1), .3)
+		_prefab(room, "stool", "Stool", Vector3(x, FY, -10.3), Vector2(0, -1), .7)
+
+func _music(game, room: Node3D) -> void:
+	_prefab(room, "piano", "Piano", Vector3(-26.4, FY, 12.4), Vector2(1, 0))
+	_prefab(room, "drum", "Drum", Vector3(-23.6, FY, 13.9), Vector2(0, -1), .8)
+	_prefab(room, "drum", "Drum", Vector3(-22.5, FY, 14.1), Vector2(0, -1), .65)
+	_prefab(room, "microphone", "Microphone", Vector3(-20.6, FY, 13.4), Vector2(0, -1), .8)
+	_prefab(room, "guitar", "Guitar", Vector3(-18.6, FY, 14.4), Vector2(0, -1), .8)
+	var table := _solid(game, room, "Instrument table", Vector3(-22.0, FY + .76, 6.2), Vector3(4.0, .06, 1.0), C_WOOD)
+	for lx in [-1.8, 1.8]:
+		_part(game, table, "Table leg", Vector3(lx, -.38, 0), Vector3(.08, .72, .9), C_WOOD_DARK)
+	var top := FY + .79
+	_prefab(room, "violin", "Violin", Vector3(-23.5, top, 6.2), Vector2(0, -1), .4)
+	_prefab(room, "trumpet", "Trumpet", Vector3(-22.4, top, 6.2), Vector2(0, -1), .45)
+	# Flute: a silver tube with keys.
+	var flute := _cyl(game, room, "Flute", Vector3(-21.3, top + .04, 6.2), .035, .9, Color("c9d3d6"), "flute")
+	flute.rotation.z = PI / 2
+	for k in 4:
+		_part(game, flute, "Flute key", Vector3(0, -.25 + k * .15, .03), Vector3(.05, .03, .02), C_IRON)
+	# Maracas: two balls on handles.
+	var maracas := _word_root(room, "Maracas", "maracas", Vector3(-20.5, top, 6.1), Vector3(.5, .45, .5), Vector3(0, .2, 0))
+	for m in 2:
+		var offset := Vector3(-.12 + m * .26, 0, -.1 + m * .2)
+		var ball: Node3D = game.sphere("Maraca head", Vector3.ZERO, .1, [C_CORAL, C_SUN][m])
+		ball.reparent(maracas, false)
+		ball.position = offset + Vector3(0, .28, 0)
+		_cyl(game, maracas, "Maraca handle", offset + Vector3(0, .1, 0), .025, .2, C_WOOD)
+	# Tambourine: a frame ring with jingles.
+	var tambourine := _word_root(room, "Tambourine", "tambourine", Vector3(-20.2, top, 6.5), Vector3(.4, .12, .4), Vector3(0, .05, 0))
+	_cyl(game, tambourine, "Tambourine head", Vector3(0, .04, 0), .17, .07, C_WOOD)
+	for j in 5:
+		var angle := j * TAU / 5
+		_cyl(game, tambourine, "Jingle", Vector3(cos(angle) * .18, .04, sin(angle) * .18), .035, .02, Color("c9d3d6"))
+	_part(game, tambourine, "Tambourine skin", Vector3(0, .078, 0), Vector3(.22, .005, .22), C_TRIM)
+	# Xylophone on a low stand: coloured bars, longest on the left.
+	var xylophone := _word_root(room, "Xylophone", "xylophone", Vector3(-18.6, FY, 9.6), Vector3(1.3, .9, .7), Vector3(0, .45, 0))
+	_solid(game, xylophone, "Xylophone stand", Vector3(0, .32, 0), Vector3(1.2, .64, .55), C_WOOD_DARK)
+	var bar_colors := [C_CORAL, Color("ef8a3c"), C_SUN, Color("8fd067"), C_BLUE, Color("7b5cc4"), Color("c45ab3")]
+	for i in 7:
+		_part(game, xylophone, "Xylophone bar", Vector3(-.5 + i * .165, .68, 0), Vector3(.13, .05, .5 - i * .04), bar_colors[i])
+	for side in [-1.0, 1.0]:
+		var mallet := _cyl(game, xylophone, "Mallet", Vector3(.25 * side, .73, -.38), .012, .35, C_WOOD)
+		mallet.rotation.x = PI / 2
+	for x in [-23.0, -21.0, -19.0]:
+		_prefab(room, "chair", "Music chair", Vector3(x, FY, 9.6), Vector2(0, 1))
+
+func _art(game, room: Node3D) -> void:
+	for z in [18.6, 21.8, 25.0]:
+		_prefab(room, "easel", "Easel", Vector3(-26.0, FY, z), Vector2(1, 0), .9)
+	var table := _solid(game, room, "Art table", Vector3(-20.5, FY + .76, 22.5), Vector3(4.6, .06, 1.4), C_WOOD)
+	for lx in [-2.1, 2.1]:
+		_part(game, table, "Table leg", Vector3(lx, -.38, 0), Vector3(.08, .72, 1.2), C_WOOD_DARK)
+	var top := FY + .79
+	_prefab(room, "palette", "Palette", Vector3(-21.8, top, 22.4), Vector2(0, -1), .45)
+	_prefab(room, "paintbrush", "Paintbrush", Vector3(-21.0, top, 22.2), Vector2(1, 0), .35)
+	_prefab(room, "paint_tube", "Paint tube", Vector3(-20.2, top, 22.7), Vector2(0, -1), .3)
+	_prefab(room, "paint_tube", "Paint tube", Vector3(-19.9, top, 22.4), Vector2(0, -1), .3)
+	_prefab(room, "scissors", "Scissors", Vector3(-19.1, top, 22.6), Vector2(0, -1), .3)
+	for spot in [Vector2(-22.0, 21.1), Vector2(-19.0, 21.1), Vector2(-22.0, 23.9), Vector2(-19.0, 23.9)]:
+		_prefab(room, "stool", "Art stool", Vector3(spot.x, FY, spot.y), Vector2(0, 1), .7)
+	# Paintings on the divider's north face (z 15.125).
+	var art_colors := [[C_SKY, Color("8fd067")], [Color("f6c1c1"), C_BLUE], [C_SUN, C_CORAL]]
+	for i in 3:
+		var frame := _part(game, room, "Painting", Vector3(-25.0 + i * 3.4, 2.2, 15.16), Vector3(1.5, 1.1, .04), C_WOOD, "painting")
+		_part(game, frame, "Painting canvas", Vector3(0, 0, .025), Vector3(1.32, .92, .01), art_colors[i][0])
+		_part(game, frame, "Painting shape", Vector3(.1, -.12, .032), Vector3(.6, .4, .01), art_colors[i][1])
+	# Paint sink by the rear wall.
+	_solid(game, room, "Sink counter", Vector3(-16.2, FY + .42, 27.5), Vector3(1.8, .84, .6), C_TRIM)
+	_part(game, room, "Art sink", Vector3(-16.2, FY + .86, 27.5), Vector3(.9, .05, .45), C_SKY, "sink")
+	var tap := _part(game, room, "Faucet", Vector3(-16.2, FY + .97, 27.7), Vector3(.06, .2, .06), C_IRON, "faucet")
+	_part(game, tap, "Faucet spout", Vector3(0, .08, -.08), Vector3(.05, .04, .16), C_IRON)
+
+## A bank of seven lockers against a wing's courtyard wall (wall x `wall_x`, the bank's doors
+## toward `side` = -1 (toward -x) or +1).
+func _lockers(game, wing: Node3D, wall_x: float, side: float, z: float) -> void:
+	var depth := .45
+	var x := wall_x + side * (WALL_T * .5 + depth * .5)
+	var bank := _word_root(wing, "Lockers", "locker", Vector3(x, 0, z), Vector3(depth + .05, 1.95, 3.6), Vector3(0, .975, 0))
+	_solid(game, bank, "Locker body", Vector3(0, .95, 0), Vector3(depth, 1.9, 3.5), C_BLUE)
+	var face := side * (depth * .5 + .01)
+	for i in 7:
+		var lz := -1.5 + i * .5
+		_part(game, bank, "Locker handle", Vector3(face, 1.05, lz + .17), Vector3(.02, .16, .04), C_IRON)
+		_part(game, bank, "Locker vent", Vector3(face, 1.65, lz), Vector3(.02, .05, .3), C_IRON)
+		if i > 0:
+			_part(game, bank, "Locker seam", Vector3(face, .95, lz - .25), Vector3(.02, 1.86, .03), C_IRON)
+
+## The courtyard between the wings: paving, a play mat, slide, monkey bars, seesaw,
+## merry-go-round, sandbox, benches and two trees.
+func _courtyard(game, yard: Node3D) -> void:
+	_part(game, yard, "Courtyard paving", Vector3(0, .02, 16.9), Vector3(28.6, .04, 22.2), C_STONE)
+	for x in [-13.25, 13.25]:
+		_part(game, yard, "Passage paving", Vector3(x, .02, -3.2), Vector3(2.2, .04, 18.0), C_STONE)
+	_part(game, yard, "Play mat", Vector3(-6.0, .055, 18.0), Vector3(9.0, .03, 18.0), C_CORAL)
+	# Slide: platform on four posts, ladder on -z, chute down toward +z.
+	var slide := _word_root(yard, "Slide", "slide", Vector3(-6.0, .07, 12.0), Vector3(1.6, 2.0, 4.4), Vector3(0, 1.0, 1.0))
+	for corner in [Vector2(-.6, -.6), Vector2(.6, -.6), Vector2(-.6, .6), Vector2(.6, .6)]:
+		_cyl(game, slide, "Slide post", Vector3(corner.x, .85, corner.y), .06, 1.7, C_IRON, "", true)
+	_part(game, slide, "Slide platform", Vector3(0, 1.6, 0), Vector3(1.4, .1, 1.4), C_SUN)
+	var ladder := _word_root(slide, "Slide ladder", "ladder", Vector3(0, 0, -.8), Vector3(.8, 1.7, .2), Vector3(0, .85, 0))
+	for lx in [-.35, .35]:
+		_part(game, ladder, "Ladder rail", Vector3(lx, .85, 0), Vector3(.06, 1.7, .06), C_IRON)
+	for r in 5:
+		_part(game, ladder, "Ladder rung", Vector3(0, .3 + r * .3, 0), Vector3(.7, .05, .05), C_SUN)
+	var chute := _part(game, slide, "Slide chute", Vector3(0, .85, 1.85), Vector3(.8, .06, 2.72), C_BLUE)
+	chute.rotation.x = atan2(1.45, 2.3)
+	for lx in [-.42, .42]:
+		_part(game, chute, "Chute rail", Vector3(lx, .1, 0), Vector3(.05, .2, 2.72), C_BLUE)
+	# Monkey bars: two end frames and rungs overhead.
+	var bars := _word_root(yard, "Monkey bars", "monkey bars", Vector3(-6.0, .07, 22.0), Vector3(5.4, 2.3, 1.2), Vector3(0, 1.15, 0))
+	for x in [-2.5, 2.5]:
+		for z in [-.5, .5]:
+			_cyl(game, bars, "Bars post", Vector3(x, 1.1, z), .06, 2.2, C_IRON, "", true)
+	for z in [-.5, .5]:
+		_part(game, bars, "Bars rail", Vector3(0, 2.2, z), Vector3(5.1, .07, .07), C_IRON)
+	for i in 9:
+		_part(game, bars, "Bars rung", Vector3(-2.0 + i * .5, 2.22, 0), Vector3(.05, .05, 1.0), C_SUN)
+	# Seesaw.
+	var seesaw := _word_root(yard, "Seesaw", "seesaw", Vector3(4.0, .04, 22.5), Vector3(3.8, 1.0, .7), Vector3(0, .5, 0))
+	_solid(game, seesaw, "Seesaw pivot", Vector3(0, .22, 0), Vector3(.3, .44, .4), C_IRON)
+	var plank := _part(game, seesaw, "Seesaw plank", Vector3(0, .5, 0), Vector3(3.6, .08, .32), C_SUN)
+	plank.rotation.z = .12
+	for px in [-1.55, 1.55]:
+		_part(game, plank, "Seesaw handle", Vector3(px * .85, .2, 0), Vector3(.05, .35, .3), C_CORAL)
+	# Merry-go-round.
+	var ride := _word_root(yard, "Merry-go-round", "merry-go-round", Vector3(4.0, .04, 12.5), Vector3(3.0, 1.1, 3.0), Vector3(0, .55, 0))
+	_cyl(game, ride, "Ride deck", Vector3(0, .2, 0), 1.4, .15, C_CORAL, "", true)
+	_cyl(game, ride, "Ride hub", Vector3(0, .6, 0), .08, .8, C_IRON)
+	for turn in [0.0, PI / 2]:
+		var bar := _part(game, ride, "Ride bar", Vector3(0, .95, 0), Vector3(2.3, .05, .05), C_SUN)
+		bar.rotation.y = turn
+	for k in 4:
+		var angle := k * PI / 2
+		_part(game, ride, "Ride upright", Vector3(cos(angle) * 1.15, .62, sin(angle) * 1.15), Vector3(.05, .66, .05), C_SUN)
+	# Sandbox with a bucket and a shovel.
+	var sandbox := _word_root(yard, "Sandbox", "sandbox", Vector3(9.0, .04, 24.5), Vector3(3.2, .4, 3.2), Vector3(0, .15, 0))
+	for edge in [[Vector3(0, .15, -1.53), Vector3(3.2, .3, .14)], [Vector3(0, .15, 1.53), Vector3(3.2, .3, .14)], [Vector3(-1.53, .15, 0), Vector3(.14, .3, 2.92)], [Vector3(1.53, .15, 0), Vector3(.14, .3, 2.92)]]:
+		_solid(game, sandbox, "Sandbox frame", edge[0], edge[1], C_WOOD)
+	_part(game, sandbox, "Sand", Vector3(0, .1, 0), Vector3(2.92, .2, 2.92), C_SAND)
+	_cyl(game, yard, "Bucket", Vector3(8.4, .37, 24.0), .14, .22, C_CORAL, "bucket")
+	var shovel := _part(game, yard, "Shovel", Vector3(9.6, .27, 25.0), Vector3(.12, .03, .55), C_BLUE, "shovel")
+	_part(game, shovel, "Shovel blade", Vector3(0, 0, .3), Vector3(.22, .03, .2), C_BLUE)
+	# Benches and trees.
+	for spec in [[Vector3(10.6, .04, 9.0), Vector2(-1, 0)], [Vector3(10.6, .04, 17.0), Vector2(-1, 0)], [Vector3(-10.8, .04, 8.6), Vector2(1, 0)], [Vector3(0.0, .04, 27.4), Vector2(0, -1)]]:
+		_prefab(yard, "bench", "Courtyard bench", spec[0], spec[1])
+	for spot in [Vector2(10.0, 20.6), Vector2(-11.0, 25.5)]:
+		_solid(game, yard, "Tree planter", Vector3(spot.x, .25, spot.y), Vector3(1.4, .5, 1.4), C_STONE)
+		_cyl(game, yard, "Tree trunk", Vector3(spot.x, 1.45, spot.y), .16, 2.0, C_WOOD_DARK)
+		var crown: Node3D = game.sphere("Tree crown", Vector3.ZERO, 1.3, C_LEAF)
+		crown.reparent(yard, false)
+		crown.position = Vector3(spot.x, 3.1, spot.y)
+
+## The canteen: an open-fronted pavilion behind the courtyard (z 30..40) with a serving counter
+## and four tables.
+func _canteen(game, canteen: Node3D) -> void:
+	var h := 3.6
+	_solid(game, canteen, "Canteen floor", Vector3(0, FY - .1, 35.0), Vector3(24.0, .2, 10.0), C_FLOOR)
+	_wall(game, canteen, "Canteen rear wall", true, 39.875, -12.0, 12.0, h)
+	for x in [-11.875, 11.875]:
+		_wall(game, canteen, "Canteen side wall", false, x, 34.0, 39.75, h)
+	for x in [-11.85, -4.0, 4.0, 11.85]:
+		_cyl(game, canteen, "Canteen post", Vector3(x, h * .5, 30.25), .12, h, C_IRON, "", true)
+	_part(game, canteen, "Canteen ceiling", Vector3(0, h - .03, 35.0), Vector3(24.0, .06, 9.75), C_TRIM)
+	_solid(game, canteen, "Canteen roof", Vector3(0, h + .12, 35.0), Vector3(24.6, .24, 10.6), C_ROOF)
+	_part(game, canteen, "Canteen fascia", Vector3(0, 3.3, 29.74), Vector3(6.0, .6, .08), C_TRIM)
+	_sign(canteen, "CAFETERIA", Vector3(0, 3.3, 29.69), Vector2(0, -1))
+	# Serving counter on the rear wall, a menu board above it.
+	_solid(game, canteen, "Serving counter", Vector3(0, FY + .48, 38.6), Vector3(10.0, .96, .8), C_WOOD)
+	_part(game, canteen, "Counter top", Vector3(0, FY + .985, 38.6), Vector3(10.2, .05, .9), C_TRIM)
+	_part(game, canteen, "Menu board", Vector3(0, 2.4, 39.72), Vector3(3.4, 1.2, .05), C_IRON)
+	var top := FY + 1.01
+	for i in 3:
+		_part(game, canteen, "Tray", Vector3(-4.0 + i * .9, top + .015, 38.5), Vector3(.7, .03, .45), [C_CORAL, C_BLUE, C_SUN][i], "tray")
+	_prefab(canteen, "plate", "Plate", Vector3(-1.2, top, 38.5), Vector2(0, -1), .4)
+	_prefab(canteen, "bowl", "Bowl", Vector3(-.4, top, 38.5), Vector2(0, -1), .35)
+	_prefab(canteen, "spoon", "Spoon", Vector3(.2, top, 38.4), Vector2(1, 0), .3)
+	_prefab(canteen, "cup", "Cup", Vector3(.8, top, 38.5), Vector2(0, -1), .3)
+	_prefab(canteen, "apple", "Apple", Vector3(1.6, top, 38.4), Vector2(0, -1), .22)
+	_prefab(canteen, "apple", "Apple", Vector3(1.9, top, 38.6), Vector2(0, -1), .22)
+	_prefab(canteen, "milk", "Milk", Vector3(2.7, top, 38.5), Vector2(0, -1), .3)
+	_part(game, canteen, "Juice", Vector3(3.3, top + .1, 38.5), Vector3(.14, .2, .09), C_SUN, "juice")
+	_prefab(canteen, "lunch", "Lunch", Vector3(4.1, top, 38.5), Vector2(0, -1), .45)
+	# Tables with bench seats.
+	for spot in [Vector2(-8.0, 33.4), Vector2(-3.0, 33.4), Vector2(3.0, 33.4), Vector2(8.0, 33.4)]:
+		var table := _solid(game, canteen, "Canteen table", Vector3(spot.x, FY + .76, spot.y), Vector3(2.6, .06, 1.1), C_TRIM, "table")
+		for lx in [-1.1, 1.1]:
+			_part(game, table, "Table leg", Vector3(lx, -.38, 0), Vector3(.08, .72, .9), C_IRON)
+		for side in [-1.0, 1.0]:
+			_solid(game, canteen, "Bench seat", Vector3(spot.x, FY + .23, spot.y + side * .9), Vector3(2.4, .46, .35), C_WOOD)
+	_prefab(canteen, "plate", "Plate", Vector3(-3.4, FY + .79, 33.3), Vector2(0, -1), .4)
+	_prefab(canteen, "apple", "Apple", Vector3(-2.6, FY + .79, 33.5), Vector2(0, -1), .22)
+	_prefab(canteen, "water_bottle", "Water bottle", Vector3(3.4, FY + .79, 33.3), Vector2(0, -1), .3)
+
+## The sports court beside the pool (x -27..-14, z 30.5..58.5): blue surface, lines, two hoops.
+func _court(game, court: Node3D) -> void:
+	var cx := -20.5
+	_part(game, court, "Court surface", Vector3(cx, .02, 44.5), Vector3(13.0, .04, 28.0), C_BLUE)
+	for line in [[Vector3(cx - 6.2, .046, 44.5), Vector3(.1, .012, 27.0)], [Vector3(cx + 6.2, .046, 44.5), Vector3(.1, .012, 27.0)], [Vector3(cx, .046, 31.05), Vector3(12.5, .012, .1)], [Vector3(cx, .046, 57.95), Vector3(12.5, .012, .1)], [Vector3(cx, .046, 44.5), Vector3(12.3, .012, .1)]]:
+		_part(game, court, "Court line", line[0], line[1], C_TRIM)
+	_prefab(court, "basketball_hoop", "Basketball hoop", Vector3(cx, .04, 31.6), Vector2(0, 1))
+	_prefab(court, "basketball_hoop", "Basketball hoop", Vector3(cx, .04, 57.4), Vector2(0, -1))
+	_prefab(court, "basketball", "Basketball", Vector3(cx - 1.0, .04, 41.5), Vector2(0, -1), .35)
+	_prefab(court, "soccer_ball", "Soccer ball", Vector3(cx + 1.5, .04, 47.0), Vector2(0, -1), .35)
+
+## The outdoor pool behind the canteen: a raised basin (25 x 12 water) on a deck, lane ropes, a
+## diving board, a ladder, a lifebuoy, loungers with towels and a shower hut.
+func _pool(game, pool: Node3D) -> void:
+	_part(game, pool, "Pool deck", Vector3(8.0, .04, 51.0), Vector3(40.0, .08, 16.0), C_STONE)
+	var deck := .08
+	var wall_h := .9
+	var wy := deck + wall_h * .5
+	for spec in [[Vector3(8.0, wy, 44.8), Vector3(25.8, wall_h, .4)], [Vector3(8.0, wy, 57.2), Vector3(25.8, wall_h, .4)], [Vector3(-4.7, wy, 51.0), Vector3(.4, wall_h, 12.0)], [Vector3(20.7, wy, 51.0), Vector3(.4, wall_h, 12.0)]]:
+		_solid(game, pool, "Pool wall", spec[0], spec[1], C_TRIM)
+	var cy := deck + wall_h + .04
+	_part(game, pool, "Pool coping", Vector3(8.0, cy, 44.8), Vector3(26.6, .08, .55), C_STONE)
+	_part(game, pool, "Pool coping", Vector3(8.0, cy, 57.2), Vector3(26.6, .08, .55), C_STONE)
+	_part(game, pool, "Pool coping", Vector3(-4.7, cy, 51.0), Vector3(.55, .08, 11.85), C_STONE)
+	_part(game, pool, "Pool coping", Vector3(20.7, cy, 51.0), Vector3(.55, .08, 11.85), C_STONE)
+	_part(game, pool, "Pool water", Vector3(8.0, .82, 51.0), Vector3(25.0, .06, 12.0), C_WATER, "swimming pool")
+	for z in [48.0, 51.0, 54.0]:
+		_part(game, pool, "Lane rope", Vector3(8.0, .86, z), Vector3(25.0, .05, .06), C_CORAL)
+	# Diving board at the west end.
+	_solid(game, pool, "Diving stand", Vector3(-6.3, deck + .6, 51.0), Vector3(1.0, 1.2, .8), C_IRON)
+	_solid(game, pool, "Diving board", Vector3(-4.9, deck + 1.24, 51.0), Vector3(3.2, .08, .6), C_BLUE, "diving board")
+	# Pool ladder over the south wall.
+	var ladder := _word_root(pool, "Pool ladder", "ladder", Vector3(12.0, 0, 44.45), Vector3(.8, 1.5, .3), Vector3(0, .75, 0))
+	for lx in [-.3, .3]:
+		_part(game, ladder, "Ladder rail", Vector3(lx, .75, 0), Vector3(.05, 1.4, .05), Color("c9d3d6"))
+		_part(game, ladder, "Ladder hook", Vector3(lx, 1.42, .3), Vector3(.05, .05, .6), Color("c9d3d6"))
+	for r in 3:
+		_part(game, ladder, "Ladder rung", Vector3(0, .35 + r * .3, 0), Vector3(.6, .04, .05), Color("c9d3d6"))
+	# Lifebuoy on a post.
+	_solid(game, pool, "Lifebuoy post", Vector3(23.0, deck + .8, 45.3), Vector3(.12, 1.6, .12), C_WOOD)
+	var buoy := _word_root(pool, "Lifebuoy", "lifebuoy", Vector3(23.0, 1.25, 45.2), Vector3(.9, .9, .2))
+	var ring := MeshInstance3D.new()
+	ring.name = "Lifebuoy ring"
+	var torus := TorusMesh.new()
+	torus.inner_radius = .26
+	torus.outer_radius = .42
+	ring.mesh = torus
+	ring.material_override = game.material_for(C_CORAL)
+	ring.rotation.x = PI / 2
+	buoy.add_child(ring)
+	for k in 4:
+		var angle := PI / 4 + k * PI / 2
+		var band := _part(game, buoy, "Lifebuoy band", Vector3(cos(angle) * .34, sin(angle) * .34, 0), Vector3(.1, .17, .18), C_TRIM)
+		band.rotation.z = angle
+	# Loungers with towels on the east deck.
+	for i in 3:
+		var x := 23.4 + i * 1.5
+		_solid(game, pool, "Lounger", Vector3(x, deck + .18, 48.6), Vector3(.75, .36, 2.0), C_TRIM)
+		var back := _part(game, pool, "Lounger back", Vector3(x, deck + .55, 49.4), Vector3(.75, .06, .8), C_TRIM)
+		back.rotation.x = -.7
+		if i < 2:
+			_part(game, pool, "Towel", Vector3(x, deck + .375, 48.3), Vector3(.6, .03, 1.1), [C_CORAL, C_BLUE][i], "towel")
+	# Shower hut (open toward -z) at the east end.
+	_wall(game, pool, "Shower wall", true, 58.4, 21.6, 27.4, 2.6)
+	for x in [21.6, 27.4]:
+		_wall(game, pool, "Shower wall", false, x, 54.6, 58.275, 2.6)
+	_solid(game, pool, "Shower roof", Vector3(24.5, 2.68, 56.5), Vector3(6.4, .16, 4.4), C_ROOF)
+	for x in [23.2, 25.8]:
+		var shower := _word_root(pool, "Shower", "shower", Vector3(x, deck, 58.1), Vector3(.5, 2.3, .5), Vector3(0, 1.15, -.1))
+		_cyl(game, shower, "Shower pipe", Vector3(0, 1.1, 0), .04, 2.2, C_IRON)
+		_part(game, shower, "Shower head", Vector3(0, 2.1, -.2), Vector3(.3, .06, .3), Color("c9d3d6"))
+		_part(game, shower, "Shower arm", Vector3(0, 2.15, -.1), Vector3(.05, .05, .25), C_IRON)
+	# The pool sign on two posts at the deck's south edge, toward the canteen.
+	for x in [6.4, 9.6]:
+		_cyl(game, pool, "Sign post", Vector3(x, 1.25, 43.4), .06, 2.5, C_IRON, "", true)
+	_part(game, pool, "Pool sign board", Vector3(8.0, 2.2, 43.4), Vector3(3.6, .7, .08), C_BLUE)
+	_sign(pool, "SWIMMING POOL", Vector3(8.0, 2.2, 43.35), Vector2(0, -1))
+
+## The front lot: a flagpole before Wing B, a bike rack before Wing A and a bus stop by the bus.
+func _front_lot(game, lot: Node3D) -> void:
+	_solid(game, lot, "Flagpole base", Vector3(-18.5, .15, -15.0), Vector3(1.0, .3, 1.0), C_STONE)
+	_cyl(game, lot, "Flagpole", Vector3(-18.5, 3.6, -15.0), .07, 6.6, C_IRON, "", true)
+	var flag := _part(game, lot, "School flag", Vector3(-17.75, 6.2, -15.0), Vector3(1.4, .9, .03), C_BLUE, "flag")
+	_part(game, flag, "Flag star", Vector3(0, 0, .02), Vector3(.3, .3, .01), C_SUN)
+	# Bike rack: a rail and five hoops, two bicycles.
+	_part(game, lot, "Bike rack rail", Vector3(25.0, .1, -15.0), Vector3(3.4, .06, .06), C_IRON)
+	for i in 5:
+		var hx := 23.6 + i * .7
+		for dz in [-.25, .25]:
+			_part(game, lot, "Bike rack leg", Vector3(hx, .4, -15.0 + dz), Vector3(.05, .8, .05), C_IRON)
+		_part(game, lot, "Bike rack top", Vector3(hx, .8, -15.0), Vector3(.05, .05, .55), C_IRON)
+	_prefab(lot, "bicycle", "Bicycle", Vector3(24.0, 0, -15.0), Vector2(1, 0), .7)
+	_prefab(lot, "bicycle", "Bicycle", Vector3(25.4, 0, -15.0), Vector2(1, 0), .7)
+	# Bus stop shelter beside the bus bay.
+	var stop := _word_root(lot, "Bus stop", "bus stop", Vector3(-20.0, 0, -27.0), Vector3(3.2, 2.6, 1.4), Vector3(0, 1.3, 0))
+	_solid(game, stop, "Shelter back", Vector3(0, 1.2, .6), Vector3(3.0, 2.0, .06), C_GLASS)
+	_solid(game, stop, "Shelter roof", Vector3(0, 2.45, 0), Vector3(3.2, .1, 1.4), C_ROOF)
+	for x in [-1.5, 1.5]:
+		_part(game, stop, "Shelter post", Vector3(x, 1.2, .55), Vector3(.08, 2.4, .08), C_IRON)
+	_solid(game, stop, "Shelter seat", Vector3(0, .45, .35), Vector3(2.4, .08, .4), C_WOOD)
+	_part(game, stop, "Bus stop sign", Vector3(1.9, 2.0, -.5), Vector3(.5, .5, .04), C_SUN)
+	_part(game, stop, "Bus stop pole", Vector3(1.9, 1.1, -.5), Vector3(.06, 2.2, .06), C_IRON)
