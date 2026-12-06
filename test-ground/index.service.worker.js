@@ -4,9 +4,9 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1796578438|7256357-speedtest-r5c';
+const CACHE_VERSION = '1796579284|8183052-ground6';
 /** @type {string} */
-const CACHE_PREFIX = 'Bon Adventure-test-sw-cache-';
+const CACHE_PREFIX = 'Bon Adventure-test-ground-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 /** @type {string} */
 const OFFLINE_URL = 'index.offline.html';
