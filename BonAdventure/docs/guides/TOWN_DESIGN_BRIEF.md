@@ -21,7 +21,7 @@ dated history of rules and implementation.
 | Park grass | Textured lawn surfaces only (shader colour patches and fine blade grain). | 28 October 2026: the user kept the lawn texture and removed the standing grass clumps (trial and park-wide). Do not reintroduce blade geometry without a new request. See performance guide. |
 | Park terrain | **4 November 2026: Boston Public Garden character with subtle, natural grades; no rolling hills around the monument and no uniformly flat park.** More pronounced but gentle northeast/northwest statue lawns, a quiet plaza and approach, a grass statue island and ring walk, straight cross-paths, narrow lawn-edge flower borders, two tapered entrance beds, clipped bushes and two entrance-side fountains following the user’s latest aerial. Preserve bridge, lagoon footprint and destination connections. | Implemented in the existing runtime terrain, trail-refresh and planting passes; validation is recorded in `FINAL_VERIFICATION.md`. See [current garden grading](public-garden/README.md#boston-inspired-garden--4-november-2026). **5 November 2026 (user request):** monument refined toward the same photographs: paved forecourt around the lens beds, 28 sheared yews, chain fences, layered tropical beds, low granite-sett fountains, classical pedestal moldings ([record](public-garden/README.md#washington-monument-refinement--5-november-2026)). Same day, from the user's trail drawing: walks circle both fountains, the bridge-side x≈−18 bends are removed and overlapping trails are untangled ([trail cleanup](public-garden/README.md#monument-trail-cleanup--5-november-2026)). **8 November 2026 (user reference image):** tulip lens beds with stone curbs and tulip borders, stone baluster fountains with spilling streams and a bronze child, a smooth bronze horse and rider with pedestal panels; layout unchanged ([record](public-garden/README.md#monument-plaza-art--8-november-2026)). Later the same day, from the user's character blueprint: the bronze is re-traced from the blueprint's side view (big rider, high-carried horse head, about 5.2 m hoof to hat) in olive bronze with gilt tack and trim, on a bronze plate and wide stone cap, with a warm cream pedestal ([record](public-garden/README.md#statue-from-the-character-blueprint--8-november-2026-later)). |
 | Town layout | Keep current building positions and entrance locations; preserve pond/statue circles and attractions. Northwest playground retained. | Current layout exists. **One relocation approved and built 28 October 2026: the police station moved to the east side, south of the supermarket** ([record](#restaurants-and-police-relocation--28-october-2026)). **Second relocation approved and built 5 November 2026: the school moved 10 units west, toward the hospital, to make room for the warehouse** ([record](#warehouse-and-warehouse-worker-minigame--5-november-2026)). **New building approved and built 9 November 2026: the Mystery House on the empty plot south of the bank** ([record](#mystery-house-and-mystery-doors--9-november-2026)). No other relocation or map redesign approved. |
-| School | **24 × 18 town units, single story**; general/science teaching areas with **one rear-half center dividing wall and an open front half**. | Shell and elementary-school exterior implemented: 4.6 clear height; single 9-unit rear divider implemented. Previous classroom-front/hall partitions and interior headers removed. Existing teaching furniture/content retained, with four wall displays remounted. Complete future furnishing program remains deferred. |
+| School | **24 × 18 town units, single story**; general/science teaching areas with **one rear-half center dividing wall and an open front half**. | Shell and elementary-school exterior implemented: 4.6 clear height; single 9-unit rear divider implemented. Previous classroom-front/hall partitions and interior headers removed. Existing teaching furniture/content retained, with four wall displays remounted. Complete future furnishing program remains deferred. **6 December 2026 (user): campus expansion approved** behind the kept front block: two wings, courtyard playground, canteen, sports court and outdoor pool ([record](#school-campus-expansion--6-december-2026)). |
 | Supermarket | **26 × 26 town units**; one open floor with nine departments and wide aisles. | Shell and supermarket exterior implemented; 5.71 clear height. Exterior color refinement implemented on 26 October: teal fascia, ochre entry and terracotta plinth; **superseded 1 November 2026 by navy fascia, gold entry and a cart icon** ([storefront redesign](#storefront-exterior-redesign--1-november-2026)). Existing learning roots retained in the nine-department fit-out implemented on 26 October. Front axis and delivery access preserved; see the interior review below. **2 November 2026:** refitted inside the same shell: frozen section removed and its words retired, fruit in its place, checkout lanes beside the door, every product a clickable word, a samoyed cashier and a beagle clerk ([record](#supermarket-refit-fruit-checkout-by-the-door-and-clerks--2-november-2026)). **8 November 2026:** every product redrawn in one shared style (recognisable silhouettes, front-of-pack pictures, three shared finishes), lighter fridge backs, shelf price tags and department pictograms; same words and pick areas ([record](#supermarket-product-art--8-november-2026)). **17 November 2026:** one word, one section: PANTRY became SNACKS, the produce stand holds only big fruit, the fridges only dairy and salad, the drinks cooler and home goods traded places and coffee moved to the cooler ([record](#supermarket-sections--17-november-2026)). **18 November 2026:** compact redesign: staff wall (shop floor 25.5 × 19.1), cold wall on the left, fruit island, one snack gondola and a home gondola on the right; every product at least the old coconut's size, coconut 1.4×, 34 products redrawn as clay toys ([record](#supermarket-compact-redesign--18-november-2026)). **21 November 2026:** the staff door opens and the back storage room is fitted out ([record](#stamp-places-storage-room-bank-safe-grand-chapel--21-november-2026)). |
 | Furniture store | **24 × 26 town units** (was 17 × 29), same front wall line and entrance, flat roof with parapet (green until 1 November 2026, now slate with a timber band and corner cladding), glass shopfront and sign plaque; showroom with living, bedroom, dining, office and lighting departments (user's isometric design, approved 29 October 2026). | Implemented 29 October 2026 inside zone `furniture` (x 113–139, z 209–259) with no zoning change; eight words added. See [record](#furniture-showroom--29-october-2026). **1 November 2026:** plush staff added ([record](#shop-staff-bank-sports-store-furniture-showroom--1-november-2026)). **9 November 2026:** furniture models replaced with product-art versions, prefabs turned to face the room, every item clickable ([interiors polish](#interiors-polish--9-november-2026)). |
 | Game palette and shop row | **18 November 2026 (user):** one colour palette for the whole game (2D and 3D), drawn from the app icon and the dialogue box: `scripts/core/game_palette.gd`. The five shops (bakery, clothing, electronics, sports, furniture) share one storefront look: cream walls, stone base bands, cream trim, iron lamps, wooden flower boxes, and **one accent family each** (coral, rose, sky, meadow, teal). Supersedes the shops' earlier colours (including the 25 Oct café colours and the furniture store's slate parapet). | Built 18 Nov 2026 (recolour by role, sports awnings added). **26 Nov 2026 (user, D14):** every building's colours within 0.06 (OKLab) of a palette colour of the same hue snapped to it (`palette_snap` step in each unit), and pastel ground tones; colours further away keep their look ([evidence](../evidence/pastel-20261125/README.md)). [Record](#game-palette-and-shop-row--18-november-2026). |
@@ -199,6 +199,52 @@ Renders (14 Nov 2026): [board from the start, Spanish](../evidence/grammar-class
 [seated at C](../evidence/grammar-class-20261106/seat-C.png),
 [front wall](../evidence/grammar-class-20261106/room-front-wall.png),
 [music corner](../evidence/grammar-class-20261106/room-music-corner.png).
+
+## School campus expansion — 6 December 2026
+
+**User request:** "expand the school quite dramatically": a cafe, a middle playground, classrooms,
+a music room with instruments and a swimming pool at the back, plus what a school normally has.
+The program below was proposed first and approved by the user ("Approve, build it", 6 Dec 2026).
+This approval covers the school only; no other building moves or resizes.
+
+Site: the free lawn behind the school (town z 239–296, between the warehouse at x ≤ −20 and the
+hospital at x ≥ 41) takes the whole campus, so **no building is relocated**. School-local
+coordinates = town − (10, 0, 233.1) (`Buildings/School` has no rotation or scale).
+
+| Zone | Town x / z | Approved contents |
+| --- | --- | --- |
+| Front block | existing 24 × 18 | kept as built (Grammar Classroom, science room, entrance) |
+| Wing A (hospital side) | x 24–38, z 221–261 | classrooms, nurse's room, toilets and lockers |
+| Wing B (warehouse side) | x −17..−4, z 221–261 | music room with instruments, art room, library corner with computers |
+| Courtyard playground | x −2..22, z 241–261 | slide, swings, seesaw, climbing frame, sandbox, benches, trees |
+| Canteen / cafe | x −2..22, z 263–273 | serving counter, trays, tables, open to the courtyard |
+| Sports court | x −17..−4, z 264–292 | outdoor basketball/football court |
+| Swimming pool | x −2..38, z 276–292 | outdoor pool about 25 × 12 water on a raised deck, shower hut |
+| Front lot | z 208–219 | bus stop, bike rack, flagpole |
+
+Constraints: single storey, simple boxes in the existing shell colours, open doorways (no new
+door leaves), the raised pool deck needs no ground openings, props reuse existing word objects
+where possible, phone/web performance first. Build order: shells, playground and canteen;
+rooms; pool, court and front lot. **Not approved (offered, not chosen):** gym/assembly hall,
+staff room, separate computer room, garden, trophy case. New vocabulary is limited to words
+whose objects are actually built; the guide's words page is regenerated, never hand-written.
+
+**Built 6 Dec 2026** (not yet reviewed in play by the user): school steps `campus_wings`,
+`campus_rooms`, `campus_grounds`, `campus_sports`, `campus_finish` in
+`scripts/buildings/school.gd`, everything under `Buildings/School/Campus`. The only existing part
+moved is one flower bed that stood in Wing A's footprint. Each wing joins the front block through
+2.4-wide open doorways and has its own roof (indoor detection). The front classroom board stays the
+only `grammar_board`. Nine new tier-3 words (locker, xylophone, tambourine, maracas, flute, water
+fountain, diving board, shower, lifebuoy) and three signs (NURSE, CAFETERIA, SWIMMING POOL). The
+`school` zone (`data/zones.json`) now covers the campus (x −18..38.5, z 202..294), so the journal
+files these words under School.
+Not built from the program: **swings** (a rideable set via `playground_swing.gd` is a follow-up;
+the courtyard has a slide, monkey bars, seesaw, merry-go-round and sandbox). The town map and
+minimap were not checked.
+Evidence: [`docs/evidence/school-campus-20261206/`](../evidence/school-campus-20261206/)
+(`verify.gd` and 13 views); results in
+[FINAL_VERIFICATION](FINAL_VERIFICATION.md#school-campus-expansion--6-december-2026).
+
 
 ## Supermarket interior review — 26 October 2026
 

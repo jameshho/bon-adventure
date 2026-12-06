@@ -8636,3 +8636,31 @@ follows the building's floor plan"). Changed: `scripts/world/day_night.gd` (`_fi
 - **Not checked:** the other buildings by eye (probe and views cover hospital, chapel, pizzeria,
   supermarket), a web build (frame time of the measuring frames there), the full suite.
 
+
+## School campus expansion — 6 December 2026
+
+Approved program and built notes:
+[school campus expansion](TOWN_DESIGN_BRIEF.md#school-campus-expansion--6-december-2026).
+Evidence: `docs/evidence/school-campus-20261206/` (`verify.gd`, 13 views).
+
+- **Bake** `tools/bake_unit.gd -- school`: exit 0; COPLANAR GAPS pass 4 moved 4 faces, PALETTE
+  SNAP recoloured 0; 4 new palette materials written (`materials/palette/`).
+- **`verify.gd`, whole town** (`VT_FOCUS=all`): all 24 checks PASS. These cover groups, the one
+  `grammar_board`, words and signs in the data, new words placed, the flower bed moved, roof rays,
+  7 open doorways and no other unit's collision inside the campus. Godot was then killed at the
+  first picture (exit 144), so this run took no views.
+- **`verify.gd`, school only** (`VT_FOCUS=school`, after the sign fix): 25 PASS, 0 FAIL. The extra
+  check is that each sign keeps its own English: the first render showed the canteen and wing
+  signs as AULA GENERAL, copied from the template's translation. Godot exited 137 at quit after
+  writing every view.
+- **Data**:
+  - `tools/language_check.gd`: 5573 checks, 0 failed (after pinyin for 儲 槌 淋).
+  - `tools/vocabulary_report.gd -- --write`: 5667 checks, 0 failures, 1 duplicate group (the
+    existing soccer / soccer ball). The report crashed on exit (134) after writing.
+  - `shower` uses la ducha / 淋浴, so it does not repeat watering can's text.
+  - `locker` came off `removed_with_objects`.
+- **Views reviewed**: aerials, courtyard, canteen, classroom, music, library, art, nurse, pool,
+  court and front lot look right. Restrooms: the stalls are visible but the white toilets barely
+  read against the walls (P3).
+- **Not checked:** play-through on foot, the town map and minimap, a web/phone frame-time run,
+  the full suite.
