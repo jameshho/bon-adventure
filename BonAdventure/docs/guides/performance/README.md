@@ -985,6 +985,13 @@ Evidence and numbers: [far-unit-freeing-20261126](../../evidence/far-unit-freein
   unit (back to `__ref` paths), the sculpt cache's records and input claims of freed sessions.
   A returning unit is its saved scene again (doors closed, carts and NPCs at their places).
   Natively: every unit 370 MB video, none 210 MB, a full cycle 372 MB.
+  **Changed 6 Dec 2026** (the phone reloaded the page in the speed test's flight, where the
+  reach covers the whole town: [flight-crash-20261206](../../evidence/flight-crash-20261206/NOTES.md)):
+  a unit beyond the free reach is freed *before* anything is added (so after a jump the old and
+  the new set are not loaded together), and at most 8 units are loaded (`MAX_UNITS`; test
+  override `?units=N`, natively `VT_MAX_UNITS`): at the cap a nearer pending unit is added only
+  by freeing the farthest loaded one when that is 30 m farther (`SWAP_MARGIN`). Flying, the
+  buildings beyond the nearest 8 are absent.
 - **C, far plush meshes** (`far_plush_meshes.gd`, `SculptCache.strip()` / `unstrip()`): on the
   web a town plush beyond 80 m from the player and camera gives up its meshes (nodes, scripts,
   collision and costumes stay); within 60 m (plus 1.5 s of the current speed) it gets them back,

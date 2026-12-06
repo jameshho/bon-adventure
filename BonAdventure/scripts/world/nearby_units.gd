@@ -23,6 +23,11 @@ extends Node
 ## nodes. A unit that comes within reach unprepared is added at once. Drawing each material once
 ## ahead to compile its shader was tried the same day and dropped: natively it added 150 ms
 ## frames and the arrival frames did not get shorter (docs/evidence/far-unit-freeing-20261126).
+## Unit cap (6 Dec 2026, the phone reloaded the page in the speed test's flight: at 40-100 m the
+## reach covers the whole town, docs/evidence/flight-crash-20261206): at most max_units() units are
+## loaded; with that many, a pending unit is added only by freeing the farthest loaded one, if
+## that is SWAP_MARGIN farther (else it waits), and a unit beyond the free reach is freed before
+## anything is added, so after a jump the old and the new set are never loaded together.
 const ModularTown := preload("res://scripts/world/modular_town.gd")
 const DATA := "res://data/nearby_units.json"
 ## Metres (world) from a unit's nearest part box at which it is added.
@@ -42,8 +47,14 @@ const GAP_MS := 500
 ## Metres beyond the loading reach at which a pending unit is prepared (prepare()); a prepared unit
 ## that is this much again beyond it is dropped.
 const PREPARE_MARGIN := 40.0
+## Most units loaded at once (6 Dec 2026: the phone died at 9-10 while more were arriving; the
+## ground speed test, up to ~8, finished). ?units=N on the web (VT_MAX_UNITS natively) overrides it.
+const MAX_UNITS := 8
+## Metres (world) a loaded unit must be farther than a pending one to be freed for it at the cap.
+const SWAP_MARGIN := 30.0
 
 static var _data: Dictionary
+static var _max_units := -1
 
 var main: Node
 var _timer := 0.0
@@ -57,6 +68,17 @@ static func enabled() -> bool:
 	if forced != "":
 		return forced == "1"
 	return OS.has_feature("web")
+
+## The most units loaded at once while nearby loading runs (no limit when it does not).
+static func max_units() -> int:
+	if _max_units < 0:
+		_max_units = MAX_UNITS
+		var forced := OS.get_environment("VT_MAX_UNITS").strip_edges()
+		if OS.has_feature("web"):
+			forced = str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('units') || ''", true))
+		if forced.is_valid_int() and int(forced) > 0:
+			_max_units = int(forced)
+	return _max_units if enabled() else 1000000
 
 static func data() -> Dictionary:
 	if _data.is_empty() and FileAccess.file_exists(DATA):
@@ -122,19 +144,28 @@ func _process(delta: float) -> void:
 	_timer = 0.0
 	if _busy or main._adding_unit or Time.get_ticks_msec() - _last_add < GAP_MS:
 		return
+	# Free first: a unit beyond the free reach, or the farthest while more than the cap are loaded.
+	var far := _far_unit(spot)
+	if far == "" and _loaded().size() > max_units():
+		far = _farthest(spot, -INF)
+	if far != "" and main.remove_unit(far, _free_reach()):
+		_last_add = Time.get_ticks_msec()
+		return
 	var key := _next_unit(spot)
+	if key != "" and _loaded().size() >= max_units():
+		# At the cap: make room by freeing a farther unit (added at the next check), else wait.
+		var room := _farthest(spot, _distance(key, _points(spot)) + SWAP_MARGIN / _scale())
+		if room != "" and main.remove_unit(room, _free_reach()):
+			_last_add = Time.get_ticks_msec()
+		return
 	if key == "":
-		# Nothing to add: prepare the next one, or free the farthest unit beyond reach.
+		# Nothing to add: prepare the next one (not at the cap: a prepared unit holds memory).
 		_drop_prepared(spot)
 		var soon := _next_unit(spot, PREPARE_MARGIN)
-		if soon != "" and not main.prepared_units.has(soon):
+		if soon != "" and not main.prepared_units.has(soon) and _loaded().size() < max_units():
 			_busy = true
 			await prepare(soon)
 			_busy = false
-			return
-		var far := _far_unit(spot)
-		if far != "" and main.remove_unit(far, _free_reach()):
-			_last_add = Time.get_ticks_msec()
 		return
 	_busy = true
 	await main.add_unit(key)
@@ -146,7 +177,48 @@ func _process(delta: float) -> void:
 func settled() -> bool:
 	if _busy or main._adding_unit or not _last_spot.is_finite():
 		return false
-	return _next_unit(_last_spot) == ""
+	var key := _next_unit(_last_spot)
+	if key != "" and _loaded().size() >= max_units():
+		return _farthest(_last_spot, _distance(key, _points(_last_spot)) + SWAP_MARGIN / _scale()) == ""
+	return key == ""
+
+## Loaded units the data knows (a unit with no box is never freed, nor counted for the cap).
+func _loaded() -> Array:
+	return (main.apartment.get_meta("loaded_units", []) as Array).filter(func(key) -> bool: return not data().get("boxes", {}).get(key, []).is_empty())
+
+func _scale() -> float:
+	return main.apartment.global_basis.get_scale().x
+
+## Town points (XZ) that count for `spot` (world): it, and the look-ahead point when moving fast.
+func _points(spot: Vector3) -> Array:
+	var town: Node3D = main.apartment
+	var here := town.to_local(spot)
+	var points: Array = [Vector2(here.x, here.z)]
+	var flat := Vector3(_velocity.x, 0.0, _velocity.z)
+	if flat.length() > LOOK_AHEAD_SPEED:
+		var ahead := town.to_local(spot + flat * LOOK_AHEAD)
+		points.append(Vector2(ahead.x, ahead.z))
+	return points
+
+## Town units from the nearest of `points` to unit `key`.
+func _distance(key: String, points: Array) -> float:
+	var nearest := INF
+	for point in points:
+		nearest = minf(nearest, distance(key, point))
+	return nearest
+
+## The loaded unit farthest from `spot` beyond `beyond` town units that Main.unit_pin() lets go,
+## or "".
+func _farthest(spot: Vector3, beyond: float) -> String:
+	var points := _points(spot)
+	var best := ""
+	var best_distance := beyond
+	for key in _loaded():
+		var d := _distance(key, points)
+		if d > best_distance and main.unit_pin(key, _free_reach()) == "":
+			best = key
+			best_distance = d
+	return best
 
 ## Metres (world) beyond which a loaded unit is freed: FREE_RADIUS, or further while the view is
 ## longer (flying high).
@@ -160,27 +232,7 @@ func _free_reach() -> float:
 func _far_unit(spot: Vector3) -> String:
 	if not enabled():
 		return ""
-	var town: Node3D = main.apartment
-	var scale: float = town.global_basis.get_scale().x
-	var here := town.to_local(spot)
-	var points: Array = [Vector2(here.x, here.z)]
-	var flat := Vector3(_velocity.x, 0.0, _velocity.z)
-	if flat.length() > LOOK_AHEAD_SPEED:
-		var ahead := town.to_local(spot + flat * LOOK_AHEAD)
-		points.append(Vector2(ahead.x, ahead.z))
-	var radius := _free_reach() / scale
-	var best := ""
-	var best_distance := radius
-	for key in town.get_meta("loaded_units", []):
-		if data().get("boxes", {}).get(key, []).is_empty():
-			continue
-		var nearest := INF
-		for point in points:
-			nearest = minf(nearest, distance(key, point))
-		if nearest > best_distance and main.unit_pin(key, _free_reach()) == "":
-			best = key
-			best_distance = nearest
-	return best
+	return _farthest(spot, _free_reach() / _scale())
 
 ## Loads and instances pending unit `key` over two frames (see the header). The instance waits in
 ## Main.prepared_units; add_unit() takes it.
