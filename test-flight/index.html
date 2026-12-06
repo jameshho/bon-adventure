@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-<script>window.TEST_ROUND = "round 1";</script>
+<script>window.TEST_ROUND = "round 2";</script>
 <script>
 // TEMPORARY TEST VERSION (6 Dec 2026, flight crash test at /test-flight/): runs only the speed
 // test's flight (?perf=tour&part=flight; ?lod=0 = plush detail levels off) on every open, shows a
@@ -57,6 +57,7 @@
 	} catch (e) {}
 	var params = new URLSearchParams(window.location.search);
 	var version = params.get('lod') === '0' ? 'B (detail levels off)' : 'A (detail levels on)';
+	version += ', at most ' + (params.get('units') || '8') + ' buildings';
 	var status = 'Flight test, version ' + version + '. Pick BonBon, then put the phone down. Don’t touch the screen until the results appear (about 1–2 minutes).';
 	var step = '';
 	// Memory trail: kept in localStorage while the test runs, so it survives the page being killed.
@@ -194,7 +195,7 @@
 
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>TEST - Bon Adventure flight test (round 1)</title>
+		<title>TEST - Bon Adventure flight test (round 2)</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -576,7 +577,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":51417096,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":51418040,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
