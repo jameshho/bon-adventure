@@ -133,3 +133,66 @@ preserveDrawingBuffer) and copies it to the canvas every frame. Removing that on
 `index.js` (`tools/deploy_web.py` `draw_direct()`, applied to every export): street main thread
 busy ~21 % instead of ~58 %, GPU 313 vs 340 MB, worst frames bedroom 63 -> 41 ms, mahjong 68 -> 39 ms;
 the picture is unchanged. Round 7 = round 6 code + this patch. Told the flight-crash session.
+
+## Round 8: compile shaders while loading (6 Dec 2026, /test-ground/, gh-pages `4ec3ea32`)
+
+A Chrome trace that logs every shader program compile with the tour phase (`compiletrace.mjs` in
+the session scratchpad, records streamed through `console.debug`) showed the merged build compiling
+652 programs, 114 of them after loading: on arriving at the bedroom, mahjong yard and zoo (57 in one
+burst), about half of them the "indoor" variants a material gets inside day_night's fill
+ReflectionProbes or under an omni lamp. The warm-up drew each material only outdoors.
+`unit_warmup.gd` now also draws every material inside a tiny probe + faint lamp kept 1 m ahead of
+the camera, and `app.gd` runs `UnitWarmup.warm_loaded()` over every loaded building during loading
+(the start units never emit `unit_added`). Result in Chrome: 812 programs, +160 during loading,
+102 late (a second run with the diagnosis: 76 late, 32 at the bedroom, 24 mahjong yard, 20 zoo). What is still late comes from units added on teleport, SECOND_REFLECTION_PROBE and
+tonemapping variants.
+
+The mahjong yard's steady 27 ms on the phone is still unexplained, so round 8 also runs the
+interleaved diagnosis (`?diag=1`, forced by the banner) with new variants: plush hidden,
+scripts paused, animals hidden (3 rounds each at the street, mahjong yard and zoo).
+
+Phone results, round 8 (2085x1179, 3D x0.50; p50 ms): street 20, bedroom 22, mahjong yard 27, zoo 21.
+Mahjong yard interleaved means: normal 27.1, plush hidden 25.2, scripts paused 23.4, animals hidden
+26.8; the street and zoo diagnoses were too noisy to read. So about 4 ms of the yard is scripts and
+about 2 ms plush drawing. (A native per-script census using Performance.TIME_PROCESS drifted by more
+than the differences and was dropped.)
+
+## Round 9: which scripts (6 Dec 2026, /test-ground/, gh-pages `bd826cd6`)
+
+Round 8 code + a diagnosis at the mahjong yard only (`DIAG_SPOTS`): normal, all scripts paused, and
+each family of scripts paused in turn (`SCRIPT_GROUPS` in `perf_tour.gd`: people, animals,
+vehicles, games, town, ui), interleaved over 3 rounds; 28 steps.
+
+Phone results, round 9 (1836x1179, 3D x0.50; p50 ms): street 17, bedroom 17, mahjong yard 17, zoo
+19 (cool phone: the first three at the 60 fps cap). Mahjong yard diagnosis, per round
+(normal / all scripts / people / animals / vehicles / games / town / ui): round 1 18 / 17 / 18 / 19 /
+20 / 24 / 25 / 23 (the phone heating up within the round), rounds 2-3 25 / 21 / 25 / 24-25 / 25 /
+25 / 25 / 23. Pausing all scripts saves 3-4 ms once warm, no single family does; ui saves ~2 ms.
+The cost is many small per-frame scripts on a hot phone, and heat (the same view going from 17 to
+25 ms within a minute) is now the largest effect.
+
+## Round 10: scripts sleep, steady 30 fps test (6 Dec 2026, /test-ground/, gh-pages `0dfe67f3`)
+
+Changes (uncommitted):
+- Scripts sleep when they have nothing to do. Park animals more than 45 m from the camera, or
+  hidden, stop moving (checked every ~0.5 s; feeding still runs). Mystery doors run only while
+  swinging. Cars stop their per-frame update (only helicopters spin rotors). Elevator call buttons
+  poll 10×/s and library books 5×/s instead of every frame.
+- The HUD no longer restyles every frame: `instruction_strip.gd` lays out only when its text, size or
+  progress changes; `touch_controls.gd` sets font colours, focus styles and the label fit only when
+  they change (each theme override restyles the control).
+- `perf_tour.gd`: `?fps=30` / `VT_FPS=30` caps `Engine.max_fps` for the tour and adds a "Frame cap"
+  row. `?heat=1` / `VT_PERF_HEAT=1` stays 3 minutes at the mahjong yard after its diagnosis, with one
+  row per 20 s (fps, p50/p95, frames later than 1.5× the budget), to see how the phone holds up
+  as it warms.
+
+The banner asks for two runs, each after 10 minutes of cooling: run 1 /test-ground/ (normal), run 2
+/test-ground/?fps=30. Checked in Chrome on the Mac: with `?fps=30` the web build holds 33.3 ms per
+frame (street 33.4, bedroom 33.3), so the cap works on the web.
+
+Checks (`tools/run_checks.py`): elevator_call_button, mystery_house, mystery_door_reach,
+zoo_feeding and library_shelves pass (each with Godot's known crash on exit after the summary).
+touch_controls has one failure, "full push walks at full speed (1.80 m/s)", which also fails
+with `touch_controls.gd` from HEAD, so it is not from this change. A native tour with the cap and
+heat rows ran with no script errors; its times are not usable (occluded window, another Godot
+running).

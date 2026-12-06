@@ -140,7 +140,14 @@ static func _bold_font() -> Font:
 ## Signs are translated (and re-translated on a language change) after the book is built, so
 ## the title is fitted again whenever its text or size was changed from outside. Only a book with
 ## a cover title processes (set in _rebuild()); plain books never do.
-func _process(_delta: float) -> void:
+## Checked five times a second, not every frame (6 Dec 2026, phone lag: 21 books).
+var _since_check := 0.0
+
+func _process(delta: float) -> void:
+	_since_check += delta
+	if _since_check < 0.2:
+		return
+	_since_check = 0.0
 	if _title_label == null or not is_instance_valid(_title_label):
 		set_process(false)
 	elif _title_label.font_size != _fitted_size or _title_label.text != _fitted_text:

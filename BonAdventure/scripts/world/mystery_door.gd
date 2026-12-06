@@ -36,7 +36,8 @@ var _swing := 1.0
 
 func _ready() -> void:
 	_swing = float(get_meta("swing", 1.0))
-	set_process(true)
+	# Sleeps until something moves it (open, close, slam, rattle); 6 Dec 2026, phone lag.
+	set_process(false)
 	# E, a click or a tap uses it (interaction system, 12 Nov 2026); the session decides.
 	# The badge sits mid-leaf, but reach is measured at hand height: in the scaled house the
 	# leaf's middle is about 2.8 m above the floor, past the controller's MAX_RISE, so the door
@@ -57,11 +58,13 @@ func use() -> void:
 func open() -> void:
 	_target = OPEN_ANGLE
 	_speed = SWING_SPEED
+	set_process(true)
 	opened.emit()
 
 func close() -> void:
 	_target = 0.0
 	_speed = SWING_SPEED
+	set_process(true)
 
 ## Open at once (the door the player comes out of in the mystery room after the treasure).
 func open_now() -> void:
@@ -74,6 +77,7 @@ func open_now() -> void:
 func slam() -> void:
 	_target = 0.0
 	_speed = SLAM_SPEED
+	set_process(true)
 	slammed.emit()
 
 ## Fully closed and not moving.
@@ -90,10 +94,12 @@ func is_open() -> bool:
 
 func rattle() -> void:
 	_rattle = RATTLE_SECONDS
+	set_process(true)
 	rattled.emit()
 
 func _process(delta: float) -> void:
 	if is_equal_approx(_angle, _target) and _rattle <= 0.0:
+		set_process(false)
 		return
 	_angle = move_toward(_angle, _target, delta * _speed)
 	var wobble := 0.0

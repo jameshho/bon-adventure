@@ -156,10 +156,18 @@ func press() -> bool:
 	pressed.emit(floor_index)
 	return true
 
+## The lift is asked ten times a second; a fade runs every frame (6 Dec 2026, phone lag: 14
+## buttons asked every frame).
+var _since_poll := 0.0
+
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	_update(delta)
+	_since_poll += delta
+	if _since_poll < 0.1 and _glow == (1.0 if _lit else 0.0):
+		return
+	_update(_since_poll)
+	_since_poll = 0.0
 
 func _update(delta: float) -> void:
 	var now := is_lit()

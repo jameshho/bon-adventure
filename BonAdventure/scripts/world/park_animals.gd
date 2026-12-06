@@ -143,6 +143,11 @@ var _glance_to := 0.0
 var _glance_wait := 1.0
 ## A chick follows a sibling hen (meta "follow": its name): its home moves to the hen at each choice.
 var _leader: Node3D
+## Far from the camera or hidden (its building unloaded or the zoo out of view), an animal
+## sleeps: checked twice a second, staggered (6 Dec 2026, phone lag: 43 animals ran every frame).
+const SLEEP_DISTANCE := 45.0
+var _sleep_check := 0.0
+var _asleep := false
 
 func _ready() -> void:
     home=position
@@ -446,6 +451,11 @@ func _set_eat(amount: float) -> void:
 
 func _process(delta: float) -> void:
     if not _configured: return
+    _sleep_check -= delta
+    if _sleep_check <= 0.0:
+        _sleep_check = .5 + _rng.randf() * .1
+        _asleep = _far()
+    if _asleep and not feeding(): return
     # Clamp long frames: no tunnelling or catch-up spikes after a pause.
     var dt:=minf(delta,.05)
     clock+=dt
@@ -480,3 +490,8 @@ func _process(delta: float) -> void:
     if _body!=null: _gait_pose(dt,Vector2(next.x-position.x,next.z-position.z).length())
     position=next
     if ground.is_valid(): position.y=ground.call(position)
+
+func _far() -> bool:
+    if not is_visible_in_tree(): return true
+    var camera := get_viewport().get_camera_3d()
+    return camera != null and camera.global_position.distance_squared_to(global_position) > SLEEP_DISTANCE * SLEEP_DISTANCE

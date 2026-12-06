@@ -17,10 +17,26 @@ extends RefCounted
 ## app.gd connects it to Main.unit_added, and forget() to Main.unit_removed: a unit freed far away
 ## (web, 26 Nov 2026) may take the last user of a shader with it, so its materials are drawn
 ## again when it returns. Checks that load main.tscn directly do not run it.
+## Each material is also drawn a second time "indoors": inside a small ambient fill probe and in
+## reach of a small lamp, as in a room (day_night.gd's indoor fill). Those are other shader
+## variants: on 6 Dec 2026 (phone lag round 8, docs/evidence/phone-lag-rounds-20261205/NOTES.md)
+## a Chrome trace of the ground tour found 57 programs compiled on arriving at the bedroom, the
+## mahjong yard and the zoo, about half of them these indoor variants. warm_loaded() does the
+## same for the units loaded with the town (they come without unit_added), behind the loading
+## screen.
 ## VT_WARM_UNITS=0 turns it off (measuring).
 const ModularTown := preload("res://scripts/world/modular_town.gd")
-## Materials drawn per frame.
-const PER_FRAME := 4
+## Materials drawn per frame (LOADING_PER_FRAME behind the loading screen). Each is drawn twice
+## (plainly and indoors), so 2 keeps the 4 programs a frame of before 6 Dec 2026.
+const PER_FRAME := 2
+const LOADING_PER_FRAME := 16
+## The indoor copies are drawn INDOOR_AHEAD metres in front of the camera (still far under a
+## pixel), inside a fill probe and a lamp's reach of INDOOR_REACH that does not get back to the
+## plain ones. The probe is ready to be used only once drawn: the room is set up PROBE_FRAMES
+## before the first copies and kept until the last.
+const INDOOR_AHEAD := 1.0
+const INDOOR_REACH := 0.3
+const PROBE_FRAMES := 4
 ## Longest side of a drawn mesh and its distance beyond the camera's near plane (metres): well
 ## under a pixel.
 const SIZE := 0.0002
@@ -46,24 +62,70 @@ static func warm(game: Node, key: String) -> void:
 	var todo := materials(game, key)
 	last_scan_ms = (Time.get_ticks_usec() - started) / 1000.0
 	last_count = todo.size()
+	await _draw(game, todo, PER_FRAME)
+
+## Draws the new materials of every unit loaded with the town (app.gd _warm_up(), behind the
+## loading screen; await it).
+static func warm_loaded(game: Node) -> void:
+	if not on or not is_instance_valid(game):
+		return
+	var todo: Array = []
+	for key in ModularTown.registry():
+		todo.append_array(materials(game, key))
+	await _draw(game, todo, LOADING_PER_FRAME)
+
+## Draws `todo` ([material, instanced, mesh] entries) `per_frame` at a time, each plainly and
+## indoors, just in front of the camera.
+static func _draw(game: Node, todo: Array, per_frame: int) -> void:
 	if todo.is_empty():
 		return
 	var tree := game.get_tree()
-	while not todo.is_empty():
-		var camera := game.get_viewport().get_camera_3d()
-		if camera == null:
-			return
+	var camera := game.get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var room := _indoors()
+	camera.add_child(room)
+	room.position = Vector3(0.0, 0.0, -INDOOR_AHEAD)
+	for i in PROBE_FRAMES:
+		await tree.process_frame
+	while not todo.is_empty() and is_instance_valid(camera) and is_instance_valid(room):
 		var holder := Node3D.new()
 		holder.name = "UnitWarmup"
 		camera.add_child(holder)
 		holder.position = Vector3(0.0, 0.0, -(camera.near + AHEAD))
-		for entry in todo.slice(0, PER_FRAME):
+		var indoors := Node3D.new()
+		room.add_child(indoors)
+		for entry in todo.slice(0, per_frame):
 			holder.add_child(_drawer(entry[0], entry[1], entry[2]))
-		todo = todo.slice(PER_FRAME)
+			indoors.add_child(_drawer(entry[0], entry[1], entry[2]))
+		todo = todo.slice(per_frame)
 		# Two frames: the second is drawn with them for sure (app.gd _warm_up()).
 		await tree.process_frame
 		await tree.process_frame
 		holder.queue_free()
+		indoors.queue_free()
+	if is_instance_valid(room):
+		room.queue_free()
+
+## A tiny room: an ambient fill probe like day_night.gd's (it captures nothing) and a lamp
+## without shadows, both reaching only what is drawn at its centre.
+static func _indoors() -> Node3D:
+	var room := Node3D.new()
+	room.name = "UnitWarmupIndoors"
+	var probe := ReflectionProbe.new()
+	probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	probe.cull_mask = 0
+	probe.intensity = 0.0
+	probe.blend_distance = 0.0
+	probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+	probe.size = Vector3.ONE * INDOOR_REACH
+	room.add_child(probe)
+	var lamp := OmniLight3D.new()
+	lamp.omni_range = INDOOR_REACH
+	lamp.light_energy = 0.01
+	lamp.shadow_enabled = false
+	room.add_child(lamp)
+	return room
 
 ## [material, instanced, mesh] for each material and vertex layout of unit `key` not seen yet;
 ## marks them seen.

@@ -346,7 +346,15 @@ func _apply_styles(button: Button, looks: Dictionary) -> void:
 	for state in looks:
 		if button.get_theme_stylebox(state) != looks[state]:
 			button.add_theme_stylebox_override(state, looks[state])
-	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	if not button.get_theme_stylebox("focus") is StyleBoxEmpty:
+		button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+
+## Sets a font colour only when it differs: every override restyles the button, and these run
+## each frame (6 Dec 2026, phone lag).
+static func _ink(button: Button, names: Array, color: Color) -> void:
+	for name in names:
+		if not button.has_theme_color_override(name) or button.get_theme_color(name) != color:
+			button.add_theme_color_override(name, color)
 
 ## Places, labels and shows the Run and Reset buttons every frame.
 func _update_hud_buttons() -> void:
@@ -368,9 +376,7 @@ func _update_hud_buttons() -> void:
 			free and not driving and not player.seated and not hud.game_buttons_hidden() and not cover.intersects(run_rect)
 			and not hud.tutorial_hidden.get("run", false))
 	_apply_styles(run_button, _run_styles[player.sprint_enabled])
-	var ink: Color = Color.WHITE if player.sprint_enabled else BonStyle.INK
-	run_button.add_theme_color_override("font_color", ink)
-	run_button.add_theme_color_override("font_hover_color", ink)
+	_ink(run_button, ["font_color", "font_hover_color"], Color.WHITE if player.sprint_enabled else BonStyle.INK)
 	var flying := free and driving and _flying()
 	_place(reset_button, reset_rect, UiText.t("vehicle.reset_plane"), flying and not cover.intersects(reset_rect))
 	# Flying: ▲ in the jump slot, ▼ left of it (where Run and Lights sit on foot and in a car).
@@ -395,10 +401,14 @@ func _place(button: Button, rect: Rect2, text: String, shown: bool) -> void:
 		return
 	if button.text != text:
 		button.text = text
+	var fitted := [text, rect.size]
 	if button.position != rect.position or button.size != rect.size:
 		button.custom_minimum_size = rect.size
 		button.size = rect.size
 		button.position = rect.position
+	if button.get_meta("fitted", []) == fitted:
+		return
+	button.set_meta("fitted", fitted)
 	# The word fills about 70% of the button's width, never more than a quarter of its side tall.
 	var font := button.get_theme_font("font")
 	var width := maxf(1.0, font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x)
@@ -453,10 +463,7 @@ func _fire_once(action: String) -> void:
 ## A toggle's look: lit (its `looks[true]`, `lit_ink` text) or the plain corner-button box.
 func _light_up(button: Button, looks: Dictionary, lit: bool, lit_ink: Color) -> void:
 	_apply_styles(button, looks[lit])
-	var ink: Color = lit_ink if lit else BonStyle.INK
-	button.add_theme_color_override("font_color", ink)
-	button.add_theme_color_override("font_hover_color", ink)
-	button.add_theme_color_override("font_pressed_color", ink)
+	_ink(button, ["font_color", "font_hover_color", "font_pressed_color"], lit_ink if lit else BonStyle.INK)
 
 ## Calls `method` on the vehicle being driven, if any.
 func _vehicle_call(method: String) -> void:

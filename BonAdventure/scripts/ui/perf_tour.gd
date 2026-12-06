@@ -25,17 +25,38 @@ const SETTLE_FRAMES := 240
 const SETTLE_MAX_MS := 20000
 const FRAMES := 300
 ## Diagnostic tour (?perf=tour&diag=1 on the web, VT_PERF_DIAG=1 natively; 5 Dec 2026 phone lag
-## rounds): at the street, mahjong yard and zoo the normal view and each variant (DIAG_VARIANTS)
+## rounds): at each spot in DIAG_SPOTS the normal view and each variant (DIAG_VARIANTS)
 ## take turns, DIAG_ROUNDS times, DIAG_FRAMES frames each, so a phone warming up during the run
 ## slows both sides alike (round 4 measured each variant once, after the normal view, and the
 ## drift hid the differences). One row per variant: its median frame ms in each round.
-## Round 5 variants: the previous settings, to compare with the new ones.
+## Round 9 variants (6 Dec 2026): which family of scripts makes up the mahjong yard's ~4 ms.
 const DIAG_FRAMES := 120
 const DIAG_ROUNDS := 3
-const DIAG_VARIANTS := ["full mesh detail", "3D x0.61"]
-## Other variants _switch_off() knows (round 4): "plush hidden", "animals hidden",
-## "scripts paused", "no shadows", "3D x0.4".
+const DIAG_VARIANTS := ["scripts paused", "people paused", "animals paused", "vehicles paused",
+		"games paused", "town paused", "ui paused"]
+## The spots diagnosed (round 9, 6 Dec 2026: only the mahjong yard, where round 8 found scripts
+## cost about 4 ms on the phone; SCRIPT_GROUPS split them by family).
+const DIAG_SPOTS := ["mahjong yard"]
+## Other variants _switch_off() knows: "no shadows", "3D x0.4" (round 4), "full mesh detail",
+## "3D x0.61" (round 5), "plush hidden", "animals hidden" (round 8).
+## "<family> paused" variants: the processing scripts whose file path starts with one of these.
+## "town" and "ui" take what the others leave in their folders.
+const SCRIPT_GROUPS := {
+	"people": ["res://scripts/characters/"],
+	"animals": ["res://scripts/world/park_animals", "res://scripts/world/animal", "res://scripts/animals/"],
+	"vehicles": ["res://scripts/world/driveable_vehicle", "res://scripts/world/turboprop",
+		"res://scripts/world/road_vehicle", "res://scripts/world/vehicle_", "res://scripts/world/swan_boat"],
+	"games": ["res://scripts/learning/"],
+	"town": ["res://scripts/world/", "res://scripts/core/", "res://scripts/buildings/",
+		"res://scripts/objects/", "res://scripts/language/"],
+	"ui": ["res://scripts/ui/", "res://scripts/player/"],
+}
 const SLOW_MS := 33.4
+## The heat run (?heat=1 or VT_PERF_HEAT=1; round 10, 6 Dec 2026): the mahjong yard held for
+## HEAT_WINDOWS windows of HEAT_SECONDS, one row each (fps, median frame, late frames), to see
+## the phone slow down as it warms. ?fps=30 (VT_FPS) caps the frame rate for the whole tour.
+const HEAT_WINDOWS := 9
+const HEAT_SECONDS := 20.0
 const DESIGN := Vector2(1100, 800)
 
 var main: Node
@@ -164,8 +185,13 @@ func run() -> void:
 	# ?part=ground (or VT_PERF_PART) skips the flight, ?part=flight measures only the flight
 	# (6 Dec 2026: the phone crashed in the flight, so the two halves are tested apart).
 	var part := _part()
-	_steps = (0 if part == "flight" else 4 + (3 * (1 + DIAG_VARIANTS.size()) * DIAG_ROUNDS if _diag_asked() else 0)) \
+	_steps = (0 if part == "flight" else 4 + (DIAG_SPOTS.size() * (1 + DIAG_VARIANTS.size()) * DIAG_ROUNDS if _diag_asked() else 0)
+		+ (HEAT_WINDOWS if _param("heat", "VT_PERF_HEAT") == "1" else 0)) \
 		+ (0 if part == "ground" else 2)
+	var cap_before := Engine.max_fps
+	var cap := int(_param("fps", "VT_FPS"))
+	if cap > 0:
+		Engine.max_fps = cap
 	_started_ms = Time.get_ticks_msec()
 	var player: CharacterBody3D = main.player
 	var town: Node3D = main.apartment
@@ -179,6 +205,7 @@ func run() -> void:
 	rows.append("%s | %s | %dx%d, 3D x%.2f | Godot %s" % [OS.get_name(), RenderingServer.get_video_adapter_name(),
 		size.x, size.y, get_viewport().scaling_3d_scale, Engine.get_version_info().string])
 	rows.append("Page open to playable: %.1f s" % (playable_ms / 1000.0))
+	rows.append("Frame cap: %s" % ("%d fps" % cap if cap > 0 else "none (screen rate)"))
 	rows.append("view: p50 / p95 / max ms, frames > 33 ms | draws, M tris | GPU MB")
 
 	if part != "flight":
@@ -194,6 +221,7 @@ func run() -> void:
 	day_night.set_time(back.minutes)
 	if not back.paused:
 		day_night.resume()
+	Engine.max_fps = cap_before
 	_finish_rows()
 
 
@@ -211,6 +239,7 @@ func _ground(town: Node3D) -> void:
 			_place(table.global_position + table.global_basis.z * 4.0, -table.global_basis.z)
 			await _measure("mahjong yard")
 			await _diagnose("mahjong yard")
+			await _heat("mahjong yard")
 	var zoo := town.get_node_or_null("ParkZoo") as Node3D
 	if zoo != null:
 		var centre := Vector3.ZERO
@@ -259,6 +288,39 @@ func _part() -> String:
 	return OS.get_environment("VT_PERF_PART")
 
 
+## A test switch: the URL parameter `name` on the web, else the environment variable `env`.
+func _param(name: String, env: String) -> String:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('%s') || ''" % name, true))
+	return OS.get_environment(env)
+
+
+## The heat run (see HEAT_WINDOWS): stays put and adds a row per window. A frame is late when it
+## took more than 1.5 frames of the cap (or of 60 fps without one).
+func _heat(label: String) -> void:
+	if _param("heat", "VT_PERF_HEAT") != "1":
+		return
+	var budget := 1000.0 / (Engine.max_fps if Engine.max_fps > 0 else 60)
+	for window in HEAT_WINDOWS:
+		_step += 1
+		_say("%s, staying put (%d of %d)" % [label, window + 1, HEAT_WINDOWS])
+		var times: Array[float] = []
+		var start := Time.get_ticks_usec()
+		var last := start
+		while last - start < HEAT_SECONDS * 1e6:
+			await get_tree().process_frame
+			var now := Time.get_ticks_usec()
+			times.append((now - last) / 1000.0)
+			last = now
+		var late := times.filter(func(ms: float) -> bool: return ms > budget * 1.5).size()
+		var seconds := (last - start) / 1e6
+		times.sort()
+		var at := roundi((window + 1) * HEAT_SECONDS)
+		rows.append("  heat %d:%02d: %.0f fps, p50 %.1f / p95 %.1f ms, %d late" % [at / 60, at % 60,
+			times.size() / seconds, times[times.size() / 2], times[int(times.size() * 0.95)], late])
+		print("PERF TOUR ", rows.back())
+
+
 func _diag_asked() -> bool:
 	if OS.has_feature("web"):
 		return str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('diag') || ''", true)) == "1"
@@ -269,6 +331,8 @@ func _diag_asked() -> bool:
 ## (rows "  <spot> - <variant>") and put back.
 func _diagnose(label: String) -> void:
 	if not _diag_asked():
+		return
+	if not DIAG_SPOTS.has(label):
 		return
 	var names: Array = ["normal"] + DIAG_VARIANTS
 	var results := {}
@@ -293,6 +357,16 @@ func _diagnose(label: String) -> void:
 	await _frames(30)
 
 
+## The SCRIPT_GROUPS family of a script file ("" when none): the first family listing a prefix of
+## it, the specific families before "town" and "ui".
+func _family(path: String) -> String:
+	for family in SCRIPT_GROUPS:
+		for prefix in SCRIPT_GROUPS[family]:
+			if path.begins_with(prefix):
+				return family
+	return ""
+
+
 func _switch_off(variant: String) -> Callable:
 	var changed: Array = []
 	var town: Node = main.apartment
@@ -309,9 +383,12 @@ func _switch_off(variant: String) -> Callable:
 				for node in changed:
 					if is_instance_valid(node):
 						node.visible = true
-		"scripts paused":
+		"scripts paused", "people paused", "animals paused", "vehicles paused", "games paused", "town paused", "ui paused":
+			var family := variant.trim_suffix(" paused")
 			for node in main.find_children("*", "", true, false):
 				if node == self or node.get_script() == null:
+					continue
+				if family != "scripts" and _family(node.get_script().resource_path) != family:
 					continue
 				if node.is_processing() or node.is_physics_processing():
 					changed.append([node, node.is_processing(), node.is_physics_processing()])

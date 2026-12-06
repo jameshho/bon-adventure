@@ -32,6 +32,9 @@ var _label: Label
 var _progress: Label
 var _style: StyleBoxFlat
 var _age := 10.0
+## What the last full layout was made for: once the slide-in and edge glow are over, an unchanged
+## strip is not laid out again (restyling it every frame cost phones time; 6 Dec 2026).
+var _laid_for := []
 
 func _init() -> void:
 	name = "InstructionStrip"
@@ -106,6 +109,10 @@ func _process(delta: float) -> void:
 		return
 	_age += delta
 	var screen: Vector2 = get_viewport().get_visible_rect().size
+	var key := [screen, text, progress, top]
+	if _age > 1.3 and key == _laid_for:
+		return
+	_laid_for = key
 	var f := BonStyle.factor(screen, 0.6)
 	for label in [_label, _progress]:
 		label.add_theme_font_size_override("font_size", roundi(26 * f))

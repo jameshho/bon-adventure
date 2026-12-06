@@ -680,7 +680,9 @@ func prepare_rotors() -> void:
     if tail_rotor: tail_rotor_rest = tail_rotor.basis
 
 func _process(delta: float) -> void:
+    # Only a helicopter's rotors turn; other vehicles stop processing (6 Dec 2026, phone lag).
     if helicopter: update_rotors(delta)
+    else: set_process(false)
 
 func update_rotors(delta: float) -> void:
     # Visual RPM comes from the physical rotor governor; render FPS cannot change lift.

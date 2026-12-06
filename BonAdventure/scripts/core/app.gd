@@ -341,6 +341,9 @@ func _warm_up(director: Node = null) -> void:
 		await director.warm_dialogue()
 		done += 1
 		loading.set_progress(lerpf(from, 1.0, done / total))
+	# Every loaded building's materials, plainly and indoors (unit_warmup.gd warm_loaded(); the
+	# headings above see only what is in view, outdoors).
+	await UnitWarmup.warm_loaded(main)
 	# The journal's word pictures: their first draw compiles shaders (word_pictures.gd warm_up()).
 	if main.get("word_pictures") != null:
 		await main.word_pictures.warm_up()
