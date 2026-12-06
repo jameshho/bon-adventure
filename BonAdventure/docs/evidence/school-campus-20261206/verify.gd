@@ -7,6 +7,11 @@ extends SceneTree
 ## every campus word and sign is in the data; the new words are all placed; the flower bed left
 ## Wing A; the wing roofs block rays (indoor detection); the doorways are open; no other unit's
 ## collision stands inside the campus. With a window it also takes pictures.
+## Follow-ups (6 Dec 2026, campus_swings / campus_restroom_colours): the two courtyard swings are
+## seats that carry the player, kick higher and let them off, and their seats' whole arc is clear;
+## the stalls are blue; a walk on foot (the real controller, move_forward toward each waypoint)
+## goes from the front lot through the passage, the courtyard, a Wing A room, the canteen, the
+## pool deck and the sports court without getting stuck.
 ##   HOME=<scratch> VT_FOCUS=school VT_SPAWN=none VT_NEARBY=0 godot --audio-driver Dummy --path . \
 ##     --resolution 1200x800 --script res://docs/evidence/school-campus-20261206/verify.gd
 ## Writes saves only in the isolated HOME.
@@ -54,6 +59,9 @@ func run() -> void:
 	_data()
 	_flower_bed()
 	_rays()
+	_restroom()
+	await _swings()
+	await _walk()
 	if graphics:
 		await _pictures()
 	print("SCHOOL CAMPUS: %d checks, %d failures" % [checks, failures])
@@ -131,6 +139,109 @@ func _rays() -> void:
 				foreign[str(c.get_path()).replace(str(game.apartment.get_path()), "")] = true
 	print("INFO other collision in campus zones: %s" % [foreign.keys()])
 
+func _restroom() -> void:
+	var blue := 0
+	for part in campus.get_node("Wing A/Room 4").get_children():
+		if part is Node3D and absf(part.position.z - 26.97) < .01:
+			var mesh: MeshInstance3D = part.find_children("*", "MeshInstance3D", true, false)[0]
+			if mesh.material_override and mesh.material_override.albedo_color.is_equal_approx(Color("2f87cf")):
+				blue += 1
+	check(blue == 3, "the three stall partitions are blue (%d)" % blue)
+
+func _swings() -> void:
+	var yard: Node3D = campus.get_node("Courtyard")
+	var seats: Array = game.seating.seats.filter(func(s): return yard.is_ancestor_of(s.node) and s.label == "swing")
+	check(seats.size() == 2, "two swing seats in the courtyard (%d)" % seats.size())
+	if seats.is_empty():
+		return
+	# The seats' arc (the swing's MAX_ANGLE either way) meets nothing but the set itself.
+	var swing_set: Node3D = yard.get_node("Swing set")
+	var blocked := {}
+	var ball := SphereShape3D.new()
+	ball.radius = .35
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.collision_mask = 1
+	query.shape = ball
+	for s in seats:
+		var swing: Node3D = s.node.get_meta("playground_swing")
+		for k in 13:
+			var angle := lerpf(-1.25, 1.25, k / 12.0)
+			var pivot: Transform3D = swing.get_parent().global_transform * Transform3D(Basis.IDENTITY, swing.position) * Transform3D(Basis(Vector3.RIGHT, angle), Vector3.ZERO)
+			query.transform = Transform3D(Basis.IDENTITY, pivot * Vector3(0, -3.2, 0))
+			for result in game.get_world_3d().direct_space_state.intersect_shape(query, 16):
+				if not swing_set.is_ancestor_of(result.collider) and not game.player == result.collider:
+					blocked[str(result.collider.get_path()).replace(str(game.apartment.get_path()), "")] = true
+	check(blocked.is_empty(), "the swings' whole arc is clear (%s)" % [blocked.keys()])
+	var seat: Node3D = seats[0].node
+	var swing = seat.get_meta("playground_swing")
+	var player = game.player
+	player.global_position = seat.to_global(Vector3(0, -.75, -1.7))
+	player.velocity = Vector3.ZERO
+	for i in 20: await physics_frame
+	game.seating.sit_on(seat)
+	for i in 90: await physics_frame
+	check(player.seated and game.seating.current.get("node") == seat, "sits on a courtyard swing")
+	var previous: float = swing.speed
+	Input.action_press("climb_up")
+	for i in 20: await physics_frame
+	Input.action_release("climb_up")
+	for i in 6 * 60:
+		await physics_frame
+		if previous <= 0.0 and swing.speed > 0.0:
+			Input.action_press("climb_up")
+			for f in 3: await physics_frame
+			Input.action_release("climb_up")
+		elif previous >= 0.0 and swing.speed < 0.0:
+			Input.action_press("climb_down")
+			for f in 3: await physics_frame
+			Input.action_release("climb_down")
+		previous = swing.speed
+	var peak := 0.0
+	var gap := 0.0
+	for i in 150:
+		await physics_frame
+		peak = maxf(peak, absf(swing.angle))
+		gap = maxf(gap, player.global_position.distance_to(seat.global_transform.orthonormalized() * swing.rider_offset))
+	check(peak > .35, "timed W / S kicks swing the rider up (%.2f rad)" % peak)
+	check(gap < .05, "the rider stays on the seat (%.3f m)" % gap)
+	game.seating.stand()
+	var t := 0
+	while player.seated and t < 40 * 60:
+		await physics_frame
+		t += 1
+	for i in 30: await physics_frame
+	var feet: Vector3 = swing_set.to_local(player.global_position)
+	check(not player.seated and player.global_position.y < school.global_position.y + .5, "gets off once the swing stops (%.1f s, feet at %s)" % [t / 60.0, feet])
+
+## Walk the campus with the real controller: face each waypoint and hold move_forward.
+func _walk() -> void:
+	var player = game.player
+	player.global_position = at(13.25, .1, -16.0)
+	player.velocity = Vector3.ZERO
+	for i in 10: await physics_frame
+	var route := [["passage", Vector2(13.25, 4.0)], ["passage end", Vector2(13.25, 7.2)], ["courtyard", Vector2(8.0, 8.0)], ["Wing A doorway", Vector2(12.2, 10.0)], ["nurse's room", Vector2(19.0, 10.0)], ["courtyard again", Vector2(10.5, 10.0)], ["by the benches", Vector2(8.0, 15.0)], ["by the seesaw", Vector2(6.0, 20.0)], ["canteen front", Vector2(6.0, 28.5)], ["canteen door", Vector2(0.0, 28.8)], ["canteen", Vector2(0.0, 31.6)], ["out of the canteen", Vector2(0.0, 28.8)], ["past the canteen", Vector2(13.5, 29.0)], ["behind the canteen", Vector2(13.5, 42.3)], ["between canteen and pool", Vector2(0.0, 42.3)], ["sports court", Vector2(-20.0, 44.0)]]
+	var reached := []
+	var stuck := ""
+	for leg in route:
+		var goal := at(leg[1].x, 0, leg[1].y)
+		var ok := false
+		for i in 25 * 60:
+			var d: Vector3 = goal - player.global_position
+			d.y = 0
+			if d.length() < .6:
+				ok = true
+				break
+			player.camera_yaw = atan2(-d.x, -d.z)
+			Input.action_press("move_forward")
+			await physics_frame
+		Input.action_release("move_forward")
+		if not ok:
+			var p := school.to_local(player.global_position)
+			stuck = "%s (stopped at x %.1f z %.1f)" % [leg[0], p.x, p.z]
+			break
+		reached.append(leg[0])
+	check(stuck == "", "walks the campus on foot: %s%s" % [", ".join(reached), "; stuck before " + stuck if stuck else ""])
+
 func _pictures() -> void:
 	game.hud.hide()
 	await _shot(at(0, 34, -40), at(0, 0, 24), "aerial-front")
@@ -142,7 +253,8 @@ func _pictures() -> void:
 	await _shot(at(-15.3, 2.4, 1.4), at(-24, 1.0, -9.0), "library")
 	await _shot(at(-15.3, 2.4, 16.0), at(-24, 1.0, 25.0), "art")
 	await _shot(at(15.2, 2.4, 9.0), at(25, 1.0, 14.5), "nurse")
-	await _shot(at(17.6, 2.3, 19.2), at(25, .6, 27.0), "restrooms")
+	await _shot(at(24.9, 2.0, 19.4), at(24.9, .5, 27.4), "restrooms")
+	await _shot(at(-7.5, 2.4, 11.0), at(-.5, 1.2, 17.0), "swings")
 	await _shot(at(-8, 4.5, 41), at(14, .8, 55), "pool")
 	await _shot(at(-14, 4.5, 63), at(-21, .5, 44), "court")
 	await _shot(at(6, 3.0, -30), at(-16, 1.5, -18), "front-lot")

@@ -8664,3 +8664,56 @@ Evidence: `docs/evidence/school-campus-20261206/` (`verify.gd`, 13 views).
   read against the walls (P3).
 - **Not checked:** play-through on foot, the town map and minimap, a web/phone frame-time run,
   the full suite.
+
+### Follow-ups — 6 December 2026 (later the same day)
+
+Built: rideable courtyard swings, blue restroom stalls, campus on the town map, nearby-loading
+box, and School site bounds over the whole campus (base step `school_campus_site`). See the
+[design brief](TOWN_DESIGN_BRIEF.md#school-campus-expansion--6-december-2026).
+
+- **Bakes**:
+  - `tools/bake_unit.gd -- school` (steps `campus_swings`, `campus_restroom_colours`): exit 0.
+  - `tools/bake_unit.gd -- base` (step `school_campus_site` only): exit 0.
+  - Town map re-baked at 1400×1269 px. The frame is now north 326.2 (was 290.5), south −20.3,
+    west 187.1, east −195.3; 21 places, 15 games.
+  - `data/nearby_units.json` regenerated, because the school box had still been the front block.
+- **`verify.gd`, whole town**: 33 checks, 0 failures; 14 views, with `swings.png` new. The new
+  checks cover:
+  - the swing set (rideable seat metas, `playground_swing.gd`);
+  - the blue stall partitions;
+  - a walk on foot: passage → courtyard → Wing A → nurse → benches → seesaw → canteen in and
+    out → behind the canteen → sports court.
+  The first walk stuck on the front block's corner at (12.6, 5.8); a "passage end" waypoint fixed it.
+- **Views**: the swings and the restrooms look right; the toilets now read against the blue
+  stalls (the P3 is closed). The minimap has been off since 14 Nov, so it was not checked.
+- **Speed run** (desktop `VT_PERF_TOUR=1`, Apple M5, 1560×720, before the base step). The figures
+  are p50 / p95 / max ms, draws:
+  - street 9.5 / 24.5 / 27, 1027;
+  - bedroom 10.1 / 23.2 / 28, 623;
+  - mahjong yard 10.0 / 24.2 / 27, 1118;
+  - zoo 10.9 / 17.2 / 25, 905;
+  - flight 40 m 19.0 / 25.7 / 32, 3534;
+  - flight 100 m 16.4 / 19.1 / 29, 2762.
+  No frames over 33 ms; GPU 386 MB; page open to playable in 6.7 s. This is not a phone or
+  web build run.
+- **Full suite** (`run_checks.py full`, `dev_focus` all, isolated HOME; 1189 s): PASS 71, KNOWN 3,
+  NEW 7.
+  - Three NEW failures came from the campus and are fixed:
+    - `compact_layout` and `warehouse`: the School site bounds missed the campus. Fixed by the
+      base step. `warehouse` now measures the old school block against its >15 m gap and the
+      campus against a >2 m gap.
+    - `journal_sticker_book`: the total was hard-coded at 800. It now reads the 809 in
+      `data/words.json`.
+  - Those three were re-run once with `--only` and all PASS.
+  - Four NEW failures are not from the school. They were not re-run:
+    - `touch_controls`: "full push walks at full speed (1.80 m/s)".
+    - `seats_swan_boats`: "airport seats sat on intended seat: 40/41".
+    - `practice_log`: "flight: all first-tap rows tested".
+    - `day_night`: "lamps share 5 glow material(s)". The lamps are in base and the chapel only.
+- **Data**:
+  - `tools/language_check.gd`: 5573 checks, 0 failed.
+  - `tools/vocabulary_report.gd -- --write`: 5670 checks, 0 failures; it crashed on exit (134)
+    after writing.
+  - `report.csv` gains school swing and seat rows. Its airplane, cat and dog pickup counts also
+    moved; those are not school words.
+  - `data/journal_places.json` now lists `swing` at the playground and the school.

@@ -9,7 +9,7 @@ extends RefCounted
 ## scale 1.3 applies). The shell runs x -12..12, front wall z -12.2 (entrance at x 0), rear
 ## wall z 5.675 (inner face about 5.55); the divider stands at x 0 from z -3.2 to the rear wall.
 ## The general classroom is the x < 0 half.
-const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish"]
+const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours"]
 
 ## Lana, the sheep teacher, under Buildings/School.
 const LANA := "TeacherLana"
@@ -303,7 +303,7 @@ func palette_snap(town: Node3D, _game) -> void:
 ## Everything stands under Buildings/School/Campus in school-local coordinates (town = local +
 ## (10, 0, 233.1)); nothing else moves except one flower bed in Wing A's footprint. Single storey,
 ## open doorways, plain boxes in the school's own colours (render_culling merges them), props
-## from the vocabulary prefabs. Rideable swings are a follow-up (playground_swing.gd).
+## from the vocabulary prefabs. Rideable swings (playground_swing.gd) since campus_swings.
 const CAMPUS := "Campus"
 const PROPS := "res://scenes/props/vocabulary/%s.tscn"
 const WING_H := 4.2
@@ -332,6 +332,8 @@ const C_SKY := Color("dff3f4")
 const C_WATER := Color("1ab4c5")
 const C_SAND := Color("e8d3a0")
 const C_WHITE := Color("fbfcf8")
+## The courtyard swing set (centre, school-local).
+const SWING_SET := Vector3(-.5, .07, 17.0)
 
 var _sign_template: Label3D
 
@@ -411,6 +413,60 @@ func campus_sports(town: Node3D, game) -> void:
 func campus_finish(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "school", 4)
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "school")
+
+## Two rideable swings in the courtyard (6 Dec 2026, the campus follow-up): the town playground's
+## swing set (scripts/world/playground_swing.gd, seat metas as in scenes/town/playground.scn) built
+## here with plain parts. The beam runs north-south between the slide and the merry-go-round, so
+## the seats swing east-west over the open middle of the play mat.
+func campus_swings(town: Node3D, game) -> void:
+	var yard: Node3D = town.get_node("Buildings/School/" + CAMPUS + "/Courtyard")
+	var set_root := _word_root(yard, "Swing set", "swing", SWING_SET, Vector3(7.4, 4.3, 3.0), Vector3(0, 2.15, 0))
+	# Built along local X like the playground's set, then turned so the beam runs along z.
+	set_root.rotation.y = PI / 2
+	_solid(game, set_root, "Swing beam", Vector3(0, 4.15, 0), Vector3(7.4, .16, .16), C_IRON)
+	for x in [-3.55, 3.55]:
+		_part(game, set_root, "Beam end block", Vector3(x, 4.15, 0), Vector3(.24, .24, .24), C_SUN)
+		for side in [-1.0, 1.0]:
+			var leg := _solid(game, set_root, "Swing leg", Vector3(x, 2.075, .71 * side), Vector3(.12, 4.4, .12), C_BLUE)
+			leg.rotation.x = -atan2(1.42, 3.95) * side
+			_part(game, set_root, "Leg foot", Vector3(x, .05, 1.42 * side), Vector3(.3, .1, .3), C_IRON)
+	var swings := 0
+	for x in [-1.3, 1.3]:
+		var swing := Node3D.new()
+		swing.name = "Swing"
+		swing.set_script(preload("res://scripts/world/playground_swing.gd"))
+		set_root.add_child(swing, true)
+		swing.position = Vector3(x, 4.0, 0)
+		var seat := _part(game, swing, "Swing seat", Vector3(0, -3.2, 0), Vector3(.9, .07, .38), C_CORAL, "seat")
+		seat.set_meta("sit_enabled", true)
+		seat.set_meta("sit_label", "swing")
+		seat.set_meta("sit_position", Vector3(0, .06, 0))
+		seat.set_meta("sit_forward", Vector3(0, 0, -1))
+		seat.set_meta("sit_reach", Vector2(2.4, 1.8))
+		seat.set_meta("stand_position", Vector3(0, -.8, -1.7))
+		seat.set_meta("sit_message", "seats.swing_message")
+		seat.set_meta("seated_hint", "seats.swing_hint")
+		seat.set_meta("playground_swing", swing)
+		swing.seat = seat
+		for rx in [-.4, .4]:
+			_part(game, swing, "Swing hanger", Vector3(rx, -.06, 0), Vector3(.08, .12, .08), C_IRON)
+			_cyl(game, swing, "Swing rope", Vector3(rx, -1.6, 0), .02, 3.08, C_IRON)
+			_part(game, swing, "Seat clip", Vector3(rx, -3.12, 0), Vector3(.06, .1, .06), C_IRON)
+		swings += 1
+	print("campus_swings: %d rideable swings at %s" % [swings, SWING_SET])
+
+## The restroom stalls in the meadow blue, so the white toilets stand out (the 6 Dec views showed
+## pale stalls against pale walls).
+func campus_restroom_colours(town: Node3D, game) -> void:
+	var room: Node3D = town.get_node("Buildings/School/" + CAMPUS + "/Wing A/Room 4")
+	var count := 0
+	# Duplicate titles are renamed (@Node3D@…), so the partitions are found by where _restrooms put them.
+	for part in room.get_children():
+		if part is Node3D and absf(part.position.z - 26.97) < .01 and absf(part.position.y - 1.3) < .01:
+			for mesh in part.find_children("*", "MeshInstance3D", true, false):
+				mesh.material_override = game.material_for(C_BLUE)
+			count += 1
+	print("campus_restroom_colours: %d partitions" % count)
 
 # --------------------------------------------------------------- campus helpers
 

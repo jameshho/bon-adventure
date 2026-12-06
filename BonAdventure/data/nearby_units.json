@@ -125,9 +125,9 @@
 		],
 		"electronics": [
 			[
-				132.2,
-				135.3,
-				140.5,
+				128.4,
+				135.8,
+				140.6,
 				142.6
 			],
 			[
@@ -161,7 +161,7 @@
 			[
 				121.7,
 				101.7,
-				141.8,
+				150.1,
 				117.3
 			],
 			[
@@ -202,7 +202,7 @@
 				-113.3,
 				235.7,
 				-63.4,
-				256.5
+				256.6
 			],
 			[
 				-101.5,
@@ -244,9 +244,9 @@
 			],
 			[
 				143.7,
-				164.9,
+				165.0,
 				145.1,
-				166.5
+				166.4
 			]
 		],
 		"barn": [
@@ -261,14 +261,14 @@
 			[
 				-0.3,
 				202.1,
-				25.5,
-				223.4
+				32.1,
+				221.3
 			],
 			[
-				-2.2,
-				220.8,
-				22.2,
-				239.2
+				-17.7,
+				205.5,
+				38.0,
+				292.2
 			],
 			[
 				-2.2,
@@ -331,9 +331,10 @@
 	"activities": {
 		"mahjong_mei": "home",
 		"shop_supermarket": "supermarket",
+		"checkout_supermarket": "supermarket",
 		"library_rosa": "library",
-		"teller_bank": "bank",
 		"restaurant_twinkle": "restaurants",
+		"teller_bank": "bank",
 		"lineup_rocco": "police",
 		"evidence_mimi": "police",
 		"flight_bruno": "airport",

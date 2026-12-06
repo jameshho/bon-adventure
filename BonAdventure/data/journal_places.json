@@ -644,7 +644,7 @@
 		"sweater": ["clothing"],
 		"sweet": ["fine_dining"],
 		"swimming pool": ["home","school"],
-		"swing": ["playground"],
+		"swing": ["playground","school"],
 		"syringe": ["hospital"],
 		"table": ["farm","home","school","warehouse","mystery_house","bakery","bank","library","police","fine_dining","burger","taqueria","airport","central_park"],
 		"tablecloth": ["fine_dining","taqueria"],

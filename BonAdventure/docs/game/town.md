@@ -221,7 +221,7 @@ place of a bare wall triangle and a green blob, and its Biology and Geography pl
 [record](../guides/TOWN_DESIGN_BRIEF.md#civic-fixes-garage-school-police-lockers-warehouse-cabinet-zoo-gate--23-november-2026)).
 Since 6 Dec the school is a campus: Wing A (two classrooms, nurse's room, toilets, lockers) and
 Wing B (music room with instruments, art room, library with computers) on either side, a
-courtyard playground in the middle, an open canteen behind it, then a sports court and an
+courtyard playground (with swings you can ride) in the middle, an open canteen behind it, then a sports court and an
 outdoor pool with a shower hut; a bus stop, bike rack and flagpole out front. Nine new words
 (locker, instruments, pool things)
 ([aerial view](../evidence/school-campus-20261206/aerial-back.png),

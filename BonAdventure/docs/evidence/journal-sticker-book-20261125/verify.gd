@@ -65,7 +65,10 @@ func sticker_of(key: String) -> Button:
 func run():
 	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Book.PLACE_INDEX))
 	var places: Dictionary = index.get("words", {})
-	check(places.size() > 700 and places.size() + index.get("not_findable", []).size() == 800, "the place index lists the findable words (%d) and the rest (%d)" % [places.size(), index.get("not_findable", []).size()])
+	# Every word is either findable or listed as not findable (800 words until the school campus
+	# added nine on 6 Dec 2026, so the total is read from words.json).
+	var total: int = (JSON.parse_string(FileAccess.get_file_as_string("res://data/words.json")).words as Dictionary).size()
+	check(places.size() > 700 and places.size() + index.get("not_findable", []).size() == total, "the place index lists the findable words (%d) and the rest (%d) of %d" % [places.size(), index.get("not_findable", []).size(), total])
 	for key in ["airplane", "car", "soccer", "tennis", "bed"]:
 		check(places.has(key), "%s (only asked by a game) is findable" % key)
 	# The supermarket's own words (fewer than 4 places), alphabetical by key: some found.

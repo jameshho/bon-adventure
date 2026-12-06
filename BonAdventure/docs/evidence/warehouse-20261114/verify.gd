@@ -119,9 +119,23 @@ func run():
 			first = false
 	var local := AABB(shell.position - wh.position, shell.size)
 	check(absf(local.position.x + 15) < .05 and absf(local.end.x - 15) < .05 and absf(local.position.z) < .05 and absf(local.end.z - 14.5) < .05, "walls span x -15..15, z 0..14.5: " + str(local))
-	var school: AABB = layout.bounds(town.get_node("Buildings/School"))
+	# The school's front block keeps its gap; the campus behind it (6 Dec 2026, approved in
+	# TOWN_DESIGN_BRIEF "School campus expansion") brings Wing B's outer wall to about 2.5 m from
+	# the warehouse's east wall.
+	var school_node: Node3D = town.get_node("Buildings/School")
+	var school := AABB()
+	var first_part := true
+	for part in school_node.get_children():
+		if part is Node3D and part.name != "Campus":
+			var box: AABB = layout.bounds(part)
+			if box.size == Vector3.ZERO: continue
+			school = box if first_part else school.merge(box)
+			first_part = false
 	var tower: AABB = layout.bounds(town.get_node("Airport/ControlTower"))
 	check(school.position.x - (wh.position.x + 15) > 15, "school/warehouse gap over 15")
+	var campus: Node3D = school_node.get_node_or_null("Campus")
+	if campus != null:
+		check(layout.bounds(campus).position.x - (wh.position.x + 15) > 2, "school campus/warehouse gap over 2")
 	check((wh.position.x - 15) - tower.end.x > 10, "warehouse/tower gap over 10")
 	# Site bounds and the zone (both still reach z 253 behind: the free land is ground).
 	var b: AABB = layout.site_bounds.get("Warehouse", AABB())

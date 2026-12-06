@@ -238,11 +238,19 @@ only `grammar_board`. Nine new tier-3 words (locker, xylophone, tambourine, mara
 fountain, diving board, shower, lifebuoy) and three signs (NURSE, CAFETERIA, SWIMMING POOL). The
 `school` zone (`data/zones.json`) now covers the campus (x −18..38.5, z 202..294), so the journal
 files these words under School.
-Not built from the program: **swings** (a rideable set via `playground_swing.gd` is a follow-up;
-the courtyard has a slide, monkey bars, seesaw, merry-go-round and sandbox). The town map and
-minimap were not checked.
+**Follow-ups built 6 Dec 2026** (steps `campus_swings`, `campus_restroom_colours`): a two-seat
+rideable swing set in the courtyard at school-local (−0.5, 17), turned to swing along x, using
+`playground_swing.gd` and the playground's seat metas (E to sit, W / S or the joystick to kick);
+the three restroom stall partitions are now blue (`2f87cf`) so the white toilets read against
+them. The town map was re-baked with the campus in its frame (north edge 290.5 → 326.2) after
+`data/nearby_units.json` was regenerated: the school's nearby-loading box had still been the old
+front block, so on a phone the campus could stay unloaded until the player came near it. The
+minimap has been switched off since 14 Nov, so it needs nothing.
+A base step, `school_campus_site` in `scripts/buildings/base.gd`, widens the School's
+reference site bounds to the whole campus. Before it, places in the campus had no site, so the
+location name was empty there and the warehouse check measured the wrong box.
 Evidence: [`docs/evidence/school-campus-20261206/`](../evidence/school-campus-20261206/)
-(`verify.gd` and 13 views); results in
+(`verify.gd` and 14 views); results in
 [FINAL_VERIFICATION](FINAL_VERIFICATION.md#school-campus-expansion--6-december-2026).
 
 
