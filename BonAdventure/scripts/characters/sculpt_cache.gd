@@ -35,7 +35,7 @@ extends RefCounted
 ## copy is compiled on the first frame (about 0.9 s). shared_shader() keeps one per code.
 const FOLDER := "user://sculpt_cache/"
 ## Part of every key: raise it when the stored layout changes, so old entries are not read.
-const FORMAT := "3"
+const FORMAT := "5"
 const COSTUME_DATA := "res://data/plush_costumes.json"
 ## What a build may change on a mesh part; only the changed ones are stored and restored.
 const FIELDS := ["mesh", "transform", "cast_shadow", "visible"]
@@ -103,11 +103,16 @@ static func _finish(root: Node3D, costume: Node3D, key: String, make: Callable) 
 	if _stripped.has(root.get_instance_id()):
 		unstrip(root)
 	_drop_unused()
+	if key != "" and not lods_on():
+		key += "-nolod"
 	if key == "" or not _restore(root, costume, key):
 		var before := _parts(root, costume)
 		make.call()
+		_add_lods(root)
 		if key != "":
 			_store(root, costume, key, before)
+	else:
+		_add_lods(root)
 	if key != "":
 		var meshes := {}
 		var parts := _parts(root, costume)
@@ -121,6 +126,96 @@ static func _finish(root: Node3D, costume: Node3D, key: String, make: Callable) 
 			_users[key].append(weakref(costume if costume != null else root))
 	else:
 		_built.erase(root.get_instance_id())
+
+## Mesh detail levels (5 Dec 2026, phone lag round 5, docs/evidence/phone-lag-rounds-20261205):
+## plush characters were about 0.2 M of the 0.5 M triangles drawn in the street. Each sculpted
+## mesh of at least LOD_MIN_TRIANGLES gets the engine's automatic detail levels (ImporterMesh
+## generate_lods(), the same simplifier as clay_rig.gd), so a character a few metres away draws a
+## lighter version chosen by its size on the screen (the viewport's mesh_lod_threshold; 0 = always
+## full detail). Same draws, fewer triangles. Done before _store(), so cached entries keep the
+## levels (FORMAT "5"); a mesh already processed (shared, restored) is reused, not simplified again.
+const LOD_MIN_TRIANGLES := 2000
+## The detail level kept: the first with at most 15 % of the triangles (one level: each level costs
+## memory, and the phone ran out at the high flight with all of them, 6 Dec 2026).
+const LOD_SHARES := [0.15]
+## Source mesh instance id -> WeakRef of its mesh with detail levels (or itself when too small).
+static var _lodded := {}
+
+static func _add_lods(root: Node3D) -> void:
+	if Engine.is_editor_hint() or not lods_on():
+		return
+	for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if node.mesh is ArrayMesh and node.skin == null:
+			node.mesh = _with_lods(node.mesh as ArrayMesh)
+
+static func _with_lods(mesh: ArrayMesh) -> ArrayMesh:
+	if mesh.has_meta("lods"):
+		return mesh
+	var id := mesh.get_instance_id()
+	var done: Variant = _lodded[id].get_ref() if _lodded.has(id) else null
+	if done != null:
+		return done
+	_lodded[id] = weakref(mesh)
+	if mesh.get_blend_shape_count() > 0:
+		return mesh
+	var importer := ImporterMesh.new()
+	var triangles := 0
+	for surface in mesh.get_surface_count():
+		if mesh.surface_get_primitive_type(surface) != Mesh.PRIMITIVE_TRIANGLES:
+			return mesh
+		var arrays := mesh.surface_get_arrays(surface)
+		for custom in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_BONES]:
+			if arrays[custom] != null:
+				return mesh
+		if arrays[Mesh.ARRAY_INDEX] == null:
+			var tool := SurfaceTool.new()
+			tool.create_from_arrays(arrays)
+			tool.index()
+			arrays = tool.commit_to_arrays()
+		triangles += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, mesh.surface_get_material(surface), mesh.surface_get_name(surface))
+	if triangles < LOD_MIN_TRIANGLES:
+		return mesh
+	importer.generate_lods(25.0, 60.0, [])
+	# Only LOD_SHARES of the levels the simplifier makes (6 Dec 2026, round 5 crashed the phone at the
+	# high flight: all levels added ~60-90 MB of GPU memory and grew the cache 74 -> 102 MB).
+	# Dropping a level only means a finer one is drawn there, never a coarser one.
+	var out := ArrayMesh.new()
+	for surface in importer.get_surface_count():
+		var arrays := importer.get_surface_arrays(surface)
+		var full := (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+		var lods := {}
+		for share in LOD_SHARES:
+			for level in importer.get_surface_lod_count(surface):
+				var indices := importer.get_surface_lod_indices(surface, level)
+				if indices.size() <= full * share:
+					if not lods.values().has(indices):
+						lods[importer.get_surface_lod_size(surface, level)] = indices
+					break
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
+		out.surface_set_material(surface, importer.get_surface_material(surface))
+		out.surface_set_name(surface, importer.get_surface_name(surface))
+	out.set_meta("lods", true)
+	for key in mesh.get_meta_list():
+		out.set_meta(key, mesh.get_meta(key))
+	_lodded[id] = weakref(out)
+	lod_triangles += triangles
+	return out
+
+## Whether plush meshes get detail levels: off with VT_MESH_LOD=0 natively or ?lod=0 on the web
+## (6 Dec 2026, flight crash test: the phone reloaded the page in the 100 m flight with them).
+## Cache entries made without them get their own keys ("-nolod"), so neither reads the other's.
+static var _lods_on: Variant = null
+
+static func lods_on() -> bool:
+	if _lods_on == null:
+		_lods_on = OS.get_environment("VT_MESH_LOD") != "0"
+		if OS.has_feature("web"):
+			_lods_on = str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('lod') || ''", true)) != "0"
+	return _lods_on
+
+## Triangles given detail levels this launch (the speed test prints it).
+static var lod_triangles := 0
 
 ## Forgets the characters that were freed (a building unit freed while far, Main.remove_unit(),
 ## 26 Nov 2026) and the shared entries nobody uses any more, so their meshes can be freed.

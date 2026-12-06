@@ -2,6 +2,7 @@
 
 > **Current sections (23 Nov 2026):** [one graphics setting and the flight view](#one-graphics-setting-and-the-flight-view--23-november-2026)
 > and [flight draw calls](#flight-draw-calls--1-december-2026) (1 Dec 2026),
+> [phone lag rounds](#phone-lag-rounds--5-6-december-2026) (5-6 Dec 2026),
 > [GPU memory on the web](#gpu-memory-on-the-web--14-november-2026),
 > [nearby buildings on phones](#built--17-november-2026) and
 > [freeing far buildings and far plush meshes](#built--26-november-2026-freeing-far-buildings-and-far-plush-meshes),
@@ -1332,3 +1333,34 @@ Two cuts, both in `render_culling.gd`:
 - **The public garden:** about 480 at 40 m.
 - **The bus, school bus and truck:** still about 100 each (wheels and glass).
 
+## Phone lag rounds — 5-6 December 2026
+
+Measured on the user's iPhone with test builds of the speed test (red TEST banner, at
+boomingpodcast.com/test/, /test-ground/ and /test-flight/; the root stayed the real game). Rounds,
+numbers and method: [phone-lag-rounds-20261205](../../evidence/phone-lag-rounds-20261205/NOTES.md);
+the flight crash: [flight-crash-20261206](../../evidence/flight-crash-20261206/NOTES.md).
+
+- **Unit leftovers merged** (`render_culling.gd`): each building unit's leftover pieces
+  (singletons and repeated pieces up to 600 vertices), door leaves, vehicles and the Home roof
+  merge into one mesh per part, cell, shadow mode and rounded range; plain materials that differ
+  only in colour share one material with the colour in the vertex colours (`_tint()`). Native
+  draws: street 1023 -> 767, mahjong yard 1114 -> 832.
+- **Plush detail levels** (`sculpt_cache.gd` `_add_lods()`, cache FORMAT "5"): plush meshes of
+  2000+ triangles keep one simplified level (the first with at most 15 % of the triangles,
+  `LOD_SHARES`); all levels cost +39 MB GPU, one costs ~5 MB. Street 0.51 -> 0.26 M triangles.
+  `?lod=0` (natively `VT_MESH_LOD=0`) turns them off for tests.
+- **Phone 3D resolution x0.5** (`render_culling.gd` `WEB_MIN_LINES` 720 -> 590).
+- **Direct drawing** (`tools/deploy_web.py` `draw_direct()`): Emscripten drew every frame into a
+  hidden framebuffer (with preserveDrawingBuffer) and copied it to the canvas, reading GL state
+  back first; removing the line that forces it: Chrome main thread busy ~21 % instead of ~58 %,
+  GPU -27 MB, worst frames roughly a third shorter.
+- **At most 8 building units on phones** (flight crash fix; see the
+  [nearby-units change](#built--26-november-2026-freeing-far-buildings-and-far-plush-meshes)).
+- Speed test (`perf_tour.gd`): `?diag=1` interleaves normal / full mesh detail / 3D x0.61 at the
+  street, mahjong yard and zoo; `?part=ground|flight` runs half the tour; a step counter and a
+  memory trail (`PERF TOUR MEM`, peak GPU/page memory).
+
+Phone, round 6 (before direct drawing), p50 ms: street 18, bedroom 22, mahjong yard 27, zoo 24;
+flight 17 at 40 m and 100 m after the unit cap. Once the phone is warm every view drifts to
+25-31 ms. Open: the mahjong yard's cost (not draws, triangles or resolution), page memory that
+grows with unit swapping in flight, missing far buildings from the air.

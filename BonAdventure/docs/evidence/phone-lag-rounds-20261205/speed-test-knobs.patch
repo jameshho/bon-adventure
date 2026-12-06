@@ -1,0 +1,133 @@
+diff --git a/BonAdventure/scripts/world/render_culling.gd b/BonAdventure/scripts/world/render_culling.gd
+index 2ffe1e5d..b37cc183 100644
+--- a/BonAdventure/scripts/world/render_culling.gd
++++ b/BonAdventure/scripts/world/render_culling.gd
+@@ -54,18 +54,18 @@ extends RefCounted
+ const ModularTownScript := preload("res://scripts/world/modular_town.gd")
+ const Features := preload("res://scripts/core/features.gd")
+ const SMALL_PROP_SIZE := 1.0
+-const SMALL_PROP_RANGE := 60.0
++static var SMALL_PROP_RANGE := 60.0
+ const MID_PROP_SIZE := 3.0
+-const MID_PROP_RANGE := 70.0
+-const SIZE_RANGE_RATIO := 60.0
+-const OBJECT_RANGE_RATIO := 100.0
++static var MID_PROP_RANGE := 70.0
++static var SIZE_RANGE_RATIO := 60.0
++static var OBJECT_RANGE_RATIO := 100.0
+ const DETAIL_PART_SHARE := 0.3
+ const DETAIL_RANGE_SHARE := 0.4
+ const RANGED_MAX_SIZE := 10.0
+-const PLUSH_RANGE := 45.0
++static var PLUSH_RANGE := 45.0
+ ## The view (see the header): measured in docs/guides/performance/README.md ("Graphics tiers",
+ ## all of it then called Low).
+-const VIEW_DISTANCE := 130.0
++static var VIEW_DISTANCE := 130.0
+ const RANGE_SHARE := 0.45
+ ## Only the short ranges are shortened (small props, details, plush characters: up to this);
+ ## larger pieces (building parts sized by SIZE_RANGE_RATIO) keep theirs and fade in the fog.
+@@ -75,7 +75,7 @@ const MIN_RANGE := 20.0
+ ## A single mesh of at least HEAVY_TRIANGLES (the clay zoo animals, 60k-300k each) hides beyond
+ ## HEAVY_RANGE even when it has no range of its own.
+ const HEAVY_TRIANGLES := 30000
+-const HEAVY_RANGE := 40.0
++static var HEAVY_RANGE := 40.0
+ const WEB_PIXEL_SHARE := 0.8
+ const WEB_MIN_3D_SCALE := 0.25
+ ## On the web the 3D is never drawn with fewer lines than this on the screen's short side
+@@ -86,7 +86,7 @@ const WEB_MIN_LINES := 720.0
+ ## iPhone). Road markings, signs and floor lines are plain-coloured geometry, so MSAA, not texture
+ ## filtering, smooths them. 2x cost 17 MB of video memory at 1560 x 720 (4x: 34 MB) and no draw
+ ## calls (docs/guides/performance/README.md "Graphics tiers"). Viewport.MSAA_DISABLED turns it off.
+-const MSAA := Viewport.MSAA_2X
++static var MSAA := Viewport.MSAA_2X
+ ## Web: every font size + outline pair a Label3D uses gets its own glyph atlas on the GPU (0.5-2 MB
+ ## each); the full town's 765 labels used 87 pairs (measured 14 Nov 2026, docs/guides/performance/README.md
+ ## "GPU memory on the web"). share_label_sizes() moves each label up to the next LABEL_SIZES step
+@@ -153,6 +153,51 @@ var per_unit := false
+ const PerfReadout := preload("res://scripts/ui/perf_readout.gd")
+ 
+ 
++## SPEED TEST ONLY (5 Dec 2026, not for the live game): the ranges above can be set from the
++## page's URL on the web (?view=75&small=35&mid=45&size=60&object=100&plush=45&heavy=40&msaa=2)
++## or from VT_KNOBS natively ("view=75,small=35"), read once before anything is ranged.
++static var _knobs_read := false
++## Round 2: ranges rounded up to these steps before batching so more pieces share a batch
++## (?snap=1), and the share of a range used as the batch cell (?cell=, was 0.2).
++const RANGE_STEPS: Array[float] = [15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 50.0, 60.0, 75.0, 90.0, 110.0, 130.0, 160.0, 200.0, 250.0, 320.0, 400.0, 500.0, 650.0, 800.0, 1000.0]
++static var SNAP_RANGES := false
++static var CELL_SHARE := 0.2
++
++static func snap_range(range_end: float) -> float:
++	if not SNAP_RANGES or range_end <= 0.0:
++		return range_end
++	for step in RANGE_STEPS:
++		if range_end <= step:
++			return step
++	return range_end
++
++static func read_knobs() -> void:
++	if _knobs_read:
++		return
++	_knobs_read = true
++	var pairs := {}
++	var text := OS.get_environment("VT_KNOBS")
++	if OS.has_feature("web"):
++		text = str(JavaScriptBridge.eval("window.location.search.substring(1).split('&').join(',')", true))
++	for item in text.split(",", false):
++		var kv := item.split("=")
++		if kv.size() == 2 and kv[1].is_valid_float():
++			pairs[kv[0]] = kv[1].to_float()
++	VIEW_DISTANCE = pairs.get("view", VIEW_DISTANCE)
++	SMALL_PROP_RANGE = pairs.get("small", SMALL_PROP_RANGE)
++	MID_PROP_RANGE = pairs.get("mid", MID_PROP_RANGE)
++	SIZE_RANGE_RATIO = pairs.get("size", SIZE_RANGE_RATIO)
++	OBJECT_RANGE_RATIO = pairs.get("object", OBJECT_RANGE_RATIO)
++	PLUSH_RANGE = pairs.get("plush", PLUSH_RANGE)
++	HEAVY_RANGE = pairs.get("heavy", HEAVY_RANGE)
++	SNAP_RANGES = pairs.get("snap", 0.0) > 0.0
++	CELL_SHARE = pairs.get("cell", CELL_SHARE)
++	if pairs.has("msaa"):
++		MSAA = {0: Viewport.MSAA_DISABLED, 2: Viewport.MSAA_2X, 4: Viewport.MSAA_4X}.get(int(pairs["msaa"]), MSAA)
++	if not pairs.is_empty():
++		print("Speed test knobs: ", pairs)
++
++
+ ## Web build only (9 Nov 2026, user decision): the 3D world renders below the screen's full pixel
+ ## density (Retina 2x drew 4x the pixels and halved the frame rate on an M5); the HUD and text stay
+ ## sharp. WEB_PIXEL_SHARE of the CSS pixel size, at least WEB_MIN_LINES lines, never below
+@@ -171,6 +216,7 @@ static func apply_web_3d_scale(viewport: Viewport) -> void:
+ 
+ 
+ func build(game: Node3D) -> void:
++	read_knobs()
+ 	# The browser's pixel density can change (zoom, another screen): follow it on resize.
+ 	var viewport := game.get_viewport()
+ 	apply_web_3d_scale(viewport)
+@@ -215,6 +261,7 @@ func build(game: Node3D) -> void:
+ 
+ ## The one graphics setting (see the header) for the camera, the viewport and the fog.
+ static func apply_view(game: Node3D) -> void:
++	read_knobs()
+ 	var viewport := game.get_viewport()
+ 	var camera: Camera3D = game.player.camera if game.get("player") != null else null
+ 	if camera != null:
+@@ -280,6 +327,7 @@ func _apply_ranges(nodes: Array[GeometryInstance3D]) -> void:
+ ## A unit added after build() (the app's staged loading, 13 Nov 2026): its parts get the same
+ ## trim, round-mesh budget and static batches (in their own container under StaticRenderBatches).
+ func add_parts(game: Node3D, parts: Array, key: String) -> void:
++	read_knobs()
+ 	var town: Node3D = game.apartment
+ 	var roots: Array = []
+ 	_start_outdoor_rays(game)
+@@ -1002,7 +1050,8 @@ func _collect(node: MeshInstance3D, town: Node3D, groups: Dictionary) -> void:
+ 			pose.basis = pose.basis.scaled_local(_unit_scale(mesh))
+ 			mesh = unit
+ 	# Distance-culled groups use smaller cells so whole batches pop near the right range.
+-	var cell_size := BATCH_CELL if node.visibility_range_end == 0.0 else minf(BATCH_CELL, node.visibility_range_end * 0.2)
++	node.visibility_range_end = snap_range(node.visibility_range_end)
++	var cell_size := BATCH_CELL if node.visibility_range_end == 0.0 else minf(BATCH_CELL, node.visibility_range_end * CELL_SHARE)
+ 	var cell := Vector2i(floori(pose.origin.x / cell_size), floori(pose.origin.z / cell_size))
+ 	var key := [cell, node.material_override, mesh, node.cast_shadow, node.visibility_range_end, lights]
+ 	if not groups.has(key):

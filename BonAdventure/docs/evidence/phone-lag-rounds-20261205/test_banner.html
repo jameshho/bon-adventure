@@ -1,0 +1,129 @@
+<script>
+// TEMPORARY TEST VERSION (5 Dec 2026): runs the phone speed test (?perf=tour) on every open and
+// shows a large TEST banner with its progress and results. Remove by republishing the live build.
+(function () {
+	try {
+		var u = new URL(window.location.href);
+		var changed = false;
+		if (u.searchParams.get('perf') !== 'tour') { u.searchParams.set('perf', 'tour'); changed = true; }
+		// This round's settings (speed test knobs in render_culling.gd); a URL value wins.
+		var knobs = window.TEST_KNOBS || {};
+		Object.keys(knobs).forEach(function (k) {
+			if (!u.searchParams.has(k)) { u.searchParams.set(k, knobs[k]); changed = true; }
+		});
+		window.TEST_SETTINGS = Object.keys(knobs).map(function (k) { return k + '=' + u.searchParams.get(k); }).join(' ');
+		if (changed) { history.replaceState(null, '', u.toString()); }
+	} catch (e) {}
+	// Silent: everything sent to the speakers goes through a zero-volume node, so the sound
+	// engine still does its work (the measured cost stays real) but nothing is heard.
+	var rawConnect = AudioNode.prototype.connect;
+	try {
+		var real = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'destination');
+		Object.defineProperty(BaseAudioContext.prototype, 'destination', {
+			configurable: true,
+			get: function () {
+				var out = real.get.call(this);
+				if (!this.__testMute) {
+					this.__testMute = this.createGain();
+					this.__testMute.gain.value = 0;
+					rawConnect.call(this.__testMute, out);
+				}
+				return this.__testMute;
+			}
+		});
+	} catch (e) {}
+	try {
+		var connect = AudioNode.prototype.connect;
+		AudioNode.prototype.connect = function (target) {
+			if (target instanceof AudioDestinationNode) {
+				var ctx = target.context;
+				if (!ctx.__testMute) {
+					ctx.__testMute = ctx.createGain();
+					ctx.__testMute.gain.value = 0;
+					connect.call(ctx.__testMute, target);
+				}
+				arguments[0] = ctx.__testMute;
+			}
+			return connect.apply(this, arguments);
+		};
+		var play = HTMLMediaElement.prototype.play;
+		HTMLMediaElement.prototype.play = function () {
+			this.muted = true;
+			return play.apply(this, arguments);
+		};
+	} catch (e) {}
+	var status ='Pick BonBon, then put the phone down. Don’t touch the screen for about 3 minutes.';
+	var collecting = false;
+	var lines = [];
+	function el(id) { return document.getElementById(id); }
+	function show() {
+		var s = el('test-status');
+		if (s) { s.textContent = status; }
+	}
+	function results() {
+		var box = el('test-results');
+		if (!box) { return; }
+		el('test-text').textContent = lines.join('\n');
+		box.style.display = 'flex';
+	}
+	var original = console.log;
+	console.log = function () {
+		try {
+			var text = Array.prototype.join.call(arguments, ' ');
+			text.split('\n').forEach(function (line) {
+				if (line.indexOf('PERF TOUR RESULTS') === 0) {
+					collecting = true;
+					lines = ['Test round ' + (window.TEST_ROUND || '?') + ': ' + (window.TEST_SETTINGS || '')];
+					status = 'Finished! Tap Copy and send the results to Claude.';
+					show();
+				} else if (collecting) {
+					if (line.trim() !== '') { lines.push(line); }
+					if (line.indexOf('Memory at the end') === 0) { collecting = false; results(); }
+				} else if (line.indexOf('PERF TOUR ') === 0) {
+					status = 'Speed test: ' + line.substring(10);
+					show();
+				}
+			});
+		} catch (e) {}
+		return original.apply(console, arguments);
+	};
+	document.addEventListener('DOMContentLoaded', function () {
+		var css = document.createElement('style');
+		css.textContent = '#test-frame{position:fixed;inset:0;border:6px solid #e0262b;pointer-events:none;z-index:9998;box-sizing:border-box}'
+			+ '#test-bar{position:fixed;left:0;right:0;top:0;z-index:9999;pointer-events:none;background:rgba(224,38,43,0.92);color:#fff;font:600 18px/1.3 system-ui,sans-serif;text-align:center;padding:6px 10px}'
+			+ '#test-bar b{font-size:24px;letter-spacing:1px}'
+			+ '#test-results{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6)}'
+			+ '#test-card{background:#fff;color:#222;border:5px solid #e0262b;border-radius:16px;padding:16px;max-width:92vw;max-height:86vh;overflow:auto;font:14px/1.35 system-ui,sans-serif}'
+			+ '#test-card pre{white-space:pre-wrap;font:15px/1.4 ui-monospace,Menlo,monospace;user-select:text;-webkit-user-select:text;margin:8px 0}'
+			+ '#test-card button{font:700 18px system-ui,sans-serif;padding:12px 26px;margin:4px 8px 0 0;border-radius:24px;border:0;background:#e0262b;color:#fff}';
+		document.head.appendChild(css);
+		var frame = document.createElement('div');
+		frame.id = 'test-frame';
+		var bar = document.createElement('div');
+		bar.id = 'test-bar';
+		bar.innerHTML = '<b>⚠ TEST VERSION – SPEED TEST ⚠</b> <span style="font-size:15px">round ' + (window.TEST_ROUND || '?') + '</span><br><span id="test-status"></span>';
+		var box = document.createElement('div');
+		box.id = 'test-results';
+		box.innerHTML = '<div id="test-card"><b style="font-size:20px">Speed test results</b><pre id="test-text"></pre>'
+			+ '<button id="test-copy">Copy</button><button id="test-close" style="background:#888">Close</button></div>';
+		document.body.appendChild(frame);
+		document.body.appendChild(bar);
+		document.body.appendChild(box);
+		show();
+		el('test-copy').addEventListener('click', function () {
+			var text = lines.join('\n');
+			var done = function () { el('test-copy').textContent = 'Copied'; };
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(text).then(done, function () {});
+			}
+			var range = document.createRange();
+			range.selectNodeContents(el('test-text'));
+			var sel = window.getSelection();
+			sel.removeAllRanges();
+			sel.addRange(range);
+			try { if (document.execCommand('copy')) { done(); } } catch (e) {}
+		});
+		el('test-close').addEventListener('click', function () { box.style.display = 'none'; });
+	});
+})();
+</script>

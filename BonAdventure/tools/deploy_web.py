@@ -19,13 +19,14 @@ folder "/"). The script:
      language plus index.json; PERF-04, decision D7, 25 Nov 2026). The preset leaves audio/voice/
      out of index.pck, so a player downloads only the language being learned (sound.gd
      ensure_voice(), docs/guides/VOICE.md "Web packs");
-  4. refuses files over GitHub's 100 MB limit and prints the sizes;
+  4. makes the page draw straight to the screen (DIRECT_DRAW: see draw_direct());
+  5. refuses files over GitHub's 100 MB limit and prints the sizes;
      before exporting, it refuses a build when a scene still names a file the preset leaves out
      (the clay zoo animals, scenes/animals/*_clay.*: base.scn stores them as plain nodes since
      13 Nov 2026, base step `clay_animals_unpacked`, saving 33 MB of download; since 16 Nov 2026
      their meshes are separate compressed files in scenes/animals/clay_meshes/, which the pack
      includes and base.scn names);
-  5. with --publish: makes `gh-pages` ONE new commit holding only the build (no parent, so old
+  6. with --publish: makes `gh-pages` ONE new commit holding only the build (no parent, so old
      builds do not pile up in history). It never pushes and never touches the checked-out
      branch or the working tree: check the build, then
        git push --force origin gh-pages
@@ -58,6 +59,14 @@ EXCLUDED_SCENE = re.compile(rb"res://scenes/animals/[A-Za-z0-9_]+_clay\.t?scn")
 # (since 25 Nov 2026 the static clay mesh folders the town no longer uses are left out too).
 ANIMAL_PATH = re.compile(rb"res://(scenes/animals/[A-Za-z0-9_./-]+)")
 BRANCH = "gh-pages"
+# Godot asks for explicit swap control, so Emscripten draws every frame into a hidden framebuffer
+# (with preserveDrawingBuffer) and copies it to the canvas, reading GL state back with getParameter
+# first. Measured 6 Dec 2026 (docs/evidence/phone-lag-rounds-20261205/NOTES.md, round 6): in
+# Chrome that copy made the main thread busy ~58 % of the time instead of ~21 %, and cost 27 MB of
+# GPU memory. Godot presents at the end of each animation frame anyway, so the page draws straight
+# to the canvas: draw_direct() removes the line that turns the hidden framebuffer on.
+DIRECT_DRAW = ("if(contextAttributes.explicitSwapControl&&!contextAttributes.renderViaOffscreenBackBuffer)"
+               "{contextAttributes.renderViaOffscreenBackBuffer=true}")
 # Pages custom domain (user, 16 Nov 2026), written to the build's CNAME file.
 CUSTOM_DOMAIN = "boomingpodcast.com"
 
@@ -117,6 +126,9 @@ def main() -> int:
         return 1
     with open(page_path, "w", encoding="utf-8") as f:
         f.write(page)
+    if not draw_direct(os.path.join(out, "index.js")):
+        print("deploy_web: index.js no longer has the hidden-framebuffer line (DIRECT_DRAW); check the new Emscripten code")
+        return 1
     result = subprocess.run([args.godot, "--headless", "--path", project, "--script", "res://tools/voice_packs.gd",
                              "--", "--out", os.path.join(out, "voice")])
     if result.returncode != 0 or not os.path.exists(os.path.join(out, "voice", "index.json")):
@@ -149,6 +161,17 @@ def main() -> int:
     git(repo, "update-ref", f"refs/heads/{BRANCH}", commit)
     print(f"deploy_web: {BRANCH} is now {commit[:7]} (build of {source}); push it with: git push --force origin {BRANCH}")
     return 0
+
+
+def draw_direct(script_path):
+    """Removes DIRECT_DRAW from the exported engine script; False when it is not there once."""
+    with open(script_path, encoding="utf-8") as f:
+        script = f.read()
+    if script.count(DIRECT_DRAW) != 1:
+        return False
+    with open(script_path, "w", encoding="utf-8") as f:
+        f.write(script.replace(DIRECT_DRAW, ""))
+    return True
 
 
 def animal_excludes(project):

@@ -24,6 +24,17 @@ const BED_LOOK := Vector3(-1.0, 0.0, 0.0)
 const SETTLE_FRAMES := 240
 const SETTLE_MAX_MS := 20000
 const FRAMES := 300
+## Diagnostic tour (?perf=tour&diag=1 on the web, VT_PERF_DIAG=1 natively; 5 Dec 2026 phone lag
+## rounds): at the street, mahjong yard and zoo the normal view and each variant (DIAG_VARIANTS)
+## take turns, DIAG_ROUNDS times, DIAG_FRAMES frames each, so a phone warming up during the run
+## slows both sides alike (round 4 measured each variant once, after the normal view, and the
+## drift hid the differences). One row per variant: its median frame ms in each round.
+## Round 5 variants: the previous settings, to compare with the new ones.
+const DIAG_FRAMES := 120
+const DIAG_ROUNDS := 3
+const DIAG_VARIANTS := ["full mesh detail", "3D x0.61"]
+## Other variants _switch_off() knows (round 4): "plush hidden", "animals hidden",
+## "scripts paused", "no shadows", "3D x0.4".
 const SLOW_MS := 33.4
 const DESIGN := Vector2(1100, 800)
 
@@ -32,6 +43,20 @@ var rows: Array[String] = []
 var _status: Label
 var _card: Control
 var _text := ""
+## Progress for the status line (step N of _steps, time since the tour started), so a long
+## diagnostic run on a slow phone does not look like a loop (5 Dec 2026, round 5).
+var _step := 0
+var _steps := 0
+var _started_ms := 0
+## Memory trail (6 Dec 2026, flight crash: the phone reloads the page during the 100 m flight, so
+## the results never arrive): once a second while the tour runs, a "PERF TOUR MEM" line with the
+## current step, GPU and page memory, absent units and the view distance. The test page's banner
+## keeps those lines in localStorage and shows them after a reload.
+var _label := ""
+var _peak_gpu := 0.0
+var _peak_page := 0.0
+var _next_mem_ms := 0
+var _done := false
 
 
 ## Whether this run asked for the tour: ?perf=tour on the web, VT_PERF_TOUR=1 natively.
@@ -74,6 +99,10 @@ func _layout() -> void:
 
 
 func _say(text: String) -> void:
+	_label = text
+	if _steps > 0:
+		var seconds := (Time.get_ticks_msec() - _started_ms) / 1000
+		text = "step %d of %d, %d:%02d - %s" % [_step, _steps, seconds / 60, seconds % 60, text]
 	_status.text = "Speed test: " + text
 	print("PERF TOUR ", text)
 
@@ -81,6 +110,33 @@ func _say(text: String) -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
+
+
+func _process(_delta: float) -> void:
+	if _started_ms == 0 or _done or Time.get_ticks_msec() < _next_mem_ms:
+		return
+	_next_mem_ms = Time.get_ticks_msec() + 1000
+	_trail()
+
+
+func _page_mb() -> float:
+	if OS.has_feature("web"):
+		return float(JavaScriptBridge.eval("(function () { try { return window.bonWasmMemory ? window.bonWasmMemory.buffer.byteLength : 0; } catch (e) { return 0; } })()", true)) / 1048576.0
+	return OS.get_static_memory_usage() / 1048576.0
+
+
+## One memory trail line (see _label).
+func _trail() -> void:
+	var gpu := _info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0
+	var page := _page_mb()
+	_peak_gpu = maxf(_peak_gpu, gpu)
+	_peak_page = maxf(_peak_page, page)
+	var seconds := (Time.get_ticks_msec() - _started_ms) / 1000
+	var camera: Camera3D = main.player.camera if is_instance_valid(main) and main.get("player") != null else null
+	var absent: int = (main.get("pending_units") as Array).size() if is_instance_valid(main) else -1
+	print("PERF TOUR MEM %d:%02d %s | GPU %d | page %d | absent units %d | view %d m | %.0f fps" % [seconds / 60,
+		seconds % 60, _label.get_slice(" - ", _label.get_slice_count(" - ") - 1), roundi(gpu), roundi(page),
+		absent, roundi(camera.far) if camera != null else -1, Engine.get_frames_per_second()])
 
 
 func _info(what: int) -> float:
@@ -104,6 +160,13 @@ func run() -> void:
 		return
 	_say("starting in 3 s. Please don't touch the screen.")
 	await get_tree().create_timer(3.0).timeout
+	# Six views (four on foot, two in flight), plus each diagnosed spot's conditions times its rounds.
+	# ?part=ground (or VT_PERF_PART) skips the flight, ?part=flight measures only the flight
+	# (6 Dec 2026: the phone crashed in the flight, so the two halves are tested apart).
+	var part := _part()
+	_steps = (0 if part == "flight" else 4 + (3 * (1 + DIAG_VARIANTS.size()) * DIAG_ROUNDS if _diag_asked() else 0)) \
+		+ (0 if part == "ground" else 2)
+	_started_ms = Time.get_ticks_msec()
 	var player: CharacterBody3D = main.player
 	var town: Node3D = main.apartment
 	var day_night = main.day_night
@@ -118,7 +181,26 @@ func run() -> void:
 	rows.append("Page open to playable: %.1f s" % (playable_ms / 1000.0))
 	rows.append("view: p50 / p95 / max ms, frames > 33 ms | draws, M tris | GPU MB")
 
+	if part != "flight":
+		await _ground(town)
+	if part != "ground":
+		await _fly(town)
+	# Back to where the player stood, at the time it was.
+	player.global_position = back.position
+	player.velocity = Vector3.ZERO
+	player.camera_yaw = back.yaw
+	player.rotation.y = back.yaw
+	player.reset_camera()
+	day_night.set_time(back.minutes)
+	if not back.paused:
+		day_night.resume()
+	_finish_rows()
+
+
+## The tour's views on foot: street, bedroom, mahjong yard and zoo (diagnosed spots with ?diag=1).
+func _ground(town: Node3D) -> void:
 	await _measure("street")
+	await _diagnose("street")
 	await main.ensure_unit("home")
 	var home: Node3D = ModularTown.building(town, "home")
 	if home != null:
@@ -128,6 +210,7 @@ func run() -> void:
 		if table != null:
 			_place(table.global_position + table.global_basis.z * 4.0, -table.global_basis.z)
 			await _measure("mahjong yard")
+			await _diagnose("mahjong yard")
 	var zoo := town.get_node_or_null("ParkZoo") as Node3D
 	if zoo != null:
 		var centre := Vector3.ZERO
@@ -141,19 +224,18 @@ func run() -> void:
 			var spot := centre + Vector3(0, 1.0, -18.0)
 			_place(spot, centre - spot)
 			await _measure("zoo")
-	await _fly(town)
-	# Back to where the player stood, at the time it was.
-	player.global_position = back.position
-	player.velocity = Vector3.ZERO
-	player.camera_yaw = back.yaw
-	player.rotation.y = back.yaw
-	player.reset_camera()
-	day_night.set_time(back.minutes)
-	if not back.paused:
-		day_night.resume()
-	var ram := OS.get_static_memory_usage() / 1048576.0
-	if OS.has_feature("web"):
-		ram = float(JavaScriptBridge.eval("(function () { try { return window.bonWasmMemory ? window.bonWasmMemory.buffer.byteLength : 0; } catch (e) { return 0; } })()", true)) / 1048576.0
+			await _diagnose("zoo")
+
+
+func _finish_rows() -> void:
+	_trail()
+	_done = true
+	var ram := _page_mb()
+	var took := (Time.get_ticks_msec() - _started_ms) / 1000
+	rows.append("Tour took %d:%02d" % [took / 60, took % 60])
+	var SculptCache := preload("res://scripts/characters/sculpt_cache.gd")
+	rows.append("Plush detail levels %s: %.2f M triangles" % ["on" if SculptCache.lods_on() else "off (lod=0)", SculptCache.lod_triangles / 1e6])
+	rows.append("Peak memory: GPU %d MB, page %d MB" % [roundi(_peak_gpu), roundi(_peak_page)])
 	rows.append("Memory at the end: GPU %d MB, page %d MB" % [roundi(_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0), roundi(ram)])
 	_text = "\n".join(rows)
 	print("PERF TOUR RESULTS\n", _text)
@@ -169,6 +251,96 @@ func _place(spot: Vector3, facing: Vector3) -> void:
 	player.rotation.y = atan2(-facing.x, -facing.z)
 	player.camera_yaw = player.rotation.y
 	player.reset_camera()
+
+
+func _part() -> String:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('part') || ''", true))
+	return OS.get_environment("VT_PERF_PART")
+
+
+func _diag_asked() -> bool:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('diag') || ''", true)) == "1"
+	return OS.get_environment("VT_PERF_DIAG") == "1"
+
+
+## The diagnostic tour's variants at one spot (see DIAG_VARIANTS): each is switched off, measured
+## (rows "  <spot> - <variant>") and put back.
+func _diagnose(label: String) -> void:
+	if not _diag_asked():
+		return
+	var names: Array = ["normal"] + DIAG_VARIANTS
+	var results := {}
+	for name in names:
+		results[name] = []
+	for round in DIAG_ROUNDS:
+		for name in names:
+			var undo := _switch_off(name)
+			results[name].append(await _measure("%s - %s %d" % [label, name, round + 1], false, DIAG_FRAMES, false))
+			undo.call()
+	for name in names:
+		var runs: Array = results[name]
+		var mean := 0.0
+		var slow := 0
+		for run in runs:
+			mean += run.mean / runs.size()
+			slow += run.slow
+		rows.append("  %s - %s: %s ms (mean %.1f), %d slow | %d, %.2f" % [label, name,
+			" / ".join(runs.map(func(run) -> String: return "%.1f" % run.p50)), mean, slow,
+			roundi(runs[-1].draws), runs[-1].tris])
+		print("PERF TOUR ", rows.back())
+	await _frames(30)
+
+
+func _switch_off(variant: String) -> Callable:
+	var changed: Array = []
+	var town: Node = main.apartment
+	match variant:
+		"plush hidden", "animals hidden":
+			for node in town.find_children("*", "Node3D", true, false):
+				var path: String = node.scene_file_path
+				var hit := (path.ends_with("_plush.tscn") or path.begins_with("res://scenes/characters/")) \
+						if variant == "plush hidden" else (path.begins_with("res://scenes/animals/") or node.is_in_group("wandering_animals"))
+				if hit and node.visible:
+					node.visible = false
+					changed.append(node)
+			return func() -> void:
+				for node in changed:
+					if is_instance_valid(node):
+						node.visible = true
+		"scripts paused":
+			for node in main.find_children("*", "", true, false):
+				if node == self or node.get_script() == null:
+					continue
+				if node.is_processing() or node.is_physics_processing():
+					changed.append([node, node.is_processing(), node.is_physics_processing()])
+					node.set_process(false)
+					node.set_physics_process(false)
+			return func() -> void:
+				for entry in changed:
+					if is_instance_valid(entry[0]):
+						entry[0].set_process(entry[1])
+						entry[0].set_physics_process(entry[2])
+		"no shadows":
+			for light in main.find_children("*", "Light3D", true, false):
+				if (light as Light3D).shadow_enabled:
+					(light as Light3D).shadow_enabled = false
+					changed.append(light)
+			return func() -> void:
+				for light in changed:
+					if is_instance_valid(light):
+						light.shadow_enabled = true
+		"3D x0.4", "3D x0.61":
+			var scale := get_viewport().scaling_3d_scale
+			get_viewport().scaling_3d_scale = float(variant.substr(4))
+			return func() -> void: get_viewport().scaling_3d_scale = scale
+		"full mesh detail":
+			# 0 = no detail levels: every mesh at full detail, as before round 5.
+			var threshold := get_viewport().mesh_lod_threshold
+			get_viewport().mesh_lod_threshold = 0.0
+			return func() -> void: get_viewport().mesh_lod_threshold = threshold
+	return func() -> void: pass
 
 
 ## Flies the plane over the middle of the map at 40 m and 100 m, as the desktop probe does, then
@@ -208,9 +380,11 @@ func _fly(town: Node3D) -> void:
 
 
 ## Waits for the view to settle (and, on foot, for nearby loading), then times FRAMES frames.
-func _measure(label: String, wait_for_loading := true) -> void:
+## Returns {p50, mean, slow, draws, tris}; with `record` false only shows it as progress.
+func _measure(label: String, wait_for_loading := true, frames := FRAMES, record := true) -> Dictionary:
+	_step += 1
 	_say("%s (settling)" % label)
-	await _frames(SETTLE_FRAMES)
+	await _frames(SETTLE_FRAMES if frames == FRAMES else 30)
 	var nearby: Node = main.get_node_or_null("NearbyUnits")
 	if wait_for_loading and nearby != null and nearby.has_method("settled"):
 		var ends := Time.get_ticks_msec() + SETTLE_MAX_MS
@@ -222,7 +396,7 @@ func _measure(label: String, wait_for_loading := true) -> void:
 	var draws := 0.0
 	var tris := 0.0
 	var last := Time.get_ticks_usec()
-	for i in FRAMES:
+	for i in frames:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
 		times.append((now - last) / 1000.0)
@@ -230,11 +404,20 @@ func _measure(label: String, wait_for_loading := true) -> void:
 		draws += _info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		tris += _info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 	var slow := times.filter(func(ms: float) -> bool: return ms > SLOW_MS).size()
+	var total := 0.0
+	for ms in times:
+		total += ms
 	times.sort()
-	rows.append("%s: %.1f / %.1f / %.0f, %d slow | %d, %.2f | %d" % [label, times[FRAMES / 2],
-		times[int(FRAMES * 0.95)], times[FRAMES - 1], slow, roundi(draws / FRAMES), tris / FRAMES / 1e6,
+	var result := {"p50": times[frames / 2], "mean": total / frames, "slow": slow,
+		"draws": draws / frames, "tris": tris / frames / 1e6}
+	if not record:
+		_say("%s: %.1f ms" % [label, result.p50])
+		return result
+	rows.append("%s: %.1f / %.1f / %.0f, %d slow | %d, %.2f | %d" % [label, times[frames / 2],
+		times[int(frames * 0.95)], times[frames - 1], slow, roundi(draws / frames), tris / frames / 1e6,
 		roundi(_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0)])
 	print("PERF TOUR ", rows.back())
+	return result
 
 
 func _show_card() -> void:

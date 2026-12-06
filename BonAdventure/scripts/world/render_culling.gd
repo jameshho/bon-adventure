@@ -80,8 +80,10 @@ const WEB_PIXEL_SHARE := 0.8
 const WEB_MIN_3D_SCALE := 0.25
 ## On the web the 3D is never drawn with fewer lines than this on the screen's short side
 ## (17 Nov 2026, user: on an iPhone 0.8 of the CSS size was only ~310 lines, so signs were
-## unreadable and edges broke up). A laptop already draws about this many.
-const WEB_MIN_LINES := 720.0
+## unreadable and edges broke up). A laptop already draws about this many. Lowered from 720 to
+## 590 (5 Dec 2026, user: no lag first, then gameplay, then graphics): an iPhone in landscape
+## (1179 px high) draws 3D at x0.5 instead of x0.61, about a third fewer pixels.
+const WEB_MIN_LINES := 590.0
 ## 3D multisampling (17 Nov 2026, user: broken edges on road lines, cars and buildings on an
 ## iPhone). Road markings, signs and floor lines are plain-coloured geometry, so MSAA, not texture
 ## filtering, smooths them. 2x cost 17 MB of video memory at 1560 x 720 (4x: 34 MB) and no draw
@@ -97,6 +99,11 @@ const LABEL_OUTLINE_STEP := 2
 const MIN_SEGMENTS := 16
 const MAX_SEGMENTS := 32
 const BATCH_CELL := 24.0
+## Unit leftovers (_merge_unit_leftovers()): range steps and a ranged group's cell share.
+const UNIT_MERGE_RANGES: Array[float] = [60.0, 70.0, 90.0, 120.0, 180.0, 270.0, 400.0, 600.0]
+const UNIT_MERGE_CELL_SHARE := 0.25
+## Repeated pieces (a static batch's group) up to this many vertices each are merged too.
+const UNIT_MERGE_MAX_VERTICES := 600
 ## _faces_outdoors(): how far (metres) a level ray from a piece looks for the outdoors, the least
 ## run that counts (a ray stopped sooner, e.g. by a porch post, says nothing), and the height an
 ## up ray from the ray's end checks for a roof.
@@ -130,6 +137,11 @@ var leaf_meshes := 0
 var vehicle_merged := 0
 var vehicle_meshes := 0
 var covered_tagged := 0
+var unit_merged := 0
+var unit_merge_meshes := 0
+var _tints := {}
+var _vertex_counts := {}
+var _finishes := {}
 ## Static batch -> how many of its pieces tag_covered_interiors() moved (a batch can hold
 ## pieces of several parts, so this adds up over calls).
 var _covered_batch_pieces := {}
@@ -207,7 +219,7 @@ func build(game: Node3D) -> void:
 	_tag_covered_later(game, unit_parts)
 	if OS.has_feature("web"):
 		share_label_sizes(game)
-	print("Render culling: %d props trimmed, %d building shell pieces kept (%.0f ms), %d round meshes simplified, %d meshes in %d static batches, %d door-leaf meshes in %d, %d vehicle meshes in %d" % [affected, shell_kept, shell_usec / 1000.0, simplified, merged, batches, leaf_merged, leaf_meshes, vehicle_merged, vehicle_meshes])
+	print("Render culling: %d props trimmed, %d building shell pieces kept (%.0f ms), %d round meshes simplified, %d meshes in %d static batches, %d door-leaf meshes in %d, %d vehicle meshes in %d, %d unit leftovers in %d" % [affected, shell_kept, shell_usec / 1000.0, simplified, merged, batches, leaf_merged, leaf_meshes, vehicle_merged, vehicle_meshes, unit_merged, unit_merge_meshes])
 	_apply_ranges(_note_ranged(game.apartment))
 	apply_view(game)
 	PerfReadout.attach(game)
@@ -323,10 +335,13 @@ func add_parts(game: Node3D, parts: Array, key: String) -> void:
 func _batch_unit(game: Node3D, roots: Array, key: String) -> Node3D:
 	var town: Node3D = game.apartment
 	var groups := {}
+	var toggled: Array = []
 	var pending: Array = roots.duplicate()
 	while not pending.is_empty():
 		var node: Node = pending.pop_back()
 		if _dynamic(node, game.doors):
+			if str(node.name) in UNBATCHED_NAMES and node is Node3D:
+				toggled.append(node)
 			continue
 		if node is MeshInstance3D:
 			_collect(node as MeshInstance3D, town, groups)
@@ -341,9 +356,152 @@ func _batch_unit(game: Node3D, roots: Array, key: String) -> Node3D:
 	var container := Node3D.new()
 	container.name = "Unit_" + key
 	holder.add_child(container)
-	_make_batches(groups, container)
+	_merge_unit_leftovers(groups, roots, town)
+	# What was not merged is batched as before.
+	var remaining := {}
+	for group_key in groups:
+		var entry: Dictionary = groups[group_key]
+		var kept := {"mesh": entry.mesh, "material": entry.material, "source": entry.source, "poses": [], "nodes": []}
+		for i in entry.nodes.size():
+			if not entry.nodes[i].has_meta("render_batched"):
+				kept.poses.append(entry.poses[i])
+				kept.nodes.append(entry.nodes[i])
+		if not kept.nodes.is_empty():
+			kept.source = kept.nodes[0]
+			remaining[group_key] = kept
+	_make_batches(remaining, container)
+	# A toggled whole (the Home roof) is shown and hidden as one node: its pieces merge under it.
+	for node in toggled:
+		if is_instance_valid(node) and not node.has_meta("leaf_merged"):
+			node.set_meta("leaf_merged", true)
+			unit_merged += _merge_leaf(node, game.doors, Callable(), "Merged roof")
 	town.set_meta("static_batched_mesh_count", merged)
 	return container
+
+
+## Unit leftovers (5 Dec 2026, phone lag rounds: docs/evidence/phone-lag-rounds-20261205): a
+## static piece of a building unit with no twin in its batch cell (its own mesh, material or
+## size-based range: ~390 of the home's ~850 walking draws) stays one draw per surface. Those
+## pieces are merged, per unit part, cell, shadow, range step (UNIT_MERGE_RANGES, rounded up) and
+## local lights, into one mesh with a surface per material, plain materials that differ only in
+## colour sharing one surface with the colour in the vertices (_tint(): the home's ~200 materials
+## are ~73 finishes): "Merged pieces" (meta "leaf_merge",
+## "merged_sources"), a child of the part, so indoor_visibility.gd hides it with its building and
+## Main.remove_unit() frees it with the part. Originals are hidden and tagged as in the batches
+## ("render_batch": [merged node, -1]); show_batched() swaps a merged node for its originals.
+## Left out: _collect_leaf()'s exclusions (transparent, shader, triplanar or billboard
+## materials...) and heavy meshes (HEAVY_TRIANGLES).
+func _merge_unit_leftovers(groups: Dictionary, roots: Array, town: Node3D) -> void:
+	var merge_groups := {}
+	var parts := {}
+	var candidates: Array = []
+	for key in groups:
+		var entry: Dictionary = groups[key]
+		# Repeated pieces stay instanced unless they are small (few vertices each).
+		if entry.nodes.size() >= 2 and _vertices(entry.mesh) > UNIT_MERGE_MAX_VERTICES:
+			continue
+		for node: MeshInstance3D in entry.nodes:
+			if is_instance_valid(node) and _triangles(node.mesh) < HEAVY_TRIANGLES:
+				candidates.append([node, key[5]])
+	for candidate in candidates:
+		var node: MeshInstance3D = candidate[0]
+		var part: Node3D = null
+		for root in roots:
+			if root is Node3D and (root == node or (root as Node).is_ancestor_of(node)):
+				part = root
+				break
+		if part == null:
+			continue
+		var range_end := _range_step(node.visibility_range_end)
+		var cell_size := BATCH_CELL if range_end == 0.0 else minf(BATCH_CELL, range_end * UNIT_MERGE_CELL_SHARE)
+		var at := node.global_position
+		var cell := Vector2i(floori(at.x / cell_size), floori(at.z / cell_size))
+		var group_key := [part, cell, node.cast_shadow, range_end, candidate[1]]
+		parts[part] = part.global_transform.affine_inverse()
+		_collect_leaf(node, parts[part], merge_groups, group_key, true)
+	for group_key in merge_groups:
+		var entry: Dictionary = merge_groups[group_key]
+		if entry.nodes.size() < 2:
+			continue
+		var mesh := ArrayMesh.new()
+		for surface_key in entry.surfaces:
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, entry.surfaces[surface_key])
+			mesh.surface_set_material(mesh.get_surface_count() - 1, surface_key[0])
+		var piece := MeshInstance3D.new()
+		piece.name = "Merged pieces"
+		piece.mesh = mesh
+		piece.cast_shadow = group_key[2]
+		piece.visibility_range_end = group_key[3]
+		piece.set_meta("leaf_merge", true)
+		piece.set_meta("merged_sources", entry.nodes.duplicate())
+		(group_key[0] as Node3D).add_child(piece)
+		for source: MeshInstance3D in entry.nodes:
+			source.hide()
+			source.set_meta("render_batched", true)
+			source.set_meta("render_batch", [piece, -1])
+		unit_merged += entry.nodes.size()
+		unit_merge_meshes += 1
+
+
+# Colour baking for unit leftovers: [shared material, linear albedo colour, used vertex colours,
+# they were sRGB] for an opaque BaseMaterial3D with no textures, else []. Materials that differ
+# only in albedo colour share one copy (white, vertex colours as albedo, sRGB), so their merged
+# pieces are one surface; the look is unchanged.
+func _tint(material: Material) -> Array:
+	if _tints.has(material):
+		return _tints[material]
+	var found: Array = []
+	if material is BaseMaterial3D:
+		var base := material as BaseMaterial3D
+		var textured := false
+		for i in BaseMaterial3D.TEXTURE_MAX:
+			if base.get_texture(i) != null:
+				textured = true
+		if not textured and base.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and base.albedo_color.a >= 1.0:
+			var values: Array = []
+			for property in base.get_property_list():
+				var property_name: String = property.name
+				if property.usage & PROPERTY_USAGE_STORAGE == 0 or property_name.begins_with("resource_") \
+						or property_name in ["script", "albedo_color", "vertex_color_use_as_albedo", "vertex_color_is_srgb"]:
+					continue
+				values.append([property_name, base.get(property_name)])
+			var signature := var_to_str(values)
+			if not _finishes.has(signature):
+				var shared := base.duplicate() as BaseMaterial3D
+				shared.albedo_color = Color.WHITE
+				shared.vertex_color_use_as_albedo = true
+				shared.vertex_color_is_srgb = true
+				_finishes[signature] = shared
+			var colour := base.albedo_color.srgb_to_linear()
+			found = [_finishes[signature], colour, base.vertex_color_use_as_albedo, base.vertex_color_is_srgb]
+	_tints[material] = found
+	return found
+
+
+# Vertices of a mesh (all surfaces), cached by id with a weak reference like _triangles().
+func _vertices(mesh: Mesh) -> int:
+	var known: Array = _vertex_counts.get(mesh.get_instance_id(), [])
+	if known.is_empty() or (known[0] as WeakRef).get_ref() != mesh:
+		var count := 0
+		if mesh is ArrayMesh:
+			for i in mesh.get_surface_count():
+				count += (mesh as ArrayMesh).surface_get_array_len(i)
+		elif mesh is PrimitiveMesh:
+			var arrays: Array = (mesh as PrimitiveMesh).get_mesh_arrays()
+			count = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() if arrays.size() > 0 else 0
+		known = [weakref(mesh), count]
+		_vertex_counts[mesh.get_instance_id()] = known
+	return known[1]
+
+
+# A visibility range rounded up to the next UNIT_MERGE_RANGES step (0, no range, stays 0).
+func _range_step(range_end: float) -> float:
+	if range_end <= 0.0:
+		return 0.0
+	for step in UNIT_MERGE_RANGES:
+		if range_end <= step:
+			return step
+	return range_end
 
 
 ## Unit `key` is about to be freed (Main.remove_unit(), nearby_units.gd): its batches go, its
@@ -750,7 +908,9 @@ func tag_covered_interiors(part: Node) -> int:
 		if not is_instance_valid(batch):
 			batch_pieces.erase(batch)
 			continue
-		if batch.layers == 1 and batch.multimesh != null and batch_pieces[batch] >= batch.multimesh.instance_count:
+		var pieces: int = batch.get_meta("merged_sources", []).size() if batch is MeshInstance3D \
+			else (batch.multimesh.instance_count if batch.multimesh != null else 1 << 30)
+		if batch.layers == 1 and batch_pieces[batch] >= pieces:
 			batch.layers = FLIGHT_HIDDEN_LAYER
 			batch.set_meta("flight_hidden", true)
 	covered_tagged += count
@@ -784,6 +944,7 @@ func _under_skipped(node: Node) -> bool:
 
 
 func _merge_leaf(door: Node3D, doors: Dictionary, skip := Callable(), title := "Merged leaf") -> int:
+	# Plain materials that differ only in colour share a surface (_tint()) here too.
 	var groups := {}
 	var pending: Array = door.get_children()
 	var to_door := door.global_transform.affine_inverse()
@@ -795,7 +956,7 @@ func _merge_leaf(door: Node3D, doors: Dictionary, skip := Callable(), title := "
 				or (skip.is_valid() and skip.call(node)):
 			continue
 		if node is MeshInstance3D:
-			_collect_leaf(node as MeshInstance3D, to_door, groups)
+			_collect_leaf(node as MeshInstance3D, to_door, groups, [], true)
 		pending.append_array(node.get_children())
 	var count := 0
 	for key in groups:
@@ -825,12 +986,13 @@ func _merge_leaf(door: Node3D, doors: Dictionary, skip := Callable(), title := "
 
 # Adds a leaf mesh's surfaces, in door space, to the group of its shadow/range/layers setting
 # (one surface per material and vertex format), or leaves it out when it cannot merge.
-func _collect_leaf(node: MeshInstance3D, to_door: Transform3D, groups: Dictionary) -> void:
+func _collect_leaf(node: MeshInstance3D, to_door: Transform3D, groups: Dictionary, group_key: Array = [], bake_colours := false) -> void:
 	var mesh := node.mesh
 	if mesh == null or node.skin != null or node.material_overlay != null or node.transparency != 0.0 \
 			or mesh is ImmediateMesh:
 		return
 	var materials: Array = []
+	var tints: Array = []
 	for s in range(mesh.get_surface_count()):
 		if mesh is ArrayMesh and (mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
 			return
@@ -842,11 +1004,16 @@ func _collect_leaf(node: MeshInstance3D, to_door: Transform3D, groups: Dictionar
 		if material != null and (not material is BaseMaterial3D \
 				or (material as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED):
 			return
+		# Projected or camera-facing materials depend on the mesh's own space: never merged.
+		if material is BaseMaterial3D and (material.uv1_triplanar or material.uv2_triplanar \
+				or material.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED):
+			return
 		materials.append(material)
+		tints.append(_tint(material) if bake_colours else [])
 	var pose := to_door * node.global_transform
 	var normal_basis := pose.basis.inverse().transposed()
 	var mirrored := pose.basis.determinant() < 0.0
-	var key := [node.cast_shadow, node.visibility_range_end, node.layers]
+	var key := group_key if not group_key.is_empty() else [node.cast_shadow, node.visibility_range_end, node.layers]
 	if not groups.has(key):
 		groups[key] = {"surfaces": {}, "nodes": []}
 	var entry: Dictionary = groups[key]
@@ -855,11 +1022,14 @@ func _collect_leaf(node: MeshInstance3D, to_door: Transform3D, groups: Dictionar
 		var vertices: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
 		if vertices.is_empty() or source[Mesh.ARRAY_BONES] != null:
 			continue
-		var has_uv: bool = source[Mesh.ARRAY_TEX_UV] != null
-		var has_color: bool = source[Mesh.ARRAY_COLOR] != null
-		var has_tangent: bool = source[Mesh.ARRAY_TANGENT] != null
+		# A colour-baked surface (_tint()) draws with its finish's shared material and its colour in
+		# the vertices; it has no textures, so it needs no UVs or tangents.
+		var tint: Array = tints[s]
+		var has_uv: bool = source[Mesh.ARRAY_TEX_UV] != null and tint.is_empty()
+		var has_color: bool = source[Mesh.ARRAY_COLOR] != null or not tint.is_empty()
+		var has_tangent: bool = source[Mesh.ARRAY_TANGENT] != null and tint.is_empty()
 		# A surface per material and vertex format (a material with no UVs never mixes with one that has them).
-		var surface_key := [materials[s], has_uv, has_color, has_tangent]
+		var surface_key := [materials[s] if tint.is_empty() else tint[0], has_uv, has_color, has_tangent]
 		if not entry.surfaces.has(surface_key):
 			var empty: Array = []
 			empty.resize(Mesh.ARRAY_MAX)
@@ -886,7 +1056,18 @@ func _collect_leaf(node: MeshInstance3D, to_door: Transform3D, groups: Dictionar
 			target[Mesh.ARRAY_TEX_UV] = uvs
 		if has_color:
 			var colors: PackedColorArray = target[Mesh.ARRAY_COLOR]
-			colors.append_array(source[Mesh.ARRAY_COLOR])
+			if tint.is_empty():
+				colors.append_array(source[Mesh.ARRAY_COLOR])
+			else:
+				# Albedo colour times the mesh's own colours where the material used them, in linear
+				# light, stored as sRGB (the shared material reads them as sRGB).
+				var own: PackedColorArray = source[Mesh.ARRAY_COLOR] if tint[2] and source[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+				for i in vertices.size():
+					var colour: Color = tint[1]
+					if i < own.size():
+						colour *= own[i].srgb_to_linear() if tint[3] else own[i]
+					colour.a = 1.0
+					colors.append(colour.linear_to_srgb())
 			target[Mesh.ARRAY_COLOR] = colors
 		if has_tangent:
 			var tangents: PackedFloat32Array = target[Mesh.ARRAY_TANGENT]
@@ -928,8 +1109,19 @@ static func show_batched(root: Node, on: bool) -> void:
 		if node.has_meta("render_batch"):
 			entries = entries + [node.get_meta("render_batch")]
 		for entry in entries:
+			if not is_instance_valid(entry[0]):
+				continue
+			# A unit leftover merge (index -1) is one mesh: while hidden, its other pieces draw
+			# themselves again (their originals were only hidden).
+			if int(entry[1]) < 0 and entry[0] is MeshInstance3D:
+				var merged_node: MeshInstance3D = entry[0]
+				merged_node.visible = on
+				for source in merged_node.get_meta("merged_sources", []):
+					if is_instance_valid(source) and source != root and not root.is_ancestor_of(source):
+						source.visible = not on
+				continue
 			var batch := entry[0] as MultiMeshInstance3D
-			if not is_instance_valid(batch):
+			if batch == null:
 				continue
 			var index := int(entry[1])
 			# The pose is kept in the entry (an Array, shared with the meta) the first time.
@@ -950,7 +1142,8 @@ static func free_originals() -> bool:
 ## batch (meta "render_batch"; not a door leaf or the garden's), under no vocabulary word (meta
 ## "word_key": word pictures and poster close-ups copy a word's meshes) below `town`.
 static func freeable(node: Node, town: Node) -> bool:
-	if not node is MeshInstance3D or node.get_child_count() > 0 or not node.has_meta("render_batch"):
+	if not node is MeshInstance3D or node.get_child_count() > 0 or not node.has_meta("render_batch") \
+			or int(node.get_meta("render_batch")[1]) < 0:
 		return false
 	var up := node.get_parent()
 	while up != null and up != town:
