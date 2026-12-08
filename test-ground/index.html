@@ -48,7 +48,7 @@
 			return play.apply(this, arguments);
 		};
 	} catch (e) {}
-	var status = tour ? 'ROUND 11 SPEED TEST (phone settings). Let the phone cool for 10 minutes first. Pick BonBon, then put the phone down. Don’t touch the screen until the results appear (about 7 minutes, 13 steps).' : 'Round 11: 30 fps, simpler lighting, shorter view; the lighting changes every 15 min of play.';
+	var status = tour ? 'ROUND 11 SPEED TEST (phone settings). Let the phone cool for 10 minutes first. Pick BonBon, then put the phone down. Don’t touch the screen until the results appear (about 7 minutes, 13 steps).' : 'Round 11b: like round 11 but WITHOUT the simpler shading (dark-screen test).';
 	var collecting = false;
 	var lines = [];
 	function el(id) { return document.getElementById(id); }
@@ -103,7 +103,7 @@
 		frame.id = 'test-frame';
 		var bar = document.createElement('div');
 		bar.id = 'test-bar';
-		bar.innerHTML = tour ? '<b>⚠ TEST VERSION – SPEED TEST ⚠</b> <b id="test-step" style="background:#fff;color:#e0262b;border-radius:12px;padding:0 10px;margin-left:8px"></b><br><span id="test-status"></span>' : '<b style="font-size:15px">TEST round 11</b> <span id="test-status" style="font-size:13px"></span><b id="test-step"></b>';
+		bar.innerHTML = tour ? '<b>⚠ TEST VERSION – SPEED TEST ⚠</b> <b id="test-step" style="background:#fff;color:#e0262b;border-radius:12px;padding:0 10px;margin-left:8px"></b><br><span id="test-status"></span>' : '<b style="font-size:15px">TEST round 11b</b> <span id="test-status" style="font-size:13px"></span><b id="test-step"></b>';
 		if (!tour) { bar.style.padding = '1px 8px'; bar.style.background = 'rgba(224,38,43,0.75)'; }
 		var box = document.createElement('div');
 		box.id = 'test-results';
@@ -132,7 +132,7 @@
 </script>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>TEST - Bon Adventure (round 11)</title>
+		<title>TEST - Bon Adventure (round 11b)</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -514,7 +514,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":51535000,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":51534856,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
