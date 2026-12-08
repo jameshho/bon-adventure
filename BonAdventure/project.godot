@@ -163,6 +163,8 @@ renderer/rendering_method.mobile="gl_compatibility"
 reflections/reflection_atlas/reflection_size=16
 reflections/reflection_atlas/reflection_count=2
 limits/opengl/max_renderable_lights=256
+shading/overrides/force_vertex_shading.web_ios=true
+shading/overrides/force_vertex_shading.web_android=true
 
 [shader_globals]
 

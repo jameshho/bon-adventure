@@ -41,7 +41,9 @@ func run() -> void:
 			suns += 1
 	check(suns == 1, "one directional light in the town world (found %d)" % suns)
 	check(cycle.find_children("*", "Light3D", true, false).is_empty(), "the cycle adds no other lights")
-	check(absf(cycle.minutes - GameClock.shared().now) < 5.0, "starts at the shared now (%s vs %s)" % [GameClock.clock(int(cycle.minutes)), GameClock.clock(GameClock.shared().now)])
+	# Fixed looks since 7 Dec 2026 (round 11): the look in force at the shared now.
+	var start_look: float = cycle.looks[cycle.look_at(GameClock.shared().now)] * 60.0
+	check(cycle.looks.size() == 4 and absf(cycle.minutes - start_look) < 1.0, "starts on the look in force at the shared now (%s, now %s)" % [GameClock.clock(int(cycle.minutes)), GameClock.clock(GameClock.shared().now)])
 	# 48 since 25 Nov 2026 (user; was 30).
 	check(is_equal_approx(cycle.cycle_minutes, 48.0), "default cycle is 48 minutes")
 	check(is_equal_approx(game.get_viewport().scaling_3d_scale, 1.0), "desktop keeps full 3D resolution (the web-only scale is off)")
@@ -146,8 +148,18 @@ func run() -> void:
 	check(cycle.minutes == held, "paused time does not move")
 	cycle.resume()
 	await wait(0.6)
-	var moved: float = cycle.minutes - held
-	check(moved > 0.15 and moved < 1.2, "resumed time moves at the 48-minute day (%.2f game minutes in 0.6 s)" % moved)
+	check(cycle.minutes == held, "resumed: the look holds between changes (no running clock)")
+	# Every look_minutes of play the next look slides in over look_blend_seconds.
+	cycle.set_time(cycle.looks[0] * 60.0)
+	cycle._look_played = cycle.look_minutes * 60.0 - 0.1
+	await wait(0.3)
+	check(cycle._blend_left > 0.0 and cycle.minutes > cycle.looks[0] * 60.0, "after look_minutes of play the next look starts sliding in")
+	await wait(cycle.look_blend_seconds + 0.5)
+	check(absf(cycle.minutes - cycle.looks[1] * 60.0) < 0.5, "the slide ends on the next look (%s)" % GameClock.clock(int(cycle.minutes)))
+	cycle.set_time(cycle.looks[cycle.looks.size() - 1] * 60.0)
+	cycle._look_played = cycle.look_minutes * 60.0
+	await wait(cycle.look_blend_seconds + 0.5)
+	check(absf(cycle.minutes - cycle.looks[0] * 60.0) < 0.5, "after the last look (night) comes the first (morning), through the dawn")
 
 	# The clock panel.
 	var clock = game.day_clock

@@ -228,13 +228,13 @@ static func update_flight_view(main, delta: float) -> void:
 	# Only once render_culling.gd set the view (not in an editing snapshot).
 	if camera == null or main.render_culling == null or main.get("day_night") == null:
 		return
-	var target: float = RenderCulling.VIEW_DISTANCE
+	var target: float = RenderCulling.view_distance()
 	var tilt := 0.0
 	var vehicle = main.active_vehicle
 	var interiors_shown := true
 	if is_instance_valid(vehicle) and vehicle.is_aircraft():
 		var height: float = maxf(0.0, vehicle.global_position.y - main.apartment.global_position.y)
-		target = minf(FLIGHT_VIEW_MAX, RenderCulling.VIEW_DISTANCE + height * FLIGHT_VIEW_PER_METRE)
+		target = minf(FLIGHT_VIEW_MAX, RenderCulling.view_distance() + height * FLIGHT_VIEW_PER_METRE)
 		tilt = minf(FLIGHT_TILT_MAX, height * FLIGHT_TILT_PER_METRE)
 		var shown := camera.cull_mask & RenderCulling.FLIGHT_HIDDEN_LAYER != 0
 		interiors_shown = height < (INTERIOR_HIDE_HEIGHT if shown else INTERIOR_SHOW_HEIGHT)

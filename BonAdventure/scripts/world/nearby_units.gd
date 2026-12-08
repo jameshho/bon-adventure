@@ -29,9 +29,14 @@ extends Node
 ## that is SWAP_MARGIN farther (else it waits), and a unit beyond the free reach is freed before
 ## anything is added, so after a jump the old and the new set are never loaded together.
 const ModularTown := preload("res://scripts/world/modular_town.gd")
+const RenderCulling := preload("res://scripts/world/render_culling.gd")
 const DATA := "res://data/nearby_units.json"
 ## Metres (world) from a unit's nearest part box at which it is added.
 const LOAD_RADIUS := 150.0
+## On a phone (render_culling.gd is_phone(), 7 Dec 2026 round 11) the view ends at 80 m, so units
+## are added within PHONE_LOAD_RADIUS and at most PHONE_MAX_UNITS are loaded.
+const PHONE_LOAD_RADIUS := 100.0
+const PHONE_MAX_UNITS := 4
 ## Metres (world) from a unit's nearest part box beyond which it is freed again (flying: this far
 ## beyond the loading reach). Larger than LOAD_RADIUS so a unit at the edge does not flicker.
 const FREE_RADIUS := 220.0
@@ -72,13 +77,18 @@ static func enabled() -> bool:
 ## The most units loaded at once while nearby loading runs (no limit when it does not).
 static func max_units() -> int:
 	if _max_units < 0:
-		_max_units = MAX_UNITS
+		_max_units = PHONE_MAX_UNITS if RenderCulling.is_phone() else MAX_UNITS
 		var forced := OS.get_environment("VT_MAX_UNITS").strip_edges()
 		if OS.has_feature("web"):
 			forced = str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('units') || ''", true))
 		if forced.is_valid_int() and int(forced) > 0:
 			_max_units = int(forced)
 	return _max_units if enabled() else 1000000
+
+## Metres (world) from a unit at which it is added: LOAD_RADIUS, PHONE_LOAD_RADIUS on a phone.
+static func load_radius() -> float:
+	return PHONE_LOAD_RADIUS if RenderCulling.is_phone() else LOAD_RADIUS
+
 
 static func data() -> Dictionary:
 	if _data.is_empty() and FileAccess.file_exists(DATA):
@@ -117,7 +127,7 @@ static func initial_for(at: Vector2, scale: float, must: Array) -> Array:
 	var focused: Array = ModularTown.focused_units()
 	if data().is_empty() or focused.is_empty():
 		return []
-	var result: Array = near(focused, at, LOAD_RADIUS / scale)
+	var result: Array = near(focused, at, load_radius() / scale)
 	for key in must:
 		if focused.has(key) and not result.has(key):
 			result.append(key)
@@ -224,7 +234,7 @@ func _farthest(spot: Vector3, beyond: float) -> String:
 ## longer (flying high).
 func _free_reach() -> float:
 	var camera: Camera3D = main.player.camera
-	var reach := maxf(LOAD_RADIUS, camera.far + VIEW_MARGIN) if camera != null else LOAD_RADIUS
+	var reach := maxf(load_radius(), camera.far + VIEW_MARGIN) if camera != null else load_radius()
 	return reach + FREE_MARGIN
 
 ## The loaded unit farthest from `spot` (world; and the look-ahead point) beyond _free_reach(), or
@@ -274,7 +284,7 @@ func _next_unit(spot: Vector3, margin := 0.0, among: Array = []) -> String:
 		var ahead := town.to_local(spot + flat * LOOK_AHEAD)
 		points.append(Vector2(ahead.x, ahead.z))
 	var camera: Camera3D = main.player.camera
-	var reach := maxf(LOAD_RADIUS, camera.far + VIEW_MARGIN) if camera != null else LOAD_RADIUS
+	var reach := maxf(load_radius(), camera.far + VIEW_MARGIN) if camera != null else load_radius()
 	var radius := (reach + margin) / scale if enabled() else INF
 	var best := ""
 	var best_distance := INF

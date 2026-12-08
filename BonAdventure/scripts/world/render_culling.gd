@@ -89,6 +89,21 @@ const WEB_MIN_LINES := 590.0
 ## filtering, smooths them. 2x cost 17 MB of video memory at 1560 x 720 (4x: 34 MB) and no draw
 ## calls (docs/guides/performance/README.md "Graphics tiers"). Viewport.MSAA_DISABLED turns it off.
 const MSAA := Viewport.MSAA_2X
+## Phone settings (7 Dec 2026, user, phone lag round 11: "drastic measures"; a test build first).
+## On a phone (web on an iPhone/iPad/Android or any touch screen; ?phone=1 / 0 forces it, and
+## VT_PHONE=1 natively) the game draws at most PHONE_FPS frames a second, runs physics at
+## PHONE_PHYSICS_HZ, has no MSAA, a lower 3D resolution (PHONE_PIXEL_SHARE, PHONE_MIN_LINES), a
+## PHONE_VIEW_DISTANCE view in thicker fog, no omni/spot lights (lamps keep their glow) and no
+## tonemap or colour adjustment. Shading per vertex comes from project.godot
+## (rendering/shading/overrides/force_vertex_shading.web_ios / .web_android), not from here.
+const PHONE_FPS := 30
+const PHONE_PHYSICS_HZ := 30
+const PHONE_VIEW_DISTANCE := 80.0
+const PHONE_PIXEL_SHARE := 0.6
+const PHONE_MIN_LINES := 450.0
+## The indoor ambient fill is this much stronger on a phone, standing in for the lamp lights.
+const PHONE_INDOOR_BOOST := 1.35
+static var _phone := -1
 ## Web: every font size + outline pair a Label3D uses gets its own glyph atlas on the GPU (0.5-2 MB
 ## each); the full town's 765 labels used 87 pairs (measured 14 Nov 2026, docs/guides/performance/README.md
 ## "GPU memory on the web"). share_label_sizes() moves each label up to the next LABEL_SIZES step
@@ -174,17 +189,20 @@ static func apply_web_3d_scale(viewport: Viewport) -> void:
 		return
 	var density := DisplayServer.screen_get_scale()
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-	var scale := WEB_PIXEL_SHARE / maxf(density, 1.0)
+	var scale := (PHONE_PIXEL_SHARE if is_phone() else WEB_PIXEL_SHARE) / maxf(density, 1.0)
 	var size := viewport.get_visible_rect().size
 	var short_side := minf(size.x, size.y)
 	if short_side > 0.0:
-		scale = maxf(scale, WEB_MIN_LINES / short_side)
+		scale = maxf(scale, (PHONE_MIN_LINES if is_phone() else WEB_MIN_LINES) / short_side)
 	viewport.scaling_3d_scale = clampf(scale, WEB_MIN_3D_SCALE, 1.0)
 
 
 func build(game: Node3D) -> void:
 	# The browser's pixel density can change (zoom, another screen): follow it on resize.
 	var viewport := game.get_viewport()
+	# Phones: lamp lights go before the batchers sort meshes by the lights that touch them.
+	if is_phone():
+		_apply_phone(game)
 	apply_web_3d_scale(viewport)
 	if OS.has_feature("web"):
 		viewport.size_changed.connect(apply_web_3d_scale.bind(viewport))
@@ -230,13 +248,57 @@ static func apply_view(game: Node3D) -> void:
 	var viewport := game.get_viewport()
 	var camera: Camera3D = game.player.camera if game.get("player") != null else null
 	if camera != null:
-		camera.far = VIEW_DISTANCE
-	viewport.msaa_3d = MSAA
+		camera.far = view_distance()
+	viewport.msaa_3d = Viewport.MSAA_DISABLED if is_phone() else MSAA
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	viewport.use_taa = false
 	if game.get("day_night") != null:
-		game.day_night.set_view_distance(VIEW_DISTANCE)
+		game.day_night.set_view_distance(view_distance())
 	apply_web_3d_scale(viewport)
+	if is_phone():
+		_apply_phone(game)
+
+
+## Whether the phone settings apply (see PHONE_FPS).
+static func is_phone() -> bool:
+	if _phone < 0:
+		var forced := OS.get_environment("VT_PHONE").strip_edges()
+		if OS.has_feature("web"):
+			forced = str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('phone') || ''", true))
+		if forced != "":
+			_phone = 1 if forced == "1" else 0
+		else:
+			_phone = 1 if OS.has_feature("web") and (OS.has_feature("web_ios") or OS.has_feature("web_android") or DisplayServer.is_touchscreen_available()) else 0
+	return _phone == 1
+
+
+## The on-foot view distance: VIEW_DISTANCE, or PHONE_VIEW_DISTANCE on a phone.
+static func view_distance() -> float:
+	return PHONE_VIEW_DISTANCE if is_phone() else VIEW_DISTANCE
+
+
+static func _apply_phone(game: Node3D) -> void:
+	Engine.max_fps = PHONE_FPS
+	Engine.physics_ticks_per_second = PHONE_PHYSICS_HZ
+	var cycle = game.get("day_night")
+	if cycle != null and cycle.environment != null:
+		cycle.environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		cycle.environment.adjustment_enabled = false
+		cycle.boost_indoor(PHONE_INDOOR_BOOST)
+	var tree := game.get_tree()
+	for light in tree.root.find_children("*", "Light3D", true, false):
+		_drop_light(light)
+	if not tree.node_added.is_connected(_drop_light):
+		tree.node_added.connect(_drop_light)
+
+
+## Phones: an omni or spot light is hidden as it enters the tree (no lamp lighting; the lamp
+## heads still glow through their emissive material). Its cull mask is cleared too, so a script
+## that shows it again lights nothing.
+static func _drop_light(node: Node) -> void:
+	if node is Light3D and not node is DirectionalLight3D:
+		node.visible = false
+		node.light_cull_mask = 0
 
 
 # Every ranged mesh/batch and every heavy mesh under `root` not yet seen, marked (meta

@@ -153,6 +153,19 @@ const FLIGHT_FOG_SKY := 0.3
 ## Real minutes for one full game day (data/day_night.json cycle_minutes; user, 25 Nov 2026: 48,
 ## a little slower than 30, so the HUD clock ticks half an hour every real minute).
 var cycle_minutes := 48.0
+## Fixed looks (7 Dec 2026, user, phone lag round 11: "change lighting every 15m playing time").
+## data/day_night.json "looks" lists hours of the day; with it the clock no longer runs: the town
+## holds one look and moves to the next every look_minutes of play (paused time and closed
+## tabs do not count), sliding through the keyframes for look_blend_seconds. Between changes the
+## lighting is not touched at all. An empty list keeps the old continuous day (cycle_minutes).
+var looks: Array[float] = []
+var look_minutes := 15.0
+var look_blend_seconds := 4.0
+var _look_index := 0
+var _look_played := 0.0
+var _blend_from := 0.0
+var _blend_span := 0.0
+var _blend_left := 0.0
 ## The HUD clock shows the time in steps of this many game minutes (user, 25 Nov 2026: a tick
 ## every 30 minutes instead of a changing minute). The time itself, the light and clock_minute()
 ## stay continuous; only shown_minute() and the time_changed signal step.
@@ -239,7 +252,9 @@ func setup(game: Node) -> void:
 	environment.adjustment_brightness = 0.9
 	world.environment = environment
 	game.add_child(world)
-	set_time(GameClock.shared().now)
+	# Fixed looks: start on the look in force at the shared "now".
+	var start := float(GameClock.shared().now)
+	set_time(looks[look_at(start)] * 60.0 if not looks.is_empty() else start)
 
 
 ## Gives the lamp heads their glow material and starts the indoor probe. Runs once, before
@@ -345,7 +360,9 @@ func _bind_sky(town: Node3D) -> void:
 
 
 func _process(delta: float) -> void:
-	if not paused:
+	if not paused and not looks.is_empty():
+		_step_looks(delta)
+	elif not paused:
 		minutes = fposmod(minutes + delta * DAY_MINUTES / (cycle_minutes * 60.0), DAY_MINUTES)
 		_since_refresh += delta
 		if _since_refresh >= REFRESH_INTERVAL:
@@ -368,7 +385,42 @@ func _process(delta: float) -> void:
 func set_time(value: float) -> void:
 	minutes = fposmod(value, DAY_MINUTES)
 	_since_refresh = 0.0
+	_blend_left = 0.0
+	_look_index = look_at(minutes)
 	_apply()
+
+
+## The look in force at `value` (minutes): the last look at or before it, wrapping at midnight.
+func look_at(value: float) -> int:
+	var found := looks.size() - 1
+	for i in looks.size():
+		if looks[i] * 60.0 <= value:
+			found = i
+	return maxi(found, 0)
+
+
+## Fixed looks: counts play time, starts the slide to the next look every look_minutes and
+## writes the lighting only while sliding.
+func _step_looks(delta: float) -> void:
+	if _blend_left > 0.0:
+		_blend_left = maxf(_blend_left - delta, 0.0)
+		var t := 1.0 - _blend_left / maxf(look_blend_seconds, 0.001)
+		minutes = fposmod(_blend_from + _blend_span * t, DAY_MINUTES)
+		_since_refresh += delta
+		if _since_refresh >= REFRESH_INTERVAL or _blend_left == 0.0:
+			_since_refresh = 0.0
+			_apply()
+		return
+	_look_played += delta
+	if _look_played < look_minutes * 60.0:
+		return
+	_look_played = 0.0
+	_look_index = (look_at(minutes) + 1) % looks.size()
+	_blend_from = minutes
+	_blend_span = fposmod(looks[_look_index] * 60.0 - minutes, DAY_MINUTES)
+	_blend_left = look_blend_seconds
+	if _blend_left <= 0.0:
+		set_time(looks[_look_index] * 60.0)
 
 
 ## Moves the time by whole hours (the clock's − / + buttons) and pauses the cycle.
@@ -407,6 +459,14 @@ func daylight() -> float:
 	for key in _keys:
 		peak = maxf(peak, float(key.sun_energy))
 	return clampf(sun.light_energy / peak, 0.0, 1.0) if peak > 0.0 else 1.0
+
+
+## Strengthens the indoor ambient fill once (phones, which have no lamp lights: render_culling.gd).
+func boost_indoor(factor: float) -> void:
+	if not has_meta("indoor_boosted"):
+		set_meta("indoor_boosted", true)
+		_indoor_energy *= factor
+		_apply_fill()
 
 
 func set_cycle_minutes(value: float) -> void:
@@ -913,6 +973,12 @@ func _write(target: Object, property: StringName, value: Variant) -> void:
 func _load(path: String) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	cycle_minutes = float(data.get("cycle_minutes", 48.0))
+	looks.clear()
+	for hour in data.get("looks", []):
+		looks.append(float(hour))
+	looks.sort()
+	look_minutes = float(data.get("look_minutes", 15.0))
+	look_blend_seconds = float(data.get("look_blend_seconds", 4.0))
 	_sun_path = data.sun
 	_indoor_color = Color(str(data.indoor.ambient_color))
 	_indoor_energy = float(data.indoor.ambient_energy)

@@ -196,3 +196,40 @@ touch_controls has one failure, "full push walks at full speed (1.80 m/s)", whic
 with `touch_controls.gd` from HEAD, so it is not from this change. A native tour with the cap and
 heat rows ran with no script errors; its times are not usable (occluded window, another Godot
 running).
+
+## Round 11: drastic phone settings, fixed lighting looks (7 Dec 2026, /test-ground/, gh-pages `d0e4a5ba`)
+
+User request (7 Dec): change the lighting only every 15 minutes of play, plus every suggested
+measure except fewer animals and characters. Phones only (web on iOS/Android or with a touch
+screen; `?phone=1`/`?phone=0` or `VT_PHONE=1` forces it). Desktop keeps the round 10 settings.
+Changes (uncommitted):
+- Lighting: `data/day_night.json` `looks` (7.5, 13.0, 18.2, 21.0 h; morning, afternoon, sunset,
+  night). `day_night.gd` holds one look and, after `look_minutes` 15 of play, slides to the next
+  over `look_blend_seconds` 4. It does not re-light between slides. The clock and saved time
+  are unchanged. This applies on every device.
+- `render_culling.gd` `_apply_phone()`:
+  - 30 fps cap and physics at 30 Hz.
+  - Linear tonemap with no colour adjustments (the fog stays).
+  - Every local (omni/spot) light hidden as it enters the tree, before batching. Indoor fill is
+    × 1.35 (`day_night.gd` `boost_indoor`) so rooms are not darker.
+  - No MSAA. 3D at 0.6 of the CSS pixels, at least 450 lines.
+  - View 80 m (`view_distance()`; fog starts at 40 % of it).
+- `nearby_units.gd`: on phones the load radius is 100 m and at most 4 units are loaded.
+- `project.godot`: `force_vertex_shading.web_ios` / `.web_android` (simpler shading; cannot be
+  switched at runtime, so `?phone=0` on a phone still has it).
+
+Checks: `day_night` ran once. The new look checks pass; one failure remains, "lamps share 5 glow
+material(s)", the known one from the school work. Views: `docs/evidence/phone-lag-round11-20261207/`
+`sheet-desktop.png` / `sheet-phone.png` (street, aerial, garden and supermarket × 4 looks). The
+phone sheet was rendered natively with vertex shading simulated through a temporary `override.cfg`.
+In the local web build (Chrome, `?phone=1`) the game loads into the front yard.
+Known limits:
+- From 30 m up, the 80 m view is mostly fog.
+- These phone-only settings depart from the one-graphics-setting rule (23 Nov) for this test.
+
+**Phone result (7 Dec, user): a dark screen after loading.** Open, priority 1. The same build in
+desktop Chrome with `?phone=1` loads into the front yard and plays. That run had every phone
+setting except vertex shading, which only an iOS/Android web build gets
+(`project.godot` `force_vertex_shading.web_ios` / `.web_android`). So vertex shading is the first
+suspect. Next test: the same build without those two lines at /test-ground/. If the screen is
+still dark, try `?phone=0`, which turns off the runtime phone settings but not vertex shading.

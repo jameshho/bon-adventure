@@ -609,6 +609,24 @@ alternating runs per cap, in the verification record).
 Measurements, checks and rendered comparisons are in the
 [verification record](../FINAL_VERIFICATION.md#2026-10-29-render-trim-phase-2-segments-ranges-static-batching).
 
+## Phone test settings and fixed lighting looks — 7 December 2026 (test round 11, not yet approved)
+
+User request (7 Dec 2026), on test at /test-ground/ before any decision:
+- **The lighting changes only every 15 minutes of play.** `data/day_night.json` `looks` lists
+  four times (morning, afternoon, sunset, night). `day_night.gd` holds one look and slides to the
+  next over 4 s. This applies on every device.
+- **Phones get lighter settings** (`render_culling.gd` `is_phone()` / `_apply_phone()`):
+  - 30 fps and 30 Hz physics.
+  - Vertex shading (`project.godot` web_ios/web_android overrides).
+  - No local lights (indoor fill × 1.35 instead).
+  - No MSAA; 3D at 0.6 of the CSS pixels.
+  - View 80 m.
+  - At most 4 units loaded within 100 m.
+  - No tonemap or colour adjustments.
+
+This is an exception to the one-graphics-setting rule below until the user decides. Details and
+results: [round 11 notes](../../evidence/phone-lag-rounds-20261205/NOTES.md#round-11-drastic-phone-settings-fixed-lighting-looks-7-dec-2026-test-ground-gh-pages-d0e4a5ba).
+
 ## One graphics setting and the flight view — 23 November 2026
 
 User decision (23 Nov 2026): **one graphics setting, the one that works on a phone**, and
