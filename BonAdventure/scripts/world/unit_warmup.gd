@@ -28,6 +28,11 @@ extends RefCounted
 ## mahjong yard and the zoo, about half of them these indoor variants. warm_loaded() does the
 ## same for the units loaded with the town (they come without unit_added), behind the loading
 ## screen.
+## Since 9 Dec 2026 warm_catalog() then draws the rest of the whole town's shader catalogue
+## (tools/shader_catalog.gd, data/shader_catalog.res) on the loading screen too, so a unit that
+## arrives later usually finds every variant ready. Variants are told apart by variant(): the
+## signature, the vertex layout and plain / MultiMesh / MultiMesh with instance colours (the
+## shared finishes of render_culling.gd's static batches).
 ## VT_WARM_UNITS=0 turns it off (measuring).
 const ModularTown := preload("res://scripts/world/modular_town.gd")
 ## Materials drawn per frame (LOADING_PER_FRAME behind the loading screen). Each is drawn twice
@@ -37,6 +42,10 @@ const PER_FRAME := 2
 ## programs) a frame.
 const WEB_PER_FRAME := 1
 const LOADING_PER_FRAME := 16
+## The catalogue (warm_catalog()): what is drawn and how many per frame behind the loading screen.
+const CATALOG := "res://data/shader_catalog.res"
+const CATALOG_PER_FRAME := 8
+const RenderCulling := preload("res://scripts/world/render_culling.gd")
 ## The indoor copies are drawn INDOOR_AHEAD metres in front of the camera (still far under a
 ## pixel), inside a fill probe and a lamp's reach of INDOOR_REACH that does not get back to the
 ## plain ones. The probe is ready to be used only once drawn: the room is set up PROBE_FRAMES
@@ -84,6 +93,26 @@ static func warm_loaded(game: Node) -> void:
 	for key in ModularTown.registry():
 		todo.append_array(materials(game, key))
 	await _draw(game, todo, LOADING_PER_FRAME)
+
+## Every shader on the loading screen (9 Dec 2026, lag fixes 2): draws, after warm_loaded(), each
+## variant of the shader catalogue (tools/shader_catalog.gd: the whole town's, data/
+## shader_catalog.res) not seen yet, CATALOG_PER_FRAME at a time, and keeps it (_keepers), so a
+## building that arrives later finds its shaders ready. Off with VT_WARM_CATALOG=0 or ?skip=catalog.
+static func warm_catalog(game: Node) -> void:
+	if not on or not is_instance_valid(game) or OS.get_environment("VT_WARM_CATALOG") == "0" \
+			or not RenderCulling.not_skipped("catalog") or not ResourceLoader.exists(CATALOG):
+		return
+	var catalog := load(CATALOG)
+	var todo: Array = []
+	for entry in catalog.get_meta("entries", []):
+		var signature := variant(entry[0], entry[1], entry[2], 0)
+		if _seen.has(signature):
+			continue
+		_seen[signature] = true
+		todo.append(entry)
+		_keep(signature, entry[0])
+	last_count = todo.size()
+	await _draw(game, todo, CATALOG_PER_FRAME)
 
 ## Draws `todo` ([material, instanced, mesh] entries) `per_frame` at a time, each plainly and
 ## indoors, just in front of the camera.
@@ -164,12 +193,12 @@ static func materials(game: Node, key: String) -> Array:
 				continue
 			for surface in multimesh.mesh.get_surface_count():
 				var material: Material = node.material_override if node.material_override != null else multimesh.mesh.surface_get_material(surface)
-				_add(todo, material, true, multimesh.mesh, surface, marked)
+				_add(todo, material, 2 if multimesh.use_colors else 1, multimesh.mesh, surface, marked)
 		elif node is MeshInstance3D and (node as MeshInstance3D).mesh != null and not node.has_meta("render_batched"):
 			var mesh_node := node as MeshInstance3D
 			for surface in mesh_node.mesh.get_surface_count():
-				_add(todo, mesh_node.get_active_material(surface), false, mesh_node.mesh, surface, marked)
-				_add(todo, mesh_node.material_overlay, false, mesh_node.mesh, surface, marked)
+				_add(todo, mesh_node.get_active_material(surface), 0, mesh_node.mesh, surface, marked)
+				_add(todo, mesh_node.material_overlay, 0, mesh_node.mesh, surface, marked)
 	return todo
 
 ## Unit `key` was freed: the per-material cache (keyed by instance ids that may be reused) starts
@@ -182,18 +211,24 @@ static func forget(key: String) -> void:
 	_by_unit.erase(key)
 	_signatures.clear()
 
-static func _add(todo: Array, material: Material, instanced: bool, mesh: Mesh, surface: int, marked: Array) -> void:
+## `instanced`: 0 a plain mesh, 1 a MultiMesh, 2 a MultiMesh with instance colours (the shared
+## finishes of render_culling.gd _batch_tint(), since 9 Dec 2026).
+static func _add(todo: Array, material: Material, instanced: int, mesh: Mesh, surface: int, marked: Array) -> void:
 	if material == null:
 		return
-	# The vertex layout: an ArrayMesh's surface format, a primitive mesh's class.
-	var layout: String = str(mesh.surface_get_format(surface)) if mesh is ArrayMesh else mesh.get_class()
-	var signature := _signature(material) + "|" + layout + ("|multimesh" if instanced else "")
+	var signature := variant(material, instanced, mesh, surface)
 	if _seen.has(signature):
 		return
 	_seen[signature] = true
 	marked.append(signature)
 	todo.append([material, instanced, mesh])
 	_keep(signature, material)
+
+## A material's signature with its vertex layout (an ArrayMesh's surface format, a primitive
+## mesh's class) and how it is drawn (`instanced`, as in _add()).
+static func variant(material: Material, instanced: int, mesh: Mesh, surface: int) -> String:
+	var layout: String = str(mesh.surface_get_format(surface)) if mesh is ArrayMesh else mesh.get_class()
+	return _signature(material) + "|" + layout + ["", "|multimesh", "|multimesh colours"][instanced]
 
 ## Keeps a copy of `material` for `signature` (_keepers): the same shader-shaping settings, with
 ## each texture swapped for a shared 1x1 stand-in so the freed unit's images are not held.
@@ -250,15 +285,16 @@ static func _signature(material: Material) -> String:
 	return signature
 
 ## `mesh` shrunk to SIZE and centred, drawn with `material` (every surface), as a MultiMesh of one
-## when `instanced`.
-static func _drawer(material: Material, instanced: bool, mesh: Mesh) -> GeometryInstance3D:
+## when `instanced` (with an instance colour when 2).
+static func _drawer(material: Material, instanced: int, mesh: Mesh) -> GeometryInstance3D:
 	var box := mesh.get_aabb()
 	var shrink := SIZE / maxf(box.get_longest_axis_size(), 0.0001)
 	var pose := Transform3D(Basis.from_scale(Vector3.ONE * shrink), -box.get_center() * shrink)
 	var drawer: GeometryInstance3D
-	if instanced:
+	if instanced > 0:
 		var multimesh := MultiMesh.new()
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.use_colors = instanced == 2
 		multimesh.mesh = mesh
 		multimesh.instance_count = 1
 		multimesh.set_instance_transform(0, pose)

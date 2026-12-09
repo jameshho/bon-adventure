@@ -1430,3 +1430,31 @@ Not yet measured on a phone. Still open:
 - the scene load in `prepare()`;
 - a few readbacks in plush character code (candidates listed in the notes).
 
+
+## Shared finishes and the shader catalogue — 9 December 2026
+
+User request (9 Dec 2026): "do 2, 4" (prepare every shader on the loading screen; one shared
+material for most of the town). Census, numbers and views:
+[shader-prep-20261209](../../evidence/shader-prep-20261209/NOTES.md).
+
+- **Shared finishes in static batches** (`render_culling.gd` `_batch_tint()`):
+  - A piece whose material `_tint()` can share joins a batch of the finish material.
+  - Its colour goes in the MultiMesh instance colour, so one mesh in many colours is one draw.
+  - Meshes with their own vertex colours are left out unless their material read them as sRGB.
+  - Off with `VT_TINT_BATCHES=0` / `?skip=tint`.
+  - Desktop draws 10–14% fewer in every probe view (street 995 → 897, flight 40 m 3,686 →
+    3,258), with the same views.
+- **Shader catalogue** (`tools/shader_catalog.gd` → `data/shader_catalog.res`):
+  - One stand-in per shader variant used anywhere in the whole town (106 of 111; ShaderMaterials
+    with an embedded shader are left out).
+  - `unit_warmup.gd` `warm_catalog()` draws the ones the start town lacks on the loading screen,
+    8 per frame, and keeps them, after `warm_loaded()` (`app.gd` `_warm_up()`).
+  - Off with `VT_WARM_CATALOG=0` / `?skip=catalog`.
+  - **Make it again after baking a building or changing materials** (command in the tool's
+    header). A variant missing from it is compiled on arrival, as before.
+  - Cold desktop Chrome, ground tour: shader compiles in the street and zoo views 28 → 0 and
+    6 → 0; tour p99 frame 33 → 18 ms; time in frames over 50 ms 683–932 → 601 ms. Loading takes
+    about 0.2–1.5 s longer.
+
+Not yet measured on a phone. Still open: 48 compiles in the bedroom and mahjong yard are
+lighting variants (more omni lights than the warm-up's indoor room).

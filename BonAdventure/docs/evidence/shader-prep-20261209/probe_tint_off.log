@@ -1,0 +1,8 @@
+PERF load: main.tscn to first frame 11151 ms, to 40 frames 14916 ms
+PERF conditions: { "window": "(1560.0, 720.0)", "3d_scale": 1.0, "msaa": 1, "renderer": "Apple M5", "godot": "4.7.2-stable (official)" }
+PERF street: p50 4.82 ms, p95 8.05, max 14.36 | 995 draws, 0.25 M tris | video 386 MB (tex 119, buf 267), static 682 MB | process 11.30 ms, physics 0.96 ms | 78941 nodes
+PERF bedroom: p50 3.39 ms, p95 5.49, max 9.02 | 615 draws, 0.24 M tris | video 386 MB (tex 119, buf 267), static 683 MB | process 165.17 ms, physics 0.76 ms | 78941 nodes
+PERF mahjong yard: p50 7.66 ms, p95 10.91, max 11.55 | 1237 draws, 0.76 M tris | video 386 MB (tex 119, buf 267), static 683 MB | process 10.82 ms, physics 0.94 ms | 78941 nodes
+PERF zoo (29 animals): p50 5.10 ms, p95 8.00, max 9.25 | 898 draws, 0.91 M tris | video 386 MB (tex 119, buf 267), static 683 MB | process 30.35 ms, physics 1.56 ms | 78941 nodes
+PERF flight 40 m: p50 11.97 ms, p95 15.16, max 17.53 | 3686 draws, 1.08 M tris | video 387 MB (tex 120, buf 267), static 685 MB | process 30.12 ms, physics 0.77 ms | 78942 nodes
+PERF flight 100 m: p50 9.56 ms, p95 13.12, max 14.24 | 2773 draws, 0.71 M tris | video 387 MB (tex 120, buf 267), static 685 MB | process 14.08 ms, physics 0.78 ms | 78942 nodes

@@ -158,6 +158,8 @@ var unit_merge_meshes := 0
 var _tints := {}
 var _vertex_counts := {}
 var _finishes := {}
+## Static batches share finishes (_batch_tint()); off with VT_TINT_BATCHES=0 or ?skip=tint.
+var tint_batches := OS.get_environment("VT_TINT_BATCHES") != "0" and not_skipped("tint")
 ## Static batch -> how many of its pieces tag_covered_interiors() moved (a batch can hold
 ## pieces of several parts, so this adds up over calls).
 var _covered_batch_pieces := {}
@@ -289,8 +291,12 @@ static func is_phone() -> bool:
 ## VT_PHONE_SKIP) lists it (comma-separated: fps, physics, tone, lights, msaa, scale, view, units,
 ## looks). Round 11 test, 8 Dec 2026, to find which setting darkens the phone's screen.
 static func phone_uses(name: String) -> bool:
-	if not is_phone():
-		return false
+	return is_phone() and not_skipped(name)
+
+
+## Whether `name` is missing from the test page's `?skip=` (VT_PHONE_SKIP), on any device (the
+## lag fixes of 9 Dec 2026 also list tint and catalog there).
+static func not_skipped(name: String) -> bool:
 	if _skips == null:
 		var listed := OS.get_environment("VT_PHONE_SKIP")
 		if OS.has_feature("web"):
@@ -457,11 +463,12 @@ func _batch_unit(game: Node3D, roots: Array, key: String) -> Node3D:
 	var remaining := {}
 	for group_key in groups:
 		var entry: Dictionary = groups[group_key]
-		var kept := {"mesh": entry.mesh, "material": entry.material, "source": entry.source, "poses": [], "nodes": []}
+		var kept := {"mesh": entry.mesh, "material": entry.material, "source": entry.source, "poses": [], "nodes": [], "colours": [], "tinted": entry.tinted}
 		for i in entry.nodes.size():
 			if not entry.nodes[i].has_meta("render_batched"):
 				kept.poses.append(entry.poses[i])
 				kept.nodes.append(entry.nodes[i])
+				kept.colours.append(entry.colours[i])
 		if not kept.nodes.is_empty():
 			kept.source = kept.nodes[0]
 			remaining[group_key] = kept
@@ -945,11 +952,14 @@ func _make_batches(groups: Dictionary, container: Node3D) -> void:
 		centre /= entry.poses.size()
 		var instances := MultiMesh.new()
 		instances.transform_format = MultiMesh.TRANSFORM_3D
+		instances.use_colors = entry.tinted
 		instances.mesh = entry.mesh
 		instances.instance_count = entry.poses.size()
 		for i in range(entry.poses.size()):
 			var pose: Transform3D = entry.poses[i]
 			instances.set_instance_transform(i, Transform3D(pose.basis, pose.origin - centre))
+			if entry.tinted:
+				instances.set_instance_color(i, entry.colours[i])
 		var batch := MultiMeshInstance3D.new()
 		batch.position = centre
 		batch.multimesh = instances
@@ -1422,11 +1432,45 @@ func _collect(node: MeshInstance3D, town: Node3D, groups: Dictionary) -> void:
 	# Distance-culled groups use smaller cells so whole batches pop near the right range.
 	var cell_size := BATCH_CELL if node.visibility_range_end == 0.0 else minf(BATCH_CELL, node.visibility_range_end * 0.2)
 	var cell := Vector2i(floori(pose.origin.x / cell_size), floori(pose.origin.z / cell_size))
-	var key := [cell, node.material_override, mesh, node.cast_shadow, node.visibility_range_end, lights]
+	# Plain materials that differ only in colour share their finish's material, with each piece's
+	# colour in the batch's instance colours (_batch_tint()).
+	var material := node.material_override
+	var colour := Color.WHITE
+	var tint := _batch_tint(node.material_override, mesh)
+	if not tint.is_empty():
+		material = tint[0]
+		colour = tint[1]
+	var key := [cell, material, mesh, node.cast_shadow, node.visibility_range_end, lights]
 	if not groups.has(key):
-		groups[key] = {"mesh": mesh, "material": node.material_override, "source": node, "poses": [], "nodes": []}
+		groups[key] = {"mesh": mesh, "material": material, "source": node, "poses": [], "nodes": [], "colours": [], "tinted": not tint.is_empty()}
 	groups[key].poses.append(pose)
 	groups[key].nodes.append(node)
+	groups[key].colours.append(colour)
+
+
+## Shared finishes for static batches (9 Dec 2026, lag fixes 2: one material for most of the
+## town): [finish material, instance colour] for a node material _tint() can share, else []. The
+## finish reads its colour from the vertex colour, which a MultiMesh multiplies by the instance
+## colour, so batches of one mesh in several colours are one draw. The colour is the albedo in
+## sRGB (the finish reads colours as sRGB). Left out: meshes with their own vertex colours unless
+## the material used them as sRGB (the finish would read them differently).
+## VT_TINT_BATCHES=0 / ?skip=tint turns it off (measuring).
+func _batch_tint(material: Material, mesh: Mesh) -> Array:
+	if material == null or not tint_batches:
+		return []
+	var tint := _tint(material)
+	if tint.is_empty():
+		return []
+	var own_colours := false
+	if mesh is ArrayMesh:
+		for s in mesh.get_surface_count():
+			if (mesh as ArrayMesh).surface_get_format(s) & Mesh.ARRAY_FORMAT_COLOR:
+				own_colours = true
+	if own_colours and not (tint[2] and tint[3]):
+		return []
+	var colour: Color = (tint[1] as Color).linear_to_srgb()
+	colour.a = 1.0
+	return [tint[0], colour]
 
 
 func _index_lights(town: Node3D) -> void:

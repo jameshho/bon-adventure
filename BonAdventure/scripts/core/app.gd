@@ -344,6 +344,9 @@ func _warm_up(director: Node = null) -> void:
 	# Every loaded building's materials, plainly and indoors (unit_warmup.gd warm_loaded(); the
 	# headings above see only what is in view, outdoors).
 	await UnitWarmup.warm_loaded(main)
+	# And every other shader the town uses (the catalogue, 9 Dec 2026), so buildings that arrive
+	# later compile nothing.
+	await UnitWarmup.warm_catalog(main)
 	# The journal's word pictures: their first draw compiles shaders (word_pictures.gd warm_up()).
 	if main.get("word_pictures") != null:
 		await main.word_pictures.warm_up()
