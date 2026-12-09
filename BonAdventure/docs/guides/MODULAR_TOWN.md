@@ -257,6 +257,38 @@ The loader gives every saved node it places the town root as owner (as in the ol
 prefab internals keep theirs), so nodes built by scripts at runtime stay ownerless and the
 bake drops them ([above](#changing-the-base-world)); `find_child()` with its default `owned = true` also finds unit nodes again.
 
+### Merged shells and pieces — 9 December 2026
+
+Since 9 Dec 2026 every unit bake ends with `tools/shell_bake.gd` (called from
+`bake_unit.gd::run_units()` after the unit's steps; `VT_SHELL_BAKE=0` skips it). It merges the
+unit's static pieces into a few large meshes saved in the scene, so arrival on the web merges
+little at runtime, and gives each unit a far stand-in:
+
+- **Baked shell** (meta `baked_merge` = `"shell"`): pieces seen from outside, merged per part,
+  24 m cell, shadow and layers; a merged mesh takes more pieces while at most 8 local lights
+  (the per-object limit) reach it, so every piece keeps its lights. At runtime the whole unit is
+  linked to its stand-in (`Node3D.visibility_parent`, `render_culling.gd` `_hand_over()`), so walls,
+  roof, windows and frame swap together, when the building's near side is about `shell_range()`
+  away (120 m, 75 m on phones, where the view fog hides about 90%).
+- **Baked pieces** (`"area"`): the other static pieces, merged per part, area cell (the runtime
+  leftover merge's cell), range class, shadow and lights as above; small props keep their short
+  range, and nothing but the shell draws beyond `shell_range()`.
+- **Far stand-in** (`"far"`): one block model of the shell in its colours (a 2 m height grid),
+  one draw, shown instead of the unit beyond the swap distance.
+- **Left as they are**: doors and anything that moves, scripted nodes, Area3D, word props
+  (`word_key`, `learning_object`, `exterior_word`), grouped nodes, hidden nodes, nodes pointed at
+  by a node reference, and nodes whose name is a string in a runtime script (outside
+  `scripts/buildings`; `LOOKUP_ONLY` lists names checked to be lookups only). Transparent,
+  shader, triplanar and billboard materials, heavy meshes and repeated heavy meshes stay too.
+- **Originals**: a merged piece with no children or metadata is deleted; any other keeps its node
+  (collision children included) with no mesh.
+- **Changing a merged building**: a step that edits a merged piece must find it before the merge.
+  Steps that already ran are skipped, so restore the unit's scene from git and bake again (the
+  merge runs again over the whole unit). Rebuild the shader catalogue afterwards
+  (`tools/shader_catalog.gd`).
+
+Measurements and views: [building-shells-20261209](../evidence/building-shells-20261209/NOTES.md).
+
 ### Finding a building at runtime
 
 Parts keep their historical node paths (`RelocatedSites/Police`, `Buildings/School`,

@@ -143,6 +143,12 @@ const VehicleHeadlights := preload("res://scripts/world/vehicle_headlights.gd")
 ## Physics frames between a part's batching and its roof rays (tag_covered_interiors()): the
 ## hospital's and school's upper floors were not yet in the physics space at build() (1 Dec 2026).
 const COVER_DELAY_FRAMES := 10
+## Whole-shell hand-over (9 Dec 2026, docs/evidence/building-shells-20261209): a unit with a far
+## stand-in (tools/shell_bake.gd) draws everything up to shell_range() and only the stand-in beyond.
+## Set where the view fog (day_night.gd, 40% to 100% of the view distance) hides about 90%, so the
+## swap is hard to see: 120 of 130 m, 75 of 80 m on phones (60 m showed the swap on the street).
+const SHELL_RANGE := 120.0
+const PHONE_SHELL_RANGE := 75.0
 
 var affected := 0
 var simplified := 0
@@ -253,6 +259,14 @@ func build(game: Node3D) -> void:
 		share_label_sizes(game)
 	print("Render culling: %d props trimmed, %d building shell pieces kept (%.0f ms), %d round meshes simplified, %d meshes in %d static batches, %d door-leaf meshes in %d, %d vehicle meshes in %d, %d unit leftovers in %d" % [affected, shell_kept, shell_usec / 1000.0, simplified, merged, batches, leaf_merged, leaf_meshes, vehicle_merged, vehicle_meshes, unit_merged, unit_merge_meshes])
 	_apply_ranges(_note_ranged(game.apartment))
+	for key in game.apartment.get_meta("loaded_units", []):
+		var parts: Array = []
+		for path in unit_registry.get(key, {}).get("parts", []):
+			var part: Node = game.apartment.get_node_or_null(NodePath(path))
+			if part != null:
+				parts.append(part)
+		var holder: Node = game.apartment.get_node_or_null("StaticRenderBatches")
+		_hand_over(parts, holder.get_node_or_null("Unit_" + key) if holder != null and per_unit else null)
 	apply_view(game)
 	PerfReadout.attach(game)
 	forget_arrays()
@@ -425,6 +439,7 @@ func add_parts(game: Node3D, parts: Array, key: String) -> void:
 		if is_instance_valid(part):
 			found.append_array(_note_ranged(part))
 	_apply_ranges(found)
+	_hand_over(parts, container)
 	if OS.has_feature("web"):
 		for part in parts:
 			if is_instance_valid(part):
@@ -453,6 +468,7 @@ func _batch_unit(game: Node3D, roots: Array, key: String) -> Node3D:
 		return null
 	var old := holder.get_node_or_null("Unit_" + key)
 	if old != null:
+		(old as Node3D).visibility_parent = NodePath()
 		holder.remove_child(old)
 		old.free()
 	var container := Node3D.new()
@@ -710,6 +726,78 @@ func _range_step(range_end: float) -> float:
 	return range_end
 
 
+## The distance where a building's whole shell hands over to its far stand-in (see SHELL_RANGE).
+static func shell_range() -> float:
+	return PHONE_SHELL_RANGE if is_phone() and phone_uses("view") else SHELL_RANGE
+
+
+## Whole-shell visibility (9 Dec 2026, user: buildings showed as a bare frame of posts and beams
+## from the road on the phone, their small wall panels hidden by size while the long beams
+## stayed): when the unit's parts hold a far stand-in (tools/shell_bake.gd), the whole unit (its
+## parts and its batch container) hands over to the stand-in at one distance, Godot's HLOD link
+## (Node3D.visibility_parent): every subtree beside the stand-in draws only while the camera is
+## nearer the stand-in's centre than its visibility_range_begin, the stand-in only beyond. That
+## distance is shell_range() plus half the building's width, so its near side is about
+## shell_range() away when it swaps. Everything else (interior pieces, doors, signs, batches) also
+## hides by shell_range() from itself at the latest, as before the link (draws: without that cap the
+## hospital's interior stayed drawn to 110 m and the sports road view drew twice as much).
+func _hand_over(parts: Array, container: Node) -> void:
+	var far: GeometryInstance3D = null
+	for part in parts:
+		if is_instance_valid(part):
+			for node in (part as Node).find_children("Far stand-in", "GeometryInstance3D", true, false):
+				if node.get_meta("baked_merge", "") == "far":
+					far = node
+	if far == null:
+		return
+	var box := far.get_aabb()
+	far.visibility_range_begin = shell_range() + 0.5 * Vector2(box.size.x, box.size.z).length()
+	far.visibility_range_end = 0.0
+	var linked: Array = []
+	if container != null:
+		linked.append(container)
+	for part in parts:
+		if not is_instance_valid(part):
+			continue
+		if not (part as Node).is_ancestor_of(far):
+			linked.append(part)
+			continue
+		# The stand-in cannot follow itself: link the subtrees beside its path instead.
+		var on_path: Node = far
+		while on_path != part:
+			for sibling in on_path.get_parent().get_children():
+				if sibling != on_path and sibling is Node3D:
+					linked.append(sibling)
+			on_path = on_path.get_parent()
+	for node: Node3D in linked:
+		node.visibility_parent = node.get_path_to(far)
+	far.set_meta("hlod_linked", linked)
+	var distance := shell_range()
+	for root: Node3D in linked:
+		var nodes := root.find_children("*", "GeometryInstance3D", true, false)
+		if root is GeometryInstance3D:
+			nodes.append(root)
+		for node: GeometryInstance3D in nodes:
+			if node.get_meta("baked_merge", "") == "shell":
+				continue
+			if node.visibility_range_end == 0.0 or node.visibility_range_end > distance:
+				node.visibility_range_end = distance
+			node.set_meta("range_trimmed", true)
+
+
+## Unit `parts` are about to leave the tree (Main.remove_unit()): their HLOD links (_hand_over())
+## go first, so no node is left pointing at a stand-in that has already left.
+func unlink_unit(parts: Array) -> void:
+	for part in parts:
+		if not is_instance_valid(part):
+			continue
+		for far in (part as Node).find_children("Far stand-in", "GeometryInstance3D", true, false):
+			for node in far.get_meta("hlod_linked", []):
+				if is_instance_valid(node):
+					(node as Node3D).visibility_parent = NodePath()
+			far.remove_meta("hlod_linked")
+
+
 ## Unit `key` is about to be freed (Main.remove_unit(), nearby_units.gd): its batches go, its
 ## lights leave the light index, and the mesh caches let go of its meshes (they are only caches:
 ## the triangle counts are measured again when needed; the round-mesh radii were applied).
@@ -717,6 +805,8 @@ func remove_unit(game: Node3D, parts: Array, key: String) -> void:
 	var holder: Node = game.apartment.get_node_or_null("StaticRenderBatches")
 	var container: Node = holder.get_node_or_null("Unit_" + key) if holder != null else null
 	if container != null:
+		# Its HLOD link (_hand_over()) points into the parts, which may already be gone.
+		(container as Node3D).visibility_parent = NodePath()
 		holder.remove_child(container)
 		container.free()
 	for cell in _light_cells.keys():
@@ -786,7 +876,8 @@ static func _drop_size_cache(font: Font, size: Vector2i) -> void:
 
 
 func _trim(node: Node, mid_tier: bool) -> void:
-	if node is CharacterBody3D:
+	# Merged when the unit was saved (tools/shell_bake.gd): ranges set there and by _hand_over().
+	if node is CharacterBody3D or node.has_meta("baked_merge"):
 		return
 	if _skipped_scene(node) or node.is_processing() or node.is_physics_processing():
 		_range_object(node, PLUSH_RANGE if node.scene_file_path.ends_with("_plush.tscn") else 0.0)
@@ -1405,7 +1496,8 @@ func _dynamic(node: Node, doors: Dictionary) -> bool:
 		or node.has_meta("swivel") \
 		or node.has_meta("keep_own_draw") \
 		or str(node.name) in UNBATCHED_NAMES \
-		or node is MultiMeshInstance3D
+		or node is MultiMeshInstance3D \
+		or node.has_meta("baked_merge")
 
 
 func _collect(node: MeshInstance3D, town: Node3D, groups: Dictionary) -> void:

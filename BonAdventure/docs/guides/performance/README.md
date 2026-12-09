@@ -1458,3 +1458,29 @@ material for most of the town). Census, numbers and views:
 
 Not yet measured on a phone. Still open: 48 compiles in the bedroom and mahjong yard are
 lighting variants (more omni lights than the warm-up's indoor room).
+
+
+## Merged building shells and far stand-ins — 9 December 2026
+
+User request (9 Dec 2026): on phones the clothing and sports stores showed as bare frames from the
+road, because each piece hid at its own size-based distance. Design:
+[Merged shells and pieces](../MODULAR_TOWN.md#merged-shells-and-pieces--9-december-2026).
+Numbers and before/after views:
+[building-shells-20261209](../../evidence/building-shells-20261209/NOTES.md).
+
+- **Saved merge** (`tools/shell_bake.gd`, run by `bake_unit.gd`):
+  - Each building's outside becomes a few meshes, grouped by material and by at most 8 lights.
+  - Static interior pieces are merged per room.
+  - Clothing goes from 106 to 28 meshes, hospital 321 → 75, restaurants 213 → 54.
+- **One distance for the whole building**:
+  - The shell shows to 120 m (75 m on phones).
+  - Beyond that a far stand-in block shows, linked by `visibility_parent`.
+  - Other pieces hide by `shell_range()`.
+- **Results** (native, phone settings):
+  - Road views draw 21–47% less (sports at 55 m: 765 → 407); school close-up 1,120 → 766.
+  - A few close-ups draw 2–7% more.
+  - Arrival changed little; the hospital's first arrival is slower (worst frame 230 → 396 ms).
+  - Unit scenes grow 14.8 → 26.1 MB.
+- **Bake again** after changing a building, then rebuild the shader catalogue.
+
+Not yet measured on a phone; the bare frame never appeared natively.

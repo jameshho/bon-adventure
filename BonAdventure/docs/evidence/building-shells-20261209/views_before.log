@@ -1,0 +1,54 @@
+VIEW town ready
+VIEW waiting 0 frame 30
+VIEW waiting 1 frame 60
+VIEW waiting 2 frame 90
+VIEW waiting 3 frame 120
+VIEW aimed airport_close
+VIEW before airport_close: 776 draws, eye (-115.0, 2.0, 342.0), far 80
+VIEW aimed bakery_close
+VIEW before bakery_close: 227 draws, eye (152.0, 2.0, 216.0), far 80
+VIEW aimed bank_close
+VIEW before bank_close: 303 draws, eye (150.0, 2.0, 142.0), far 80
+VIEW aimed barn_close
+VIEW before barn_close: 488 draws, eye (69.0, 2.0, 103.0), far 80
+VIEW aimed chapel_close
+VIEW before chapel_close: 434 draws, eye (-83.0, 2.0, 228.0), far 80
+VIEW aimed clothing_close
+VIEW before clothing_close: 304 draws, eye (-158.0, 2.0, 213.0), far 80
+VIEW aimed clothing_road_35m
+VIEW before clothing_road_35m: 396 draws, eye (-131.0, 2.0, 213.0), far 80
+VIEW aimed clothing_road_55m
+VIEW before clothing_road_55m: 384 draws, eye (-111.0, 2.0, 213.0), far 80
+VIEW aimed electronics_close
+VIEW before electronics_close: 248 draws, eye (153.0, 2.0, 178.0), far 80
+VIEW aimed furniture_close
+VIEW before furniture_close: 185 draws, eye (139.0, 2.0, 311.0), far 80
+VIEW aimed home_close
+VIEW before home_close: 699 draws, eye (10.0, 2.0, 77.0), far 80
+VIEW aimed hospital_close
+VIEW before hospital_close: 592 draws, eye (74.0, 2.0, 276.0), far 80
+VIEW aimed library_close
+VIEW before library_close: 304 draws, eye (65.0, 2.0, 66.0), far 80
+VIEW aimed mystery_close
+VIEW before mystery_close: 292 draws, eye (136.0, 2.0, 107.0), far 80
+VIEW aimed playground_close
+VIEW before playground_close: 423 draws, eye (81.0, 2.0, 256.0), far 80
+VIEW aimed police_close
+VIEW before police_close: 288 draws, eye (-168.0, 2.0, 104.0), far 80
+VIEW aimed restaurants_close
+VIEW before restaurants_close: 533 draws, eye (-20.0, 2.0, 48.0), far 80
+VIEW aimed school_close
+VIEW before school_close: 1120 draws, eye (13.0, 2.0, 255.0), far 80
+VIEW aimed sports_close
+VIEW before sports_close: 348 draws, eye (125.0, 2.0, 287.0), far 80
+VIEW aimed sports_road_35m
+VIEW before sports_road_35m: 656 draws, eye (125.0, 2.0, 260.0), far 80
+VIEW aimed sports_road_55m
+VIEW before sports_road_55m: 765 draws, eye (125.0, 2.0, 240.0), far 80
+VIEW aimed supermarket_close
+VIEW before supermarket_close: 350 draws, eye (-158.0, 2.0, 164.0), far 80
+VIEW aimed warehouse_close
+VIEW before warehouse_close: 662 draws, eye (-18.0, 7.0, 292.0), far 80
+VIEW aimed aerial
+VIEW before aerial: 3484 draws, eye (22.0, 90.0, 333.0), far 400
+VIEW done

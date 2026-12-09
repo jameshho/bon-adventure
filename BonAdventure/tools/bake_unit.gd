@@ -123,6 +123,11 @@ func run_units() -> void:
     # Let nodes the steps queue_free()d go before anything is saved.
     for i in 3:
         await process_frame
+    # Building shells and static pieces merged before saving (tools/shell_bake.gd, 9 Dec 2026).
+    if not keys.is_empty() and OS.get_environment("VT_SHELL_BAKE") != "0":
+        var shells = load("res://tools/shell_bake.gd").new()
+        await shells.run(game, keys, units)
+        report.merge(shells.counts)
     keep_doors(game)
     keep_signs()
     if with_base:

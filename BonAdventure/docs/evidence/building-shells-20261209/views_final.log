@@ -1,0 +1,68 @@
+VIEW town ready
+VIEW waiting 0 frame 30
+VIEW waiting 1 frame 60
+VIEW waiting 2 frame 90
+VIEW waiting 3 frame 120
+VIEW aimed airport_close
+VIEW final airport_close: 667 draws, eye (-115.0, 2.0, 342.0), far 80, shadow 0
+VIEW aimed bakery_close
+VIEW final bakery_close: 205 draws, eye (152.0, 2.0, 216.0), far 80, shadow 0
+VIEW aimed bank_close
+VIEW final bank_close: 302 draws, eye (150.0, 2.0, 142.0), far 80, shadow 0
+VIEW aimed barn_close
+VIEW final barn_close: 489 draws, eye (69.0, 2.0, 103.0), far 80, shadow 0
+VIEW aimed chapel_close
+VIEW final chapel_close: 369 draws, eye (-83.0, 2.0, 228.0), far 80, shadow 0
+VIEW aimed clothing_close
+VIEW final clothing_close: 322 draws, eye (-158.0, 2.0, 213.0), far 80, shadow 0
+VIEW re-added clothing
+VIEW aimed clothing_road_35m
+VIEW final clothing_road_35m: 311 draws, eye (-131.0, 2.0, 213.0), far 80, shadow 0
+VIEW aimed clothing_road_55m
+VIEW final clothing_road_55m: 270 draws, eye (-111.0, 2.0, 213.0), far 80, shadow 0
+VIEW aimed clothing_side_(0.0,0.0,-1.0)
+VIEW final clothing_side_(0.0,0.0,-1.0): 328 draws, eye (-177.0, 10.0, 161.0), far 80, shadow 0
+VIEW aimed clothing_side_(0.0,0.0,1.0)
+VIEW final clothing_side_(0.0,0.0,1.0): 238 draws, eye (-177.0, 2.0, 266.0), far 80, shadow 0
+VIEW aimed clothing_side_(-1.0,0.0,0.0)
+VIEW final clothing_side_(-1.0,0.0,0.0): 363 draws, eye (-233.0, 2.0, 213.0), far 80, shadow 0
+VIEW aimed electronics_close
+VIEW final electronics_close: 238 draws, eye (153.0, 2.0, 178.0), far 80, shadow 0
+VIEW aimed furniture_close
+VIEW final furniture_close: 184 draws, eye (139.0, 2.0, 311.0), far 80, shadow 0
+VIEW aimed home_close
+VIEW final home_close: 712 draws, eye (10.0, 2.0, 77.0), far 80, shadow 0
+VIEW aimed hospital_close
+VIEW final hospital_close: 635 draws, eye (74.0, 2.0, 276.0), far 80, shadow 0
+VIEW aimed library_close
+VIEW final library_close: 282 draws, eye (65.0, 2.0, 66.0), far 80, shadow 0
+VIEW aimed mystery_close
+VIEW final mystery_close: 284 draws, eye (136.0, 2.0, 107.0), far 80, shadow 0
+VIEW aimed playground_close
+VIEW final playground_close: 385 draws, eye (81.0, 2.0, 256.0), far 80, shadow 0
+VIEW aimed police_close
+VIEW final police_close: 310 draws, eye (-168.0, 2.0, 104.0), far 80, shadow 0
+VIEW aimed restaurants_close
+VIEW final restaurants_close: 520 draws, eye (-20.0, 2.0, 48.0), far 80, shadow 0
+VIEW aimed school_close
+VIEW final school_close: 766 draws, eye (13.0, 2.0, 255.0), far 80, shadow 0
+VIEW aimed sports_close
+VIEW final sports_close: 368 draws, eye (125.0, 2.0, 287.0), far 80, shadow 0
+VIEW re-added sports
+VIEW aimed sports_road_35m
+VIEW final sports_road_35m: 489 draws, eye (125.0, 2.0, 260.0), far 80, shadow 0
+VIEW aimed sports_road_55m
+VIEW final sports_road_55m: 407 draws, eye (125.0, 2.0, 240.0), far 80, shadow 0
+VIEW aimed sports_side_(-1.0,0.0,0.0)
+VIEW final sports_side_(-1.0,0.0,0.0): 533 draws, eye (70.0, 24.0, 313.0), far 80, shadow 0
+VIEW aimed sports_side_(1.0,0.0,0.0)
+VIEW final sports_side_(1.0,0.0,0.0): 373 draws, eye (179.0, 8.0, 313.0), far 80, shadow 0
+VIEW aimed sports_side_(0.0,0.0,1.0)
+VIEW final sports_side_(0.0,0.0,1.0): 250 draws, eye (125.0, 2.0, 375.0), far 80, shadow 0
+VIEW aimed supermarket_close
+VIEW final supermarket_close: 332 draws, eye (-158.0, 2.0, 164.0), far 80, shadow 0
+VIEW aimed warehouse_close
+VIEW final warehouse_close: 495 draws, eye (-18.0, 7.0, 292.0), far 80, shadow 0
+VIEW aimed aerial
+VIEW final aerial: 1776 draws, eye (22.0, 90.0, 333.0), far 400, shadow 0
+VIEW done

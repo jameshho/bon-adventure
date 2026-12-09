@@ -768,6 +768,8 @@ func remove_unit(key: String, near := 0.0) -> bool:
 	var parts := ModularTown.unit_parts(apartment, key)
 	if parts.is_empty():
 		return false
+	if render_culling != null:
+		render_culling.unlink_unit(parts)
 	for node in _unit_nodes.get(key, []):
 		if is_instance_valid(node):
 			remove_child(node)

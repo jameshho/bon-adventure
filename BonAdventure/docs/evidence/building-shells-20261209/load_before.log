@@ -1,0 +1,20 @@
+LOAD airport: load 4 ms, instance 5 ms, 4158 nodes, 1954 meshes, 831 KB
+LOAD bakery: load 2 ms, instance 3 ms, 1781 nodes, 754 meshes, 442 KB
+LOAD bank: load 2 ms, instance 3 ms, 1521 nodes, 660 meshes, 311 KB
+LOAD barn: load 1 ms, instance 2 ms, 1713 nodes, 766 meshes, 189 KB
+LOAD chapel: load 3 ms, instance 2 ms, 1789 nodes, 733 meshes, 544 KB
+LOAD clothing: load 2 ms, instance 2 ms, 1640 nodes, 660 meshes, 205 KB
+LOAD electronics: load 2 ms, instance 1 ms, 700 nodes, 175 meshes, 1423 KB
+LOAD furniture: load 2 ms, instance 2 ms, 1397 nodes, 696 meshes, 258 KB
+LOAD home: load 4 ms, instance 5 ms, 3749 nodes, 1919 meshes, 1207 KB
+LOAD hospital: load 4 ms, instance 8 ms, 5640 nodes, 3493 meshes, 370 KB
+LOAD library: load 3 ms, instance 2 ms, 1731 nodes, 564 meshes, 975 KB
+LOAD mystery: load 4 ms, instance 5 ms, 4330 nodes, 3255 meshes, 1820 KB
+LOAD playground: load 1 ms, instance 1 ms, 974 nodes, 376 meshes, 161 KB
+LOAD police: load 2 ms, instance 2 ms, 1723 nodes, 584 meshes, 407 KB
+LOAD restaurants: load 8 ms, instance 9 ms, 8133 nodes, 3114 meshes, 1139 KB
+LOAD school: load 11 ms, instance 13 ms, 5720 nodes, 2509 meshes, 963 KB
+LOAD sports: load 2 ms, instance 3 ms, 2200 nodes, 853 meshes, 701 KB
+LOAD supermarket: load 5 ms, instance 3 ms, 2818 nodes, 1681 meshes, 2248 KB
+LOAD warehouse: load 2 ms, instance 2 ms, 1870 nodes, 816 meshes, 228 KB
+LOAD total: load 64 ms, instance 73 ms
