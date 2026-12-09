@@ -13,6 +13,7 @@ const DATA := "res://data/npcs.json"
 const Registry := preload("res://scripts/characters/npc_registry.gd")
 const PlushCostume := preload("res://scripts/characters/plush_costume.gd")
 const PlushLife := preload("res://scripts/characters/plush_life.gd")
+const RenderCulling := preload("res://scripts/world/render_culling.gd")
 const DIRECTIONS := {"+x": Vector3.RIGHT, "-x": Vector3.LEFT, "+z": Vector3.BACK, "-z": Vector3.FORWARD}
 # How far a body settles into the cushion, mattress or floor it rests on.
 const SINK := 0.03
@@ -247,9 +248,11 @@ func _extent(npc: Node3D, direction: Vector3) -> float:
 
 func _vertices(mesh: MeshInstance3D, to_space: Transform3D) -> PackedVector3Array:
 	var points := PackedVector3Array()
+	# Read once per mesh (render_culling.gd surface_arrays(): a read waits for the GPU on the web).
 	for surface in range(mesh.mesh.get_surface_count()):
-		for vertex in mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
-			points.append(to_space * vertex)
+		var arrays: Array = RenderCulling.surface_arrays(mesh.mesh, surface)
+		if not arrays.is_empty():
+			points.append_array(to_space * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array))
 	return points
 
 # Seated legs: each paw turns forward about its own center, rests at seat level with the

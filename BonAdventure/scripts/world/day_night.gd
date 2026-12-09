@@ -974,7 +974,11 @@ func _load(path: String) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	cycle_minutes = float(data.get("cycle_minutes", 48.0))
 	looks.clear()
-	for hour in data.get("looks", []):
+	# Round 11 test (8 Dec 2026): the test page's ?skip=looks keeps the old running clock.
+	var skip := ""
+	if OS.has_feature("web"):
+		skip = str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('skip') || ''", true))
+	for hour in ([] if "looks" in skip.split(",") else data.get("looks", [])):
 		looks.append(float(hour))
 	looks.sort()
 	look_minutes = float(data.get("look_minutes", 15.0))

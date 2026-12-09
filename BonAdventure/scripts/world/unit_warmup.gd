@@ -14,9 +14,13 @@ extends RefCounted
 ## MultiMeshes (the renderer's instanced variant), the rest as plain meshes. Materials count as
 ## seen by their shader-shaping settings (_signature()), so a colour or a texture image alone is
 ## not drawn again.
-## app.gd connects it to Main.unit_added, and forget() to Main.unit_removed: a unit freed far away
-## (web, 26 Nov 2026) may take the last user of a shader with it, so its materials are drawn
-## again when it returns. Checks that load main.tscn directly do not run it.
+## app.gd connects it to Main.unit_added, and forget() to Main.unit_removed. A unit freed far away
+## (web, 26 Nov 2026) used to take the last user of a shader with it, so its programs were
+## compiled again each time it returned (a Chrome profile of a run through town, 9 Dec 2026: link
+## stalls of 300-650 ms on coming back to a building). Since 9 Dec 2026 each signature keeps one
+## copy of its material (_keepers, textures swapped for a 1x1 stand-in), so its shader and
+## programs stay and a returning unit has nothing new to draw. Checks that load main.tscn directly
+## do not run it.
 ## Each material is also drawn a second time "indoors": inside a small ambient fill probe and in
 ## reach of a small lamp, as in a room (day_night.gd's indoor fill). Those are other shader
 ## variants: on 6 Dec 2026 (phone lag round 8, docs/evidence/phone-lag-rounds-20261205/NOTES.md)
@@ -29,6 +33,9 @@ const ModularTown := preload("res://scripts/world/modular_town.gd")
 ## Materials drawn per frame (LOADING_PER_FRAME behind the loading screen). Each is drawn twice
 ## (plainly and indoors), so 2 keeps the 4 programs a frame of before 6 Dec 2026.
 const PER_FRAME := 2
+## On the web each program takes Chrome 75-140 ms to link (9 Dec 2026): one material (two
+## programs) a frame.
+const WEB_PER_FRAME := 1
 const LOADING_PER_FRAME := 16
 ## The indoor copies are drawn INDOOR_AHEAD metres in front of the camera (still far under a
 ## pixel), inside a fill probe and a lamp's reach of INDOOR_REACH that does not get back to the
@@ -45,6 +52,10 @@ const AHEAD := 0.02
 static var on := OS.get_environment("VT_WARM_UNITS") != "0"
 ## Signatures already drawn (or loaded with the start town and drawn by app.gd's warm-up).
 static var _seen := {}
+## Signature -> a copy of its material that keeps the shader (and its programs) alive after the
+## unit is freed.
+static var _keepers := {}
+static var _stand_in: Texture2D
 static var _signatures := {}
 ## Unit key -> the signatures its warm() marked seen (forget()).
 static var _by_unit := {}
@@ -62,7 +73,7 @@ static func warm(game: Node, key: String) -> void:
 	var todo := materials(game, key)
 	last_scan_ms = (Time.get_ticks_usec() - started) / 1000.0
 	last_count = todo.size()
-	await _draw(game, todo, PER_FRAME)
+	await _draw(game, todo, WEB_PER_FRAME if OS.has_feature("web") else PER_FRAME)
 
 ## Draws the new materials of every unit loaded with the town (app.gd _warm_up(), behind the
 ## loading screen; await it).
@@ -161,11 +172,13 @@ static func materials(game: Node, key: String) -> Array:
 				_add(todo, mesh_node.material_overlay, false, mesh_node.mesh, surface, marked)
 	return todo
 
-## Unit `key` was freed: its signatures are new again, and the per-material cache (keyed by
-## instance ids that may be reused) starts over.
+## Unit `key` was freed: the per-material cache (keyed by instance ids that may be reused) starts
+## over. Its signatures stay seen: their keepers hold the shaders (only one without a keeper is
+## new again).
 static func forget(key: String) -> void:
 	for signature in _by_unit.get(key, []):
-		_seen.erase(signature)
+		if not _keepers.has(signature):
+			_seen.erase(signature)
 	_by_unit.erase(key)
 	_signatures.clear()
 
@@ -180,6 +193,31 @@ static func _add(todo: Array, material: Material, instanced: bool, mesh: Mesh, s
 	_seen[signature] = true
 	marked.append(signature)
 	todo.append([material, instanced, mesh])
+	_keep(signature, material)
+
+## Keeps a copy of `material` for `signature` (_keepers): the same shader-shaping settings, with
+## each texture swapped for a shared 1x1 stand-in so the freed unit's images are not held.
+static func _keep(signature: String, material: Material) -> void:
+	if _keepers.has(signature):
+		return
+	if material is ShaderMaterial:
+		# The program belongs to the Shader resource: keeping it is enough.
+		_keepers[signature] = (material as ShaderMaterial).shader
+		return
+	if _stand_in == null:
+		var image := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		image.fill(Color.WHITE)
+		_stand_in = ImageTexture.create_from_image(image)
+	var keeper := material.duplicate()
+	for property in keeper.get_property_list():
+		if property.type == TYPE_OBJECT and (property.usage & PROPERTY_USAGE_STORAGE) != 0 \
+				and keeper.get(property.name) is Texture2D:
+			keeper.set(property.name, _stand_in)
+	if material.next_pass != null:
+		var next_signature := _signature(material.next_pass)
+		_keep(next_signature, material.next_pass)
+		keeper.next_pass = _keepers[next_signature] if _keepers[next_signature] is Material else null
+	_keepers[signature] = keeper
 
 ## What decides the shader a material compiles to: its class and its on/off and mode settings and
 ## which texture slots are filled (not colours, numbers or the images), plus its next pass; for

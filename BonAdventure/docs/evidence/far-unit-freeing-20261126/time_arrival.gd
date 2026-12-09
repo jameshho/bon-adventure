@@ -81,8 +81,17 @@ func run() -> void:
 				for i in range(1, stamps.size()):
 					prep.append((stamps[i] - stamps[i - 1]) / 1000.0)
 				prep_note = "prepare %d frames, worst %.0f ms %s; " % [prep.size(), prep.max() if not prep.is_empty() else 0.0, prep.map(func(ms: float) -> String: return "%.0f" % ms).slice(0, 12)]
-				for i in 5:
+				# The walk to the unit (9 Dec 2026: prepare() goes on reading the unit's meshes
+				# in the background, a few ms a frame; about a second of walking).
+				stamps = [Time.get_ticks_usec()]
+				recording = true
+				for i in 60:
 					await process_frame
+				recording = false
+				var walk: Array = []
+				for i in range(1, stamps.size()):
+					walk.append((stamps[i] - stamps[i - 1]) / 1000.0)
+				prep_note += "walk worst %.0f ms; " % walk.max()
 			stamps = [Time.get_ticks_usec()]
 			recording = true
 			var started := Time.get_ticks_usec()

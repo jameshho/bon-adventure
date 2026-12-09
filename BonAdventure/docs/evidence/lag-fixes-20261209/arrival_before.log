@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M5
+
+modular_town: loaded 1 of 19 units ["barn"]
+Garden rendering: 2405 meshes in 241 spatial batches
+Render culling: 6886 props trimmed, 18 building shell pieces kept (0 ms), 57 round meshes simplified, 2028 meshes in 388 static batches, 0 door-leaf meshes in 0, 2210 vehicle meshes in 158, 456 unit leftovers in 79
+Render culling: 145 covered interior pieces drawn only below the flight height
+Render culling: 889 covered interior pieces drawn only below the flight height
+prepare 1 frames, worst 119 ms ["119"]; restaurants round 1: add_unit 470 ms over 11 frames; worst frame 204 ms (frame 11, during add_unit)
+   frames: ["48", "17", "9", "14", "15", "15", "17", "49", "47", "34", "204", "35", "16", "21", "8", "11", "7", "23", "7", "12", "7", "9", "8", "10", "8", "10", "7", "9", "7", "11", "7"]
+Render culling: 1765 covered interior pieces drawn only below the flight height
+prepare 1 frames, worst 136 ms ["136"]; hospital round 1: add_unit 641 ms over 9 frames; worst frame 261 ms (frame 1, during add_unit)
+   frames: ["261", "14", "15", "27", "13", "27", "18", "22", "244", "183", "9", "4", "20", "11", "15", "3", "14", "3", "13", "4", "13", "3", "14", "4", "13", "4", "13", "4", "13"]
+Render culling: 1045 covered interior pieces drawn only below the flight height
+prepare 1 frames, worst 64 ms ["64"]; home round 1: add_unit 192 ms over 4 frames; worst frame 107 ms (frame 4, during add_unit)
+   frames: ["44", "18", "23", "107", "75", "28", "9", "8", "12", "8", "10", "8", "9", "8", "10", "8", "22", "7", "9", "7", "9", "8", "9", "8"]
+Render culling: 252 covered interior pieces drawn only below the flight height
+prepare 1 frames, worst 22 ms ["22"]; police round 1: add_unit 143 ms over 5 frames; worst frame 58 ms (frame 5, during add_unit)
+   frames: ["27", "39", "7", "12", "58", "9", "12", "5", "12", "17", "4", "13", "8", "9", "6", "11", "5", "13", "5", "11", "6", "10", "5", "11", "3"]
+Render culling: 889 covered interior pieces drawn only below the flight height
+prepare 1 frames, worst 66 ms ["66"]; restaurants round 2: add_unit 453 ms over 12 frames; worst frame 169 ms (frame 12, during add_unit)
+   frames: ["35", "15", "11", "29", "17", "15", "18", "41", "54", "42", "7", "169", "30", "11", "18", "11", "8", "9", "9", "9", "14", "7", "9", "7", "9", "8", "8", "9", "11", "8", "10", "12"]
+Render culling: 1765 covered interior pieces drawn only below the flight height
+prepare 1 frames, worst 92 ms ["92"]; hospital round 2: add_unit 350 ms over 9 frames; worst frame 195 ms (frame 9, during add_unit)
+   frames: ["25", "14", "16", "13", "14", "27", "20", "24", "195", "10", "7", "6", "18", "3", "7", "6", "11", "4", "13", "2", "14", "3", "14", "3", "14", "3", "14", "3", "13"]
+Render culling: 1045 covered interior pieces drawn only below the flight height
+prepare 1 frames, worst 34 ms ["34"]; home round 2: add_unit 183 ms over 5 frames; worst frame 91 ms (frame 5, during add_unit)
+   frames: ["41", "17", "25", "10", "91", "65", "12", "10", "8", "26", "13", "8", "10", "7", "10", "7", "9", "7", "10", "7", "11", "6", "11", "7", "10"]
+Render culling: 252 covered interior pieces drawn only below the flight height
+prepare 1 frames, worst 14 ms ["14"]; police round 2: add_unit 114 ms over 5 frames; worst frame 42 ms (frame 5, during add_unit)
+   frames: ["23", "32", "9", "8", "42", "6", "11", "2", "14", "2", "14", "3", "14", "2", "14", "2", "14", "3", "13", "3", "15", "2", "13", "3", "14"]
+ARRIVAL SUMMARY
+prepare 1 frames, worst 119 ms ["119"]; restaurants round 1: add_unit 470 ms over 11 frames; worst frame 204 ms (frame 11, during add_unit)
+prepare 1 frames, worst 136 ms ["136"]; hospital round 1: add_unit 641 ms over 9 frames; worst frame 261 ms (frame 1, during add_unit)
+prepare 1 frames, worst 64 ms ["64"]; home round 1: add_unit 192 ms over 4 frames; worst frame 107 ms (frame 4, during add_unit)
+prepare 1 frames, worst 22 ms ["22"]; police round 1: add_unit 143 ms over 5 frames; worst frame 58 ms (frame 5, during add_unit)
+prepare 1 frames, worst 66 ms ["66"]; restaurants round 2: add_unit 453 ms over 12 frames; worst frame 169 ms (frame 12, during add_unit)
+prepare 1 frames, worst 92 ms ["92"]; hospital round 2: add_unit 350 ms over 9 frames; worst frame 195 ms (frame 9, during add_unit)
+prepare 1 frames, worst 34 ms ["34"]; home round 2: add_unit 183 ms over 5 frames; worst frame 91 ms (frame 5, during add_unit)
+prepare 1 frames, worst 14 ms ["14"]; police round 2: add_unit 114 ms over 5 frames; worst frame 42 ms (frame 5, during add_unit)

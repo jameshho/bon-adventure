@@ -1239,6 +1239,10 @@ Improvement plan PERF-03 and PERF-06. Probe, every run and its conditions:
   compiles nothing new.
   - Since the merge with far-unit freeing (26 Nov 2026), `Main.unit_removed` calls `forget()`.
     A freed unit may take the last user of a shader with it, so a returning unit is warmed again.
+    Since 9 Dec 2026, the warm-up keeps a texture-free copy of each warmed material (a "keeper").
+    `forget()` now drops only signatures without a keeper, so a returning unit links no shaders
+    again. The web warms 1 material per frame
+    ([arrival without readbacks](#building-arrival-without-gpu-readbacks--9-december-2026)).
   - Native first-sight stall: restaurants 285 → 180 ms, hospital 270 → 165 ms (second sight
     5–17 ms).
   - Web: the warm-up frames took the compiling on a cold browser (restaurants up to 886 ms in
@@ -1382,3 +1386,47 @@ Phone, round 6 (before direct drawing), p50 ms: street 18, bedroom 22, mahjong y
 flight 17 at 40 m and 100 m after the unit cap. Once the phone is warm every view drifts to
 25-31 ms. Open: the mahjong yard's cost (not draws, triangles or resolution), page memory that
 grows with unit swapping in flight, missing far buildings from the air.
+
+## Building arrival without GPU readbacks — 9 December 2026
+
+User request (9 Dec 2026): remove as much lag as possible. Before and after numbers, profiles and
+views: [lag-fixes-20261209](../../evidence/lag-fixes-20261209/NOTES.md).
+
+- **No GPU readbacks when a unit arrives.**
+  - On the web, `surface_get_arrays` / `get_mesh_arrays` waits synchronously for the GPU
+    (`glGetBufferSubData`).
+  - `render_culling.gd` `surface_arrays()` caches the arrays:
+    - primitive meshes are keyed by their settings;
+    - other meshes are kept per mesh, held weakly.
+  - `nearby_units.gd` `_prefetch()` reads the arrays of the meshes a prepared unit will merge
+    (`meshes_to_prefetch()`). It spends at most 3 ms per frame, while the player is still
+    40 m away.
+  - The cache is emptied after the startup build and after each `add_parts`. Meshes another
+    prepared unit still needs are kept.
+  - `house_characters.gd` reads vertices through the same cache.
+- **The leftover merge copies whole arrays** (`_collect_leaf`). Vertices go through
+  `pose * array`, and normals through the rotation when there is no shear. The tint colour is
+  filled in one step, and the indices are written into an array resized in advance. Mirrored
+  poses still flip the winding.
+- **Shaders survive unit freeing** (`unit_warmup.gd` `_keep()`):
+  - Each warmed material keeps a copy with a shared 1×1 white texture; a ShaderMaterial keeps
+    its Shader.
+  - A returning unit therefore does not link its shaders again, and its pictures are still
+    freed.
+  - The web warms 1 material per frame instead of 4.
+
+Results:
+
+- Native arrival, worst frame: restaurants 204 → 139 ms, hospital 261 → 169 ms. When they return:
+  169 → 95 ms and 195 → 118 ms.
+- Desktop Chrome, speed tour ground half, three runs each:
+  - worst frame 400–417 → 184–199 ms;
+  - frames over 250 ms 2 → 0;
+  - same memory, draws and views.
+
+Not yet measured on a phone. Still open:
+
+- the shader link on the first sight of a new view (up to ~150 ms on the web);
+- the scene load in `prepare()`;
+- a few readbacks in plush character code (candidates listed in the notes).
+

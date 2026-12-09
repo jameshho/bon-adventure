@@ -233,3 +233,15 @@ setting except vertex shading, which only an iOS/Android web build gets
 (`project.godot` `force_vertex_shading.web_ios` / `.web_android`). So vertex shading is the first
 suspect. Next test: the same build without those two lines at /test-ground/. If the screen is
 still dark, try `?phone=0`, which turns off the runtime phone settings but not vertex shading.
+
+**8 Dec: still dark without vertex shading.** Round 11b (gh-pages `a9048028`) is round 11
+without the two `force_vertex_shading` lines, and the user says the phone is still dark after
+loading. So vertex shading is not the (only) cause.
+
+Round 11c (gh-pages `7b69b74b`, built without vertex shading) adds `?skip=` switches to find the
+cause from the phone. The names are comma-separated: `fps`, `physics`, `tone`, `lights` (also the
+indoor boost), `msaa`, `scale`, `view`, `units` and `looks` (`looks` keeps the old running clock,
+on any device). Code: `render_culling.gd` `phone_uses()` (env `VT_PHONE_SKIP` natively), and
+`nearby_units.gd` and `day_night.gd` `_load()` read the switches too. The test bar shows which
+settings are off. Checked in desktop Chrome with `?phone=1&skip=lights,tone`: the game loads and
+the ACES colours are back.

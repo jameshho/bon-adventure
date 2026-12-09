@@ -52,6 +52,8 @@ const GAP_MS := 500
 ## Metres beyond the loading reach at which a pending unit is prepared (prepare()); a prepared unit
 ## that is this much again beyond it is dropped.
 const PREPARE_MARGIN := 40.0
+## prepare(): milliseconds a frame for reading a prepared unit's meshes ahead (in microseconds).
+const PREFETCH_BUDGET_USEC := 3000
 ## Most units loaded at once (6 Dec 2026: the phone died at 9-10 while more were arriving; the
 ## ground speed test, up to ~8, finished). ?units=N on the web (VT_MAX_UNITS natively) overrides it.
 const MAX_UNITS := 8
@@ -77,7 +79,7 @@ static func enabled() -> bool:
 ## The most units loaded at once while nearby loading runs (no limit when it does not).
 static func max_units() -> int:
 	if _max_units < 0:
-		_max_units = PHONE_MAX_UNITS if RenderCulling.is_phone() else MAX_UNITS
+		_max_units = PHONE_MAX_UNITS if RenderCulling.phone_uses("units") else MAX_UNITS
 		var forced := OS.get_environment("VT_MAX_UNITS").strip_edges()
 		if OS.has_feature("web"):
 			forced = str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('units') || ''", true))
@@ -87,7 +89,7 @@ static func max_units() -> int:
 
 ## Metres (world) from a unit at which it is added: LOAD_RADIUS, PHONE_LOAD_RADIUS on a phone.
 static func load_radius() -> float:
-	return PHONE_LOAD_RADIUS if RenderCulling.is_phone() else LOAD_RADIUS
+	return PHONE_LOAD_RADIUS if RenderCulling.phone_uses("units") else LOAD_RADIUS
 
 
 static func data() -> Dictionary:
@@ -255,6 +257,28 @@ func prepare(key: String) -> void:
 		return
 	var unit := scene.instantiate()
 	main.prepared_units[key] = unit
+	# Reads the meshes the unit's merge will need ahead, in the background (not awaited: the unit
+	# may arrive before it is done; its merge reads the rest).
+	_prefetch(key, unit)
+
+## Reads a prepared unit's meshes for its merge a few milliseconds a frame (9 Dec 2026, lag fixes:
+## on the web each read waits for the GPU, and doing them all on arrival froze the game for a few
+## hundred milliseconds). Stops when the unit arrives or is dropped.
+func _prefetch(key: String, unit: Node) -> void:
+	var meshes: Array = RenderCulling.meshes_to_prefetch(unit, key)
+	var started := Time.get_ticks_usec()
+	for mesh: Mesh in meshes:
+		if not is_instance_valid(main) or main.prepared_units.get(key) != unit:
+			return
+		if RenderCulling.has_arrays(mesh):
+			continue
+		for surface in mesh.get_surface_count():
+			RenderCulling.surface_arrays(mesh, surface)
+		if Time.get_ticks_usec() - started > PREFETCH_BUDGET_USEC:
+			if not is_inside_tree():
+				return
+			await get_tree().process_frame
+			started = Time.get_ticks_usec()
 
 ## Frees prepared units that are far again (the player turned away).
 func _drop_prepared(spot: Vector3) -> void:
@@ -262,6 +286,7 @@ func _drop_prepared(spot: Vector3) -> void:
 		if _next_unit(spot, PREPARE_MARGIN * 2.0, [key]) == "":
 			var unit: Node = main.prepared_units[key]
 			main.prepared_units.erase(key)
+			RenderCulling.drop_prefetch(key)
 			if is_instance_valid(unit):
 				unit.free()
 

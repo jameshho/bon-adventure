@@ -1,0 +1,16 @@
+PERF TOUR starting in 3 s. Please don't touch the screen.
+PERF TOUR step 1 of 4, 0:00 - street (settling)
+PERF TOUR step 1 of 4, 0:04 - street (measuring)
+PERF TOUR street: 16.6 / 17.6 / 18, 0 slow | 717, 0.34 | 331
+PERF TOUR step 2 of 4, 0:09 - bedroom (settling)
+PERF TOUR step 2 of 4, 0:14 - bedroom (measuring)
+PERF TOUR bedroom: 16.7 / 17.6 / 18, 0 slow | 488, 0.23 | 331
+PERF TOUR step 3 of 4, 0:19 - mahjong yard (settling)
+PERF TOUR step 3 of 4, 0:24 - mahjong yard (measuring)
+PERF TOUR mahjong yard: 16.7 / 17.6 / 18, 0 slow | 776, 0.36 | 324
+PERF TOUR step 4 of 4, 0:29 - zoo (settling)
+PERF TOUR step 4 of 4, 0:34 - zoo (measuring)
+PERF TOUR zoo: 16.7 / 17.6 / 18, 0 slow | 664, 0.80 | 329
+PERF TOUR RESULTS
+ALL frames 2440 p50 16.7 p99 33.3 max 400 | >50ms 15 >100ms 6 >250ms 2 | sum>50 1702 ms
+worst 12: 66 67 67 67 83 84 100 101 117 118 267 400

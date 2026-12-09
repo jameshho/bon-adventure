@@ -104,6 +104,7 @@ const PHONE_MIN_LINES := 450.0
 ## The indoor ambient fill is this much stronger on a phone, standing in for the lamp lights.
 const PHONE_INDOOR_BOOST := 1.35
 static var _phone := -1
+static var _skips = null
 ## Web: every font size + outline pair a Label3D uses gets its own glyph atlas on the GPU (0.5-2 MB
 ## each); the full town's 765 labels used 87 pairs (measured 14 Nov 2026, docs/guides/performance/README.md
 ## "GPU memory on the web"). share_label_sizes() moves each label up to the next LABEL_SIZES step
@@ -168,6 +169,17 @@ var _light_cells := {}
 var _max_lights := 8
 ## Mesh instance id -> [WeakRef of the mesh, triangles].
 var _triangle_counts := {}
+## surface_arrays(): ArrayMesh id -> [weak reference, {surface: arrays}]; primitive settings ->
+## arrays; class -> its stored settings.
+static var _mesh_arrays := {}
+static var _primitive_arrays := {}
+static var _primitive_settings := {}
+## Prepared unit key -> the meshes prefetched for it (meshes_to_prefetch()).
+static var _prefetched := {}
+const PRIMITIVE_ARRAYS_MAX := 4000
+## Prefetching reads ArrayMeshes up to this many vertices (merged pieces are small; heavy ones
+## never merge: HEAVY_TRIANGLES).
+const PREFETCH_MAX_VERTICES := 20000
 var shell_kept := 0
 var shell_usec := 0
 var _space: PhysicsDirectSpaceState3D
@@ -189,11 +201,11 @@ static func apply_web_3d_scale(viewport: Viewport) -> void:
 		return
 	var density := DisplayServer.screen_get_scale()
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-	var scale := (PHONE_PIXEL_SHARE if is_phone() else WEB_PIXEL_SHARE) / maxf(density, 1.0)
+	var scale := (PHONE_PIXEL_SHARE if phone_uses("scale") else WEB_PIXEL_SHARE) / maxf(density, 1.0)
 	var size := viewport.get_visible_rect().size
 	var short_side := minf(size.x, size.y)
 	if short_side > 0.0:
-		scale = maxf(scale, (PHONE_MIN_LINES if is_phone() else WEB_MIN_LINES) / short_side)
+		scale = maxf(scale, (PHONE_MIN_LINES if phone_uses("scale") else WEB_MIN_LINES) / short_side)
 	viewport.scaling_3d_scale = clampf(scale, WEB_MIN_3D_SCALE, 1.0)
 
 
@@ -241,6 +253,7 @@ func build(game: Node3D) -> void:
 	_apply_ranges(_note_ranged(game.apartment))
 	apply_view(game)
 	PerfReadout.attach(game)
+	forget_arrays()
 
 
 ## The one graphics setting (see the header) for the camera, the viewport and the fog.
@@ -249,7 +262,7 @@ static func apply_view(game: Node3D) -> void:
 	var camera: Camera3D = game.player.camera if game.get("player") != null else null
 	if camera != null:
 		camera.far = view_distance()
-	viewport.msaa_3d = Viewport.MSAA_DISABLED if is_phone() else MSAA
+	viewport.msaa_3d = Viewport.MSAA_DISABLED if phone_uses("msaa") else MSAA
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	viewport.use_taa = false
 	if game.get("day_night") != null:
@@ -272,18 +285,37 @@ static func is_phone() -> bool:
 	return _phone == 1
 
 
+## Whether phone setting `name` applies: on a phone, unless the test page's `?skip=` (or
+## VT_PHONE_SKIP) lists it (comma-separated: fps, physics, tone, lights, msaa, scale, view, units,
+## looks). Round 11 test, 8 Dec 2026, to find which setting darkens the phone's screen.
+static func phone_uses(name: String) -> bool:
+	if not is_phone():
+		return false
+	if _skips == null:
+		var listed := OS.get_environment("VT_PHONE_SKIP")
+		if OS.has_feature("web"):
+			listed = str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('skip') || ''", true))
+		_skips = listed.replace(" ", "").split(",", false)
+	return not _skips.has(name)
+
+
 ## The on-foot view distance: VIEW_DISTANCE, or PHONE_VIEW_DISTANCE on a phone.
 static func view_distance() -> float:
-	return PHONE_VIEW_DISTANCE if is_phone() else VIEW_DISTANCE
+	return PHONE_VIEW_DISTANCE if phone_uses("view") else VIEW_DISTANCE
 
 
 static func _apply_phone(game: Node3D) -> void:
-	Engine.max_fps = PHONE_FPS
-	Engine.physics_ticks_per_second = PHONE_PHYSICS_HZ
+	if phone_uses("fps"):
+		Engine.max_fps = PHONE_FPS
+	if phone_uses("physics"):
+		Engine.physics_ticks_per_second = PHONE_PHYSICS_HZ
 	var cycle = game.get("day_night")
-	if cycle != null and cycle.environment != null:
+	if cycle != null and cycle.environment != null and phone_uses("tone"):
 		cycle.environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 		cycle.environment.adjustment_enabled = false
+	if not phone_uses("lights"):
+		return
+	if cycle != null:
 		cycle.boost_indoor(PHONE_INDOOR_BOOST)
 	var tree := game.get_tree()
 	for light in tree.root.find_children("*", "Light3D", true, false):
@@ -371,6 +403,7 @@ func add_parts(game: Node3D, parts: Array, key: String) -> void:
 		for light in part.find_children("*", "Light3D", true, false):
 			_index_light(light)
 	var container := _batch_unit(game, roots, key)
+
 	if container == null:
 		return
 	for part in roots:
@@ -390,6 +423,7 @@ func add_parts(game: Node3D, parts: Array, key: String) -> void:
 		for part in parts:
 			if is_instance_valid(part):
 				share_label_sizes(part)
+	forget_arrays(key)
 
 
 ## The static batches of unit `key`'s `roots` in their own container under StaticRenderBatches
@@ -549,11 +583,114 @@ func _vertices(mesh: Mesh) -> int:
 			for i in mesh.get_surface_count():
 				count += (mesh as ArrayMesh).surface_get_array_len(i)
 		elif mesh is PrimitiveMesh:
-			var arrays: Array = (mesh as PrimitiveMesh).get_mesh_arrays()
+			var arrays: Array = surface_arrays(mesh, 0)
 			count = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() if arrays.size() > 0 else 0
 		known = [weakref(mesh), count]
 		_vertex_counts[mesh.get_instance_id()] = known
 	return known[1]
+
+
+## A mesh surface's arrays for merging, read once (9 Dec 2026, lag fixes). Reading a mesh's arrays
+## copies them back from the GPU (on the web a stall per buffer: getBufferSubData, about 18,000
+## calls in 40 s of running through town, most of a building's arrival), and a unit's ~2,000
+## pieces use ~500 meshes. An ArrayMesh's arrays are kept by mesh (weak reference) until
+## forget_arrays(); a primitive's (box, cylinder...) by its settings, so equal primitives of any
+## unit share one copy (at most PRIMITIVE_ARRAYS_MAX). nearby_units.gd prefetch_arrays() reads a
+## prepared unit's meshes ahead, a few milliseconds per frame.
+static func surface_arrays(mesh: Mesh, surface: int) -> Array:
+	if mesh is PrimitiveMesh:
+		var signature := _primitive_signature(mesh as PrimitiveMesh)
+		if not _primitive_arrays.has(signature):
+			if _primitive_arrays.size() >= PRIMITIVE_ARRAYS_MAX:
+				_primitive_arrays.clear()
+			_primitive_arrays[signature] = mesh.surface_get_arrays(0)
+		return _primitive_arrays[signature]
+	var id := mesh.get_instance_id()
+	var known: Array = _mesh_arrays.get(id, [])
+	if known.is_empty() or (known[0] as WeakRef).get_ref() != mesh:
+		known = [weakref(mesh), {}]
+		_mesh_arrays[id] = known
+	var surfaces: Dictionary = known[1]
+	if not surfaces.has(surface):
+		surfaces[surface] = mesh.surface_get_arrays(surface)
+	return surfaces[surface]
+
+## True when surface_arrays() has `mesh`'s arrays without reading them.
+static func has_arrays(mesh: Mesh) -> bool:
+	if mesh is PrimitiveMesh:
+		return _primitive_arrays.has(_primitive_signature(mesh as PrimitiveMesh))
+	var known: Array = _mesh_arrays.get(mesh.get_instance_id(), [])
+	return not known.is_empty() and (known[0] as WeakRef).get_ref() == mesh \
+		and (known[1] as Dictionary).size() == mesh.get_surface_count()
+
+## Lets go of the ArrayMesh arrays after a merge (the primitives' stay, they are small), except
+## those prefetched for a prepared unit still to arrive. `key`: the unit just merged.
+static func forget_arrays(key := "") -> void:
+	_prefetched.erase(key)
+	var keep := {}
+	for meshes in _prefetched.values():
+		for mesh in meshes:
+			keep[(mesh as Mesh).get_instance_id()] = true
+	for id in _mesh_arrays.keys():
+		if not keep.has(id):
+			_mesh_arrays.erase(id)
+
+## The meshes of a prepared (not yet added) unit that its merge will read: light triangle meshes,
+## a mesh used twice or more only when small (UNIT_MERGE_MAX_VERTICES). Remembered under `key`
+## so forget_arrays() keeps their arrays until the unit arrives.
+static func meshes_to_prefetch(unit: Node, key: String) -> Array:
+	var uses := {}
+	for node in unit.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (node as MeshInstance3D).mesh
+		if mesh != null and (node as MeshInstance3D).skin == null and merges(mesh):
+			uses[mesh] = uses.get(mesh, 0) + 1
+	var meshes: Array = []
+	for mesh: Mesh in uses:
+		if uses[mesh] < 2 or mesh is PrimitiveMesh or _array_length(mesh) <= UNIT_MERGE_MAX_VERTICES:
+			meshes.append(mesh)
+	_prefetched[key] = meshes
+	return meshes
+
+## Forgets a prepared unit's prefetch (it was dropped before arriving).
+static func drop_prefetch(key: String) -> void:
+	if _prefetched.has(key):
+		forget_arrays(key)
+
+static func _array_length(mesh: Mesh) -> int:
+	var count := 0
+	if mesh is ArrayMesh:
+		for i in mesh.get_surface_count():
+			count += (mesh as ArrayMesh).surface_get_array_len(i)
+	return count
+
+## Whether surface_arrays() would read `mesh` for a merge (a light triangle mesh); prefetching
+## skips the rest.
+static func merges(mesh: Mesh) -> bool:
+	if mesh is PrimitiveMesh:
+		return true
+	if not mesh is ArrayMesh:
+		return false
+	var array_mesh := mesh as ArrayMesh
+	var count := 0
+	for i in array_mesh.get_surface_count():
+		if array_mesh.surface_get_primitive_type(i) != Mesh.PRIMITIVE_TRIANGLES:
+			return false
+		count += array_mesh.surface_get_array_len(i)
+	return count <= PREFETCH_MAX_VERTICES
+
+static func _primitive_signature(mesh: PrimitiveMesh) -> String:
+	var type := mesh.get_class()
+	if not _primitive_settings.has(type):
+		var names := PackedStringArray()
+		for property in mesh.get_property_list():
+			if (property.usage & PROPERTY_USAGE_STORAGE) != 0 and not property.name.begins_with("resource_") \
+					and property.name not in ["material", "custom_aabb", "script"]:
+				names.append(property.name)
+		_primitive_settings[type] = names
+	var values: Array = [type]
+	for name in _primitive_settings[type]:
+		values.append(mesh.get(name))
+	return var_to_str(values)
 
 
 # A visibility range rounded up to the next UNIT_MERGE_RANGES step (0, no range, stays 0).
@@ -1075,12 +1212,16 @@ func _collect_leaf(node: MeshInstance3D, to_door: Transform3D, groups: Dictionar
 	var pose := to_door * node.global_transform
 	var normal_basis := pose.basis.inverse().transposed()
 	var mirrored := pose.basis.determinant() < 0.0
+	var conformal := pose.basis.is_conformal()
+	var turn := Transform3D(normal_basis.orthonormalized(), Vector3.ZERO)
 	var key := group_key if not group_key.is_empty() else [node.cast_shadow, node.visibility_range_end, node.layers]
 	if not groups.has(key):
 		groups[key] = {"surfaces": {}, "nodes": []}
 	var entry: Dictionary = groups[key]
 	for s in range(mesh.get_surface_count()):
-		var source: Array = mesh.surface_get_arrays(s)
+		var source: Array = surface_arrays(mesh, s)
+		if source.is_empty():
+			continue
 		var vertices: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
 		if vertices.is_empty() or source[Mesh.ARRAY_BONES] != null:
 			continue
@@ -1103,14 +1244,21 @@ func _collect_leaf(node: MeshInstance3D, to_door: Transform3D, groups: Dictionar
 			if has_tangent: empty[Mesh.ARRAY_TANGENT] = PackedFloat32Array()
 			entry.surfaces[surface_key] = empty
 		var target: Array = entry.surfaces[surface_key]
+		var count := vertices.size()
 		var base: int = (target[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		# Whole arrays at once where the engine can (9 Dec 2026, lag fixes: the per-vertex loop was
+		# most of a building's arrival on the web).
 		var out_vertices: PackedVector3Array = target[Mesh.ARRAY_VERTEX]
+		out_vertices.append_array(pose * vertices)
+		target[Mesh.ARRAY_VERTEX] = out_vertices
 		var out_normals: PackedVector3Array = target[Mesh.ARRAY_NORMAL]
 		var normals: PackedVector3Array = source[Mesh.ARRAY_NORMAL] if source[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
-		for i in vertices.size():
-			out_vertices.append(pose * vertices[i])
-			out_normals.append((normal_basis * normals[i]).normalized() if i < normals.size() else Vector3.UP)
-		target[Mesh.ARRAY_VERTEX] = out_vertices
+		if normals.size() == count and conformal:
+			# Rotation and even scale: the normals turn with the pose and stay unit length.
+			out_normals.append_array(turn * normals)
+		else:
+			for i in count:
+				out_normals.append((normal_basis * normals[i]).normalized() if i < normals.size() else Vector3.UP)
 		target[Mesh.ARRAY_NORMAL] = out_normals
 		if has_uv:
 			var uvs: PackedVector2Array = target[Mesh.ARRAY_TEX_UV]
@@ -1124,12 +1272,20 @@ func _collect_leaf(node: MeshInstance3D, to_door: Transform3D, groups: Dictionar
 				# Albedo colour times the mesh's own colours where the material used them, in linear
 				# light, stored as sRGB (the shared material reads them as sRGB).
 				var own: PackedColorArray = source[Mesh.ARRAY_COLOR] if tint[2] and source[Mesh.ARRAY_COLOR] != null else PackedColorArray()
-				for i in vertices.size():
-					var colour: Color = tint[1]
-					if i < own.size():
-						colour *= own[i].srgb_to_linear() if tint[3] else own[i]
-					colour.a = 1.0
-					colors.append(colour.linear_to_srgb())
+				if own.is_empty():
+					var plain: Color = tint[1]
+					plain.a = 1.0
+					var fill := PackedColorArray()
+					fill.resize(count)
+					fill.fill(plain.linear_to_srgb())
+					colors.append_array(fill)
+				else:
+					for i in count:
+						var colour: Color = tint[1]
+						if i < own.size():
+							colour *= own[i].srgb_to_linear() if tint[3] else own[i]
+						colour.a = 1.0
+						colors.append(colour.linear_to_srgb())
 			target[Mesh.ARRAY_COLOR] = colors
 		if has_tangent:
 			var tangents: PackedFloat32Array = target[Mesh.ARRAY_TANGENT]
@@ -1140,16 +1296,23 @@ func _collect_leaf(node: MeshInstance3D, to_door: Transform3D, groups: Dictionar
 			target[Mesh.ARRAY_TANGENT] = tangents
 		var indices: PackedInt32Array = target[Mesh.ARRAY_INDEX]
 		var from_indices: PackedInt32Array = source[Mesh.ARRAY_INDEX] if source[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
-		var corner_count: int = from_indices.size() if not from_indices.is_empty() else vertices.size()
-		for i in range(0, corner_count - 2, 3):
-			var a: int = from_indices[i] if not from_indices.is_empty() else i
-			var b: int = from_indices[i + 1] if not from_indices.is_empty() else i + 1
-			var c: int = from_indices[i + 2] if not from_indices.is_empty() else i + 2
-			# A mirrored pose turns the triangles inside out: keep their winding facing out.
-			if mirrored:
-				indices.append_array([base + a, base + c, base + b])
-			else:
-				indices.append_array([base + a, base + b, base + c])
+		var corner_count: int = from_indices.size() if not from_indices.is_empty() else count
+		corner_count -= corner_count % 3
+		var start := indices.size()
+		indices.resize(start + corner_count)
+		# A mirrored pose turns the triangles inside out: keep their winding facing out.
+		var second := 2 if mirrored else 1
+		var third := 1 if mirrored else 2
+		if from_indices.is_empty():
+			for i in range(0, corner_count, 3):
+				indices[start + i] = base + i
+				indices[start + i + 1] = base + i + second
+				indices[start + i + 2] = base + i + third
+		else:
+			for i in range(0, corner_count, 3):
+				indices[start + i] = base + from_indices[i]
+				indices[start + i + 1] = base + from_indices[i + second]
+				indices[start + i + 2] = base + from_indices[i + third]
 		target[Mesh.ARRAY_INDEX] = indices
 	entry.nodes.append(node)
 
