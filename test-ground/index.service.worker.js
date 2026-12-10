@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1796853098|11091663-r13';
+const CACHE_VERSION = '1796883419|7255024-r14';
 /** @type {string} */
 const CACHE_PREFIX = 'Bon Adventure-test-ground-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;

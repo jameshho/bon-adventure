@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 
-<script>window.TEST_ROUND=13;window.TEST_KNOBS='';</script>
+<script>window.TEST_ROUND=14;window.TEST_KNOBS='';</script>
 <script>
 // TEMPORARY TEST VERSION (7 Dec 2026, round 11: phone settings + fixed lighting looks). Plays
 // normally with a thin TEST banner; with ?perf=tour it runs the phone speed test and shows its
@@ -48,7 +48,7 @@
 			return play.apply(this, arguments);
 		};
 	} catch (e) {}
-	var status = tour ? 'ROUND 12 SPEED TEST (phone settings). Let the phone cool for 10 minutes first. Pick BonBon, then put the phone down. Don’t touch the screen until the results appear (about 7 minutes, 13 steps).' : ('Round 12 (lag fixes 9 Dec, no simpler shading). Phone settings off: ' + (new URLSearchParams(location.search).get('skip') || (new URLSearchParams(location.search).get('phone') === '0' ? 'ALL' : 'none')));
+	var status = tour ? 'ROUND 14 SPEED TEST (phone settings). Let the phone cool for 10 minutes first. Pick BonBon, then put the phone down. Don’t touch the screen until the results appear (about 7 minutes, 13 steps).' : ('Round 14 (building shells + black-screen fix, 9 Dec). Phone settings off: ' + (new URLSearchParams(location.search).get('skip') || (new URLSearchParams(location.search).get('phone') === '0' ? 'ALL' : 'none')));
 	var collecting = false;
 	var lines = [];
 	function el(id) { return document.getElementById(id); }
@@ -103,7 +103,7 @@
 		frame.id = 'test-frame';
 		var bar = document.createElement('div');
 		bar.id = 'test-bar';
-		bar.innerHTML = tour ? '<b>⚠ TEST VERSION – SPEED TEST ⚠</b> <b id="test-step" style="background:#fff;color:#e0262b;border-radius:12px;padding:0 10px;margin-left:8px"></b><br><span id="test-status"></span>' : '<b style="font-size:15px">TEST round 13</b> <span id="test-status" style="font-size:13px"></span><b id="test-step"></b>';
+		bar.innerHTML = tour ? '<b>⚠ TEST VERSION – SPEED TEST ⚠</b> <b id="test-step" style="background:#fff;color:#e0262b;border-radius:12px;padding:0 10px;margin-left:8px"></b><br><span id="test-status"></span>' : '<b style="font-size:15px">TEST round 14</b> <span id="test-status" style="font-size:13px"></span><b id="test-step"></b>';
 		if (!tour) { bar.style.padding = '1px 8px'; bar.style.background = 'rgba(224,38,43,0.75)'; }
 		var box = document.createElement('div');
 		box.id = 'test-results';
@@ -514,7 +514,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":53584188,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":53584220,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
