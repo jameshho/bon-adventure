@@ -119,3 +119,16 @@ because the merged meshes are stored in the scenes (restaurants 1.17 → 4.73 MB
 1. Phone check of the bare frame on /test-ground/ round 13 (high).
 2. Returning units with `--prepare` (above, high).
 3. Scene size: drop the kept originals' data or compress merged meshes (medium).
+
+## Round 13 black screen and fix (9 Dec, round 14)
+
+Round 13 (46582996) went black on the phone after the loading screen. Reproduced in desktop
+Chrome with `?phone=1` on a new profile: the console filled with
+`rpi->atlas_index < 0` (`reflection_probe_instance_get_texture`); `?skip=catalog` avoided it.
+Cause: bc923bd8's catalogue warm-up (`unit_warmup.gd` `_indoors()`) adds a third
+ReflectionProbe while the player spawns inside the home, where day_night.gd's two fill probes
+are shown, and `reflection_count` was 2. The warm-up probe took a fill probe's atlas slot, that
+`UPDATE_ONCE` probe was never drawn again, and the room drew black. Fix: `project.godot`
+`reflection_count=3` (one more 16 px slot). Checked once on a local web build (`?phone=1`, new
+profile): the tutorial opens in the lit home and the console logs no `atlas_index` errors.
+Published as round 14 (gh-pages 9710c803). Not checked on a real phone by me.

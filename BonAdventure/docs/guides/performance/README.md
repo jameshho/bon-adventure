@@ -176,8 +176,9 @@ baseline, made slightly softer (sun 0.62 → 0.56, ambient 0.50 → 0.54).
   seen through a door keeps the time of day, apart from a 0.3 m strip at the threshold. The boxes reach 30 m above and below the head, so
   stairwells and other floors share the fill. The plan takes about 1,400 rays for the hospital
   (150 a frame, about 10 frames, 1 ms a frame on desktop). Each building's plan is kept for
-  the session (at most 40), so a building is measured once. `project.godot` `reflection_count` is now 2
-  (two 16 px slots). The Compatibility renderer blends at most two probes on a mesh, so two
+  the session (at most 40), so a building is measured once. `project.godot` `reflection_count` is now 3
+  (three 16 px slots: the two fill probes plus the loading screen's warm-up probe; see the 9 Dec
+  note at the end). The Compatibility renderer blends at most two probes on a mesh, so two
   is the limit. Limits: roofed ground joined to the building (an entrance canopy, eaves, a
   covered porch) takes the fill like light from the doorway; a building that needs more than
   two boxes (the hospital's cross plan) keeps open corners between its wings inside a box;

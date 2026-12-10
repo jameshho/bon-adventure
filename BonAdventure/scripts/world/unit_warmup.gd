@@ -149,6 +149,9 @@ static func _draw(game: Node, todo: Array, per_frame: int) -> void:
 
 ## A tiny room: an ambient fill probe like day_night.gd's (it captures nothing) and a lamp
 ## without shadows, both reaching only what is drawn at its centre.
+## The probe needs its own reflection-atlas slot (project.godot reflection_count = the two fill
+## probes + 1): with only two, it took a fill probe's slot, that probe was never drawn again and
+## the home went black on the web (round 13, 9 Dec 2026).
 static func _indoors() -> Node3D:
 	var room := Node3D.new()
 	room.name = "UnitWarmupIndoors"

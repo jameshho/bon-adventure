@@ -25,7 +25,7 @@ extends Node
 ## used (user screenshots: hospital stairs half lit, chapel lit along a 1 m strip of the aisle,
 ## pizzeria kitchen left in night light; see "The indoor fill" above _fit_room()).
 ## The renderer allocates the whole reflection atlas for them, so project.godot keeps that atlas
-## at FILL_PROBES (2) slots of 16 px (18 Nov 2026: the defaults, 64 slots of 256 px, cost 257 MB
+## at FILL_PROBES (2) slots of 16 px, plus one for unit_warmup.gd's warm-up probe (18 Nov 2026: the defaults, 64 slots of 256 px, cost 257 MB
 ## of GPU memory; see docs/guides/performance/README.md). The Compatibility renderer blends at
 ## most two probes on one mesh, so FILL_PROBES stays 2.
 ##
