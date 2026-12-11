@@ -132,3 +132,15 @@ are shown, and `reflection_count` was 2. The warm-up probe took a fill probe's a
 `reflection_count=3` (one more 16 px slot). Checked once on a local web build (`?phone=1`, new
 profile): the tutorial opens in the lit home and the console logs no `atlas_index` errors.
 Published as round 14 (gh-pages 9710c803). Not checked on a real phone by me.
+
+## Main site builds (9–11 Dec)
+
+The user asked for test builds to go straight to the site root (boomingpodcast.com) instead of
+/test-ground/. Round 14 went there first without vertex shading (gh-pages 08ccac29); the user
+found it "still a lil laggy" on the phone, so the same commit (9352968b) was rebuilt with
+`project.godot`'s `force_vertex_shading.web_ios`/`.web_android` left on and published as
+gh-pages 55b2b521 (11 Dec). Checked once in the built-in browser emulating an Android phone
+(740×360): the start screen, character and language picks, loading, and the tutorial in the lit
+home all worked; the console showed only the known `stream_peer_gzip` error and a service worker
+registration error that the emulated tab raised although the worker file is served (200,
+`application/javascript`). The effect of vertex shading on the lag is not measured yet.
