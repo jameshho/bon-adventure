@@ -116,6 +116,9 @@ static func spawn(town: Node3D, roots: Array = []) -> Array:
 static func make(town: Node3D, entry: Dictionary, parent: Node3D, title: String) -> Node3D:
 	var npc: Node3D = load(str(entry.scene)).instantiate()
 	npc.name = title
+	var colors: Dictionary = entry.get("colors", {})
+	for key in colors:
+		npc.set(key, Color(str(colors[key])))
 	parent.add_child(npc)
 	var spot := town.to_global(point(entry.at))
 	var look := town.global_basis.orthonormalized() * direction(entry.facing)
@@ -124,6 +127,9 @@ static func make(town: Node3D, entry: Dictionary, parent: Node3D, title: String)
 	if str(entry.get("costume", "")) != "":
 		PlushCostume.dress(npc, str(entry.costume))
 	npc.set_meta("npc_id", str(entry.id))
+	if str(entry.get("name", "")) != "":
+		npc.set_meta("character_name", str(entry.name))
+		npc.set_meta("character_species", str(entry.get("species", "")))
 	if str(entry.get("word", "")) != "":
 		npc.set_meta("word_key", str(entry.word))
 	return npc

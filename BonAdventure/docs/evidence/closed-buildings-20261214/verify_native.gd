@@ -1,0 +1,34 @@
+extends SceneTree
+## The same doors where every building is loaded at start (the native game, no nearby loading): no
+## outside copies, a door is a short fade in and out, nothing is freed. Headless.
+## HOME=<scratch>/home VT_FOCUS=all VT_SPAWN=none VT_NEARBY=0 godot --headless --path . --script res://docs/evidence/closed-buildings-20261214/verify_native.gd
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	while main.closed_buildings == null or main.closed_buildings._zone == null:
+		await process_frame
+	var closed: Node = main.closed_buildings
+	var failed := 0
+	var checks := {"no outside copies": closed.copies.is_empty()}
+	for key in closed.entrances:
+		var gate: Node3D = closed.entrances[key][0]
+		closed._zone.place_player(main.apartment, main.apartment.to_local(gate.to_global(Vector3(0, 0.1, 1.2))), -gate.basis.z)
+		for frame in 30: await physics_frame
+		for way in ["in", "out"]:
+			main.use_pressed()
+			await process_frame
+			checks["%s: the key starts going %s" % [key, way]] = closed.busy
+			while closed.busy: await process_frame
+			var inside: bool = closed.within(key, main.apartment.to_local(main.player.global_position))
+			checks["%s: %s" % [key, way]] = inside == (way == "in") and closed.loaded(key) and main.player.controls_enabled
+			if way == "in":
+				closed._zone.place_player(main.apartment, main.apartment.to_local(gate.to_global(Vector3(0, 0.1, -1.2))), gate.basis.z)
+				for frame in 30: await physics_frame
+	for label in checks:
+		failed += 0 if checks[label] else 1
+		printerr("PASS " if checks[label] else "FAIL ", label)
+	printerr("%d checks, %d failed" % [checks.size(), failed])
+	quit(failed)

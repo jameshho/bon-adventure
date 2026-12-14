@@ -382,6 +382,13 @@ the export templates copied in), then serve the folder over HTTPS or `localhost`
   screen the page switched to the new build by itself; in the town (after Skip tutorial) the
   question showed, the page did not reload until Update, then came back in the front yard on the
   new build with only its cache left. Not tried on a phone or an installed (home-screen) app.
+- **Open (P2, 14 Dec 2026, fix later):** on the live site the service worker did not register in the
+  app's built-in browser ("Failed to register a ServiceWorker … An unknown error occurred when
+  fetching the script"), seen on 11 and 14 Dec, so there was no offline play or cached start there.
+  Playing online works. The file itself is served (200, `application/javascript`), and the same
+  export registered on `localhost` in the same browser. Cause unknown; it may be that browser only.
+  First step: open the live site in Safari on a phone and in normal Chrome, and see whether it
+  registers and starts in airplane mode.
 - **Saves:** every save is written at once (`save_store.gd`); in a browser `user://` is the
   site's IndexedDB (`/userfs`) and Godot copies each written file there on the next frame, so
   nothing waits in memory when the tab is hidden or closed. `app.gd` asks the browser to keep

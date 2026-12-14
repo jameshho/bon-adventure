@@ -86,14 +86,14 @@ static func build(main) -> void:
 	var zoo_session = preload("res://scripts/learning/zoo_feeding_session.gd").new()
 	main.add_child(zoo_session)
 	zoo_session.setup(shop_dialogue, shop_panel, main.money_panel, main.interaction, main.zones, main.player, main.apartment, main.vocabulary_sold_in)
-	# Dr. Li's family game (hospital): same dialogue box, plus the family panel.
+	# Dr. Li's family game (outside the hospital, always there: base-world NPC since 14 Dec 2026):
+	# same dialogue box, plus the family panel.
 	main.family_panel = preload("res://scripts/ui/family_panel.gd").new()
 	hud.ui_root.add_child(main.family_panel)
 	main.family_panel.visibility_changed.connect(main.sync_player_controls)
-	_when(main, "hospital", func() -> void:
-		var family_session = preload("res://scripts/learning/family_session.gd").new()
-		main.add_child(family_session)
-		family_session.setup(shop_dialogue.lexicon, shop_panel, main.family_panel, main.interaction, main.player, main.apartment))
+	var family_session = preload("res://scripts/learning/family_session.gd").new()
+	main.add_child(family_session)
+	family_session.setup(shop_dialogue.lexicon, shop_panel, main.family_panel, main.interaction, main.player, main.apartment)
 	# Ramón's Warehouse Worker game (docs/guides/WAREHOUSE.md): same dialogue box and quit card, plus
 	# the task card; the game itself runs in a copy of the warehouse built on demand.
 	main.warehouse_card = _under_dialogue(main, preload("res://scripts/ui/warehouse_task_card.gd").new())

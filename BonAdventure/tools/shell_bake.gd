@@ -365,6 +365,10 @@ func _retire(source: MeshInstance3D) -> void:
 		# An empty mesh, not null: a scene file leaves out a null set on a prefab instance, so the
 		# hospital's 1,541 originals came back at every load and drew twice (found 13 Dec 2026).
 		source.mesh = _no_mesh
+		# A prefab inside a prefab is saved without changes to its own nodes unless it is marked
+		# editable: the hospital's beds came back and drew twice (found 14 Dec 2026).
+		if source.owner != null and source.owner != town and source.owner.scene_file_path != "":
+			town.set_editable_instance(source.owner, true)
 		count("originals kept without mesh")
 
 # The unit's far stand-in (see the header) under `holder`, or null when the shell is empty.

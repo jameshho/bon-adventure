@@ -126,6 +126,8 @@ doctor, chef, pilot…) and keeps one.
 [Design record](../guides/TOWN_DESIGN_BRIEF.md#clothing-store-clerk-and-refresh--1-november-2026) ·
 [fitting room](../guides/TOWN_DESIGN_BRIEF.md#fitting-room-outfit-picker--9-november-2026)
 Since 18 Nov its storefront is in the shared [shop-row look](../guides/TOWN_DESIGN_BRIEF.md#game-palette-and-shop-row--18-november-2026) (cream walls, rose pink accents; [outside view](../evidence/shop-row-20261118/after-clothing.png)).
+Since 14 Dec (trial) its double door is shut: open it with E or a tap. On the web the store then
+loads behind a loading screen ([outside](../evidence/closed-buildings-20261214/clothing_2_front.jpg)). [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
 
 ## Electronics store
 
@@ -237,7 +239,9 @@ outdoor pool with a shower hut; a bus stop, bike rack and flagpole out front. Ni
 
 Three floors of departments with signs and colours, wide stairs, an elevator with a big-button
 floor picker (14 Nov), ward doctors (pig, cat, beagle), a sheep doctor at reception and a
-helipad. Dr. Li runs Who's Who? outside the entrance.
+helipad. Dr. Li runs Who's Who? outside the entrance. Since 14 Dec (trial) its sliding door is
+shut: open it with E or a tap. On the web the whole hospital then loads behind a loading screen
+([outside](../evidence/closed-buildings-20261214/hospital_2_front.jpg)). [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
 [Hospital guide](../guides/HOSPITAL_THREE_FLOORS.md)
 
 ## Warehouse

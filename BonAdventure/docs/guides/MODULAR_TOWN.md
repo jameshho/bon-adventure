@@ -360,6 +360,42 @@ every unit before `town_ready`, as before. Since 17 Nov 2026 the tutorial itself
   restaurants 0.8 s (was 2.2 s), the rest under 0.7 s. Its materials compile on first sight. The tutorial must only go where `TUTORIAL_UNITS` are; add a unit there if a tutorial
   step ever uses another building.
 
+### Closed-door buildings — 14 December 2026
+
+**Trial (user, 14 Dec 2026): the clothing store and the hospital.** A building with a complicated
+inside keeps its door shut; its rooms load, all at once, behind a loading screen when the player
+goes in. Its whole outside is always loaded, so it never appears in parts. Which buildings should
+follow is in the [design blueprint](TOWN_DESIGN_BRIEF.md#start-here-current-approved-design);
+checks, pictures and what was not tested:
+[closed-buildings-20261214](../evidence/closed-buildings-20261214/NOTES.md).
+
+- **Data**: a `closed` block in the unit's entry of `data/buildings.json`, in town coordinates:
+  `inside` (boxes `[x0, z0, x1, z1, top y]` covering the rooms), `entrances` (door position,
+  `facing`, size, `style` single / double / sliding, `colour`, and where the player stands `inside`
+  and `outside`) and optional `repaint` (old colour → new colour, in the outside copy only).
+- **Outside copy**: `tools/outside_bake.gd`, run by `tools/bake_unit.gd`, writes
+  `scenes/town/outside/<unit>.scn`: everything outside the boxes with solid windows, its signs,
+  collision and words, and a far stand-in. `VT_OUTSIDE_ONLY=1` writes only this file, for example
+  after changing the `closed` block. Any bake of the unit refreshes it.
+- **In the game**: `scripts/world/closed_buildings.gd` (`main.closed_buildings`) makes the doors
+  ([loading entrance](DOORS.md#loading-entrance--14-december-2026)), shows the copy while the unit
+  is not loaded, and loads and frees the unit. `nearby_units.gd` leaves these units alone. Landing
+  on the roof loads the building too. It is freed on leaving unless something holds it
+  (`Main.unit_pin()`, or its helicopter nearby).
+- **Native game**: every unit is loaded at start, so there are no copies and the door is a short fade.
+
+To convert another building:
+
+1. Anything that must be there while the building is shut (an NPC or game host outside, such as
+   Dr. Li) moves to the base world: `data/npcs.json`, `"unit": "base"`, `"placement": "registry"`,
+   plus a step in the building's script that removes the baked copy.
+2. Add the `closed` block, then bake with `tools/bake_unit.gd -- <unit>`.
+3. Run `tools/nearby_units_data.gd` again ([nearby loading](performance/README.md#built--17-november-2026)).
+4. Code that finds something in the building once at setup goes through `Main.when_unit_loaded()`
+   or `Main.ensure_unit()`, as for every unit.
+5. Add the building to `verify.gd` in the evidence folder and look at it from the front, from afar
+   and inside.
+
 ## Old pipeline removal — 6 November 2026
 
 User decision: "delete the frozen old pass files and rework the checks that use them", and

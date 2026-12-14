@@ -275,14 +275,18 @@ func _load_rest(director: Node) -> void:
 		# The title cutscene covers the screen: one building after another, no gap (it stays up
 		# until they are in, tutorial.gd _play_cutscene()). Before it, in the house act, nothing:
 		# the player is indoors learning the controls and sees none of them (user, 16 Nov 2026).
+		# Closed-door buildings wait for the player at their door (closed_buildings.gd).
+		var next: Array = NearbyUnits.by_distance(town.pending_units) if NearbyUnits.enabled() else town.pending_units
+		if next.is_empty():
+			continue
 		if is_instance_valid(director.get("_cutscene")):
-			await town.add_unit(town.pending_units[0])
+			await town.add_unit(next[0])
 			last = Time.get_ticks_msec()
 			continue
 		if int(director.act) == 0:
 			continue
 		if now - last >= UNIT_GAP_MS and (_quiet_moment(director) or now - last >= UNIT_WAIT_MAX_MS):
-			await town.add_unit(town.pending_units[0])
+			await town.add_unit(next[0])
 			last = Time.get_ticks_msec()
 
 ## A moment when a freeze is not felt: a fade, the title cutscene or a line being read.

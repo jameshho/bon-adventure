@@ -79,6 +79,7 @@ const TapHint := preload("res://scripts/ui/tap_hint.gd")
 const InstructionStrip := preload("res://scripts/ui/instruction_strip.gd")
 const ShoppingBasket := preload("res://scripts/world/shopping_basket.gd")
 const BonStyle := preload("res://scripts/ui/bon_style.gd")
+const NearbyUnits := preload("res://scripts/world/nearby_units.gd")
 ## Dialogue pacing (user, 17 Nov 2026): a bubble stays READ_BASE + READ_PER_CHAR per character
 ## (clamped to READ_MIN..READ_MAX seconds), then LINE_GAP seconds before the next one.
 const LINE_GAP := 0.6
@@ -1664,7 +1665,9 @@ func _play_cutscene(title_id: String, subtitle_id := "") -> void:
 	var run := _run
 	_cutscene = LoadingScreen.new()
 	add_child(_cutscene)
-	var total := float(main.pending_units.size())
+	# Closed-door buildings are not loaded here (closed_buildings.gd).
+	var left := func() -> int: return (NearbyUnits.by_distance(main.pending_units) if NearbyUnits.enabled() else main.pending_units).size()
+	var total := float(left.call())
 	_cutscene.show_title(lexicon.phrase(title_id, lexicon.native), true,
 		lexicon.phrase(subtitle_id, lexicon.native) if subtitle_id != "" else "", "")
 	_skip_cutscene = false
@@ -1676,9 +1679,9 @@ func _play_cutscene(title_id: String, subtitle_id := "") -> void:
 	var most: float = started + float(data.get("cutscene_max_seconds", 60.0)) * 1000.0
 	await until(func() -> bool:
 		if total > 0.0 and is_instance_valid(_cutscene):
-			_cutscene.set_progress(CUTSCENE_UNITS_SHARE * (1.0 - main.pending_units.size() / total))
+			_cutscene.set_progress(CUTSCENE_UNITS_SHARE * (1.0 - left.call() / total))
 		# A replay with nearby loading (nearby_units.gd) never waits for far buildings.
-		return main.pending_units.is_empty() or main.has_node("NearbyUnits") or Time.get_ticks_msec() >= most)
+		return left.call() == 0 or main.has_node("NearbyUnits") or Time.get_ticks_msec() >= most)
 	if run != _run:
 		return
 	var views: Array = []

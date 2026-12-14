@@ -142,14 +142,16 @@ func _process(_delta: float) -> void:
 		target_point = target_node.global_position
 	var player: Node3D = main.player
 	var from: Vector3 = player.get_meta("map_position", player.global_position)
-	var to := target_point - from
+	# Into a closed-door building: to its door first (closed_buildings.gd way()).
+	var goal: Vector3 = main.closed_buildings.way(from, target_point) if main.closed_buildings != null else target_point
+	var to := goal - from
 	to.y = 0.0
 	var metres := roundi(to.length())
 	# The target game started (from the picker, or by talking to its NPC): the guide is done.
 	if target_game != "" and Board.shared().running_id == target_game:
 		stop()
 		return
-	if to.length() < ARRIVE:
+	if to.length() < ARRIVE and goal == target_point:
 		main.hud.flash_quest_message(UiText.t("map.arrived", {"place": target_name}))
 		stop()
 		preload("res://scripts/learning/achievements.gd").shared().note("follow_guide")

@@ -265,6 +265,9 @@ func build(game: Node3D) -> void:
 				parts.append(part)
 		var holder: Node = game.apartment.get_node_or_null("StaticRenderBatches")
 		_hand_over(parts, holder.get_node_or_null("Unit_" + key) if holder != null and per_unit else null)
+	# Closed-door buildings (closed_buildings.gd): their outsides hand over to a stand-in too.
+	if game.get("closed_buildings") != null:
+		game.closed_buildings.set_ranges(self)
 	apply_view(game)
 	PerfReadout.attach(game)
 	forget_arrays()

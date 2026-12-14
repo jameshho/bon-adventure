@@ -1,6 +1,6 @@
 extends Node
-## The hospital family game: Dr. Li (DrLi in the hospital unit, saved in the town; first placed
-## by the deleted world_refinements.gd::remodel_hospital_displays()) shows the gold "!" while the player
+## The hospital family game: Dr. Li (`dr_li` in data/npcs.json, made in the base world
+## because the hospital itself is not always loaded) shows the gold "!" while the player
 ## is near, greets them in the SHARED dialogue box (shop_order_panel.gd) and opens the
 ## family panel (family_panel.gd) with questions from family_questions.gd. Text comes from
 ## the Lexicon (data/phrases.json group "family"); rules and trees from data/family_game.json.

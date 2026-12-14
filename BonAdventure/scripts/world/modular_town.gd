@@ -32,6 +32,25 @@ static func find_game(node: Node) -> Node:
 static func registry() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(REGISTRY)).units
 
+## Closed-door buildings (14 Dec 2026, docs/guides/MODULAR_TOWN.md "Closed-door buildings"): the
+## units with a `closed` block in the registry -> that block. Their outside
+## (scenes/town/outside/<unit>.scn) is always in the town; the unit itself loads when the player
+## goes in through its door (scripts/world/closed_buildings.gd).
+static var _closed := {}
+static var _closed_read := false
+
+static func closed_units() -> Dictionary:
+	if not _closed_read:
+		_closed_read = true
+		var units := registry()
+		for key in units:
+			if units[key].has("closed"):
+				_closed[key] = units[key].closed
+	return _closed
+
+static func outside_path(key: String) -> String:
+	return FOLDER + "outside/" + key + "." + EXTENSION
+
 static var _unit_parts := {}
 
 ## Building address book: the node of building unit `key` (data/buildings.json) in `town`,

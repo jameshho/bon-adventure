@@ -148,6 +148,8 @@ var prepared_units: Dictionary = {}
 var _adding_unit := false
 var render_culling
 var indoor_visibility
+## Closed-door buildings: their outsides, doors and loading (closed_buildings.gd); null in a bake.
+var closed_buildings
 var minimaps: Array = []
 signal unit_added(key: String)
 ## A building unit was freed again (remove_unit(), far-unit freeing on the web, 26 Nov 2026).
@@ -281,6 +283,8 @@ func _ready() -> void:
 		add_child(indoor_visibility)
 		indoor_visibility.setup(self)
 	await _restore_place()
+	if closed_buildings != null:
+		closed_buildings.start()
 	process_mode = Node.PROCESS_MODE_INHERIT
 	town_ready.emit()
 
@@ -415,6 +419,10 @@ func build_world() -> void:
 	NpcRegistry.place(apartment)
 	if not get_meta("bake_world_only", false):
 		NpcRegistry.spawn(apartment)
+		# The closed-door buildings' outsides and doors (docs/guides/MODULAR_TOWN.md, 14 Dec 2026).
+		closed_buildings = preload("res://scripts/world/closed_buildings.gd").new()
+		add_child(closed_buildings)
+		closed_buildings.build(self)
 	apartment.set_meta("translated_signs", preload("res://scripts/world/sign_language.gd").translate_all(apartment))
 
 	# The sun ("Soft daylight"), sky, fog and ambient fill, blended through the day by
@@ -902,7 +910,7 @@ func talk_locked() -> bool:
 	return shop_panel != null and shop_panel.has_choices()
 
 func sync_player_controls() -> void:
-	var blocked: bool = talk_locked() or hud.is_map_open() or hud.is_journal_open() or hud.is_help_open() or MinigameWiring.locks_player(self) or (settings_panel != null and settings_panel.visible) or (hold_ui != null and hold_ui.inspecting()) or (poster_ui != null and poster_ui.inspecting())
+	var blocked: bool = talk_locked() or (closed_buildings != null and closed_buildings.busy) or hud.is_map_open() or hud.is_journal_open() or hud.is_help_open() or MinigameWiring.locks_player(self) or (settings_panel != null and settings_panel.visible) or (hold_ui != null and hold_ui.inspecting()) or (poster_ui != null and poster_ui.inspecting())
 	player.set_controls_enabled(not blocked)
 	interaction.enabled = not blocked and not is_instance_valid(active_vehicle)
 	if is_instance_valid(active_vehicle):

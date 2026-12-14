@@ -54,6 +54,16 @@ interactive leaf gets a `door_state` meta; Main collects it at load
 (`DoorAnimator.restore_editor_door_states`), so it becomes an interactable (E, click, tap) and
 render culling leaves it unbatched. One shared unit box mesh and one material per colour.
 
+### Loading entrance — 14 December 2026
+
+`scenes/props/loading_entrance.tscn` (`scripts/world/loading_entrance.gd`) is the closed door of a
+[closed-door building](MODULAR_TOWN.md#closed-door-buildings--14-december-2026). It wraps the three
+doors above (`style` = single, double or sliding), closes the opening above a leaf taller than 2.75,
+merges the parts to one mesh per leaf plus one for the frame, and has one interactable (E, click,
+tap). Same origin as the other doors, +Z = outside. It only opens, shuts and emits `used`;
+`closed_buildings.gd` makes one per `entrances` entry of `data/buildings.json` and does the loading.
+Do not place it by hand in a building scene.
+
 ## Inventory and plan (what is left)
 
 World-unit measurements of each door are in `docs/evidence/doors-20261113/measure.json`. Findings:

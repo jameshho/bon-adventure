@@ -127,12 +127,20 @@ func run_units() -> void:
     for i in 3:
         await process_frame
     # Building shells and static pieces merged before saving (tools/shell_bake.gd, 9 Dec 2026).
+    var shells: RefCounted = null
     if not keys.is_empty() and OS.get_environment("VT_SHELL_BAKE") != "0":
-        var shells = load("res://tools/shell_bake.gd").new()
+        shells = load("res://tools/shell_bake.gd").new()
         await shells.run(game, keys, units)
         report.merge(shells.counts)
     keep_doors(game)
     keep_signs()
+    # Closed-door buildings also get an always-loaded outside (tools/outside_bake.gd, 14 Dec 2026).
+    var outsides := {}
+    if shells != null:
+        for key in keys:
+            if units[key].has("closed"):
+                outsides[key] = load("res://tools/outside_bake.gd").new().run(town, shells, key, units[key])
+                town.remove_child(outsides[key])
     if with_base:
         # Node paths: taken while every unit is still in the town.
         town.set_meta("baked_layout", game.reference_layout.bake_state())
@@ -161,8 +169,13 @@ func run_units() -> void:
         holders[key].set_meta("node_refs", convert_refs(holders[key], true))
         holders[key].set_meta("applied_steps", applied[key])
     var failed := 0
-    for key in keys:
+    # VT_OUTSIDE_ONLY=1 saves only the outsides (the unit itself is unchanged).
+    var outside_only := OS.get_environment("VT_OUTSIDE_ONLY") == "1"
+    for key in (keys if not outside_only else []):
         failed += save(holders[key], unit_path(key))
+    for key in outsides:
+        failed += save(outsides[key], ModularTown.outside_path(key))
+        outsides[key].free()
     if with_base:
         keep_viewport_textures(town)
         town.set_meta("node_refs", convert_refs(town, false))

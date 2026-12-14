@@ -72,7 +72,10 @@ arrows described in the sections below.
   stands **outside**, right of the entrance as you face it, at hospital-local
   (−3.7, 0, −13.9), clear of the canopy post at x −2.35; she runs the family game
   (`family_session.gd`, built 4 Nov 2026;
-  [record](TOWN_DESIGN_BRIEF.md#hospital-family-game--4-november-2026)).
+  [record](TOWN_DESIGN_BRIEF.md#hospital-family-game--4-november-2026)). *14 Dec 2026:* same
+  place, but now made by the NPC registry in the base world (`Buildings/DrLi`), so she is there
+  while the [closed-door](MODULAR_TOWN.md#closed-door-buildings--14-december-2026) hospital is not
+  loaded. The same bake stopped four hospital beds being drawn twice (step `bed_meshes_once`).
 - **Waiting room** (`waiting_room()`): two sofas facing over a rug and coffee table,
   an armchair, lamp, magazines, three framed pictures, an aquarium on a
   cabinet, a kids' corner (mat, toy blocks, ball), two plants and a warm light; the
