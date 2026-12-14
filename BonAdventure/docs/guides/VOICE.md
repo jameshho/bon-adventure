@@ -286,7 +286,11 @@ the language being learned, when that language is chosen, and keeps them for off
   every profile) already holds that file, removes older packs of that language and mounts it
   with `ProjectSettings.load_resource_pack()`; `voice_ready(lang)` then fires. Offline (the
   index cannot be read) it mounts the pack kept last time. A language switched to and back is
-  not fetched again in the same run (a mounted pack stays mounted). Outside the web the clips
+  not fetched again in the same run (a mounted pack stays mounted). The
+  browser does the download (`_fetch()`, JavaScript `fetch`, 120 s limit), not Godot's
+  `HTTPRequest`: that fails on the gzipped replies GitHub Pages sends, so until 14 Dec 2026 the
+  live site never got a pack, and it reads one small piece per drawn frame, too slow while
+  loading. Test with a server that gzips; `http.server` does not. Outside the web the clips
   are in `res://` already (`voice_present()`), so nothing is fetched.
 - **Degrading quietly:** until the pack is mounted, with no pack (no index entry, a failed
   download, a word with no clip such as `bamboo` until it is made), `has_voice()` is false and

@@ -63,7 +63,7 @@ const Lexicon := preload("res://scripts/language/lexicon.gd")
 ## Web voice packs: the folder next to index.html (tools/voice_packs.gd) and the local copies.
 const VOICE_PACK_URL := "voice/"
 const VOICE_PACK_CACHE := "user://voice"
-const VOICE_PACK_TIMEOUT := 20.0
+const VOICE_PACK_TIMEOUT := 120.0
 
 static var _shared
 
@@ -100,6 +100,7 @@ var _web_awake := false
 var _web_check := 0.0
 ## Web voice packs: language -> "loading", "ready" or "none" (no pack); the language last asked for.
 var _voice_packs: Dictionary = {}
+var _fetches := 0
 var _voice_lang := ""
 
 static func shared():
@@ -560,20 +561,35 @@ func _kept_packs(lang: String) -> Array:
 			kept.append(name)
 	return kept
 
-## GETs a file next to the page; empty on any failure (offline, missing, not the web).
+## GETs a file next to the page; empty on any failure (offline, missing, not the web). The
+## browser does the whole download: Godot's HTTPRequest fails on a gzipped reply there (the
+## browser has already unpacked it) and reads one small piece per drawn frame, so a pack can run out
+## of time while the loading screen drew slowly (14 Dec 2026).
 func _fetch(relative: String) -> PackedByteArray:
-	var url = JavaScriptBridge.eval("new URL('%s', window.location.href).href" % relative.c_escape())
-	if not url is String or url == "":
-		return PackedByteArray()
-	var request := HTTPRequest.new()
-	request.timeout = VOICE_PACK_TIMEOUT
-	add_child(request)
+	_fetches += 1
+	var job := "window.bonFetch%d" % _fetches
+	JavaScriptBridge.eval("""(function () {
+		const job = %s = {state: 0, body: null};
+		const stop = new AbortController();
+		const timer = setTimeout(function () { stop.abort(); }, %d);
+		fetch('%s', {signal: stop.signal}).then(function (reply) {
+			if (!reply.ok) { throw new Error(reply.status); }
+			return reply.arrayBuffer();
+		}).then(function (body) {
+			job.body = new Uint8Array(body);
+			job.state = 1;
+		}).catch(function () { job.state = 2; }).finally(function () { clearTimeout(timer); });
+	})()""" % [job, int(VOICE_PACK_TIMEOUT * 1000.0), relative.c_escape()], true)
+	var state: Variant = 0
+	while state != null and int(state) == 0:
+		await get_tree().process_frame
+		state = JavaScriptBridge.eval("%s.state" % job, true)
 	var body := PackedByteArray()
-	if request.request(url) == OK:
-		var result: Array = await request.request_completed
-		if result[0] == HTTPRequest.RESULT_SUCCESS and int(result[1]) == 200:
-			body = result[3]
-	request.queue_free()
+	if state != null and int(state) == 1:
+		var got: Variant = JavaScriptBridge.eval("%s.body" % job, true)
+		if got is PackedByteArray:
+			body = got
+	JavaScriptBridge.eval("delete %s" % job, true)
 	return body
 
 ## Says a word in `lang` (stopping any word still being said). Returns false and plays nothing
