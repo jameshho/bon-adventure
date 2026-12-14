@@ -65,6 +65,9 @@ const SUN_STEP_MINUTES := 5.0
 const GLASS_SKY := &"glass_sky_colour"
 const GLASS_SKY_MIX := 0.3
 var _glass_sky := Color(0, 0, 0, 0)
+## The light of rooms baked into the buildings (tools/light_bake.gd, 13 Dec 2026), linear.
+const ROOM_LIGHT := &"room_light"
+var _room_light := Vector3(-1, -1, -1)
 ## A game can ask for rarer, sliding steps while it holds the player in one view
 ## (set_sun_steps(); mahjong: about every 30 s with a 1 s slide). Time itself runs the same.
 var sun_step_minutes := SUN_STEP_MINUTES
@@ -298,7 +301,7 @@ func bind_lamps(root: Node, every_group := false) -> void:
 
 
 func _make_glow(mesh_node: MeshInstance3D, glow_for: Dictionary) -> void:
-	if mesh_node.mesh == null or mesh_node.has_meta("night_glow"):
+	if mesh_node.mesh == null or mesh_node.mesh.get_surface_count() == 0 or mesh_node.has_meta("night_glow"):
 		return
 	var base: Material = mesh_node.material_override
 	if base == null and mesh_node.mesh.get_surface_count() > 0:
@@ -459,14 +462,6 @@ func daylight() -> float:
 	for key in _keys:
 		peak = maxf(peak, float(key.sun_energy))
 	return clampf(sun.light_energy / peak, 0.0, 1.0) if peak > 0.0 else 1.0
-
-
-## Strengthens the indoor ambient fill once (phones, which have no lamp lights: render_culling.gd).
-func boost_indoor(factor: float) -> void:
-	if not has_meta("indoor_boosted"):
-		set_meta("indoor_boosted", true)
-		_indoor_energy *= factor
-		_apply_fill()
 
 
 func set_cycle_minutes(value: float) -> void:
@@ -654,6 +649,13 @@ func _apply_fill() -> void:
 		# The probe takes its colour as given; the environment converts its colour to linear.
 		_write(probe, "ambient_color", fill_color)
 		_write(probe, "ambient_color_energy", fill_energy)
+	# Rooms with baked light (materials/rooms/baked_room.gdshader) take the fill from one global; a
+	# room seen from outdoors by day gets part of the sun's light too, so it is not a dark hole.
+	var level := fill_energy + (_outdoor_light_energy - light_fade) * LIGHT_FILL_SHARE
+	var room := Vector3(fill_color.r, fill_color.g, fill_color.b) * level
+	if not room.is_equal_approx(_room_light):
+		_room_light = room
+		RenderingServer.global_shader_parameter_set(ROOM_LIGHT, room)
 	_write(sun, "light_color", _outdoor_light)
 	_write(sun, "light_energy", _outdoor_light_energy - light_fade)
 

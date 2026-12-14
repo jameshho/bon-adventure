@@ -31,6 +31,7 @@ extends RefCounted
 ## VT_SHELL_WHY=1 prints, per unit, how many meshes each rule left out (and which script names).
 ## VT_SHELL_BAKE=0 (bake_unit.gd) skips the merge.
 const RenderCulling := preload("res://scripts/world/render_culling.gd")
+const LightBake := preload("res://tools/light_bake.gd")
 const SHELL_CELL := 24.0
 const SIGHT_REACH := 60.0
 const SIGHT_SLACK := 0.3
@@ -41,6 +42,8 @@ var counts := {}
 var culling := RenderCulling.new()
 var space: PhysicsDirectSpaceState3D
 var town: Node3D
+var light_bake: LightBake
+var _no_mesh := ArrayMesh.new()
 var doors: Dictionary
 var referenced := {}
 var named := {}
@@ -57,6 +60,9 @@ func run(game: Node3D, keys: Array, units: Dictionary) -> void:
 		await game.get_tree().physics_frame
 	space = town.get_world_3d().direct_space_state
 	culling._index_lights(town)
+	if OS.get_environment("VT_LIGHT_BAKE") != "0":
+		light_bake = LightBake.new()
+		light_bake.setup(town, space)
 	_find_references()
 	_find_script_names()
 	var basis := town.global_transform.basis
@@ -76,6 +82,8 @@ func run(game: Node3D, keys: Array, units: Dictionary) -> void:
 		if not parts.is_empty():
 			_bake_unit(key, parts)
 	RenderCulling.forget_arrays()
+	if light_bake != null:
+		counts.merge(light_bake.counts)
 
 # Names the game's scripts use only as a step on the way to a child or as a label (checked 9 Dec
 # 2026; none hides, moves or frees such a node): "Interior/..." (radar, detective, teller
@@ -188,6 +196,10 @@ func _bake_unit(key: String, parts: Array) -> void:
 		merged += entry.nodes.size()
 		count("baked " + group_key[0] + " meshes")
 	count("pieces merged", merged)
+	# Rooms with their lamp light baked in, taken out of the merged meshes (tools/light_bake.gd).
+	if light_bake != null:
+		light_bake.run(parts, SHELL_CELL)
+		far_sources = far_sources.filter(func(node): return is_instance_valid(node))
 	# Shell pieces baked by an earlier run are part of the shell too.
 	for part: Node3D in parts:
 		for node in part.find_children("*", "MeshInstance3D", true, false):
@@ -226,7 +238,7 @@ func _gather(node: Node, part: Node, found: Array[MeshInstance3D]) -> void:
 			return
 	if node is MeshInstance3D:
 		var mesh_node := node as MeshInstance3D
-		if mesh_node.mesh != null and mesh_node.mesh is not ImmediateMesh and mesh_node.skin == null \
+		if mesh_node.mesh != null and mesh_node.mesh is not ImmediateMesh and mesh_node.mesh.get_surface_count() > 0 and mesh_node.skin == null \
 				and mesh_node.material_overlay == null and mesh_node.transparency == 0.0 \
 				and culling._triangles(mesh_node.mesh) < RenderCulling.HEAVY_TRIANGLES and _mergeable(mesh_node):
 			found.append(mesh_node)
@@ -350,7 +362,9 @@ func _retire(source: MeshInstance3D) -> void:
 		source.free()
 		count("originals deleted")
 	else:
-		source.mesh = null
+		# An empty mesh, not null: a scene file leaves out a null set on a prefab instance, so the
+		# hospital's 1,541 originals came back at every load and drew twice (found 13 Dec 2026).
+		source.mesh = _no_mesh
 		count("originals kept without mesh")
 
 # The unit's far stand-in (see the header) under `holder`, or null when the shell is empty.

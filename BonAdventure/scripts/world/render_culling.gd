@@ -101,8 +101,6 @@ const PHONE_PHYSICS_HZ := 30
 const PHONE_VIEW_DISTANCE := 80.0
 const PHONE_PIXEL_SHARE := 0.6
 const PHONE_MIN_LINES := 450.0
-## The indoor ambient fill is this much stronger on a phone, standing in for the lamp lights.
-const PHONE_INDOOR_BOOST := 1.35
 static var _phone := -1
 static var _skips = null
 ## Web: every font size + outline pair a Label3D uses gets its own glyph atlas on the GPU (0.5-2 MB
@@ -335,8 +333,6 @@ static func _apply_phone(game: Node3D) -> void:
 		cycle.environment.adjustment_enabled = false
 	if not phone_uses("lights"):
 		return
-	if cycle != null:
-		cycle.boost_indoor(PHONE_INDOOR_BOOST)
 	var tree := game.get_tree()
 	for light in tree.root.find_children("*", "Light3D", true, false):
 		_drop_light(light)
@@ -1288,7 +1284,7 @@ func _merge_leaf(door: Node3D, doors: Dictionary, skip := Callable(), title := "
 # (one surface per material and vertex format), or leaves it out when it cannot merge.
 func _collect_leaf(node: MeshInstance3D, to_door: Transform3D, groups: Dictionary, group_key: Array = [], bake_colours := false) -> void:
 	var mesh := node.mesh
-	if mesh == null or node.skin != null or node.material_overlay != null or node.transparency != 0.0 \
+	if mesh == null or mesh.get_surface_count() == 0 or node.skin != null or node.material_overlay != null or node.transparency != 0.0 \
 			or mesh is ImmediateMesh:
 		return
 	var materials: Array = []
@@ -1502,7 +1498,7 @@ func _dynamic(node: Node, doors: Dictionary) -> bool:
 
 func _collect(node: MeshInstance3D, town: Node3D, groups: Dictionary) -> void:
 	var mesh := node.mesh
-	if mesh == null or not node.visible or not node.is_visible_in_tree() or node.material_overlay != null \
+	if mesh == null or mesh.get_surface_count() == 0 or not node.visible or not node.is_visible_in_tree() or node.material_overlay != null \
 			or node.skin != null or node.transparency != 0.0 or mesh is ImmediateMesh:
 		return
 	for i in range(node.get_surface_override_material_count()):

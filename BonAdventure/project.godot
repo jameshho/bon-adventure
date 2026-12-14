@@ -172,3 +172,7 @@ glass_sky_colour={
 "type": "color",
 "value": Color(0.64, 0.79, 0.93, 1)
 }
+room_light={
+"type": "vec3",
+"value": Vector3(0.8, 0.75, 0.65)
+}

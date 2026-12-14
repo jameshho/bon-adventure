@@ -133,7 +133,8 @@ baseline, made slightly softer (sun 0.62 → 0.56, ambient 0.50 → 0.54).
   half its strength moves into the outdoor ambient meanwhile (`LIGHT_FILL_SHARE`), and the
   `indoor` fill rose from 0.54 to 0.62 to make up for it
   ([renders](../../evidence/light-indoor-flight-20261125/indoor.png): café, home and supermarket
-  door at 08:00, 12:00 and 18:30). The sun's direction and colour and the sky are never changed indoors. (Until the evening of 9 Nov 2026 the light also
+  door at 08:00, 12:00 and 18:30); since 14 Dec 2026 it is 0.84
+  ([baked room light](#baked-room-light-and-smaller-meshes--14-december-2026)). The sun's direction and colour and the sky are never changed indoors. (Until the evening of 9 Nov 2026 the light also
   switched to noon indoors. The user saw the street outside the hospital door lit like noon
   under a night sky, so that was removed.) Shops lit by fill look the same at any hour. The
   Home was lit by the sun through its lifted roof by day until 25 Nov 2026; it now takes the
@@ -619,7 +620,7 @@ User request (7 Dec 2026), on test at /test-ground/ before any decision:
 - **Phones get lighter settings** (`render_culling.gd` `is_phone()` / `_apply_phone()`):
   - 30 fps and 30 Hz physics.
   - Vertex shading (`project.godot` web_ios/web_android overrides).
-  - No local lights (indoor fill × 1.35 instead).
+  - No local lights (the indoor fill was × 1.35 instead until 14 Dec 2026; now the same fill as desktop).
   - No MSAA; 3D at 0.6 of the CSS pixels.
   - View 80 m.
   - At most 4 units loaded within 100 m.
@@ -1485,3 +1486,27 @@ Numbers and before/after views:
 - **Bake again** after changing a building, then rebuild the shader catalogue.
 
 Not yet measured on a phone; the bare frame never appeared natively.
+
+## Baked room light and smaller meshes — 14 December 2026
+
+User request: "do 5,8" (shrink the building files, bake the lighting in). Views, numbers and checks:
+[shrink-and-light-20261213](../../evidence/shrink-and-light-20261213/NOTES.md).
+
+- **Baked rooms** (`tools/light_bake.gd`, run by `bake_unit.gd` after the shell bake;
+  `VT_LIGHT_BAKE=0` skips it): indoor surfaces with plain finishes move into "Baked room" meshes
+  (meta `baked_merge` = `"room"`) with one unshaded material, `materials/rooms/baked_room.tres`.
+  Vertex colour = the surface's colour, alpha = the light there (lamps with shadows, darker
+  corners). The GPU works out no lights for them.
+- **Time of day**: the shader global `room_light`, written by `day_night.gd` `_apply_fill()`, sets
+  their brightness together with the indoor fill.
+- **Lit as before**: outdoors, textured, metal, glowing and double-sided finishes, doors, word
+  props, repeated heavy props and characters. The baked lamps are hidden (meta `baked_lamp`), so on
+  desktop these no longer get lamp light; phones never had it.
+- **Indoors** = a roof overhead (collision, or drawn pieces over 3 m wide) and walls on 7 of 8
+  sides; pieces of one flat surface vote per 3 m patch.
+- **Smaller meshes** (`tools/mesh_shrink.gd`, on every saved scene): equal vertices stored once,
+  16-bit positions up to 40 m. Vertices 1.99 M → 0.66 M; the download stays about the same.
+- **Colour**: in the Compatibility renderer ALBEDO is sRGB, so an unshaded shader that multiplies
+  by light must convert back to sRGB.
+
+Not yet measured on a phone.

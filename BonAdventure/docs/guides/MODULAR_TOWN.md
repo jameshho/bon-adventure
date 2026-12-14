@@ -286,6 +286,11 @@ little at runtime, and gives each unit a far stand-in:
   Steps that already ran are skipped, so restore the unit's scene from git and bake again (the
   merge runs again over the whole unit). Rebuild the shader catalogue afterwards
   (`tools/shader_catalog.gd`).
+- **Room light** (14 Dec 2026): after the merge `tools/light_bake.gd` bakes the lamps into the
+  indoor surfaces (meta `"room"`) and `tools/mesh_shrink.gd` shrinks the saved meshes
+  ([how](performance/README.md#baked-room-light-and-smaller-meshes--14-december-2026)). Baked
+  surfaces are not baked again: to change a lamp, wall colour or baked room piece, restore the
+  unit's scene from eb28079a (the hospital from `33b31ff0^`), add the step and bake again.
 
 Measurements and views: [building-shells-20261209](../evidence/building-shells-20261209/NOTES.md).
 
