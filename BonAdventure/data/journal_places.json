@@ -202,7 +202,7 @@
 		"dog": ["central_park"],
 		"donation box": ["church"],
 		"donut": ["bakery","supermarket"],
-		"door": ["church","mystery_house","burger","airport"],
+		"door": ["church","burger","airport"],
 		"down": ["warehouse"],
 		"drawer": ["police"],
 		"dress": ["clothing"],

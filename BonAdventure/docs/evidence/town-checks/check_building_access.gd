@@ -80,10 +80,14 @@ func dimensions_check() -> void:
 
 func paths_check() -> void:
 	# Town coordinates; school axis x = 10 since 5 Nov 2026. Lines end where approved fittings
-	# begin (school rear divider at z 230, café front counter at x 142).
-	route(town, Vector3(10, .1, 200), Vector3(10, .1, 229), "school parking, entrance and open front half")
-	route(town, Vector3(1, .1, 223.4), Vector3(19, .1, 223.4), "school front crossing")
-	for x in [8.7, 11.3]: route(town, Vector3(x, .1, 223), Vector3(x, .1, 234.6), "school rear side access x=%s" % x)
+	# begin (café front counter at x 142). School: its front door is shut (closed-door building), and
+	# since 14 Dec 2026 a hall leads to the playground and a corridor to both wings.
+	route(town, Vector3(10, .1, 200), Vector3(10, .1, 219.5), "school parking and front door")
+	route(town, Vector3(10, .1, 222.2), Vector3(10, .1, 241), "school hall to the playground")
+	route(town, Vector3(-3, .1, 222.8), Vector3(24, .1, 222.8), "school corridor into the +x wing")
+	route(town, Vector3(-3, .1, 222.8), Vector3(-3, .1, 233.5), "school -x link")
+	route(town, Vector3(-3, .1, 233.5), Vector3(-7, .1, 233.5), "school -x link into its wing")
+	for x in [5.0, 15.0]: route(town, Vector3(10, .1, 227.0), Vector3(x, .1, 227.0), "school hall into the classroom x=%s" % x)
 	route(town, Vector3(-118, .1, 126), Vector3(-132, .1, 126), "market approach and entrance")
 	route(town, Vector3(118, .1, 166), Vector3(141, .1, 166), "cafe approach and interior")
 	route(town, Vector3(118, .1, 108), Vector3(134.5, .1, 108), "bank approach and lobby")

@@ -74,7 +74,8 @@ rigid relocations come from `data/reference_layout.json`'s `compact_layout` sect
 **Fast boot for chosen buildings (development only).** `dev_focus.txt` (next to `project.godot`,
 tracked) lists the building units to load, for example `restaurants, police`; every other
 building (interior **and** exterior) is left out, while the base world always loads. Unit names
-are the keys of `data/buildings.json` (`tower` is an alias of `airport`). `all` (the committed
+are the keys of `data/buildings.json` (`tower` is an alias of `airport`; since 14 Dec 2026 `restaurants` is
+Alta Cocina only, with `burger` (alias `pizza`) and `taqueria` as their own units). `all` (the committed
 default) or an empty file loads everything; the environment variable `VT_FOCUS` overrides the file.
 Reset it to `all` before committing or running final verification. Shop and minigame sessions of
 missing buildings print a warning and stay off. The player spawns outside the home's front door

@@ -41,7 +41,7 @@ func run() -> void:
         tried+=1
         # Café chairs face their table: approach from the side; row seats from the front.
         var cafe: bool=terminal.to_local(s.point).x< -8
-        var start: Vector3=s.point+(s.forward.cross(Vector3.UP)*1.1 if cafe else s.forward*1.1)
+        var start: Vector3=s.point+(s.forward.cross(Vector3.UP)*.8 if cafe else s.forward*1.1)
         start.y=terminal.global_position.y+.12
         player.global_position=start
         await frames(4)

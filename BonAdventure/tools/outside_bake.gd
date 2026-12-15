@@ -8,7 +8,7 @@ extends RefCounted
 ##   here, since there is no room behind it.
 ## - "Far stand-in": as for any unit (tools/shell_bake.gd).
 ## - Signs outside the boxes; collision outside the boxes, grouped by word, so a wall still names
-##   itself; a thin solid pane behind each window.
+##   itself, and walk-through word areas (a path); a thin solid pane behind each window.
 ## Everything is in town coordinates. scripts/world/closed_buildings.gd shows it in the game while the
 ## unit itself is not loaded.
 const ModularTown := preload("res://scripts/world/modular_town.gd")
@@ -17,6 +17,9 @@ const GLASS_OPAQUE := preload("res://materials/glass/window_glass_opaque.tres")
 const CELL := 24.0
 ## Default spheres (flower boxes: 4224 triangles each) are drawn with this many sides here.
 const SPHERE_SIDES := 14
+## Balls smaller than SMALL (leaves and petals; town units) with this many.
+const SMALL := 0.55
+const SMALL_SIDES := 8
 const FLOOR_EDGE := Color(0.86, 0.87, 0.85)
 const FOLDER := "res://scenes/town/outside/"
 var town: Node3D
@@ -83,9 +86,13 @@ func run(loaded_town: Node3D, shell_bake: RefCounted, key: String, entry: Dictio
 func _inside(box: AABB) -> bool:
 	for b in boxes:
 		if box.position.x >= b[0] and box.position.z >= b[1] and box.end.x <= b[2] and box.end.z <= b[3] \
-				and box.position.y > -1.0 and box.end.y <= b[4]:
+				and box.position.y > _floor(b) and box.end.y <= b[4]:
 			return true
 	return false
+
+# The lowest height of a box: its sixth number, or just under the ground.
+func _floor(box: Array) -> float:
+	return float(box[5]) if box.size() > 5 else -1.0
 
 func _meshes(node: Node, holder: Node3D, groups: Dictionary, glass: Array[AABB]) -> void:
 	var script: Script = node.get_script()
@@ -133,10 +140,11 @@ func _mesh(node: MeshInstance3D, holder: Node3D, groups: Dictionary, glass: Arra
 		else:
 			print("OUTSIDE BAKE: left out ", town.get_path_to(node))
 			return
-	if source.mesh is SphereMesh and (source.mesh as SphereMesh).radial_segments > SPHERE_SIDES:
+	var sides := SMALL_SIDES if box.get_longest_axis_size() < SMALL else SPHERE_SIDES
+	if source.mesh is SphereMesh and (source.mesh as SphereMesh).radial_segments > sides:
 		var ball: SphereMesh = source.mesh.duplicate()
-		ball.radial_segments = SPHERE_SIDES
-		ball.rings = SPHERE_SIDES / 2
+		ball.radial_segments = sides
+		ball.rings = sides / 2
 		ball.material = null
 		var finish := source.get_active_material(0)
 		if source == node:
@@ -189,7 +197,7 @@ func _cut(arrays: Array) -> int:
 		var bits := 0
 		for i in boxes.size():
 			var b: Array = boxes[i]
-			if v.x >= b[0] and v.z >= b[1] and v.x <= b[2] and v.z <= b[3] and v.y > -1.0 and v.y <= b[4]:
+			if v.x >= b[0] and v.z >= b[1] and v.x <= b[2] and v.z <= b[3] and v.y > _floor(b) and v.y <= b[4]:
 				bits |= 1 << i
 		where.append(bits)
 	var new_index := {}
@@ -229,7 +237,8 @@ func _repaint(arrays: Array, swaps: Dictionary) -> void:
 	arrays[Mesh.ARRAY_COLOR] = colours
 
 func _collider(node: CollisionShape3D, holder: Node3D, bodies: Dictionary) -> void:
-	var owner_body := node.get_parent() as PhysicsBody3D
+	# Bodies, and areas that carry a word (a path, a sign: walked through, but they name themselves).
+	var owner_body := node.get_parent() as CollisionObject3D
 	if owner_body == null or node.shape == null or node.disabled or owner_body.collision_layer == 0 or owner_body is CharacterBody3D:
 		return
 	var up: Node = owner_body
@@ -244,6 +253,8 @@ func _collider(node: CollisionShape3D, holder: Node3D, bodies: Dictionary) -> vo
 	var target := Interaction.vocabulary_target(owner_body, town)
 	var exterior := String(target.get_meta("exterior_word", "")) if target != null else ""
 	var word := String(target.get_meta("word_key", "")) if target != null else ""
+	if owner_body is Area3D and word == "":
+		return
 	var shape := node.shape
 	if shape is BoxShape3D:
 		var size := pose.basis.get_scale().abs()
@@ -258,13 +269,13 @@ func _collider(node: CollisionShape3D, holder: Node3D, bodies: Dictionary) -> vo
 		shape = ConcavePolygonShape3D.new()
 		shape.set_faces(pose * (node.shape as ConcavePolygonShape3D).get_faces())
 		pose = Transform3D.IDENTITY
-	_add_shape(_body(holder, bodies, word, exterior, owner_body.collision_layer, owner_body.collision_mask), shape, pose)
+	_add_shape(_body(holder, bodies, word, exterior, owner_body.collision_layer, owner_body.collision_mask, owner_body is Area3D), shape, pose)
 
-func _body(holder: Node3D, bodies: Dictionary, word: String, exterior: String, layer: int, mask: int) -> StaticBody3D:
-	var key := [word, exterior, layer, mask]
+func _body(holder: Node3D, bodies: Dictionary, word: String, exterior: String, layer: int, mask: int, area := false) -> CollisionObject3D:
+	var key := [word, exterior, layer, mask, area]
 	if not bodies.has(key):
-		var body := StaticBody3D.new()
-		body.name = "Solid " + (exterior if exterior != "" else word if word != "" else "plain")
+		var body: CollisionObject3D = Area3D.new() if area else StaticBody3D.new()
+		body.name = ("Named " if area else "Solid ") + (exterior if exterior != "" else word if word != "" else "plain")
 		body.collision_layer = layer
 		body.collision_mask = mask
 		if word != "": body.set_meta("word_key", word)
@@ -274,7 +285,7 @@ func _body(holder: Node3D, bodies: Dictionary, word: String, exterior: String, l
 		bodies[key] = body
 	return bodies[key]
 
-func _add_shape(body: StaticBody3D, shape: Shape3D, pose: Transform3D) -> void:
+func _add_shape(body: CollisionObject3D, shape: Shape3D, pose: Transform3D) -> void:
 	var node := CollisionShape3D.new()
 	node.shape = shape
 	node.transform = pose

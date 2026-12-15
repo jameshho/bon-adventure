@@ -124,7 +124,7 @@ const UNIT_MERGE_MAX_VERTICES := 600
 const OUTDOOR_REACH := 12.0
 const OUTDOOR_MIN_RUN := 1.5
 const SKY_CHECK := 60.0
-const MID_ROOTS: Array[String] = ["Buildings", "RelocatedSites", "Restaurants", "Airport"]
+const MID_ROOTS: Array[String] = ["Buildings", "RelocatedSites", "Restaurants", "BurgerSite", "TaqueriaSite", "Airport"]
 # Vehicle prefabs are skipped wherever they are parked (e.g. Subi under RelocatedSites).
 const SKIPPED_SCENE_DIRS: Array[String] = ["res://scenes/animals/", "res://scenes/characters/", "res://scenes/props/vehicles/"]
 const SKIPPED_ROOTS: Array[String] = ["Vehicles", "People"]

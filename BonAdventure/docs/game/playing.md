@@ -192,10 +192,11 @@ If a phone's browser closes the page itself (usually low memory; the game went b
 title screen), the game now comes straight back to the same spot when reopened within 5 minutes
 (25 Nov; tried in a desktop browser, not yet on a phone). The `?perf=1` readout counts these
 restarts and shows the page's memory.
-Since 14 Dec (trial) the clothing store and the hospital have shut doors: on the web their insides
+Since 14 Dec the clothing store, hospital, Alta Cocina, Mystery House, airport terminal, control
+tower and school have shut doors: on the web their insides
 load behind a loading screen when you go in, and their outsides are always there
-([closed-door buildings](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026); not yet
-tried on a phone).
+([closed-door buildings](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026); the
+first two felt better on the user's phone, the others are not yet tried there).
 [Web app](../../README.md#web-app-pwa)
 
 ## Finding places

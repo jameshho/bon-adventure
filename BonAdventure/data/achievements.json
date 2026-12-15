@@ -139,7 +139,7 @@
     },
     "taqueria": {
       "place": "taqueria",
-      "unit": "restaurants",
+      "unit": "taqueria",
       "at": [-55.1, 0.88, 27.5],
       "where": "the kitchen behind the taco bar, corner by the comal"
     },

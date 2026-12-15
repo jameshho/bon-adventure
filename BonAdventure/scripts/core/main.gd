@@ -446,7 +446,7 @@ const SPAWN_MARKET_DOOR := Vector3(-33.0, 0.1, 34.25)
 ## scripts/core/dev_focus.gd) and the respawn outside the building a saved game was left in
 ## (scripts/core/player_place.gd, 14 Nov 2026): building unit, part index and path below it
 ## (ModularTown.building()), standing point outside the door and the door point it faces, in that
-## node's frame. Every unit has at least one; a unit with several buildings (restaurants, airport)
+## node's frame. Every unit has at least one; a unit with several buildings (airport)
 ## lists each, and the respawn takes the one whose door is nearest the saved spot.
 const ENTRANCES := {
 	"police": ["police", 0, "", Vector3(43.0, 0.1, 33.5), Vector3(43.0, 0.1, 37.5)],
@@ -455,9 +455,9 @@ const ENTRANCES := {
 	# Every other building (added 10 Nov 2026): standing point ~4.5 m outside the door, in the site
 	# node's frame; outward is -Z there except at the home (+Z) and the airport/barn/warehouse nodes.
 	"restaurants": ["restaurants", 0, "Pizza", Vector3(0.0, 0.1, -11.5), Vector3(0.0, 0.1, -8.0)],
-	"burger": ["restaurants", 0, "", Vector3(44.0, 0.1, -12.5), Vector3(44.0, 0.1, -8.0)],
-	"pizza": ["restaurants", 0, "", Vector3(44.0, 0.1, -12.5), Vector3(44.0, 0.1, -8.0)],
-	"taqueria": ["restaurants", 0, "", Vector3(16.0, 0.1, -12.5), Vector3(16.0, 0.1, -8.0)],
+	"burger": ["burger", 0, "", Vector3(44.0, 0.1, -12.5), Vector3(44.0, 0.1, -8.0)],
+	"pizza": ["burger", 0, "", Vector3(44.0, 0.1, -12.5), Vector3(44.0, 0.1, -8.0)],
+	"taqueria": ["taqueria", 0, "", Vector3(16.0, 0.1, -12.5), Vector3(16.0, 0.1, -8.0)],
 	"home": ["home", 0, "", Vector3(1.0, 0.1, 22.0), Vector3(1.0, 0.1, 17.0)],
 	"supermarket": ["supermarket", 0, "", SPAWN_MARKET_LOCAL, SPAWN_MARKET_DOOR],
 	"library": ["library", 0, "", Vector3(-15.0, 0.1, 33.5), Vector3(-15.0, 0.1, 37.5)],

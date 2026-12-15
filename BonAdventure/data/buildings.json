@@ -4,7 +4,9 @@
     "home": {"label": "Home", "parts": ["RelocatedSites/Home", "Buildings/HouseStructure", "Map facades/HOME"]},
     "supermarket": {"label": "Supermarket", "parts": ["RelocatedSites/Supermarket", "Buildings/MarketDisplays", "Map facades/SUPERMARKET"]},
     "library": {"label": "Library", "parts": ["RelocatedSites/Library", "Map facades/LIBRARY"]},
-    "restaurants": {"label": "Restaurants (Alta Cocina, Pizza and Burger, Taquería)", "parts": ["Restaurants", "Map facades/FINE DINING", "Map facades/PIZZA AND BURGER", "Map facades/TAQUERÍA"]},
+    "restaurants": {"label": "Alta Cocina restaurant", "parts": ["Restaurants", "Map facades/FINE DINING"], "closed": {"inside": [[-51.95, 25.8, -22.05, 41.95, 6.55], [-51.95, 18.05, -35.8, 26.7, 4.3]], "entrances": [{"at": [-37.0, 0.08, 41.95], "facing": [0, 1], "width": 3.5, "height": 3.3, "style": "double", "colour": "7a4a2c", "inside": [-37.0, 0.15, 39.6], "outside": [-37.0, 0.1, 45.2]}]}},
+    "burger": {"label": "Pizza and Burger", "aliases": ["pizza"], "parts": ["BurgerSite", "Map facades/PIZZA AND BURGER"]},
+    "taqueria": {"label": "Taquería", "parts": ["TaqueriaSite", "Map facades/TAQUERÍA"]},
     "sports": {"label": "Sports store", "parts": ["RelocatedSites/Sports", "Buildings/SportsStore", "Map facades/SPORTS"]},
     "clothing": {"label": "Clothing store", "parts": ["RelocatedSites/Clothing", "Buildings/ClothingStore", "Map facades/CLOTHING"],
       "closed": {"inside": [[-144.35, 158.5, -129.45, 169.5, 5.2]], "repaint": {"3a8f9e": "738fa1"},
@@ -14,17 +16,17 @@
     "furniture": {"label": "Furniture store", "parts": ["RelocatedSites/Furniture", "Buildings/FurnitureStore", "Map facades/FURNITURE"]},
     "bank": {"label": "Bank", "parts": ["RelocatedSites/Bank", "Map facades/BANK"]},
     "police": {"label": "Police station", "parts": ["RelocatedSites/Police", "Map facades/POLICE STATION", "People/CrocodilePoliceOfficer", "People/CatEvidenceOfficer"]},
-    "airport": {"label": "Airport and control tower", "aliases": ["tower"], "parts": ["Airport", "RelocatedSites/Travel", "Map facades/AIRPORT", "People/LionDriver"]},
+    "airport": {"label": "Airport and control tower", "aliases": ["tower"], "parts": ["Airport", "RelocatedSites/Travel", "Map facades/AIRPORT"], "closed": {"inside": [[-112.95, 235.95, -79.05, 254.05, 7.05], [-75.15, 244.85, -66.85, 253.15, 21.75], [-76.48, 243.52, -65.52, 254.48, 26.5, 21.6]], "margin": 2.5, "entrances": [{"at": [-96.0, 0.08, 236.0], "facing": [0, -1], "width": 3.3, "height": 5.5, "style": "sliding", "inside": [-96.0, 0.15, 238.6], "outside": [-96.0, 0.1, 232.4]}, {"at": [-74.05, 0.08, 244.95], "facing": [0, -1], "width": 1.42, "height": 2.58, "style": "single", "colour": "4a6f94", "inside": [-74.05, 0.15, 245.85], "outside": [-74.05, 0.1, 242.8]}]}},
     "bakery": {"label": "Bakery / Café", "parts": ["RelocatedSites/Bakery", "Buildings/BakeryCafe", "Map facades/BAKERY _ CAFE", "People/SamoyedCook"]},
     "playground": {"label": "Playground", "parts": ["RelocatedSites/Playground"]},
     "barn": {"label": "Farm barn", "parts": ["Barn", "Map facades/FARM BARN"]},
-    "school": {"label": "School", "parts": ["RelocatedSites/School", "Buildings/School", "Map facades/SCHOOL"]},
+    "school": {"label": "School", "parts": ["RelocatedSites/School", "Buildings/School", "Map facades/SCHOOL"], "closed": {"inside": [[-17.3, 221.3, 37.3, 238.8, 4.58], [24.65, 221.3, 37.3, 261.0, 4.58], [-17.3, 221.3, -4.65, 261.0, 4.58], [-4.3, 239.2, 24.3, 263.0, 3.55], [-1.7, 239.2, 21.7, 272.8, 3.55]], "margin": 0.8, "entrances": [{"at": [10, 0.02, 221.12], "facing": [0, -1], "width": 3.6, "height": 3.5, "style": "double", "colour": "7d2a3a", "inside": [10, 0.1, 223.2], "outside": [10, 0.1, 217.8]}, {"at": [23.2, 0.05, 263.2], "facing": [0, 1], "width": 1.7, "height": 2.8, "style": "double", "colour": "7d2a3a", "inside": [23.2, 0.1, 261.8], "outside": [23.2, 0.1, 265.8]}, {"at": [-3.2, 0.05, 263.2], "facing": [0, 1], "width": 1.7, "height": 2.8, "style": "double", "colour": "7d2a3a", "inside": [-3.2, 0.1, 261.8], "outside": [-3.2, 0.1, 265.8]}]}},
     "hospital": {"label": "Hospital", "parts": ["RelocatedSites/Hospital", "Buildings/Hospital", "Map facades/HOSPITAL"],
       "closed": {"inside": [[47.08, 221.08, 64.92, 253.0, 16.55], [64.0, 231.2, 71.92, 245.12, 16.55], [41.45, 230.3, 48.0, 235.75, 21.9]],
         "entrances": [{"at": [56.0, 0.0, 221.0], "facing": [0, -1], "width": 3.6, "height": 3.8, "style": "sliding",
           "inside": [56.0, 0.1, 223.6], "outside": [56.0, 0.1, 217.4]}]}},
     "chapel": {"label": "Chapel", "parts": ["RelocatedSites/Chapel", "Map facades/CHAPEL"]},
     "warehouse": {"label": "Warehouse", "parts": ["Warehouse"]},
-    "mystery": {"label": "Mystery House (Casa de las Estrellas)", "parts": ["MysteryHouse"]}
+    "mystery": {"label": "Mystery House (Casa de las Estrellas)", "parts": ["MysteryHouse"], "closed": {"inside": [[116.05, 70.05, 125.95, 93.95, 6.2], [125.85, 70.05, 145.95, 93.95, 7.98], [118.3, 69.9, 146.7, 94.1, -3.0, -12.5]], "entrances": [{"at": [116.2, 0.62, 82.0], "facing": [-1, 0], "width": 3.1, "height": 4.5, "style": "double", "colour": "6a3ab8", "inside": [118.8, 0.7, 82.0], "outside": [112.2, 0.15, 82.0]}]}}
   }
 }

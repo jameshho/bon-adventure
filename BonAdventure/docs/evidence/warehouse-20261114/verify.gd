@@ -123,14 +123,9 @@ func run():
 	# TOWN_DESIGN_BRIEF "School campus expansion") brings Wing B's outer wall to about 2.5 m from
 	# the warehouse's east wall.
 	var school_node: Node3D = town.get_node("Buildings/School")
-	var school := AABB()
-	var first_part := true
-	for part in school_node.get_children():
-		if part is Node3D and part.name != "Campus":
-			var box: AABB = layout.bounds(part)
-			if box.size == Vector3.ZERO: continue
-			school = box if first_part else school.merge(box)
-			first_part = false
+	# The front block by its floor: the school's other meshes are merged over the whole campus
+	# (tools/shell_bake.gd, 9 and 14 Dec 2026).
+	var school: AABB = layout.bounds(school_node.get_node("ApprovedShell/Floor"))
 	var tower: AABB = layout.bounds(town.get_node("Airport/ControlTower"))
 	check(school.position.x - (wh.position.x + 15) > 15, "school/warehouse gap over 15")
 	var campus: Node3D = school_node.get_node_or_null("Campus")
@@ -171,7 +166,8 @@ func run():
 		for title in ["Counter scale", "Counter ruler"]:
 			var thing: Node3D = rec.get_node_or_null(title)
 			var c: Vector3 = layout.bounds(thing).get_center() if thing != null else Vector3.INF
-			check(thing != null and c.x > top.position.x and c.x < top.end.x and c.z > top.position.z and c.z < top.end.z and absf(layout.bounds(thing).position.y - top.end.y) < .03, title + " on the counter")
+			# The desk's own mesh is merged into the room's (14 Dec 2026): its node is the top's centre.
+			check(thing != null and absf(c.x - top.position.x) < 2.0 and absf(c.z - top.position.z) < .6 and absf(layout.bounds(thing).position.y - top.position.y) < .06, title + " on the counter")
 	for child in rec.get_children():
 		if child is Node3D and not child is Light3D:
 			var p := (child as Node3D).position

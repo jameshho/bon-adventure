@@ -7,9 +7,10 @@ extends RefCounted
 ##
 ## Coordinates are school-local (Buildings/School: no rotation or scale; town units, Apartment
 ## scale 1.3 applies). The shell runs x -12..12, front wall z -12.2 (entrance at x 0), rear
-## wall z 5.675 (inner face about 5.55); the divider stands at x 0 from z -3.2 to the rear wall.
-## The general classroom is the x < 0 half.
-const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours"]
+## wall z 5.675 (inner face about 5.55). Since "one_building_rooms" (14 Dec 2026) an entrance hall
+## (x HALL) and a front corridor (z < CORRIDOR_Z) replace the old divider at x 0; the general
+## classroom lies on the x < 0 side of the hall. Older steps describe the layout before that.
+const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details"]
 
 ## Lana, the sheep teacher, under Buildings/School.
 const LANA := "TeacherLana"
@@ -986,3 +987,433 @@ func _front_lot(game, lot: Node3D) -> void:
 	_solid(game, stop, "Shelter seat", Vector3(0, .45, .35), Vector3(2.4, .08, .4), C_WOOD)
 	_part(game, stop, "Bus stop sign", Vector3(1.9, 2.0, -.5), Vector3(.5, .5, .04), C_SUN)
 	_part(game, stop, "Bus stop pole", Vector3(1.9, 1.1, -.5), Vector3(.06, 2.2, .06), C_IRON)
+
+
+# ------------------------------------------------------------------ one school building
+## The front block, the wings and the canteen become one building round the playground (user,
+## 14 Dec 2026: "all the structure should have a connection towards the middle playground ...
+## different wings connected together"; docs/guides/TOWN_DESIGN_BRIEF.md "One school building").
+## Front block: a corridor along the front wall (z -11.95..-9.1) that opens into both wings, and an
+## entrance hall (x HALL) from the front door to a new door onto the playground; the two
+## classrooms lie on either side. The gaps beside the block become link corridors, a covered
+## walkway runs all round the playground, and the roofs, walls and brick base match.
+const HALL := Vector2(-1.6, 2.0)
+const CORRIDOR_Z := -9.0
+const PART_T := .2
+const ROOM_DOOR := [-6.2, 2.0]
+const YARD_DOOR := Vector2(-1.1, 1.5)
+const LINK_DOOR := Vector2(-11.4, -9.1)
+const MAIN_H := 4.6
+const C_PLASTER := Color("f2e6cf")
+const C_BRICK := Color("b97e4a")
+
+## Rooms: posters, plaques and the supplies table go to their new walls, the old divider gives way
+## to the hall and corridor walls, and three openings are cut through the shell.
+func one_building_rooms(town: Node3D, game) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var objects: Node3D = school.get_node("RetainedLearningObjects")
+	_find_sign_template(school)
+	# The divider's posters keep their faces and move with the wall to the hall's west side.
+	_shift(town, AABB(Vector3(-.2, 1.0, -3.2), Vector3(.155, 2.6, 8.6)), Transform3D(Basis(), Vector3(HALL.x, 0, 0)))
+	_shift(town, AABB(Vector3(.095, .35, -3.25), Vector3(.255, 4.2, 8.8)), Transform3D(Basis(), Vector3(HALL.x, 0, 0)))
+	# Months: along the side wall, out of the corridor, above the music corner.
+	_shift(town, AABB(Vector3(-11.749, 1.6, -11.6), Vector3(.18, 2.0, 4.0)), Transform3D(Basis(), Vector3(0, 0, 2.9)))
+	# The front wall's posters, notice board and pictures go to the corridor wall's classroom side.
+	var south := Vector3(0, 0, CORRIDOR_Z + PART_T * .5 + 11.95)
+	_shift(town, AABB(Vector3(-11.5, 1.6, -11.949), Vector3(9.5, 2.1, .2)), Transform3D(Basis(), south))
+	_shift(town, AABB(Vector3(2.2, 1.6, -11.949), Vector3(9.0, 2.1, .2)), Transform3D(Basis(), south))
+	# The continent chart beside them (it faced -x; now +z).
+	var chart := Vector3(11.68, 2.3, -10.0)
+	var quarter := Basis(Vector3.UP, PI / 2)
+	var chart_to := Vector3(3.5, 2.3, CORRIDOR_Z + PART_T * .5 + .07)
+	_shift(town, AABB(Vector3(11.5, 1.5, -11.1), Vector3(.249, 1.6, 2.2)), Transform3D(quarter, chart_to - quarter * chart))
+	# The supplies table and what lies on it, into the classroom.
+	_shift(town, AABB(Vector3(-10.3, .002, -11.5), Vector3(7.6, 1.59, 1.2)), Transform3D(Basis(), Vector3(.6, 0, 2.7)))
+	# "CLASSROOM" over the classroom's new door, read from the hall.
+	var plaque := Vector3(-6.4, 4.0, -11.91)
+	_shift(town, AABB(Vector3(-8.2, 3.7, -11.949), Vector3(3.6, .7, .15)), Transform3D(quarter, Vector3(HALL.x + PART_T * .5 + .04, 3.35, ROOM_DOOR[0]) - quarter * plaque))
+	var divider: Node3D = school.get_node("ApprovedShell/Center dividing wall")
+	divider.free()
+	var inner := Node3D.new()
+	inner.name = "Inner walls"
+	school.add_child(inner)
+	for x in [HALL.x, HALL.y]:
+		_inner_wall(game, inner, "Hall wall", false, x, CORRIDOR_Z, 5.55, [ROOM_DOOR])
+	_inner_wall(game, inner, "Corridor wall", true, CORRIDOR_Z, -11.75, HALL.x + PART_T * .5, [])
+	_inner_wall(game, inner, "Corridor wall", true, CORRIDOR_Z, HALL.y - PART_T * .5, 11.75, [])
+	_sign(inner, "SCIENCE CLASSROOM", Vector3(HALL.y - PART_T * .5 - .03, 3.35, ROOM_DOOR[0]), Vector2(-1, 0))
+	# Openings: the playground door and the two wing doors.
+	_open(town, AABB(Vector3(YARD_DOOR.x, 0, 5.45), Vector3(YARD_DOOR.y - YARD_DOOR.x, DOOR_H, .95)))
+	for side in [-1.0, 1.0]:
+		var x0 := 11.6 if side > 0 else -12.4
+		_open(town, AABB(Vector3(x0, 0, LINK_DOOR.x), Vector3(.8, DOOR_H, LINK_DOOR.y - LINK_DOOR.x)))
+		_lining(game, inner, false, side * 11.95, LINK_DOOR, .5)
+	_lining(game, inner, true, 5.74, YARD_DOOR, .5)
+	# A light ceiling under the dark roof, up to the walls.
+	_part(game, inner, "Ceiling", Vector3(0, 4.55, -3.2), Vector3(23.48, .06, 17.48), C_TRIM)
+	# Lockers in the hall and along the corridor.
+	_lockers(game, inner, HALL.y + .025, -1.0, 1.2)
+	for x in [-6.2, 6.8]:
+		var bank := Node3D.new()
+		bank.name = "Corridor lockers"
+		inner.add_child(bank, true)
+		bank.position = Vector3(x, 0, CORRIDOR_Z + .025)
+		bank.rotation.y = -PI / 2
+		_lockers(game, bank, 0, -1.0, 0)
+	print("one_building_rooms: corridor, hall and three openings; children of objects %d" % objects.get_child_count())
+
+## The links beside the front block, the covered walkway round the playground and the canteen's sides.
+func one_building_ring(town: Node3D, game) -> void:
+	var campus: Node3D = town.get_node("Buildings/School/" + CAMPUS)
+	var ring := Node3D.new()
+	ring.name = "Links"
+	campus.add_child(ring)
+	for side in [-1.0, 1.0]:
+		var cx: float = side * 13.25
+		_solid(game, ring, "Link floor", Vector3(cx, -.055, -3.2), Vector3(2.5, .2, 18.0), C_FLOOR)
+		var a := minf(side * 12.12, side * 14.375)
+		_wall(game, ring, "Link front wall", true, -12.2, a, a + 2.255, MAIN_H, [], true)
+		_part(game, ring, "Link ceiling", Vector3(cx, 4.45, -3.2), Vector3(2.26, .06, 17.7), C_TRIM)
+		# The front block's old outside wall is the link's inner wall now: plaster over its brick.
+		_part(game, ring, "Link inner wall", Vector3(side * 12.17, 2.24, -1.72), Vector3(.06, 4.4, 14.72), C_WALL)
+		_solid(game, ring, "Link roof", Vector3(side * 13.225, MAIN_H + .12, -3.2), Vector3(2.05, .24, 18.4), C_ROOF)
+		_solid(game, ring, "Link header", Vector3(cx, (DOOR_H + MAIN_H) * .5, 5.7), Vector3(2.25, MAIN_H - DOOR_H, .25), C_WALL)
+		for x in [side * 12.17, side * 14.33]:
+			_part(game, ring, "Doorway trim", Vector3(x, DOOR_H * .5, 5.7), Vector3(.1, DOOR_H, .31), C_TRIM)
+		# The corner between a wing and the canteen: walls and a way out to the court or the pool.
+		_wall(game, ring, "Corner wall", false, side * 14.5, 28.125, 30.125, 3.64)
+		var b := minf(side * 12.0, side * 14.375)
+		_wall(game, ring, "Corner wall", true, 30.0, b, b + 2.375, 3.64, [[side * 13.2, 1.7]])
+		_part(game, ring, "Corner roof", Vector3(side * 13.5, 3.7, 29.9), Vector3(2.35, .12, .5), C_TRIM)
+		_wall(game, ring, "Canteen window wall", false, side * 11.875, 30.4, 34.0, 3.6, [], true)
+		_part(game, ring, "Side path", Vector3(side * 13.25, .02, 36.6), Vector3(1.9, .04, 12.8), C_STONE)
+	# The walkway: behind the front block and before the canteen, joining the wings' own canopies.
+	_part(game, ring, "Walkway canopy", Vector3(0, 3.7, 6.98), Vector3(24.9, .12, 1.9), C_TRIM)
+	_part(game, ring, "Walkway canopy", Vector3(0, 3.7, 28.83), Vector3(29.2, .12, 1.64), C_TRIM)
+	_part(game, ring, "Walkway paving", Vector3(0, .02, 29.0), Vector3(29.2, .04, 2.0), C_STONE)
+	for x in [-11.4, -7.0, -3.0, 3.4, 7.0, 11.4]:
+		_cyl(game, ring, "Canopy post", Vector3(x, 1.82, 7.78), .08, 3.64, C_IRON, "", true)
+	for x in [-11.4, -5.6, 5.6, 11.4]:
+		_cyl(game, ring, "Canopy post", Vector3(x, 1.82, 28.2), .08, 3.64, C_IRON, "", true)
+	# The front block looks onto the playground: windows on its rear wall.
+	for x in [-9.4, -5.0, 5.2, 9.4]:
+		_part(game, ring, "Yard window glass", Vector3(x, 2.05, 5.92), Vector3(2.5, 1.6, .06), C_GLASS, "window")
+		for y in [1.21, 2.89]:
+			_part(game, ring, "Yard window rail", Vector3(x, y, 5.94), Vector3(2.74, .1, .14), C_TRIM)
+		for dx in [-1.31, 0.0, 1.31]:
+			_part(game, ring, "Yard window post", Vector3(x + dx, 2.05, 5.94), Vector3(.1, 1.58, .12), C_TRIM)
+	print("one_building_ring: links, walkway, corners")
+
+## One look: the wings get the front block's roof height, plaster and brick base, and the entrance
+## hall a raised gable that shows from the street and from the playground.
+func one_building_look(town: Node3D, game) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var campus: Node3D = school.get_node(CAMPUS)
+	var look := Node3D.new()
+	look.name = "One roofline"
+	campus.add_child(look)
+	var roofs := 0
+	for wing in [campus.get_node("Wing A"), campus.get_node("Wing B")]:
+		wing.get_node("Wing roof").position.y += MAIN_H - WING_H
+		roofs += 1
+	var y := (WING_H + MAIN_H) * .5
+	for side in [-1.0, 1.0]:
+		var cx: float = side * 21.0
+		for x in [side * 14.5, side * 27.5]:
+			_part(game, look, "Wall top", Vector3(x, y, 7.9), Vector3(.25, MAIN_H - WING_H, 40.2), C_WALL)
+		for z in [-12.2, 28.0]:
+			_part(game, look, "Wall top", Vector3(cx, y, z), Vector3(12.75, MAIN_H - WING_H, .25), C_WALL)
+		# Brick base: outside faces, and the courtyard faces between the doorways.
+		_part(game, look, "Wing brick base", Vector3(side * 27.655, .5, 7.9), Vector3(.06, 1.0, 40.5), C_BRICK)
+		for z in [-12.355, 28.155]:
+			_part(game, look, "Wing brick base", Vector3(cx, .5, z), Vector3(13.25, 1.0, .06), C_BRICK)
+		_part(game, look, "Wing brick base", Vector3(side * 13.25, .5, -12.355), Vector3(2.25, 1.0, .06), C_BRICK)
+		var stops: Array = [5.85, 8.74, 11.26, 18.34, 20.86, 28.0] if side > 0 else [5.26, 16.14, 18.66, 28.0]
+		for i in range(0, stops.size(), 2):
+			_part(game, look, "Wing brick base", Vector3(side * 14.345, .5, (stops[i] + stops[i + 1]) * .5), Vector3(.06, 1.0, stops[i + 1] - stops[i]), C_BRICK)
+	for spec in [[Vector3(0, .5, 40.03), Vector3(24.1, 1.0, .06)], [Vector3(-12.03, .5, 35.1), Vector3(.06, 1.0, 9.8)], [Vector3(12.03, .5, 35.1), Vector3(.06, 1.0, 9.8)]]:
+		_part(game, look, "Canteen brick base", spec[0], spec[1], C_BRICK)
+	# The hall's raised roof.
+	_solid(game, look, "Hall gable wall", Vector3(0, 5.39, -3.2), Vector3(6.4, 1.1, 18.2), C_PLASTER)
+	var ridge := _prism(game, look, "Hall gable roof", Vector3(0, 6.59, -3.2), Vector3(7.2, 1.3, 18.8), C_ROOF)
+	var body := StaticBody3D.new()
+	body.name = "Gable body"
+	ridge.add_child(body)
+	var shape := CollisionShape3D.new()
+	shape.shape = ridge.mesh.create_convex_shape()
+	body.add_child(shape)
+	for z in [-12.33, 5.93]:
+		_part(game, look, "Gable window", Vector3(0, 5.4, z), Vector3(4.4, .6, .06), C_GLASS, "window")
+		for x in [-2.25, -.75, .75, 2.25]:
+			_part(game, look, "Gable window post", Vector3(x, 5.4, z), Vector3(.1, .72, .1), C_TRIM)
+	# Plaster on every wing and canteen wall (their own grey-blue wall material goes).
+	var old: Material = campus.get_node("Wing A/Outer wall base").find_children("*", "MeshInstance3D", true, false)[0].material_override
+	assert(old != null, "one_building_look: wing wall material not found")
+	var fresh: Material = game.material_for(C_WALL)
+	var plaster: Material = game.material_for(C_PLASTER)
+	var count := 0
+	for mesh in campus.find_children("*", "MeshInstance3D", true, false):
+		if mesh.material_override == old or mesh.material_override == fresh:
+			mesh.material_override = plaster
+			count += 1
+	print("one_building_look: %d roofs raised, %d walls in plaster" % [roofs, count])
+
+## The school bus stays drivable while the closed school is not loaded: it moves to the town's vehicles.
+func bus_to_town(town: Node3D, _game) -> void:
+	var bus := town.get_node("RelocatedSites/School/SchoolBus") as Node3D
+	var at := bus.global_transform
+	bus.reparent(town.get_node("Vehicles"), false)
+	bus.global_transform = at
+	print("bus_to_town: ", town.get_path_to(bus), " ", bus.position)
+
+func one_building_finish(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "school", 5)
+	preload("res://scripts/buildings/palette_snap.gd").snap(town, "school")
+
+## Balls and round posts with fewer sides (14 Dec 2026, phone speed): a poster's thumbnail face
+## had as many triangles as a tree. Each keeps its size; its mesh is replaced, never changed, as
+## other buildings may share it.
+func lighter_rounds(town: Node3D, _game) -> void:
+	var made := {}
+	var count := 0
+	for path in ["Buildings/School", "Map facades/SCHOOL", "RelocatedSites/School"]:
+		for node: MeshInstance3D in town.get_node(path).find_children("*", "MeshInstance3D", true, false):
+			var ball := node.mesh as SphereMesh
+			var post := node.mesh as CylinderMesh
+			if ball == null and post == null:
+				continue
+			var size: Vector3 = node.mesh.get_aabb().size * node.global_basis.get_scale().abs()
+			var round_size := maxf(size.x, maxf(size.y, size.z) if ball != null else size.z)
+			var sides := 14 if round_size < .7 else 20 if round_size < 2.0 else 28
+			if node.mesh.radial_segments <= sides:
+				continue
+			var key := [node.mesh, sides]
+			if not made.has(key):
+				var light := node.mesh.duplicate() as PrimitiveMesh
+				light.radial_segments = sides
+				light.rings = sides / 2 if ball != null else 1
+				made[key] = light
+			node.mesh = made[key]
+			count += 1
+	print("lighter_rounds: %d round pieces" % count)
+
+## The science room's door sign the size of the classroom's, and plaster over the last strip of the
+## old outside wall beside each link's door.
+func one_building_details(town: Node3D, game) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	school.get_node("Inner walls/Science Classroom sign").pixel_size = .005
+	var ring: Node3D = school.get_node(CAMPUS + "/Links")
+	for side in [-1.0, 1.0]:
+		_part(game, ring, "Link inner wall", Vector3(side * 12.17, 2.24, -11.74), Vector3(.06, 4.4, .66), C_WALL)
+		_part(game, ring, "Link inner wall", Vector3(side * 12.17, 3.63, -10.245), Vector3(.06, 1.62, 2.33), C_WALL)
+
+# -------------------------------------------------------- one-building helpers
+
+## A solid inner wall of the front block, PART_T thick and up to the roof, with door openings.
+func _inner_wall(game, parent: Node3D, title: String, along_x: bool, fixed: float, a0: float, a1: float, gaps: Array) -> void:
+	var start := a0
+	for gap in gaps + [null]:
+		var g0: float = a1 if gap == null else gap[0] - gap[1] * .5
+		_solid(game, parent, title, _at(along_x, (start + g0) * .5, MAIN_H * .5, fixed), _span(along_x, g0 - start, MAIN_H, PART_T), C_PLASTER)
+		if gap == null:
+			return
+		start = gap[0] + gap[1] * .5
+		_solid(game, parent, title + " header", _at(along_x, gap[0], (DOOR_H + MAIN_H) * .5, fixed), _span(along_x, gap[1], MAIN_H - DOOR_H, PART_T), C_PLASTER)
+		_lining(game, parent, along_x, fixed, Vector2(g0, start), PART_T + .06)
+
+## Trim round a doorway: both sides and under the header.
+func _lining(game, parent: Node3D, along_x: bool, fixed: float, opening: Vector2, depth: float) -> void:
+	for side in [opening.x + .04, opening.y - .04]:
+		_part(game, parent, "Doorway trim", _at(along_x, side, DOOR_H * .5, fixed), _span(along_x, .1, DOOR_H, depth), C_TRIM)
+	_part(game, parent, "Doorway trim", _at(along_x, (opening.x + opening.y) * .5, DOOR_H - .04, fixed), _span(along_x, opening.y - opening.x - .12, .1, depth), C_TRIM)
+
+func _local_to(school: Node3D, node: Node3D) -> Transform3D:
+	return school.global_transform.affine_inverse() * node.global_transform
+
+## Everything standing in `box` (school-local) moves by `by`: the objects and posters whose origin
+## lies in it, and their pieces that earlier bakes merged into the building's shared meshes.
+func _shift(town: Node3D, box: AABB, by: Transform3D) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var site: Node3D = town.get_node("RelocatedSites/School")
+	var moved: Array = []
+	for parent in [school, school.get_node("RetainedLearningObjects"), site]:
+		for node in parent.get_children():
+			if not node is Node3D or node.has_meta("baked_merge") or node.name in [&"RetainedLearningObjects", &"ApprovedShell", &"MainRoof", StringName(CAMPUS)]:
+				continue
+			var at := _local_to(school, node)
+			if box.has_point(at.origin):
+				node.global_transform = school.global_transform * by * at
+				moved.append(node.name)
+	var triangles := 0
+	for parent in [school, site]:
+		for node in parent.get_children():
+			if node is MeshInstance3D and node.has_meta("baked_merge") and String(node.get_meta("baked_merge")) != "far":
+				triangles += _shift_triangles(node, _local_to(school, node), box, by)
+	print("  moved %s and %d merged triangles" % [moved, triangles])
+
+func _shift_triangles(node: MeshInstance3D, at: Transform3D, box: AABB, by: Transform3D) -> int:
+	var own := at.affine_inverse() * by * at
+	var moved := 0
+	var mesh := ArrayMesh.new()
+	for s in node.mesh.get_surface_count():
+		var arrays := node.mesh.surface_get_arrays(s)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var inside := {}
+		var kept := {}
+		for i in range(0, indices.size() - 2, 3):
+			var whole := true
+			for k in 3:
+				whole = whole and box.has_point(at * vertices[indices[i + k]])
+			for k in 3:
+				(inside if whole else kept)[indices[i + k]] = true
+			moved += int(whole)
+		# Every merged piece has its own vertices, so a moved one never shares a corner with a kept one.
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var tangents = arrays[Mesh.ARRAY_TANGENT]
+		for v in inside:
+			assert(not kept.has(v), "_shift: a piece reaches out of the box")
+			vertices[v] = own * vertices[v]
+			normals[v] = (own.basis * normals[v]).normalized()
+			if tangents != null:
+				var t: Vector3 = own.basis * Vector3(tangents[v * 4], tangents[v * 4 + 1], tangents[v * 4 + 2])
+				for k in 3:
+					tangents[v * 4 + k] = t[k]
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_TANGENT] = tangents
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(s, node.mesh.surface_get_material(s))
+	if moved > 0:
+		node.mesh = mesh
+	return moved
+
+## Cuts `box` (school-local) out of the front block's shell and facade: meshes and solid boxes.
+func _open(town: Node3D, box: AABB) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var cut := [0, 0]
+	var nodes: Array = school.get_children().filter(func(node): return node.has_meta("baked_merge"))
+	for part in [school.get_node("ApprovedShell"), town.get_node("Map facades/SCHOOL")]:
+		nodes.append_array(part.find_children("*", "MeshInstance3D", true, false))
+		nodes.append_array(part.find_children("*", "CollisionShape3D", true, false))
+	for node in nodes:
+		if String(node.get_meta("baked_merge", "")) == "far":
+			continue
+		var at := _local_to(school, node)
+		if node is MeshInstance3D and node.mesh != null and node.mesh.get_surface_count() > 0:
+			if _overlaps(at * node.mesh.get_aabb(), box):
+				cut[0] += int(_cut_mesh(node, at, box))
+		elif node is CollisionShape3D and node.shape is BoxShape3D:
+			var full := at * AABB(-node.shape.size * .5, node.shape.size)
+			if not _overlaps(full, box):
+				continue
+			cut[1] += 1
+			# What is left of the box: below/above, then the two sides along each flat axis.
+			var rest: Array[AABB] = []
+			for axis in [1, 0, 2]:
+				var a0: float = full.position[axis]
+				var a1: float = full.end[axis]
+				var b0: float = maxf(a0, box.position[axis])
+				var b1: float = minf(a1, box.end[axis])
+				for range in [[a0, b0], [b1, a1]]:
+					if range[1] - range[0] > .01:
+						var piece := full
+						piece.position[axis] = range[0]
+						piece.size[axis] = range[1] - range[0]
+						rest.append(piece)
+				full.position[axis] = b0
+				full.size[axis] = b1 - b0
+			var body: Node3D = node.get_parent()
+			var inverse := _local_to(school, body).affine_inverse()
+			for piece in rest:
+				var other := CollisionShape3D.new()
+				other.name = "Cut shape"
+				var cube := BoxShape3D.new()
+				cube.size = piece.size
+				other.shape = cube
+				other.transform = inverse * Transform3D(Basis(), piece.get_center())
+				body.add_child(other, true)
+			body.remove_child(node)
+			node.free()
+	print("  opening %s: %d meshes, %d solid boxes cut" % [box, cut[0], cut[1]])
+
+# Whether two boxes share more than a touching face (flat boxes count).
+func _overlaps(a: AABB, b: AABB) -> bool:
+	for axis in 3:
+		if a.end[axis] <= b.position[axis] + .001 or a.position[axis] >= b.end[axis] - .001:
+			return false
+	return true
+
+# `node`'s mesh without what lies in `box`: triangles are clipped plane by plane, every vertex
+# value (colour, baked light, normal) interpolated along the cut. False when nothing was cut.
+func _cut_mesh(node: MeshInstance3D, at: Transform3D, box: AABB) -> bool:
+	var mesh := ArrayMesh.new()
+	var changed := false
+	for s in node.mesh.get_surface_count():
+		var arrays := node.mesh.surface_get_arrays(s)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var source: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var count := vertices.size()
+		var kept := PackedInt32Array()
+		var corners: Array = []   # new vertices: old vertex -> share, each
+		for i in range(0, source.size() - 2, 3):
+			var polygon: Array = []
+			for k in 3:
+				polygon.append([at * vertices[source[i + k]], {source[i + k]: 1.0}])
+			var outside: Array = []
+			for axis in 3:
+				for side in [-1.0, 1.0]:
+					var edge: float = box.position[axis] if side < 0 else box.end[axis]
+					var out: Array = []
+					var rest: Array = []
+					if polygon.all(func(c): return side * (c[0][axis] - edge) >= -.0005):
+						out = polygon
+					else:
+						for k in polygon.size():
+							var a: Array = polygon[k]
+							var b: Array = polygon[(k + 1) % polygon.size()]
+							var da: float = side * (a[0][axis] - edge)
+							var db: float = side * (b[0][axis] - edge)
+							(out if da > 0 else rest).append(a)
+							if (da > 0) != (db > 0):
+								var f := da / (da - db)
+								var weights := {}
+								for w in a[1]:
+									weights[w] = weights.get(w, 0.0) + a[1][w] * (1.0 - f)
+								for w in b[1]:
+									weights[w] = weights.get(w, 0.0) + b[1][w] * f
+								var c := [a[0].lerp(b[0], f), weights]
+								out.append(c)
+								rest.append(c)
+					if out.size() > 2:
+						outside.append(out)
+					polygon = rest
+			if polygon.size() < 3:
+				kept.append_array(source.slice(i, i + 3))
+				continue
+			changed = true
+			for out in outside:
+				for k in range(1, out.size() - 1):
+					for c in [out[0], out[k], out[k + 1]]:
+						kept.append(count + corners.size())
+						corners.append(c[1])
+		for slot in Mesh.ARRAY_MAX:
+			if arrays[slot] == null or slot == Mesh.ARRAY_INDEX:
+				continue
+			var values = arrays[slot]
+			var stride: int = values.size() / count
+			for weights in corners:
+				for k in stride:
+					var sum = null
+					for v in weights:
+						sum = values[v * stride + k] * weights[v] if sum == null else sum + values[v * stride + k] * weights[v]
+					values.append(sum)
+			arrays[slot] = values
+		if kept.is_empty():
+			continue
+		arrays[Mesh.ARRAY_INDEX] = kept
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, node.mesh.surface_get_material(s))
+	if changed:
+		node.mesh = mesh
+	return changed

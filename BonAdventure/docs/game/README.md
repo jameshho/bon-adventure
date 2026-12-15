@@ -87,19 +87,19 @@ be forgotten come back.
 | [Home](town.md#home) | BonBon's house, pool, garage, mahjong table, electrical box, record player; tutorial rooms | 25 Nov (a record player beside the living room TV: pick, skip or stop the music, [view](../evidence/record-player-20261125/closeup.png)); 23 Nov (no bicycle in the garage) |
 | [Supermarket](town.md#supermarket) | Nine departments, every product a word, cashier and clerk | 18 Nov (compact layout with a staff wall and a cold wall; bigger, clay-toy products; real front windows) |
 | [Library](town.md#library) | Six category shelves (3 books each), NEW BOOKS display at the rear wall, return cart, cosy reading corner | 17 Nov (new categories, desks removed, interior refresh, readable signs) |
-| [Restaurants](town.md#restaurants) | Alta Cocina, Pizza and Burger, Taquería | 23 Nov (taller facade signs, Pizza and Burger glass double door, no tray at the taquería waiter's face) |
+| [Restaurants](town.md#restaurants) | Alta Cocina, Pizza and Burger, Taquería | 14 Dec (Alta Cocina: shut door, the inside loads on entering); 23 Nov (taller facade signs, Pizza and Burger glass double door, no tray at the taquería waiter's face) |
 | [Bakery / Café](town.md#bakery--café) | Cake counter and seating with clay-style meals on the tables | 23 Nov (table meals redrawn) |
 | [Sports store](town.md#sports-store) | Departments incl. winter sports, plush staff | 23 Nov (clerk moved from the rear corner to the front of the checkout, [view](../evidence/npc-registry-20261123/sports_clerk-front.png)); 18 Nov (shop-row storefront: meadow green) |
-| [Clothing store](town.md#clothing-store) | Racks, checkout, fitting rooms with outfits | 14 Dec (trial: shut door, the inside loads on entering); 18 Nov (shop-row storefront: rose pink) |
+| [Clothing store](town.md#clothing-store) | Racks, checkout, fitting rooms with outfits | 14 Dec (shut door, the inside loads on entering); 18 Nov (shop-row storefront: rose pink) |
 | [Electronics store](town.md#electronics-store) | Computers, phones, cameras, audio, TV wall, gaming corner, appliances (toaster, kettle, blender and rice cooker are words), plush clerk | 23 Nov (small products 20% bigger; small appliances became words) |
 | [Furniture store](town.md#furniture-store) | Living, bedroom, dining, office and lighting showrooms | 18 Nov (shop-row storefront: teal) |
 | [Bank](town.md#bank) | Tellers, vault, safe-deposit room, manager's office, ATMs, bear banker, manager | 24 Nov (wider staff door, teller chairs to sit on; 23 Nov: grown backward: bigger vault room, safe-deposit room, office; staff door behind the counter; slow heavy vault door) |
 | [Police station](town.md#police-station) | Lobby, lineup room, evidence room, cell; real front windows | 23 Nov (two separate lockers whose doors open, [views](../evidence/civic-fixes-20261123/)) |
-| [Airport and control tower](town.md#airport-and-control-tower) | Terminal, restrooms, walkable tower with deck, airfield | 23 Nov (deck floor, ladder, stair rails) |
-| [School](town.md#school) | Grammar classroom and teaching areas; campus: two wings (classrooms, nurse, toilets, lockers; music, art, library), courtyard playground, canteen, sports court, pool, bus stop | 6 Dec (campus built behind the school, [views](../evidence/school-campus-20261206/); later the same day: rideable courtyard swings, blue toilet stalls, campus on the town map);  23 Nov (science room: mountain picture and continent chart instead of the wall triangle and green blob, named plaques; the CLASSROOM and MAIN HALL plaques now face the room, notes on the notice board) |
-| [Hospital](town.md#hospital) | Three floors, elevator, ward doctors, helipad | 14 Dec (trial: shut door, the inside loads on entering); 23 Nov (Dr. Li stands clear of the entrance hedge); 14 Nov (elevator picker) |
+| [Airport and control tower](town.md#airport-and-control-tower) | Terminal, restrooms, walkable tower with deck, airfield | 14 Dec (terminal and tower: shut doors, the inside loads on entering); 23 Nov (deck floor, ladder, stair rails) |
+| [School](town.md#school) | Grammar classroom and teaching areas; campus: two wings (classrooms, nurse, toilets, lockers; music, art, library), courtyard playground, canteen, sports court, pool, bus stop | 14 Dec (one connected building round the playground, with an entrance hall, corridors and a covered walkway, [from above](../evidence/closed-buildings-20261214/school_l_aerial.jpg); shut doors, loads on entering); 6 Dec (campus built behind the school, [views](../evidence/school-campus-20261206/); later the same day: rideable courtyard swings, blue toilet stalls, campus on the town map);  23 Nov (science room: mountain picture and continent chart instead of the wall triangle and green blob, named plaques; the CLASSROOM and MAIN HALL plaques now face the room, notes on the notice board) |
+| [Hospital](town.md#hospital) | Three floors, elevator, ward doctors, helipad | 14 Dec (shut door, the inside loads on entering); 23 Nov (Dr. Li stands clear of the entrance hedge); 14 Nov (elevator picker) |
 | [Warehouse](town.md#warehouse) | Hall with loading bays, reception | 23 Nov (the supply cabinet opens outside the game) |
-| [Mystery House](town.md#mystery-house) | Casa de las Estrellas, mystery room | 9 Nov |
+| [Mystery House](town.md#mystery-house) | Casa de las Estrellas, mystery room | 14 Dec (shut door, the inside loads on entering); 9 Nov |
 | [Chapel](town.md#chapel) | Rebuilt sanctuary; bell tower climbed by a ladder inside, from a doorway in the nave | 25 Nov (the bell sounds a ding-dong when rung, heard across the square); 23 Nov (ladder moved inside, two pew rows removed) |
 | [Farm barn](town.md#farm-barn) | Hayloft, tools and supplies, Tomás the farmer (bear in overalls and a straw hat; farm chatter); hen house with six hens and eggs to collect | 25 Nov (hen house 20% bigger with a fuller inside, no flickering nest boxes, clay hens, [view](../evidence/hen-house-roomier-20261125/inside.png)); 24 Nov (walk-in hen house: find eggs, carry them to the crate by its door, Drop button); 23 Nov (farmer added) |
 | Town colours | Every building and the ground in the game palette (soft cream walls, pastel grass, sand, paving and roads) | 26 Nov (colours close to the palette snapped to it, with the same hue kept; pastel ground, [before/after](../evidence/pastel-20261125/README.md)) |
@@ -116,7 +116,7 @@ be forgotten come back.
   as a baked picture with a guide arrow ([finding places](playing.md#finding-places)).
 - **Shared doors:** the new door components exist, but buildings have not been moved onto them
   yet ([plan](../guides/DOORS.md)).
-- **No screenshot yet** of the rebuilt chapel or the Mystery House in the docs.
+- **No screenshot yet** of the rebuilt chapel in the docs.
 - Known test failures are listed in the [verification record](../guides/FINAL_VERIFICATION.md).
 
 ## Keeping this guide current

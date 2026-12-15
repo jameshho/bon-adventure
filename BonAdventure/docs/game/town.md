@@ -87,6 +87,9 @@ Three places to eat in one block:
 Pizza and Burger entrance is a glass double door that opens with E, and the taquería waiter no
 longer holds a tray in front of his face ([record](../guides/TOWN_DESIGN_BRIEF.md#restaurant-fixes--23-november-2026)).
 
+Since 14 Dec Alta Cocina's front door is shut and its inside loads on entering
+([outside](../evidence/closed-buildings-20261214/restaurants_2_front.jpg)); the other two stay walk-in. [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
+
 [Alta Cocina](../guides/TOWN_DESIGN_BRIEF.md#alta-cocina-italian-remodel-and-plush-staff--1-november-2026) ·
 [Pizza and Burger](../guides/TOWN_DESIGN_BRIEF.md#restaurants-and-police-relocation--28-october-2026) ·
 [Taquería](../guides/TOWN_DESIGN_BRIEF.md#mexican-restaurant-taquería--28-october-2026)
@@ -126,7 +129,7 @@ doctor, chef, pilot…) and keeps one.
 [Design record](../guides/TOWN_DESIGN_BRIEF.md#clothing-store-clerk-and-refresh--1-november-2026) ·
 [fitting room](../guides/TOWN_DESIGN_BRIEF.md#fitting-room-outfit-picker--9-november-2026)
 Since 18 Nov its storefront is in the shared [shop-row look](../guides/TOWN_DESIGN_BRIEF.md#game-palette-and-shop-row--18-november-2026) (cream walls, rose pink accents; [outside view](../evidence/shop-row-20261118/after-clothing.png)).
-Since 14 Dec (trial) its double door is shut: open it with E or a tap. On the web the store then
+Since 14 Dec its double door is shut: open it with E or a tap. On the web the store then
 loads behind a loading screen ([outside](../evidence/closed-buildings-20261214/clothing_2_front.jpg)). [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
 
 ## Electronics store
@@ -202,7 +205,8 @@ tap ([open](../evidence/civic-fixes-20261123/after-police-lockers-open.png)).
 The terminal has check-in, security, gates, baggage claim, a shop and café, and restrooms with
 working toilets; Capitán Bruno's desk (Flight Finder) is just inside the door. The control tower
 is walkable (lift and stairs, a ladder to the glass control room, a roof deck) and holds the
-Radar Patrol radars. The airfield has the plane and the helicopter.
+Radar Patrol radars. The airfield has the plane and the helicopter. Since 14 Dec the terminal and
+the tower each have a shut door and load on entering ([outside](../evidence/closed-buildings-20261214/airport_2_front.jpg)). [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
 [Terminal](../guides/TOWN_DESIGN_BRIEF.md#airport-terminal-interior--28-october-2026) ·
 [tower](../guides/TOWN_DESIGN_BRIEF.md#airport-control-tower--29-october-2026) ·
 [tower deck](../guides/TOWN_DESIGN_BRIEF.md#control-tower-roof-and-observation-deck--12-november-2026) ·
@@ -211,13 +215,20 @@ Radar Patrol radars. The airfield has the plane and the helicopter.
 
 ## School
 
-<img src="../evidence/grammar-class-20261114/room-from-entrance.png" width="480" alt="Grammar classroom">
+<img src="../evidence/closed-buildings-20261214/school_l_aerial.jpg" width="480" alt="School from above">
 
-*Grammar classroom, 14 Nov.*
+*From above, 14 Dec.*
+
+Since 14 Dec the school is one connected building round the middle playground: an entrance hall and
+a corridor lead from the front door to the two front classrooms, both wings and the playground, and a
+covered walkway runs all round it ([hall](../evidence/closed-buildings-20261214/school_d_hall.jpg),
+[playground](../evidence/closed-buildings-20261214/school_j_yard.jpg),
+[record](../guides/TOWN_DESIGN_BRIEF.md#one-school-building--14-december-2026)). Its three outside
+doors are shut and the school loads on entering. [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
 
 A single-storey school whose general classroom is Lana's grammar class (Desk Dash), with
 teaching areas and posters (family tree, months) that prepare words for Who's Who?. Since 23 Nov
-the science room (left of the entrance) has a framed mountain picture and a continent chart in
+the science room has a framed mountain picture and a continent chart in
 place of a bare wall triangle and a green blob, and its Biology and Geography plaques are named
 ([view](../evidence/civic-fixes-20261123/after-school-left-front-wall.png),
 [record](../guides/TOWN_DESIGN_BRIEF.md#civic-fixes-garage-school-police-lockers-warehouse-cabinet-zoo-gate--23-november-2026)).
@@ -229,7 +240,7 @@ outdoor pool with a shower hut; a bus stop, bike rack and flagpole out front. Ni
 ([aerial view](../evidence/school-campus-20261206/aerial-back.png),
 [record](../guides/TOWN_DESIGN_BRIEF.md#school-campus-expansion--6-december-2026)).
 [Grammar Classroom](../guides/GRAMMAR_CLASS.md) ·
-[floor plan](../guides/TOWN_DESIGN_BRIEF.md#school-single-divider-layout--26-october-2026)
+[layout](../guides/TOWN_DESIGN_BRIEF.md#one-school-building--14-december-2026)
 
 ## Hospital
 
@@ -239,7 +250,7 @@ outdoor pool with a shower hut; a bus stop, bike rack and flagpole out front. Ni
 
 Three floors of departments with signs and colours, wide stairs, an elevator with a big-button
 floor picker (14 Nov), ward doctors (pig, cat, beagle), a sheep doctor at reception and a
-helipad. Dr. Li runs Who's Who? outside the entrance. Since 14 Dec (trial) its sliding door is
+helipad. Dr. Li runs Who's Who? outside the entrance. Since 14 Dec its sliding door is
 shut: open it with E or a tap. On the web the whole hospital then loads behind a loading screen
 ([outside](../evidence/closed-buildings-20261214/hospital_2_front.jpg)). [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
 [Hospital guide](../guides/HOSPITAL_THREE_FLOORS.md)
@@ -258,11 +269,14 @@ is parked outside. Since 23 Nov the supply cabinet's doors open outside the game
 
 ## Mystery House
 
-*No screenshot in the docs yet.*
+<img src="../evidence/closed-buildings-20261214/mystery_2_front.jpg" width="480" alt="Mystery House front">
+
+*Screenshot 14 Dec.*
 
 *Casa de las Estrellas*, in the bottom-left corner of the map: cream stone, purple roofs with
 gold trim, a dome with a crystal. Inside, a hall with shape and colour posters, a high starry
-ceiling and the mystery room where Madame Luna runs Mystery Doors.
+ceiling and the mystery room where Madame Luna runs Mystery Doors. Since 14 Dec its front door is
+shut and the inside loads on entering. [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
 [Design record](../guides/TOWN_DESIGN_BRIEF.md#mystery-house-and-mystery-doors--9-november-2026)
 
 ## Chapel

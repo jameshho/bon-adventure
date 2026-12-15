@@ -5,7 +5,9 @@ extends Node
 ## with the town and stays, so it is whole from any distance; the unit itself, all rooms at once,
 ## loads behind a loading screen when the player goes in, and is freed when they come out.
 ## Buildings and doors: the `closed` blocks of data/buildings.json (town coordinates):
-##   inside     boxes [x0, z0, x1, z1, top y] of the building;
+##   inside     boxes [x0, z0, x1, z1, top y] of the building; a sixth number is the box's bottom, for
+##              a part that is not on the ground (a tower cabin, a cellar): the player is in such a box
+##              only between its bottom and its top;
 ##   entrances  [{at, facing (outwards, x z), width, height, style, inside, outside, colour?}],
 ##              `inside` / `outside` = where the player stands after going through.
 ##
@@ -237,7 +239,7 @@ func _process(delta: float) -> void:
 		return
 	var at: Vector3 = main.apartment.to_local(main.player.get_meta("map_position", main.player.global_position))
 	for key in copies:
-		var here := within(key, at, 0.0 if not loaded(key) else 1.5)
+		var here := within(key, at, 0.0 if not loaded(key) else float(ModularTown.closed_units()[key].get("margin", 1.5)))
 		if loaded(key):
 			_away[key] = 0.0 if here else float(_away.get(key, 0.0)) + passed
 			if _away[key] >= GRACE and _free(key):
@@ -254,9 +256,14 @@ func _process(delta: float) -> void:
 ## Town point `at` is in or on building `key` (its boxes grown by `margin` town units).
 func within(key: String, at: Vector3, margin := 0.0) -> bool:
 	for box in ModularTown.closed_units().get(key, {}).get("inside", []):
-		if at.x > box[0] - margin and at.x < box[2] + margin and at.z > box[1] - margin and at.z < box[3] + margin:
+		if _in_box(box, at, margin):
 			return true
 	return false
+
+
+func _in_box(box: Array, at: Vector3, margin := 0.0) -> bool:
+	return at.x > box[0] - margin and at.x < box[2] + margin and at.z > box[1] - margin and at.z < box[3] + margin \
+			and (box.size() < 6 or at.y > box[5] - margin and at.y < box[4] + margin)
 
 
 ## World point to walk to on the way from `from` to `target` (both world): the door of the closed
@@ -266,8 +273,36 @@ func way(from: Vector3, target: Vector3) -> Vector3:
 	var there: Vector3 = main.apartment.to_local(target)
 	for key in entrances:
 		if within(key, there) and not within(key, here) and not entrances[key].is_empty():
-			return (entrances[key][0] as Node3D).global_position
+			return (entrances[key][_door_for(key, here, there)] as Node3D).global_position
 	return target
+
+
+## The entrance of building `key` nearest to town point `here` that leads to town point `there`: the
+## airport's terminal and tower have their own doors, the school's three doors all lead everywhere.
+func _door_for(key: String, here: Vector3, there: Vector3) -> int:
+	var closed: Dictionary = ModularTown.closed_units()[key]
+	# The boxes joined to the one `there` is in, through boxes that touch (a wall apart at most).
+	var joined: Array = closed.inside.filter(func(box) -> bool: return _in_box(box, there))
+	var at := 0
+	while at < joined.size():
+		for box in closed.inside:
+			if not joined.has(box) and _touch(box, joined[at]):
+				joined.append(box)
+		at += 1
+	var best := -1
+	var best_distance := INF
+	for i in closed.entrances.size():
+		var inside := _point(closed.entrances[i].inside)
+		var distance := here.distance_squared_to(_point(closed.entrances[i].outside))
+		if distance < best_distance and joined.any(func(box) -> bool: return _in_box(box, inside)):
+			best = i
+			best_distance = distance
+	return maxi(best, 0)
+
+
+func _touch(a: Array, b: Array) -> bool:
+	const WALL := 0.5
+	return a[0] < b[2] + WALL and b[0] < a[2] + WALL and a[1] < b[3] + WALL and b[1] < a[3] + WALL
 
 
 func _point(at: Array) -> Vector3:

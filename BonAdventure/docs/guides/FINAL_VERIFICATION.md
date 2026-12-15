@@ -8717,3 +8717,18 @@ box, and School site bounds over the whole campus (base step `school_campus_site
   - `report.csv` gains school swing and seat rows. Its airplane, cat and dog pickup counts also
     moved; those are not school words.
   - `data/journal_places.json` now lists `swing` at the playground and the school.
+
+## Closed-door buildings and the one-building school — 14 December 2026
+
+Alta Cocina, the Mystery House, the airport and the school joined the clothing store and hospital
+as [closed-door buildings](MODULAR_TOWN.md#closed-door-buildings--14-december-2026); the school was
+remodelled into [one building](TOWN_DESIGN_BRIEF.md#one-school-building--14-december-2026).
+Results, views and what was not checked:
+[evidence notes](../evidence/closed-buildings-20261214/NOTES.md).
+
+- `verify.gd` (phone settings) 163 checks, 0 failed; `verify_native.gd` 37 checks, 0 failed.
+- `run_checks.py`, 20 related checks (not the full suite): 15 PASS, 1 KNOWN (`map_facades`), 4 NEW
+  (`warehouse`, `grammar_class`, `building_access`, `seats_swan_boats`). All four still expected
+  the old layout or meshes; the checks were corrected, not the game, and then PASS.
+- Local web build in a desktop browser: the school and Alta Cocina entered, no console errors.
+- **Not checked:** any phone, the airport and Mystery House doors in a browser, the full suite.

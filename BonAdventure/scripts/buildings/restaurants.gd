@@ -1,9 +1,10 @@
 extends RefCounted
 ## Restaurants own script (docs/guides/MODULAR_TOWN.md, "Changing a building"): code steps for the
-## restaurants unit (scenes/town/restaurants.scn).
+## restaurants unit (scenes/town/restaurants.scn). Since 14 Dec 2026 ("own_buildings") the unit is
+## Alta Cocina alone; Pizza and Burger and the taquería are the units `burger` and `taqueria`.
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- restaurants
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "dining_room_refresh", "pizza_burger_refit", "coplanar_gaps", "coplanar_gaps_2", "dining_game_tables", "glass_windows", "glass_windows_2", "fine_dining_dark_glass", "fine_dining_dark_glass_2", "fine_dining_real_windows", "fine_dining_real_windows_2", "fine_dining_real_windows_3", "fine_dining_single_glass", "fine_dining_single_glass_2", "facade_sign_padding", "pizza_burger_door", "taqueria_tray", "door_sounds", "palette_snap"]
+const STEPS := ["solid_roofs", "dining_room_refresh", "pizza_burger_refit", "coplanar_gaps", "coplanar_gaps_2", "dining_game_tables", "glass_windows", "glass_windows_2", "fine_dining_dark_glass", "fine_dining_dark_glass_2", "fine_dining_real_windows", "fine_dining_real_windows_2", "fine_dining_real_windows_3", "fine_dining_single_glass", "fine_dining_single_glass_2", "facade_sign_padding", "pizza_burger_door", "taqueria_tray", "door_sounds", "palette_snap", "own_buildings"]
 
 ## Alta Cocina dining room (Restaurants/Pizza, local frame): inside faces of the walls at
 ## x = ±14.70 and z = ±7.70, floor y .09, ceiling y 6.44. Front wall (entrance, z < 0) has the
@@ -999,3 +1000,101 @@ func door_sounds(town: Node3D, game) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "restaurants")
+
+
+## Three buildings, three units (user, 14 Dec 2026: closed-door Alta Cocina; the other two stay
+## open): Pizza and Burger (its shop, sign and car park) moves under the new town node BurgerSite
+## and the taquería under TaqueriaSite, both with the same place as Restaurants, so every local
+## coordinate stays; data/buildings.json saves them as the units `burger` and `taqueria`. Nothing
+## crosses x = 8 or x = 24 here (checked in every merged mesh), so the meshes already merged over
+## several buildings (tools/shell_bake.gd) are cut there. The far stand-in is baked again.
+const TAQUERIA_X := 8.0
+const BURGER_X := 24.0
+
+func own_buildings(town: Node3D, _game) -> void:
+	var site: Node3D = town.get_node("Restaurants")
+	var sites: Array[Node3D] = [site]
+	for title in ["TaqueriaSite", "BurgerSite"]:
+		var other := Node3D.new()
+		other.name = title
+		other.transform = site.transform
+		for meta in site.get_meta_list():
+			if not String(meta).begins_with("unit_"):
+				other.set_meta(meta, site.get_meta(meta))
+		town.add_child(other)
+		other.owner = town
+		sites.append(other)
+	var cut := 0
+	var moved := 0
+	for node in site.get_children():
+		if not node is Node3D:
+			continue
+		var merged := String(node.get_meta("baked_merge", "")) if node is MeshInstance3D else ""
+		if merged == "far":
+			site.remove_child(node)
+			node.free()
+			continue
+		var side := _building_of(node.position.x)
+		if merged != "":
+			var pieces := _cut_mesh(node)
+			if pieces.size() > 1:
+				for i in pieces:
+					var copy: MeshInstance3D = node.duplicate()
+					copy.mesh = pieces[i]
+					sites[i].add_child(copy, true)
+					copy.owner = town
+				site.remove_child(node)
+				node.free()
+				cut += 1
+				continue
+			side = pieces.keys()[0]
+		if side > 0:
+			node.reparent(sites[side], false)
+			node.owner = town
+			moved += 1
+	print("restaurants own_buildings: %d nodes moved, %d merged meshes cut" % [moved, cut])
+
+func _building_of(x: float) -> int:
+	return 0 if x < TAQUERIA_X else (1 if x < BURGER_X else 2)
+
+# The building (_building_of()) -> the part of merged mesh `node` standing there.
+func _cut_mesh(node: MeshInstance3D) -> Dictionary:
+	var parts := {}
+	var source: Mesh = node.mesh
+	for s in source.get_surface_count():
+		var arrays := source.surface_get_arrays(s)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var split := {}
+		for i in range(0, indices.size() - 2, 3):
+			var side := _building_of((node.transform * vertices[indices[i]]).x)
+			if not split.has(side):
+				split[side] = PackedInt32Array()
+			for k in 3:
+				split[side].append(indices[i + k])
+		for side in split:
+			var own := arrays.duplicate()
+			var remap := {}
+			var kept := PackedInt32Array()
+			var ordered := PackedInt32Array()
+			for index in split[side]:
+				if not remap.has(index):
+					remap[index] = kept.size()
+					kept.append(index)
+				ordered.append(remap[index])
+			for slot in Mesh.ARRAY_MAX:
+				if arrays[slot] == null or slot == Mesh.ARRAY_INDEX:
+					continue
+				var stride: int = arrays[slot].size() / vertices.size()
+				var values = arrays[slot].duplicate()
+				values.resize(kept.size() * stride)
+				for i in kept.size():
+					for k in stride:
+						values[i * stride + k] = arrays[slot][kept[i] * stride + k]
+				own[slot] = values
+			own[Mesh.ARRAY_INDEX] = ordered
+			if not parts.has(side):
+				parts[side] = ArrayMesh.new()
+			parts[side].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, own)
+			parts[side].surface_set_material(parts[side].get_surface_count() - 1, source.surface_get_material(s))
+	return parts

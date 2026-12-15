@@ -14,7 +14,7 @@ extends RefCounted
 ## -X): local x runs south (+x = town -Z), local z runs west (+z = town +X). Shell x -12..12,
 ## z -15 (front) .. 15 (rear); floor top FLOOR. Hall z -15..-5; mystery room z -5..15 with the
 ## door wall at z DOOR_WALL and the three alcoves behind it.
-const STEPS := ["build_house", "endless_hall", "hinges_right", "zodiac_signs", "door_faces", "room_ceiling", "room_twin", "coplanar_gaps", "coplanar_gaps_2", "entry_ramp", "interaction_metas", "palette_snap"]
+const STEPS := ["build_house", "endless_hall", "hinges_right", "zodiac_signs", "door_faces", "room_ceiling", "room_twin", "coplanar_gaps", "coplanar_gaps_2", "entry_ramp", "interaction_metas", "palette_snap", "closed_entrance", "lighter_flowers"]
 
 const ROOT := "MysteryHouse"
 ## Town position of the house centre and its turn (local -Z -> town -X, toward the road).
@@ -1763,3 +1763,23 @@ func interaction_metas(town: Node3D, _game) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "mystery")
+
+## The house keeps its door shut and loads behind it (14 Dec 2026, closed-door buildings,
+## docs/guides/MODULAR_TOWN.md): the loading entrance is its front door now, so the two leaves
+## that always stood open in the hall go.
+func closed_entrance(town: Node3D, _game) -> void:
+	for leaf in ["Entrance door hinge", "Entrance door hinge2"]:
+		var node := town.get_node_or_null("MysteryHouse/Entrance/" + leaf)
+		if node != null:
+			node.get_parent().remove_child(node)
+			node.free()
+
+## The garden's leaves and petals were default spheres of 4224 triangles each, over a million in
+## all; small balls need far fewer (14 Dec 2026).
+func lighter_flowers(town: Node3D, _game) -> void:
+	for node: MeshInstance3D in town.get_node("MysteryHouse/Garden").find_children("*", "MeshInstance3D", true, false):
+		var ball := node.mesh as SphereMesh
+		if ball != null and ball.radial_segments > 14:
+			var small := maxf(ball.radius * 2.0, ball.height) * node.global_basis.get_scale().abs()[node.global_basis.get_scale().abs().max_axis_index()] < 0.7
+			ball.radial_segments = 8 if small else 14
+			ball.rings = 5 if small else 8

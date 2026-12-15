@@ -362,7 +362,8 @@ every unit before `town_ready`, as before. Since 17 Nov 2026 the tutorial itself
 
 ### Closed-door buildings — 14 December 2026
 
-**Trial (user, 14 Dec 2026): the clothing store and the hospital.** A building with a complicated
+**Six buildings (user, 14 Dec 2026): first the clothing store and the hospital as a trial, then Alta
+Cocina, the Mystery House, the airport terminal with the control tower, and the school.** A building with a complicated
 inside keeps its door shut; its rooms load, all at once, behind a loading screen when the player
 goes in. Its whole outside is always loaded, so it never appears in parts. Which buildings should
 follow is in the [design blueprint](TOWN_DESIGN_BRIEF.md#start-here-current-approved-design);
@@ -370,12 +371,16 @@ checks, pictures and what was not tested:
 [closed-buildings-20261214](../evidence/closed-buildings-20261214/NOTES.md).
 
 - **Data**: a `closed` block in the unit's entry of `data/buildings.json`, in town coordinates:
-  `inside` (boxes `[x0, z0, x1, z1, top y]` covering the rooms), `entrances` (door position,
+  `inside` (boxes `[x0, z0, x1, z1, top y]` covering the rooms; a sixth number is the box's bottom,
+  for a part off the ground such as the tower cabin or the Mystery House cellar), `entrances` (door position,
   `facing`, size, `style` single / double / sliding, `colour`, and where the player stands `inside`
-  and `outside`) and optional `repaint` (old colour → new colour, in the outside copy only).
+  and `outside`), optional `margin` (how far outside the boxes the player still counts as in the
+  building, default 1.5) and optional `repaint` (old colour → new colour, in the outside copy only).
+  A building may have several entrances (airport 2, school 3). The guide arrow leads to the nearest
+  one whose box is joined to the target's box by touching boxes, so terminal and tower stay apart.
 - **Outside copy**: `tools/outside_bake.gd`, run by `tools/bake_unit.gd`, writes
   `scenes/town/outside/<unit>.scn`: everything outside the boxes with solid windows, its signs,
-  collision and words, and a far stand-in. `VT_OUTSIDE_ONLY=1` writes only this file, for example
+  collision and words (walk-through word areas such as a path too), and a far stand-in. `VT_OUTSIDE_ONLY=1` writes only this file, for example
   after changing the `closed` block. Any bake of the unit refreshes it.
 - **In the game**: `scripts/world/closed_buildings.gd` (`main.closed_buildings`) makes the doors
   ([loading entrance](DOORS.md#loading-entrance--14-december-2026)), shows the copy while the unit
@@ -386,8 +391,11 @@ checks, pictures and what was not tested:
 
 To convert another building:
 
+0. If the unit holds several buildings, split it first, as `own_buildings` in
+   `scripts/buildings/restaurants.gd` did: units `restaurants` (Alta Cocina only), `burger` and
+   `taqueria`, under the town nodes `Restaurants`, `BurgerSite` and `TaqueriaSite`.
 1. Anything that must be there while the building is shut (an NPC or game host outside, such as
-   Dr. Li) moves to the base world: `data/npcs.json`, `"unit": "base"`, `"placement": "registry"`,
+   Dr. Li or the taxi driver; a vehicle, such as the school bus) moves to the base world: `data/npcs.json`, `"unit": "base"`, `"placement": "registry"`,
    plus a step in the building's script that removes the baked copy.
 2. Add the `closed` block, then bake with `tools/bake_unit.gd -- <unit>`.
 3. Run `tools/nearby_units_data.gd` again ([nearby loading](performance/README.md#built--17-november-2026)).

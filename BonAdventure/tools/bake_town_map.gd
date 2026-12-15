@@ -17,8 +17,8 @@ const PIXELS := 1400
 ## Town units of land and sea shown around the buildings' boxes (data/nearby_units.json).
 const MARGIN := 34.0
 
-## Each place on the map: its places.* phrase (the name shown) and its Main.ENTRANCES key. The
-## restaurants unit is one place (three restaurants share one front).
+## Each place on the map: its places.* phrase (the name shown) and its Main.ENTRANCES key. Pizza
+## and Burger has no label of its own ("restaurants" is Alta Cocina's door, beside it).
 const PLACES := [
 	["home", "home"], ["supermarket", "supermarket"], ["library", "library"], ["bank", "bank"],
 	["police_station", "police"], ["restaurants", "restaurants"], ["taqueria", "taqueria"],

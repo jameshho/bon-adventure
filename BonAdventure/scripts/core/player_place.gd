@@ -67,7 +67,7 @@ const LEVEL_SIGHT := 1.2
 ## Town zones whose id is not the unit key (scripts/world/town_zones.gd, data/zones.json).
 const ZONE_UNITS := {
 	"farm": "barn", "church": "chapel", "mystery_house": "mystery", "fine_dining": "restaurants",
-	"burger": "restaurants", "taqueria": "restaurants", "control_tower": "airport",
+	"control_tower": "airport",
 }
 
 static var _part_units := {}

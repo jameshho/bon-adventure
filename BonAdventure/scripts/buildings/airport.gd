@@ -3,7 +3,7 @@ extends RefCounted
 ## airport unit (scenes/town/airport.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- airport
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap"]
+const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign"]
 const BathFixtures := preload("res://scripts/world/bath_fixtures.gd")
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -952,3 +952,19 @@ func tower_stair_rails(town: Node3D, game) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "airport")
+
+## The taxi driver stands outside, so he must be there while the airport is not loaded (14 Dec 2026,
+## closed-door buildings, docs/guides/MODULAR_TOWN.md): the NPC registry now makes him in the base
+## world (data/npcs.json `airport_driver`, node People/LionDriver) and his baked copy goes.
+func driver_outside(town: Node3D, _game) -> void:
+	var baked := town.get_node_or_null("People/LionDriver")
+	if baked != null:
+		baked.get_parent().remove_child(baked)
+		baked.free()
+
+## The terminal's name stood twice on its front: the older lettering goes (14 Dec 2026).
+func one_front_sign(town: Node3D, _game) -> void:
+	for sign in town.find_children("AirportSign", "Label3D", true, false):
+		print("one_front_sign: removed ", town.get_path_to(sign))
+		sign.get_parent().remove_child(sign)
+		sign.free()

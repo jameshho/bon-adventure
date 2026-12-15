@@ -149,7 +149,7 @@ func run():
 	var months: Node3D = school.get_node_or_null(School.MONTHS_POSTER)
 	var months_at: Vector3 = school.to_local(months.global_position) if months != null else Vector3.ZERO
 	var months_faces: Vector3 = school.global_basis.inverse() * (months.global_basis * Vector3(0, 0, -1)) if months != null else Vector3.ZERO
-	check(months != null and months_at.x < -11.5 and months_at.z < -7.0 and months_faces.x > 0.9, "months poster on the left side wall, front end, facing the room (%s, %s)" % [months_at, months_faces])
+	check(months != null and months_at.x < -11.5 and months_at.z < -6.0 and months_faces.x > 0.9, "months poster on the left side wall, above the music corner, facing the room (%s, %s)" % [months_at, months_faces])
 	var month_words := 0
 	if months != null:
 		for node in months.get_children():

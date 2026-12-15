@@ -1,6 +1,6 @@
 # Vocabulary usage report
 
-Generated 2026-12-06 by `tools/vocabulary_report.gd -- --write` (whole town loaded; how to run and what each column means: the script's header and [the guide](../ARCHITECTURE_REVIEW_PART1.md#vocabulary-usage-report)). Full table: [report.csv](report.csv).
+Generated 2026-12-14 by `tools/vocabulary_report.gd -- --write` (whole town loaded; how to run and what each column means: the script's header and [the guide](../ARCHITECTURE_REVIEW_PART1.md#vocabulary-usage-report)). Full table: [report.csv](report.csv).
 
 **Dialogue:** only words that fill a `{slot:form}` in `data/phrases.json` are reported (column `phrase_slots`). Words written as plain text inside dialogue lines are not matched, so a word can appear in dialogue and still be listed here as unused.
 
@@ -9,9 +9,9 @@ Generated 2026-12-06 by `tools/vocabulary_report.gd -- --write` (whole town load
 | | Words |
 | --- | ---: |
 | In data/words.json | 809 |
-| Placed in the saved scenes | 787 |
+| Placed in the saved scenes | 786 |
 | Clickable somewhere (study by clicking) | 763 |
-| Placed only by scripts at load (runtime) | 0 |
+| Placed only by scripts at load (runtime) | 1 |
 | Only on a bound world label (poster) | 0 |
 | Tested by a game | 207 |
 | Only shown by a game | 50 |

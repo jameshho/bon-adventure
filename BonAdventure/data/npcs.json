@@ -369,9 +369,9 @@
    "scene": "res://scenes/characters/cat_plush.tscn",
    "costume": "waiter",
    "gender": "m",
-   "unit": "restaurants",
+   "unit": "taqueria",
    "placement": "scene",
-   "node": "Restaurants/Cafe/Taqueria/CatWaiter",
+   "node": "TaqueriaSite/Cafe/Taqueria/CatWaiter",
    "pose": "stand",
    "at": [
     -62.95,
@@ -392,9 +392,9 @@
    "scene": "res://scenes/characters/crocodile_plush.tscn",
    "costume": "chef",
    "gender": "m",
-   "unit": "restaurants",
+   "unit": "taqueria",
    "placement": "scene",
-   "node": "Restaurants/Cafe/Taqueria/CrocodileCook",
+   "node": "TaqueriaSite/Cafe/Taqueria/CrocodileCook",
    "pose": "stand",
    "at": [
     -59.6,
@@ -415,9 +415,9 @@
    "scene": "res://scenes/characters/lion_plush.tscn",
    "costume": "chef",
    "gender": "m",
-   "unit": "restaurants",
+   "unit": "burger",
    "placement": "scene",
-   "node": "Restaurants/Burger/LionChef",
+   "node": "BurgerSite/Burger/LionChef",
    "pose": "stand",
    "at": [
     -79.7,
@@ -438,9 +438,9 @@
    "scene": "res://scenes/characters/golden_plush.tscn",
    "costume": "shopkeeper",
    "gender": "f",
-   "unit": "restaurants",
+   "unit": "burger",
    "placement": "scene",
-   "node": "Restaurants/Burger/GoldenCashier",
+   "node": "BurgerSite/Burger/GoldenCashier",
    "pose": "stand",
    "at": [
     -83.7,
@@ -774,8 +774,8 @@
    "scene": "res://scenes/characters/lion_plush.tscn",
    "costume": "driver",
    "gender": "m",
-   "unit": "airport",
-   "placement": "scene",
+   "unit": "base",
+   "placement": "registry",
    "node": "People/LionDriver",
    "pose": "stand",
    "at": [
@@ -798,7 +798,7 @@
    "costume": "chef",
    "gender": "m",
    "unit": "bakery",
-   "placement": "scene",
+   "placement": "registry",
    "node": "People/SamoyedCook",
    "pose": "stand",
    "at": [
@@ -821,7 +821,7 @@
    "costume": "furniture_shopkeeper",
    "gender": "f",
    "unit": "furniture",
-   "placement": "scene",
+   "placement": "registry",
    "node": "Buildings/FurnitureStore/Interior/SheepSalesperson",
    "pose": "stand",
    "at": [
@@ -844,7 +844,7 @@
    "costume": "electronics_shopkeeper",
    "gender": "f",
    "unit": "electronics",
-   "placement": "scene",
+   "placement": "registry",
    "node": "Buildings/ElectronicsStore/Interior/Electronics clerk",
    "pose": "stand",
    "at": [
@@ -867,7 +867,7 @@
    "costume": "sports_shopkeeper",
    "gender": "m",
    "unit": "sports",
-   "placement": "scene",
+   "placement": "registry",
    "node": "Buildings/SportsStore/Interior/GoldenSalesperson",
    "pose": "stand",
    "at": [
@@ -891,7 +891,7 @@
    "costume": "",
    "gender": "m",
    "unit": "clothing",
-   "placement": "scene",
+   "placement": "registry",
    "node": "Buildings/ClothingStore/Interior/LionShopper",
    "pose": "stand",
    "at": [
@@ -915,7 +915,7 @@
    "costume": "clothing_shopkeeper",
    "gender": "f",
    "unit": "clothing",
-   "placement": "scene",
+   "placement": "registry",
    "node": "Buildings/ClothingStore/Interior/CatCashier",
    "pose": "stand",
    "at": [
@@ -974,7 +974,7 @@
    "costume": "doctor",
    "gender": "m",
    "unit": "hospital",
-   "placement": "scene",
+   "placement": "registry",
    "node": "Buildings/Hospital/Floor3/Room1/BeagleDoctor",
    "pose": "stand",
    "at": [
@@ -997,7 +997,7 @@
    "costume": "doctor",
    "gender": "f",
    "unit": "hospital",
-   "placement": "scene",
+   "placement": "registry",
    "node": "Buildings/Hospital/Floor2/Room3/CatDoctor",
    "pose": "stand",
    "at": [
@@ -1020,7 +1020,7 @@
    "costume": "doctor",
    "gender": "f",
    "unit": "hospital",
-   "placement": "scene",
+   "placement": "registry",
    "node": "Buildings/Hospital/Floor1/Room3/BonBonDoctor",
    "pose": "stand",
    "at": [
@@ -1043,7 +1043,7 @@
    "costume": "doctor",
    "gender": "f",
    "unit": "hospital",
-   "placement": "scene",
+   "placement": "registry",
    "node": "Buildings/Hospital/Floor1/Room1/SheepDoctor",
    "pose": "stand",
    "at": [
@@ -1069,7 +1069,7 @@
    "costume": "teacher",
    "gender": "f",
    "unit": "school",
-   "placement": "scene",
+   "placement": "registry",
    "node": "Buildings/School/TeacherLana",
    "pose": "stand",
    "at": [
