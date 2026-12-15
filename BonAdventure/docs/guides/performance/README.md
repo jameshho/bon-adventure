@@ -1190,6 +1190,17 @@ browser: WebGL 2 uses the same GLES3 code path, so the saving should carry over,
 table during a real game in a graphical run.
 
 
+## Closed buildings draw their whole inside — 15 December 2026
+
+User report (15 Dec 2026, Alta Cocina screenshot: the waiter vanished across the room): "since it
+is an isolated space, we can afford to increase the drawing distance". A closed-door building
+loads only while the player is inside it ([closed buildings](../MODULAR_TOWN.md#closed-door-buildings--14-december-2026)),
+so `render_culling.gd` `_show_whole_inside()` gives its props, batches and characters no
+size-based range when it loads (plush characters lose their 20 m too); `_hand_over()` still caps
+them at `shell_range()` (75 m on a phone). Stand-ins, baked shells and pieces with a near range
+keep theirs. Checked with [school-ground-up-20261215](../../evidence/school-ground-up-20261215/NOTES.md)
+(view from Alta Cocina's far corner); not measured on a phone yet.
+
 ## Building shell kept at a distance — 25 November 2026
 
 User report (25 Nov 2026, screenshot of the Home from the street: "the house looks broken when not

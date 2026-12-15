@@ -235,29 +235,29 @@
       "polygons": [
         [
           [
-            25.4,
-            261.2
+            25.6,
+            242.2
           ],
           [
-            37.6,
-            261.2
+            37.5,
+            242.2
           ],
           [
-            37.6,
-            276.5
+            37.5,
+            257.5
           ],
           [
-            25.4,
-            276.5
+            25.6,
+            257.5
           ]
         ]
       ],
       "exclude": [],
       "label": [
         31.5,
-        268.8
+        249.8
       ],
-      "note": "14 Dec 2026: the library moved into the school's sports hall (school.gd step library_move); listed before the school so it wins there (town_zones resolves the first match). Its old lot (x 38..64, z 18..59.6) is lawn."
+      "note": "15 Dec 2026: the school is rebuilt on one floor plan (school.gd step ground_up); the library is the room off its corridor, east of the courtyard (its outside is gone). Listed before the school so it wins there (town_zones resolves the first match). 14 Dec 2026: it had moved into the school's sports hall; its old lot (x 38..64, z 18..59.6) is lawn."
     },
     {
       "id": "school",

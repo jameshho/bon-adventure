@@ -15,6 +15,8 @@ extends RefCounted
 ## - Vehicles, animals, characters and other moving objects are sized as a whole:
 ##   their silhouette parts hide under ~1/OBJECT_RANGE_RATIO radians, small details
 ##   sooner; plush characters beyond PLUSH_RANGE (they live indoors).
+## - Closed-door buildings (15 Dec 2026, user) skip those size ranges when they load: the whole
+##   inside shows to shell_range() (_show_whole_inside()).
 ## - Remaining static meshes are merged into MultiMeshes per cell/material/settings;
 ##   boxes, spheres and straight cylinders are normalised to shared unit meshes,
 ##   and only pieces lit by the same local lights (at most the per-object limit)
@@ -437,13 +439,38 @@ func add_parts(game: Node3D, parts: Array, key: String) -> void:
 	for part in parts:
 		if is_instance_valid(part):
 			found.append_array(_note_ranged(part))
-	_apply_ranges(found)
+	if per_unit and ModularTownScript.closed_units().has(key):
+		_show_whole_inside(parts, container)
+	else:
+		_apply_ranges(found)
 	_hand_over(parts, container)
 	if OS.has_feature("web"):
 		for part in parts:
 			if is_instance_valid(part):
 				share_label_sizes(part)
 	forget_arrays(key)
+
+
+## Closed-door buildings (user, 15 Dec 2026: "since it is an isolated space, we can afford to
+## increase the drawing distance so everything is shown"; the restaurant's waiter vanished across
+## the room): such a unit is loaded only while the player is inside (closed_buildings.gd), so its
+## props, batches and characters lose their size ranges (and the plush 20 m) and show to the view
+## distance; _hand_over() still caps them at shell_range(). Stand-ins and baked shells keep theirs.
+func _show_whole_inside(parts: Array, container: Node) -> void:
+	var roots: Array = parts.duplicate()
+	if container != null:
+		roots.append(container)
+	for root in roots:
+		if not is_instance_valid(root):
+			continue
+		var nodes := (root as Node).find_children("*", "GeometryInstance3D", true, false)
+		if root is GeometryInstance3D:
+			nodes.append(root)
+		for node: GeometryInstance3D in nodes:
+			if node.get_meta("baked_merge", "") in ["shell", "far"] or node.visibility_range_begin > 0.0:
+				continue
+			node.visibility_range_end = 0.0
+			node.set_meta("range_trimmed", true)
 
 
 ## The static batches of unit `key`'s `roots` in their own container under StaticRenderBatches

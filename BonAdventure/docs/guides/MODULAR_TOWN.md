@@ -367,7 +367,7 @@ Cocina, the Mystery House, the airport terminal with the control tower, and the 
 same day the supermarket, the electronics store, the bakery and the sports store.** The school then
 grew a sports hall (court, pool and the library, which moved in from its own unit: unit
 `library` and `scenes/town/library.scn` are gone, its nodes are school parts 3 and 4, see the
-[design record](TOWN_DESIGN_BRIEF.md#bigger-school-with-the-library--14-december-2026-later)). A building with a complicated
+[design record](TOWN_DESIGN_BRIEF.md#bigger-school-with-the-library--14-december-2026-later)); on 15 Dec 2026 step `ground_up` rebuilt it on one floor plan with the library's inside as one room and its outside removed ([record](TOWN_DESIGN_BRIEF.md#school-rebuilt-on-one-floor-plan--15-december-2026)). A building with a complicated
 inside keeps its door shut; its rooms load, all at once, behind a loading screen when the player
 goes in. Its whole outside is always loaded, so it never appears in parts. Which buildings should
 follow is in the [design blueprint](TOWN_DESIGN_BRIEF.md#start-here-current-approved-design);
@@ -391,6 +391,10 @@ checks, pictures and what was not tested:
   is not loaded, and loads and frees the unit. `nearby_units.gd` leaves these units alone. Landing
   on the roof loads the building too. It is freed on leaving unless something holds it
   (`Main.unit_pin()`, or its helicopter nearby).
+- **Whole inside drawn** (15 Dec 2026, user): a closed unit's props, batches and characters lose
+  their size-based draw distances when it loads (`render_culling.gd` `_show_whole_inside()`), so
+  a far waiter stays visible across Alta Cocina; they are still capped at `shell_range()`
+  (75 m on a phone), far more than any room.
 - **Native game**: every unit is loaded at start, so there are no copies and the door is a short fade.
 
 To convert another building:

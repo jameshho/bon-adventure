@@ -8747,6 +8747,19 @@ Not committed when checked. Results, sizes, views and limits:
 - **Not checked:** any phone or web build, `run_checks.py` related checks, the full suite. The
   school (3.22 MB) is still above the hospital (1.95 MB) target.
 
+## School rebuilt on one floor plan — 15 December 2026
+
+The school was rebuilt on one floor plan with the library's inside as one of its rooms (its
+outside removed); closed buildings draw their whole inside; the supermarket's glass is solid.
+Results, sizes, views and limits: [evidence notes](../evidence/school-ground-up-20261215/NOTES.md).
+
+- `run_checks.py --only runtime_resources,npc_registry,grammar_class,signs,library_shelves,library_sorting`:
+  5 PASS, `library_sorting` FAIL (Rosa 3.5 cm off her spot); after the fix `library_sorting` PASS.
+- Closed-buildings `verify.gd` (phone settings, all ten buildings) 197 checks, 0 failed.
+- `school-ground-up-20261215/views.gd` 10 checks, 1 failed (the check counted pieces capped on
+  purpose; corrected, not re-run).
+- **Not checked:** any phone or web build, the full suite.
+
 ## Fitting room: fur comes back after a hat — 15 December 2026
 
 A player's mane, wool or spikes that a hat or shirt changed now come back on the next outfit,

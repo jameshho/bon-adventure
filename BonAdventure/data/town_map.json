@@ -2,10 +2,10 @@
 	"_comment": "Written by tools/bake_town_map.gd (do not edit by hand). frame: the picture assets/maps/town_map.png covers town x from west (left edge) to east and z from north (top edge) to south; places: each building's standing point outside its entrance (at) and its door, in town coordinates (Main's Apartment frame, +X west / +Z north); games: where each minigame's NPC (or box) stands. Used by scripts/ui/town_map_panel.gd and guide_arrow.gd.",
 	"frame": {
 		"east": -195.5,
-		"north": 327.1,
+		"north": 329.0,
 		"pixels": [
 			1400,
-			1274
+			1281
 		],
 		"south": -21.0,
 		"west": 187.1
@@ -36,8 +36,8 @@
 			237.4
 		],
 		"library_rosa": [
-			31.0,
-			263.9
+			32.0,
+			254.7
 		],
 		"lineup_rocco": [
 			-152.1,
@@ -100,11 +100,11 @@
 		{
 			"at": [
 				31.5,
-				280.3
+				240.7
 			],
 			"door": [
 				31.5,
-				276.3
+				242.3
 			],
 			"name": "library",
 			"unit": "school"

@@ -10,7 +10,11 @@ extends RefCounted
 ## wall z 5.675 (inner face about 5.55). Since "one_building_rooms" (14 Dec 2026) an entrance hall
 ## (x HALL) and a front corridor (z < CORRIDOR_Z) replace the old divider at x 0; the general
 ## classroom lies on the x < 0 side of the hall. Older steps describe the layout before that.
-const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move"]
+## Since "ground_up" (15 Dec 2026) the school is rebuilt from its pre-merge parts on one floor
+## plan (docs/guides/TOWN_DESIGN_BRIEF.md, "School"): outer walls x -27.5..27.5, z -12.08..60.3;
+## the hall runs x -1.8..1.8 between the classrooms, a corridor z 5.68..9.0 crosses the building,
+## and the library's interior is the room x 15.57..27.5, z 9..24.3 (its outside is gone).
+const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up"]
 
 ## Lana, the sheep teacher, under Buildings/School.
 const LANA := "TeacherLana"
@@ -1174,27 +1178,7 @@ func one_building_finish(town: Node3D, _game) -> void:
 ## had as many triangles as a tree. Each keeps its size; its mesh is replaced, never changed, as
 ## other buildings may share it.
 func lighter_rounds(town: Node3D, _game) -> void:
-	var made := {}
-	var count := 0
-	for path in ["Buildings/School", "Map facades/SCHOOL", "RelocatedSites/School"]:
-		for node: MeshInstance3D in town.get_node(path).find_children("*", "MeshInstance3D", true, false):
-			var ball := node.mesh as SphereMesh
-			var post := node.mesh as CylinderMesh
-			if ball == null and post == null:
-				continue
-			var size: Vector3 = node.mesh.get_aabb().size * node.global_basis.get_scale().abs()
-			var round_size := maxf(size.x, maxf(size.y, size.z) if ball != null else size.z)
-			var sides := 14 if round_size < .7 else 20 if round_size < 2.0 else 28
-			if node.mesh.radial_segments <= sides:
-				continue
-			var key := [node.mesh, sides]
-			if not made.has(key):
-				var light := node.mesh.duplicate() as PrimitiveMesh
-				light.radial_segments = sides
-				light.rings = sides / 2 if ball != null else 1
-				made[key] = light
-			node.mesh = made[key]
-			count += 1
+	var count := _lighter(town, ["Buildings/School", "Map facades/SCHOOL", "RelocatedSites/School"])
 	print("lighter_rounds: %d round pieces" % count)
 
 ## The science room's door sign the size of the classroom's, and plaster over the last strip of the
@@ -1315,6 +1299,375 @@ func library_move(town: Node3D, _game) -> void:
 		gone.append(title)
 		node.free()
 	print("library_move: library at %s; freed %s" % [town.to_local(site.global_position), gone])
+
+# ------------------------------------------------------------ ground up (15 Dec 2026)
+## The school is rebuilt on one floor plan instead of the old building with wings, a hall and the
+## library stuck to it (user, 15 Dec 2026). The parts go back to their state before the
+## one-building steps (git: the school before "one_building_rooms", the library unit before it
+## joined the school); the old walls, roofs, wings' shells, canteen shell and the library's whole
+## outside go, and what was inside them moves into the rooms of the new plan:
+##   front block (6.1 high)  computers | general classroom | hall | science room | music
+##   corridor z 5.68..9.0     across the building
+##   behind it               art (west), courtyard (open, middle), library / nurse / restrooms (east)
+##   canteen                  z 32..43.95, between the courtyard and the pool hall
+##   halls (8.6 high)        sports hall (west, the court), pool hall (north)
+const ModularTown := preload("res://scripts/world/modular_town.gd")
+const GU_SCHOOL := "adda298a:BonAdventure/scenes/town/school.scn"
+const GU_LIBRARY := "26361a99:BonAdventure/scenes/town/library.scn"
+const GU_LIBRARY_AT := Vector3(46.535, 0, 204.8)
+const GU_H := 6.1
+const GU_HALL_H := 8.6
+const GU_X := 27.5
+const GU_FRONT := -12.08
+const GU_NORTH := 60.3
+const GU_HALL := 1.9
+const GU_LIBRARY_GONE := ["Library left wall", "Library right wall", "Library back wall", "Library front pier",
+	"Library window", "Library front pier2", "Library window2", "Library lintel", "Library entrance mat",
+	"Library door frame left", "Library door frame right", "Library door header", "Library roof", "Library fascia",
+	"Library sign panel", "LIBRARY sign lettering", "Library path", "Library facade pilaster",
+	"Library facade capital", "Library facade pilaster2", "Library facade capital2", "Library cornice",
+	"Pitched roof left", "Pitched roof right", "Roof ridge", "Library entrance canopy", "Library canopy brace",
+	"Library canopy brace2", "Library book-shaped inset", "Library book-shaped inset2", "Color band2", "Awning top2",
+	"Library new storefront panel", "Library new storefront panel2", "Window pane3", "Window pane4",
+	"Window mullion3", "Window mullion4", "Window sill4", "Window sill5", "Entrance pot3", "Entrance pot4",
+	"LandscapeTree7", "Trimmed hedge3", "Trimmed hedge4", "Far stand-in"]
+const GU_FACADE_KEEP := ["Brick entrance pier", "Canopy post", "@Node3D@26237", "@Node3D@26239",
+	"School entrance canopy", "Canopy light soffit", "School sign frame", "School sign face", "Facade lettering",
+	"Book icon page", "@Node3D@26247", "Book icon spine", "Wall lamp bracket", "Wall lamp hood", "Wall lamp glass",
+	"@Node3D@26290", "@Node3D@26292", "@Node3D@26294", "Flower box", "@Node3D@26295", "School clock",
+	"@Node3D@26335", "Clock hour hand", "Clock minute hand", "School planting", "School entrance paving",
+	"Entry-area window glass"]
+
+func ground_up(town: Node3D, game) -> void:
+	var school_src := _git_scene(GU_SCHOOL)
+	var library_src := _git_scene(GU_LIBRARY)
+	school_src.get_node("RelocatedSites__School/SchoolBus").free()
+	for pair in [["Buildings/School", "Buildings__School"], ["RelocatedSites/School", "RelocatedSites__School"],
+			["Map facades/SCHOOL", "Map facades__SCHOOL"]]:
+		_merge_part(town, school_src, school_src.get_node(pair[1]), town.get_node(pair[0]))
+	_merge_part(town, library_src, library_src.get_node("RelocatedSites__Library"), town.get_node("RelocatedSites/Library"))
+	ModularTown.restore_node_refs(town, school_src.get_meta("node_refs", []), true)
+	ModularTown.restore_node_refs(town, library_src.get_meta("node_refs", []), true)
+	school_src.free()
+	library_src.free()
+	var school: Node3D = town.get_node("Buildings/School")
+	_find_sign_template(school)
+	_gu_library(town, school)
+	_gu_strip(town, school)
+	_gu_fit(town, game, school)
+	var plan := Node3D.new()
+	plan.name = "Floor plan"
+	school.add_child(plan)
+	plan.owner = town
+	_gu_shell(game, plan)
+	_gu_rooms(game, plan)
+	var plaster: Material = game.material_for(C_PLASTER)
+	var grey: Material = game.material_for(C_WALL)
+	for mesh in plan.find_children("*", "MeshInstance3D", true, false):
+		if mesh.material_override == grey:
+			mesh.material_override = plaster
+	_gu_signs(school, plan)
+	_gu_lights(town, school, plan)
+	print("ground_up: %d lighter round pieces" % _lighter(town, ["Buildings/School", "Map facades/SCHOOL", "RelocatedSites/School", "RelocatedSites/Library"]))
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "school", 6)
+	preload("res://scripts/buildings/palette_snap.gd").snap(town, "school")
+	print("ground_up: floor plan %d pieces" % plan.get_child_count())
+
+## A scene from git (`commit:path`), loaded fresh (never from the resource cache).
+func _git_scene(spec: String) -> Node:
+	var repo := ProjectSettings.globalize_path("res://").trim_suffix("/").get_base_dir()
+	var file := "user://ground_up_%s.scn" % spec.get_slice(":", 0)
+	var out: Array = []
+	var code := OS.execute("sh", ["-c", "git -C '%s' show '%s' > '%s'" % [repo, spec, ProjectSettings.globalize_path(file)]], out, true)
+	assert(code == 0, "ground_up: git show %s failed: %s" % [spec, out])
+	var packed := ResourceLoader.load(file, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
+	assert(packed != null, "ground_up: cannot load %s" % spec)
+	return packed.instantiate()
+
+## Whether a node (or one below it) runs a script or is a scene instance: such town nodes stay and
+## take the source's transform, so what holds them (doors, NPCs, games) keeps working.
+func _live(node: Node) -> bool:
+	if node.get_script() != null or node.scene_file_path != "":
+		return true
+	return node.get_children().any(func(child: Node) -> bool: return _live(child))
+
+## The town part `dst` takes the source part's children: plain nodes are replaced, live ones keep
+## their town node with the source's transform; town nodes the source lacks go.
+func _merge_part(town: Node3D, src_root: Node, src: Node, dst: Node) -> void:
+	var names := {}
+	for child in src.get_children():
+		names[child.name] = true
+		var old := dst.get_node_or_null(NodePath(String(child.name)))
+		if old != null and (_live(child) or _live(old)):
+			if child is Node3D:
+				old.transform = child.transform
+				old.visible = child.visible
+			for meta in child.get_meta_list():
+				if String(meta).ends_with("__ref") or String(meta).ends_with("__refs"):
+					old.set_meta(meta, child.get_meta(meta))
+			# Script properties that point at nodes (a swing's seat) follow the source's pieces.
+			var links := {}
+			if old.get_script() != null:
+				for property in child.get_property_list():
+					if property.type == TYPE_OBJECT and property.usage & PROPERTY_USAGE_STORAGE:
+						var target = child.get(property.name)
+						if target is Node and child.is_ancestor_of(target):
+							links[property.name] = child.get_path_to(target)
+			if old.scene_file_path == "" and child.scene_file_path == "":
+				_merge_part(town, src_root, child, old)
+			for property in links:
+				old.set(property, old.get_node_or_null(links[property]))
+			continue
+		if old != null:
+			old.free()
+		src.remove_child(child)
+		dst.add_child(child)
+		_own(child, src_root, town)
+	for child in dst.get_children():
+		if not names.has(child.name) and child.owner == town:
+			child.free()
+
+func _own(node: Node, from: Node, town: Node) -> void:
+	if node.owner == from:
+		node.owner = town
+	for child in node.get_children():
+		_own(child, from, town)
+
+func _gu_free(parent: Node, titles: Array) -> int:
+	var freed := 0
+	for title in titles:
+		var node := parent.get_node_or_null(NodePath(String(title)))
+		if node != null:
+			node.free()
+			freed += 1
+	return freed
+
+## Frees every child of `parent` whose name is not in `keep`.
+func _gu_keep(parent: Node, keep: Array) -> void:
+	for child in parent.get_children():
+		if not String(child.name) in keep:
+			child.free()
+
+## Moves a node by `by` (a school-local transform).
+func _move_by(school: Node3D, node: Node3D, by: Transform3D) -> void:
+	node.global_transform = school.global_transform * by * school.global_transform.affine_inverse() * node.global_transform
+
+## A turn by `angle` about `from` that ends at `to` (school-local).
+func _turn(angle: float, from: Vector3, to: Vector3) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, angle), to) * Transform3D(Basis(), -from)
+
+## The library's site moves into the east room; its outside goes.
+func _gu_library(town: Node3D, school: Node3D) -> void:
+	var library: Node3D = town.get_node("RelocatedSites/Library")
+	library.global_transform = town.global_transform * Transform3D(Basis(), GU_LIBRARY_AT)
+	var floor_at := _local_to(school, library.get_node("Library oak floor")).origin
+	assert(floor_at.distance_to(Vector3(21.535, .02, 16.6)) < .01, "ground_up: library floor at %s" % floor_at)
+	var freed := _gu_free(library, GU_LIBRARY_GONE)
+	for child in library.get_children():
+		if String(child.name).begins_with("Awning stripe") or String(child.name).begins_with("Entrance foliage"):
+			child.free()
+			freed += 1
+	for child in town.get_node("Map facades/LIBRARY").get_children():
+		child.free()
+	print("ground_up: library outside, %d pieces freed" % freed)
+
+## The old shell, wings' walls and canteen shell go; the facade keeps its front.
+func _gu_strip(town: Node3D, school: Node3D) -> void:
+	_gu_free(school.get_node("ApprovedShell"), ["Side wall", "@Node3D@2750", "@Node3D@2754", "@Node3D@2758",
+		"@Node3D@2762", "@Node3D@2766", "Rear wall", "Front wall", "@Node3D@2776", "Entrance header", "Center dividing wall"])
+	for child in school.get_node("MainRoof").get_children():
+		child.free()
+	var campus := school.get_node(CAMPUS)
+	_gu_keep(campus.get_node("Wing A"), ["Room 3", "Room 4", "Lockers", "Water fountain"])
+	_gu_keep(campus.get_node("Wing B"), ["Room 1", "Room 2", "Room 3", "Lockers"])
+	_gu_free(campus.get_node("Courtyard"), ["Courtyard paving", "Passage paving", "@Node3D@3190"])
+	_gu_free(campus.get_node("Canteen"), ["Canteen floor", "Canteen rear wall", "Canteen side wall", "@Node3D@3334",
+		"Canteen post", "@Node3D@3341", "@Node3D@3345", "@Node3D@3349", "Canteen ceiling", "Canteen roof", "Canteen fascia"])
+	var facade: Node3D = town.get_node("Map facades/SCHOOL")
+	var kept := 0
+	for child in facade.get_children():
+		if String(child.name) in GU_FACADE_KEEP:
+			kept += 1
+			continue
+		var box := _visual_box(school, child) if child is Node3D else AABB()
+		var centre := box.get_center()
+		if box.size != Vector3.ZERO and centre.z > -12.6 and centre.z < -12.2 and absf(centre.x) < 12.2 and centre.y < 4.0:
+			kept += 1
+			continue
+		child.free()
+	print("ground_up: facade keeps %d front pieces" % kept)
+
+## Rooms' contents into the new plan.
+func _gu_fit(town: Node3D, game, school: Node3D) -> void:
+	# The posters on the old divider (x 0) hang on the hall's west wall.
+	for title in ["Classroom poster el", "Classroom poster las", "Classroom poster family"]:
+		_move_by(school, school.get_node(title), Transform3D(Basis(), Vector3(-GU_HALL, 0, 0)))
+	# The classroom's plaque and upgrade sign go over its door from the hall.
+	var quarter := Basis(Vector3.UP, PI / 2)
+	var plaque := Vector3(-6.4, 4.0, -11.91)
+	var over_door := Transform3D(quarter, Vector3(-GU_HALL + .14, 3.35, -6.2) - quarter * plaque)
+	var site: Node3D = town.get_node("RelocatedSites/School")
+	for title in ["Classroom plaque", "CLASSROOM upgrade sign"]:
+		_move_by(school, site.get_node(title), over_door)
+	# The two old door signs at the back of the classrooms (the new signs replace them).
+	for label in school.get_node("ApprovedShell").find_children("*", "Label3D", false, false):
+		if label != _sign_template:
+			label.free()
+	_sign_template.visible = false
+	for light in school.get_node("ApprovedShell").find_children("*", "OmniLight3D", false, false):
+		light.position.y = 5.1
+	var campus := school.get_node(CAMPUS)
+	var wing_a := campus.get_node("Wing A")
+	var wing_b := campus.get_node("Wing B")
+	_move_by(school, wing_b.get_node("Room 2"), _turn(PI, Vector3(-22.41, 0, 10.08), Vector3(21.0, 0, -3.3)))
+	_move_by(school, wing_b.get_node("Room 3"), Transform3D(Basis(), Vector3(0, 0, -5.72)))
+	_move_by(school, wing_b.get_node("Lockers"), _turn(PI / 2, Vector3(-14.375, 0, 9.0), Vector3(-7.0, 0, 8.875)))
+	_move_by(school, wing_a.get_node("Lockers"), _turn(-PI / 2, Vector3(14.375, 0, 13.8), Vector3(9.0, 0, 8.875)))
+	_move_by(school, wing_a.get_node("Water fountain"), _turn(-PI / 2, Vector3(14.375, 0, 17.2), Vector3(12.5, 0, 8.875)))
+	_move_by(school, wing_a.get_node("Room 3"), Transform3D(Basis(), Vector3(0, 0, 15.12)))
+	_move_by(school, wing_a.get_node("Room 4"), Transform3D(Basis(), Vector3(0, 0, 15.725)))
+	for child in campus.get_node("Courtyard").get_children():
+		_move_by(school, child, Transform3D(Basis(), Vector3(0, 0, 2.5)))
+	var canteen := campus.get_node("Canteen")
+	for child in canteen.get_children():
+		if child.name != &"Cafeteria sign":
+			_move_by(school, child, Transform3D(Basis(), Vector3(0, 0, 4.05)))
+	var cafeteria: Node3D = canteen.get_node("Cafeteria sign")
+	cafeteria.global_transform = school.global_transform * Transform3D(Basis(Vector3.UP, PI), Vector3(6.0, 3.3, 31.87))
+	for child in campus.get_node("Pool").get_children():
+		_move_by(school, child, Transform3D(Basis(), Vector3(-1.5, 0, 1.0)))
+
+## A wall of thickness `t` from a0 to a1 at `fixed`, height h, with openings [centre, width(, top)].
+func _gu_wall(game, parent: Node3D, title: String, along_x: bool, fixed: float, a0: float, a1: float, h: float, gaps := [], t := PART_T) -> void:
+	var start := a0
+	for gap in gaps:
+		var g0: float = gap[0] - gap[1] * .5
+		var g1: float = gap[0] + gap[1] * .5
+		var top: float = gap[2] if gap.size() > 2 else DOOR_H
+		_gu_run(game, parent, title, along_x, fixed, start, g0, 0, h, t)
+		_gu_run(game, parent, title + " header", along_x, fixed, g0, g1, top, h, t)
+		for side in [g0, g1]:
+			_part(game, parent, "Doorway trim", _at(along_x, side, top * .5, fixed), _span(along_x, .12, top, t + .06), C_TRIM)
+		_part(game, parent, "Doorway trim", _at(along_x, (g0 + g1) * .5, top - .04, fixed), _span(along_x, g1 - g0 + .12, .08, t + .06), C_TRIM)
+		start = g1
+	_gu_run(game, parent, title, along_x, fixed, start, a1, 0, h, t)
+
+func _gu_run(game, parent: Node3D, title: String, along_x: bool, fixed: float, a0: float, a1: float, y0: float, y1: float, t: float) -> void:
+	if a1 - a0 < .02 or y1 - y0 < .02:
+		return
+	_solid(game, parent, title, _at(along_x, (a0 + a1) * .5, (y0 + y1) * .5, fixed), _span(along_x, a1 - a0, y1 - y0, t), C_PLASTER)
+
+## Floor, outer walls (windows, a brick base outside), roofs and ceilings.
+func _gu_shell(game, plan: Node3D) -> void:
+	var x := GU_X
+	var out := x + WALL_T * .5
+	_block(game, plan, "School floor", true, Vector2(-x, x), Vector2(-.25, -.005), Vector2(-12.2, GU_NORTH), C_FLOOR)
+	_block(game, plan, "Courtyard paving", false, Vector2(-13.4, 15.47), Vector2(-.005, .02), Vector2(9.1, 31.9), C_STONE)
+	# Front: windowed wings, the classrooms' plain walls (the facade hangs on them), the entrance.
+	_wall(game, plan, "Front wall", true, GU_FRONT, -out, -11.88, GU_H, [], true)
+	_wall(game, plan, "Front wall", true, GU_FRONT, 11.88, out, GU_H, [], true)
+	for side in [-1.0, 1.0]:
+		_solid(game, plan, "Front wall", Vector3(side * 6.84, GU_H * .5, GU_FRONT), Vector3(10.08, GU_H, WALL_T), C_PLASTER)
+	_solid(game, plan, "Entrance header", Vector3(0, (3.5 + GU_H) * .5, GU_FRONT), Vector3(3.6, GU_H - 3.5, WALL_T), C_PLASTER)
+	_wall(game, plan, "West wall", false, -x, GU_FRONT, 22.5, GU_H, [], true)
+	_wall(game, plan, "West wall", false, -x, 22.5, GU_NORTH + WALL_T * .5, GU_HALL_H, [], true)
+	_wall(game, plan, "East wall", false, x, GU_FRONT, 43.95, GU_H, [], true)
+	_wall(game, plan, "East wall", false, x, 43.95, GU_NORTH + WALL_T * .5, GU_HALL_H, [], true)
+	_wall(game, plan, "North wall", true, GU_NORTH, -out, out, GU_HALL_H, [], true)
+	var brick := out + .03
+	for side in [-1.0, 1.0]:
+		_block(game, plan, "Brick base", false, Vector2(side * brick - .03, side * brick + .03), Vector2(0, 1.1), Vector2(-12.2, GU_NORTH + .16), C_BRICK)
+		var wing: Vector2 = Vector2(11.88, brick + .03) * side
+		_block(game, plan, "Brick base", false, Vector2(minf(wing.x, wing.y), maxf(wing.x, wing.y)), Vector2(0, 1.1), Vector2(GU_FRONT - .185, GU_FRONT - .125), C_BRICK)
+	_block(game, plan, "Brick base", false, Vector2(-brick - .03, brick + .03), Vector2(0, 1.1), Vector2(GU_NORTH + .125, GU_NORTH + .185), C_BRICK)
+	# Roofs (over the walls' outer faces) and ceilings (between their inner faces).
+	var inner := x - WALL_T * .5
+	for r in [[-27.75, 27.75, -12.45, 9.1, GU_H], [-27.75, -13.4, 9.1, 22.5, GU_H], [-27.75, -13.4, 22.5, 60.55, GU_HALL_H],
+			[15.47, 27.75, 9.1, 43.85, GU_H], [-13.4, 15.47, 31.9, 43.85, GU_H], [-13.4, 27.75, 43.85, 60.55, GU_HALL_H]]:
+		var h: float = r[4]
+		_block(game, plan, "Roof", true, Vector2(r[0], r[1]), Vector2(h, h + .24), Vector2(r[2], r[3]), C_ROOF)
+		var xs := Vector2(maxf(r[0], -inner), minf(r[1], inner))
+		var zs := Vector2(maxf(r[2], GU_FRONT + WALL_T * .5), minf(r[3], GU_NORTH - WALL_T * .5))
+		_block(game, plan, "Ceiling", false, xs, Vector2(h - .06, h), zs, C_TRIM)
+
+## The walls between the rooms (docs/guides/TOWN_DESIGN_BRIEF.md, "School" floor plan).
+func _gu_rooms(game, plan: Node3D) -> void:
+	var inner := GU_X - WALL_T * .5
+	var front := GU_FRONT + WALL_T * .5
+	var corridor := 5.68
+	var back := corridor - WALL_T * .5
+	# Front block: computers | classroom | hall | science room | music.
+	for side in [-11.88, 11.88]:
+		_gu_wall(game, plan, "Room wall", false, side, front, back, GU_H, [], WALL_T)
+	for side in [-GU_HALL, GU_HALL]:
+		_gu_wall(game, plan, "Hall wall", false, side, front, back, GU_H, [[-6.2, 2.0]])
+	_gu_wall(game, plan, "Corridor wall", true, corridor, -inner, inner, GU_H, [[-20.0, DOOR_W], [0.0, 3.6, 3.5], [20.0, DOOR_W]], WALL_T)
+	_gu_wall(game, plan, "Corridor wall", true, 9.0, -inner, inner, GU_H, [[-20.0, DOOR_W], [1.0, 3.0], [21.535, 3.5]])
+	# West: art, then the sports hall.
+	_gu_wall(game, plan, "Art wall", false, -13.5, 9.1, 22.5, GU_H)
+	_gu_wall(game, plan, "Art wall", true, 22.5, -inner, -13.6, GU_HALL_H)
+	_gu_wall(game, plan, "Sports hall wall", false, -13.5, 22.5, 43.95, GU_HALL_H, [[27.0, 3.0]])
+	_gu_wall(game, plan, "Sports hall wall", false, -13.5, 43.95, GU_NORTH - WALL_T * .5, GU_HALL_H, [[52.0, 3.0]])
+	# East: library, nurse, restrooms.
+	_gu_wall(game, plan, "East room wall", false, 15.57, 9.1, 24.3, GU_H)
+	_gu_wall(game, plan, "East room wall", false, 15.57, 24.3, 32.5, GU_H, [[26.0, DOOR_W]])
+	_gu_wall(game, plan, "East room wall", false, 15.57, 32.5, 43.85, GU_H, [[36.0, DOOR_W]])
+	for z in [24.3, 32.5]:
+		_gu_wall(game, plan, "East room wall", true, z, 15.67, inner, GU_H)
+	# Canteen and pool hall.
+	_gu_wall(game, plan, "Canteen wall", true, 32.0, -13.4, 15.47, GU_H, [[6.0, 3.0]])
+	_gu_wall(game, plan, "Pool hall wall", true, 43.95, -13.4, inner, GU_HALL_H, [[-11.5, DOOR_W]])
+
+func _gu_signs(school: Node3D, plan: Node3D) -> void:
+	for s in [["COMPUTERS", Vector3(-20, 3.35, 5.84), Vector2(0, 1)], ["MUSIC", Vector3(20, 3.35, 5.84), Vector2(0, 1)],
+			["ART", Vector3(-20, 3.35, 8.87), Vector2(0, -1)], ["LIBRARY", Vector3(21.535, 3.35, 8.87), Vector2(0, -1)],
+			["NURSE", Vector3(15.44, 3.35, 26.0), Vector2(-1, 0)], ["RESTROOMS", Vector3(15.44, 3.35, 36.0), Vector2(-1, 0)],
+			["SCIENCE CLASSROOM", Vector3(GU_HALL - .13, 3.35, -6.2), Vector2(-1, 0)]]:
+		var label := _sign(plan, s[0], s[1], s[2])
+		label.visible = true
+	_sign_template.free()
+
+func _gu_lights(town: Node3D, school: Node3D, plan: Node3D) -> void:
+	var template: OmniLight3D = school.get_node("ApprovedShell").find_children("*", "OmniLight3D", false, false)[0]
+	var count := 0
+	for spot in [Vector3(-18, 5.1, 7.4), Vector3(0, 5.1, 7.4), Vector3(18, 5.1, 7.4), Vector3(-20, 5.1, -3),
+			Vector3(20, 5.1, -3), Vector3(-20.5, 5.1, 15.8), Vector3(-6, 5.1, 38), Vector3(8, 5.1, 38),
+			Vector3(21.5, 5.1, 28.4), Vector3(21.5, 5.1, 38.2), Vector3(-20.5, 7.6, 32), Vector3(-20.5, 7.6, 50),
+			Vector3(0, 7.6, 52), Vector3(16, 7.6, 52)]:
+		var light: OmniLight3D = template.duplicate()
+		light.name = "Room light"
+		plan.add_child(light, true)
+		light.owner = town
+		light.position = spot
+		if spot.y > 7.0:
+			light.omni_range *= 1.4
+		count += 1
+	print("ground_up: %d room lights" % count)
+
+## Lighter round meshes (as lighter_rounds) under `paths`.
+func _lighter(town: Node3D, paths: Array) -> int:
+	var made := {}
+	var count := 0
+	for path in paths:
+		for node: MeshInstance3D in town.get_node(path).find_children("*", "MeshInstance3D", true, false):
+			var ball := node.mesh as SphereMesh
+			var post := node.mesh as CylinderMesh
+			if ball == null and post == null:
+				continue
+			var size: Vector3 = node.mesh.get_aabb().size * node.global_basis.get_scale().abs()
+			var round_size := maxf(size.x, maxf(size.y, size.z) if ball != null else size.z)
+			var sides := 14 if round_size < .7 else 20 if round_size < 2.0 else 28
+			if node.mesh.radial_segments <= sides:
+				continue
+			var key := [node.mesh, sides]
+			if not made.has(key):
+				var light := node.mesh.duplicate() as PrimitiveMesh
+				light.radial_segments = sides
+				light.rings = sides / 2 if ball != null else 1
+				made[key] = light
+			node.mesh = made[key]
+			count += 1
+	return count
 
 # -------------------------------------------------------- bigger-school helpers
 
