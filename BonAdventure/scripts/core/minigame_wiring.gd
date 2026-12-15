@@ -114,8 +114,8 @@ static func build(main) -> void:
 		var mystery_session = preload("res://scripts/learning/mystery_session.gd").new()
 		main.add_child(mystery_session)
 		mystery_session.setup(shop_dialogue.lexicon, shop_panel, main.mystery_card, main.interaction, main.player, main.apartment, main))
-	# Rosa's library mission (11 Nov 2026, dialogue only for now): the shared dialogue box.
-	_when(main, "library", func() -> void:
+	# Rosa's library mission (11 Nov 2026, dialogue only for now): the shared dialogue box. The library is in the school since 14 Dec 2026.
+	_when(main, "school", func() -> void:
 		var library_session = preload("res://scripts/learning/library_session.gd").new()
 		main.add_child(library_session)
 		library_session.setup(shop_dialogue.lexicon, shop_panel, main.interaction, main.player, main.apartment))

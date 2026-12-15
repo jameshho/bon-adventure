@@ -45,12 +45,13 @@
       {"do": "cutscene", "line": "tutorial.title", "subtitle": "tutorial.subtitle"}
     ]},
     {"id": "market", "steps": [
-      {"do": "place", "space": "world", "player": {"at": [-166.6, 0.0, 158.65], "look": [-0.94, -0.33]}, "cast": {"guide": {"at": [-163.25, 0.0, 158.15], "look": [-0.94, -0.33]}, "friend_1": {"at": [-163.95, 0.0, 161.25], "look": [-0.94, -0.33]}, "friend_2": {"at": [-162.45, 0.0, 160.1], "look": [-0.94, -0.33]}}},
+      {"do": "place", "space": "world", "player": {"at": [-175.76, 0.0, 163.28], "look": [-1.0, 0.0]}, "cast": {"guide": {"at": [-174.07, 0.0, 161.2], "look": [-1.0, 0.3]}, "friend_1": {"at": [-174.07, 0.0, 165.62], "look": [-1.0, -0.3]}, "friend_2": {"at": [-173.81, 0.0, 159.77], "look": [-1.0, 0.4]}}},
       {"do": "lock", "space": "world", "open_in": ["supermarket"], "line": "tutorial.not_right_place"},
       {"do": "confine", "space": "world", "rects": [[-206.0, 146.0, -171.0, 181.5], [-171.0, 133.0, -156.5, 166.5]], "line": "tutorial.this_way"},
       {"do": "say", "who": "guide", "line": "tutorial.picnic", "face": true},
       {"do": "say", "who": "friend_1", "line": "tutorial.need_food", "face": true},
       {"do": "shop"},
+      {"do": "place", "space": "world", "cast": {"guide": {"at": [-166.8, 0.0, 162.3], "look": [-1.0, 0.3]}, "friend_1": {"at": [-166.6, 0.0, 165.3], "look": [-1.0, -0.3]}, "friend_2": {"at": [-165.5, 0.0, 163.9], "look": [-1.0, 0.0]}}},
       {"do": "say", "who": "guide", "line": "tutorial.everyone_ready", "face": "always"},
       {"do": "say", "who": "friend_2", "line": "tutorial.picnic_time", "face": true},
       {"do": "confine"}

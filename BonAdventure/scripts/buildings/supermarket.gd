@@ -4,7 +4,7 @@ extends RefCounted
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- supermarket
 ## Never rename or remove a baked step (add a new one that undoes it).
 ## Record: docs/guides/TOWN_DESIGN_BRIEF.md "Supermarket product art — 8 November 2026".
-const STEPS := ["product_models", "fixture_finish", "checkout_props", "seafood_ice", "surface_gaps", "coplanar_gaps", "coplanar_gaps_2", "coplanar_envelope", "glass_windows", "tutorial_fruit", "world_signs", "clear_sections", "compact_layout", "clay_products", "real_windows", "price_sign", "storage_room", "palette_snap"]
+const STEPS := ["product_models", "fixture_finish", "checkout_props", "seafood_ice", "surface_gaps", "coplanar_gaps", "coplanar_gaps_2", "coplanar_envelope", "glass_windows", "tutorial_fruit", "world_signs", "clear_sections", "compact_layout", "clay_products", "real_windows", "price_sign", "storage_room", "palette_snap", "clerk_inside"]
 const Products = preload("res://scripts/buildings/supermarket_products.gd")
 const WorldSign = preload("res://scripts/world/world_sign.gd")
 const INTERIOR := "RelocatedSites/Supermarket/MarketInterior"
@@ -1054,3 +1054,15 @@ func storage_room(town: Node3D, game) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "supermarket")
+
+## The store became a closed-door building (14 Dec 2026, user; docs/guides/MODULAR_TOWN.md
+## "Closed-door buildings"): its door stays shut and the store is not loaded while the player is
+## outside, so the clerk who stood out front (and hosts the Grocery Run) now greets shoppers just
+## inside the entrance, beside the baskets (town coordinates; data/npcs.json grocery_clerk).
+const CLERK_AT := Vector3(-135.0, 0.1, 128.6)
+const CLERK_FACING := Vector2(0.6, -0.8)
+func clerk_inside(town: Node3D, _game) -> void:
+	var clerk: Node3D = town.get_node(INTERIOR + "/BeagleClerk")
+	var forward := Vector3(CLERK_FACING.x, 0, CLERK_FACING.y).normalized()
+	var town_basis := Basis.looking_at(forward, Vector3.UP)
+	clerk.global_transform = town.global_transform * Transform3D(town_basis.scaled(clerk.global_basis.get_scale() / town.global_basis.get_scale()), CLERK_AT)

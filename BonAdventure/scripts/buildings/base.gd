@@ -7,7 +7,7 @@ extends RefCounted
 ##   const STEPS := ["add_bench", ...]          # applied in this order, each exactly once
 ##   func add_bench(town: Node3D, game) -> void # town = Main's Apartment, scale 1.3, town coords
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "remove_bird", "tulip_beds", "plaza_fountains", "bronze_statue", "statue_blueprint", "statue_traced", "statue_traced_refit", "statue_reference", "statue_reference_finish", "statue_angular_portrait", "statue_temple_hair", "statue_hair_relief_fit", "statue_single_bronze", "bench_placement", "statue_patina", "statue_patina_warm", "toy_scooter", "toy_scooter_full_size", "statue_town_bronze", "mystery_house_site", "coplanar_gaps", "coplanar_gaps_2", "lion_blueprint_display", "lion_clay_display", "lion_clay_face_rework", "lion_clay_ears_fit", "lion_clay_eyes_mane", "lion_clay_ears_mane_two_layers", "giraffe_clay_display", "giraffe_clay_colours", "giraffe_clay_refine", "elephant_clay_display", "red_panda_clay_display", "elephant_clay_colours", "panda_clay_display", "cow_clay_display", "gorilla_clay_display", "panda_clay_face", "gorilla_clay_refine", "cow_clay_colours_eyes", "deer_clay_display", "cow_clay_muzzle", "gorilla_clay_eyelids", "deer_clay_eyes_ears", "cow_clay_lower_lip", "cow_clay_muzzle_reverted", "kangaroo_clay_display", "lion_clay_second_pass", "lion_crawl_display", "lion_crawl_colours", "lion_mix_display", "lion_temp_marks", "lion_temp_marks_lower", "rhino_clay_display", "zebra_clay_display", "lion_clay_roams", "lion_designs_removed", "black_bear_clay_display", "black_bear_clay_front_row", "black_bear_clay_soles", "flamingo_clay_display", "flamingo_clay_colours", "black_bear_cub_beside_bear", "black_bear_cub_clear_of_zebra", "flamingo_clay_back_feathers", "black_bear_cub_body", "golden_retriever_clay_display", "black_bear_cub_body_reverted", "black_bear_adult_clay_display", "black_bears_front_row_pair", "black_bear_cub_baby", "black_bear_cub_young_face", "golden_retriever_clay_coat", "duck_clay_display", "black_bear_cub_lighter_fur", "pig_clay_display", "clay_animals_roam", "clay_animals_spacing", "animals_bigger", "zoo_zones", "chapel_old_outline", "home_expansion_ground", "home_side_pad_trim", "statue_word", "clay_animals_unpacked", "parked_vehicles", "warehouse_entrance_walk", "spawn_clear_car", "clay_meshes_external", "pig_clay_walks", "clay_animals_walk", "rooster_clay_display", "capybara_clay_display", "tiger_clay_walks", "monkey_clay_display", "horse_clay_walks", "capybara_clay_walks", "chick_clay_display", "tutorial_lot_clear", "fish_under_water", "zoo_plaza_benches_removed", "zoo_welcome_sign_removed", "zoo_food_booth", "hen_clay_display", "zoo_food_booth_sign_fit", "hen_clay_roams", "monkey_sheep_clay_roam", "pastel_ground", "school_campus_site"]
+const STEPS := ["solid_roofs", "remove_bird", "tulip_beds", "plaza_fountains", "bronze_statue", "statue_blueprint", "statue_traced", "statue_traced_refit", "statue_reference", "statue_reference_finish", "statue_angular_portrait", "statue_temple_hair", "statue_hair_relief_fit", "statue_single_bronze", "bench_placement", "statue_patina", "statue_patina_warm", "toy_scooter", "toy_scooter_full_size", "statue_town_bronze", "mystery_house_site", "coplanar_gaps", "coplanar_gaps_2", "lion_blueprint_display", "lion_clay_display", "lion_clay_face_rework", "lion_clay_ears_fit", "lion_clay_eyes_mane", "lion_clay_ears_mane_two_layers", "giraffe_clay_display", "giraffe_clay_colours", "giraffe_clay_refine", "elephant_clay_display", "red_panda_clay_display", "elephant_clay_colours", "panda_clay_display", "cow_clay_display", "gorilla_clay_display", "panda_clay_face", "gorilla_clay_refine", "cow_clay_colours_eyes", "deer_clay_display", "cow_clay_muzzle", "gorilla_clay_eyelids", "deer_clay_eyes_ears", "cow_clay_lower_lip", "cow_clay_muzzle_reverted", "kangaroo_clay_display", "lion_clay_second_pass", "lion_crawl_display", "lion_crawl_colours", "lion_mix_display", "lion_temp_marks", "lion_temp_marks_lower", "rhino_clay_display", "zebra_clay_display", "lion_clay_roams", "lion_designs_removed", "black_bear_clay_display", "black_bear_clay_front_row", "black_bear_clay_soles", "flamingo_clay_display", "flamingo_clay_colours", "black_bear_cub_beside_bear", "black_bear_cub_clear_of_zebra", "flamingo_clay_back_feathers", "black_bear_cub_body", "golden_retriever_clay_display", "black_bear_cub_body_reverted", "black_bear_adult_clay_display", "black_bears_front_row_pair", "black_bear_cub_baby", "black_bear_cub_young_face", "golden_retriever_clay_coat", "duck_clay_display", "black_bear_cub_lighter_fur", "pig_clay_display", "clay_animals_roam", "clay_animals_spacing", "animals_bigger", "zoo_zones", "chapel_old_outline", "home_expansion_ground", "home_side_pad_trim", "statue_word", "clay_animals_unpacked", "parked_vehicles", "warehouse_entrance_walk", "spawn_clear_car", "clay_meshes_external", "pig_clay_walks", "clay_animals_walk", "rooster_clay_display", "capybara_clay_display", "tiger_clay_walks", "monkey_clay_display", "horse_clay_walks", "capybara_clay_walks", "chick_clay_display", "tutorial_lot_clear", "fish_under_water", "zoo_plaza_benches_removed", "zoo_welcome_sign_removed", "zoo_food_booth", "hen_clay_display", "zoo_food_booth_sign_fit", "hen_clay_roams", "monkey_sheep_clay_roam", "pastel_ground", "school_campus_site", "hospital_warehouse_lots", "school_library_lots"]
 const Plaza = preload("res://scripts/buildings/monument_plaza.gd")
 
 ## Collision for the decorative gazebo roof cap (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -2109,3 +2109,96 @@ func school_campus_site(town: Node3D, game) -> void:
 	layout.site_bounds["School"] = bounds
 	print("school_campus_site: School bounds %s" % bounds)
 
+## The hospital (+9 x) and the warehouse (-8 x) moved outward to make room for the bigger school
+## (14 Dec 2026; their own steps `moved_west` / `moved_east`). Their front lots, bay lines, parked
+## vehicles, drives, entrance walks, the hospital's crossing, traffic light and street light, and the
+## warehouse lot's tree go with them (scripts/buildings/site_move.gd; the road's centre line stays).
+func hospital_warehouse_lots(town: Node3D, _game) -> void:
+	var SiteMove := preload("res://scripts/buildings/site_move.gd")
+	var hospital := SiteMove.move_area(town, [40.0, 199.95, 76.0, 222.0], 10.0, Vector3(9, 0, 0))
+	var crossing := 0
+	for i in range(2, 10):
+		var stripe := town.get_node_or_null("Reference crossing%d" % i) as Node3D
+		if stripe != null and not ("Reference crossing%d" % i) in hospital.map(func(line: String) -> String: return line.get_slice("  ", 0)):
+			SiteMove.move(town, stripe, Vector3(9, 0, 0))
+			crossing += 1
+	var warehouse := SiteMove.move_area(town, [-64.0, 199.95, -18.0, 222.0], 10.0, Vector3(-8, 0, 0))
+	print("BASE hospital_warehouse_lots: hospital %d + crossing %d, warehouse %d" % [hospital.size(), crossing, warehouse.size()])
+	for line in hospital + warehouse:
+		print("  moved ", line)
+
+## The library moved into the bigger school (14 Dec 2026, scripts/buildings/school.gd step
+## `library_move`): its old lot becomes lawn (user: "Remove it, leave lawn"). Its car park, bay lines,
+## drive, entrance walk, parked car and its runtime outline (eave29..32, corner29..32)
+## go; the lawn and Streetlight15 stay. The school's own outline (eave, eave2..4, corner,
+## corner2..4) follows its ceilings and roof up 1.5 m (step `taller_ceilings`).
+func school_library_lots(town: Node3D, game) -> void:
+	var titles: Array = ["Library parking", "Library parking drive", "Library entrance connection",
+		"Parking bay end line25", "Parking bay end line26", "Vehicles/Parked car (library)"]
+	for n in range(83, 89):
+		titles.append("Parking bay stripe%d" % n)
+	for kind in ["eave", "corner"]:
+		for n in range(29, 33):
+			titles.append("Building outline %s%d" % [kind, n])
+	var gone := 0
+	for title in titles:
+		var node := town.get_node_or_null(title) as Node3D
+		if node == null:
+			push_error("base.gd school_library_lots: %s not found" % title)
+			continue
+		# Drives and walks are built in place under a node at the origin: judge by their meshes.
+		var at := town.to_local(node.global_position)
+		var meshes: Array = node.find_children("*", "MeshInstance3D", true, false)
+		if node is MeshInstance3D:
+			meshes.append(node)
+		if not meshes.is_empty():
+			var box: AABB = meshes[0].global_transform * meshes[0].get_aabb()
+			for mesh in meshes:
+				box = box.merge(mesh.global_transform * mesh.get_aabb())
+			at = town.global_transform.affine_inverse() * box.get_center()
+		if at.x < 39.0 or at.x > 63.0 or at.z < 24.0 or at.z > 60.0:
+			push_error("base.gd school_library_lots: %s is not on the library lot (%s)" % [title, at])
+			continue
+		node.get_parent().remove_child(node)
+		node.free()
+		gone += 1
+	var raised := 0
+	for kind in ["eave", "corner"]:
+		for suffix in ["", "2", "3", "4"]:
+			var piece := town.get_node_or_null("Building outline %s%s" % [kind, suffix]) as Node3D
+			if piece == null:
+				push_error("base.gd school_library_lots: Building outline %s%s not found" % [kind, suffix])
+				continue
+			var at := town.to_local(piece.global_position)
+			if at.x < -3.0 or at.x > 23.0 or at.z < 220.0 or at.z > 240.0:
+				push_error("base.gd school_library_lots: %s is not on the school (%s)" % [piece.name, at])
+				continue
+			if kind == "eave":
+				piece.position.y += 1.5
+			else:
+				piece.scale.y *= 6.12 / 4.62
+				piece.position.y *= 6.12 / 4.62
+			raised += 1
+	print("BASE school_library_lots: %d library pieces gone, %d school outline pieces raised" % [gone, raised])
+	# The layout's Library site (its pivot pose for an absent unit, and the bounds that name the
+	# HUD's place) moves with it, listed before the School so it wins inside the hall; the School's
+	# bounds take in the sports hall (school.gd step `sports_hall`).
+	var layout = game.reference_layout
+	var move := Vector3(-19.5, 0, 235.84)
+	var site: Dictionary = layout.sites["Library"]
+	var pose: Transform3D = site.pose
+	pose.origin += move
+	site.pose = pose
+	var bounds := {}
+	for key in layout.site_bounds:
+		if key == "Library":
+			continue
+		if key == "School":
+			var library: AABB = layout.site_bounds["Library"]
+			bounds["Library"] = AABB(library.position + move, library.size)
+			var school: AABB = layout.site_bounds["School"]
+			bounds["School"] = school.merge(AABB(Vector3(-17.5, school.position.y, 261.2), Vector3(55.0, school.size.y, 31.5)))
+			continue
+		bounds[key] = layout.site_bounds[key]
+	layout.site_bounds = bounds
+	print("BASE school_library_lots: Library site %s, School site %s" % [bounds["Library"], bounds["School"]])

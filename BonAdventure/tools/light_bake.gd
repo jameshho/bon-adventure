@@ -26,6 +26,8 @@ const LAMP_MOST := 0.34
 const SPLIT := 3.0
 const CORNER_REACH := 1.2
 const CORNER_DARK := 0.28
+# Ceilings above this height get no corner shade (see _light()).
+const TALL_CEILING := 6.0
 const ROOF_REACH := 14.0
 const WALL_REACH := 30.0
 ## Neighbouring pieces of one flat surface decide together (_votes), counted in cells this wide.
@@ -389,6 +391,10 @@ func _light(vertex: Vector3, normal: Vector3, middle: Vector3) -> float:
 		if _hits(from, from + turn * ray * CORNER_REACH, skip):
 			blocked += ray.y
 	var lit := UNLIT + LAMP_MOST * (1.0 - exp(-lamp_light / LAMP_MOST))
+	# A high ceiling (the school's 8.5 m sports hall, 15 Dec 2026) is split into 3 m pieces, so its
+	# corner shade came out as jagged patches across the whole ceiling: leave it evenly lit.
+	if normal.y < -0.9 and from.y > TALL_CEILING:
+		blocked = 0.0
 	lit = clampf(lit * (1.0 - CORNER_DARK * blocked / total), 0.0, LIGHT_MAX)
 	_light_known[key] = lit
 	return lit

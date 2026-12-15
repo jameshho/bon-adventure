@@ -115,8 +115,8 @@
     },
     "library": {
       "place": "library",
-      "unit": "library",
-      "at": [56.2, 0.75, 27.22],
+      "unit": "school",
+      "at": [36.7, 0.75, 263.06],
       "where": "back corner"
     },
     "bank": {
@@ -173,7 +173,7 @@
     "hospital": {
       "place": "hospital",
       "unit": "hospital",
-      "at": [63.6, 17.72, 251.7],
+      "at": [72.6, 17.72, 251.7],
       "where": "the roof, corner away from the helipad (inside the parapets, not reachable from the annex roof)"
     },
     "sports_store": {

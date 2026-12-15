@@ -203,29 +203,61 @@
       "polygons": [
         [
           [
-            41,
+            50,
             200
           ],
           [
-            74,
+            83,
             200
           ],
           [
-            74,
+            83,
             255
           ],
           [
-            41,
+            50,
             255
           ]
         ]
       ],
       "exclude": [],
       "label": [
-        57.5,
+        66.5,
         227.5
       ],
-      "note": ""
+      "note": "14 Dec 2026: moved 9 m west with the hospital (bigger school)."
+    },
+    {
+      "id": "library",
+      "name": "Library",
+      "priority": 100,
+      "color": "#90f255",
+      "polygons": [
+        [
+          [
+            25.4,
+            261.2
+          ],
+          [
+            37.6,
+            261.2
+          ],
+          [
+            37.6,
+            276.5
+          ],
+          [
+            25.4,
+            276.5
+          ]
+        ]
+      ],
+      "exclude": [],
+      "label": [
+        31.5,
+        268.8
+      ],
+      "note": "14 Dec 2026: the library moved into the school's sports hall (school.gd step library_move); listed before the school so it wins there (town_zones resolves the first match). Its old lot (x 38..64, z 18..59.6) is lawn."
     },
     {
       "id": "school",
@@ -267,29 +299,29 @@
       "polygons": [
         [
           [
-            -53,
+            -61,
             202
           ],
           [
-            -17,
+            -25,
             202
           ],
           [
-            -17,
+            -25,
             253
           ],
           [
-            -53,
+            -61,
             253
           ]
         ]
       ],
       "exclude": [],
       "label": [
-        -35.0,
+        -43.0,
         228.0
       ],
-      "note": "Warehouse (5 Nov 2026), between the school and the airport: building, front lot and loading apron. Built by scripts/world/warehouse.gd. 14 Nov 2026: the building is half as deep (z 220.8-235.3); the polygon still runs to z 253 to match the site bounds in base.scn (the free land behind is ground), and the label moved onto the building."
+      "note": "Warehouse (5 Nov 2026), between the school and the airport: building, front lot and loading apron. Built by scripts/world/warehouse.gd. 14 Nov 2026: the building is half as deep (z 220.8-235.3); the polygon still runs to z 253 to match the site bounds in base.scn (the free land behind is ground), and the label moved onto the building. 14 Dec 2026: moved 8 m east with the warehouse (bigger school)."
     },
     {
       "id": "mystery_house",
@@ -580,38 +612,6 @@
       "label": [
         -139.7,
         121.5
-      ],
-      "note": ""
-    },
-    {
-      "id": "library",
-      "name": "Library",
-      "priority": 100,
-      "color": "#90f255",
-      "polygons": [
-        [
-          [
-            38,
-            18
-          ],
-          [
-            64,
-            18
-          ],
-          [
-            64,
-            59.6
-          ],
-          [
-            38,
-            59.6
-          ]
-        ]
-      ],
-      "exclude": [],
-      "label": [
-        51.0,
-        38.8
       ],
       "note": ""
     },

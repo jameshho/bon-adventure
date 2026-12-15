@@ -2,7 +2,7 @@ extends RefCounted
 ## Warehouse own script (docs/guides/MODULAR_TOWN.md, "Changing a building"); saved in scenes/town/warehouse.scn.
 ## The hall and reception are built by scripts/world/warehouse.gd and the minigame scripts; this
 ## file only holds baked steps.
-const STEPS := ["drivable_truck", "coplanar_gaps", "coplanar_gaps_2", "entrance_ramp", "glass_windows", "glass_windows_2", "half_depth_redesign", "two_level_shelf", "openable_cabinet", "door_sounds", "palette_snap"]
+const STEPS := ["drivable_truck", "coplanar_gaps", "coplanar_gaps_2", "entrance_ramp", "glass_windows", "glass_windows_2", "half_depth_redesign", "two_level_shelf", "openable_cabinet", "door_sounds", "palette_snap", "moved_east"]
 const W := preload("res://scripts/world/warehouse.gd")
 
 ## The delivery truck (box_truck.tscn) became a DriveableVehicle on 8 Nov 2026. Its scene root now
@@ -449,3 +449,12 @@ func door_sounds(town: Node3D, game) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "warehouse")
+
+## The warehouse moves 8 m east (-X), away from the school, which grows into the room (14 Dec 2026,
+## bigger school; docs/guides/TOWN_DESIGN_BRIEF.md). Its lot, truck and car move in the base step
+## `hospital_warehouse_lots`; its NPC spots in data/npcs.json moved with it. The minigame copy
+## (scripts/world/warehouse.gd SITE) stays where it was, high above.
+const SHIFT := Vector3(-8, 0, 0)
+
+func moved_east(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/site_move.gd").move_unit(town, "warehouse", SHIFT)

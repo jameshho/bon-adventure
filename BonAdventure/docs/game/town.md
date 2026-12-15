@@ -68,6 +68,7 @@ the street from inside ([views](../evidence/real-windows-20261118/after-supermar
 Six bookcases, one per category (animals, sports, music, food, vehicles, plants), a reference table with a dictionary and atlas, a NEW BOOKS display at the rear wall and a return cart. A cosy reading corner with rugs, floor cushions, plants and bunting (17 Nov); the computer desks are gone.
 Larger shelf headers and wall signs that read across the room on a phone (17 Nov).
 Rosa the librarian runs Library Helper.
+Since 14 Dec the library stands inside the school's sports hall, so it loads with the school; its old lot is lawn ([notes](../evidence/bigger-school-20261215/NOTES.md)).
 [Category shelves](../guides/TOWN_DESIGN_BRIEF.md#library-category-shelves-and-return-shelf--11-november-2026) ·
 [sorting game](../guides/TOWN_DESIGN_BRIEF.md#library-return-cart-and-book-sorting-game--13-november-2026) ·
 [readable signs](../guides/TOWN_DESIGN_BRIEF.md#library-readable-signs--17-november-2026)
@@ -223,8 +224,14 @@ Since 14 Dec the school is one connected building round the middle playground: a
 a corridor lead from the front door to the two front classrooms, both wings and the playground, and a
 covered walkway runs all round it ([hall](../evidence/closed-buildings-20261214/school_d_hall.jpg),
 [playground](../evidence/closed-buildings-20261214/school_j_yard.jpg),
-[record](../guides/TOWN_DESIGN_BRIEF.md#one-school-building--14-december-2026)). Its three outside
+[record](../guides/TOWN_DESIGN_BRIEF.md#one-school-building--14-december-2026)). Its outside
 doors are shut and the school loads on entering. [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
+
+Later on 14 Dec the school grew: the front hall is open to both front classrooms (no corridor
+walls), the ceilings are 1.5 m higher, and a tall sports hall behind the canteen holds the
+basketball court, the pool and the town [library](#library). Only the front door is left
+([pictures and checks](../evidence/bigger-school-20261215/NOTES.md),
+[record](../guides/TOWN_DESIGN_BRIEF.md#bigger-school-with-the-library--14-december-2026-later)).
 
 A single-storey school whose general classroom is Lana's grammar class (Desk Dash), with
 teaching areas and posters (family tree, months) that prepare words for Who's Who?. Since 23 Nov

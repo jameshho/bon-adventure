@@ -1045,7 +1045,7 @@ these bounds summarize each zone, not a second editable layout.
 | Bank (`bank`) | X 108.4…145; Z 96…121 | Bank, frontage and parking. |
 | Clothing Store (`clothing`) | X -148…-117.4; Z 152…177 | Clothing shop, frontage and parking. |
 | Supermarket (`supermarket`) | X -162…-117.4; Z 101…142 | Expanded supermarket and east delivery lot/driveway. |
-| Library (`library`) | X 38…64; Z 18…59.6 | Library and full front parking pad, with approach to the asphalt edge. |
+| Library (`library`) | X 25.4…37.6; Z 261.2…276.5 (14 Dec 2026: inside the school's sports hall, unit `school`; was X 38…64, Z 18…59.6, now lawn) | Library inside the school; listed before `school` so its zone wins. |
 | Police Station (`police`) | X -162…-117.4; Z 61…101 (moved 28 Oct 2026; was X -106…-79, Z 20…59.6) | Police station south of the supermarket on the east loop road, with its front parking/driveway. |
 | Fine Dining (`fine_dining`) | X -53…-20; Z 17…59.6 (1 Nov 2026: Z from 17 for the kitchen wing; 28 Oct 2026: Z 23…; was Pizzeria X -37…-20) | Merged old Pizza + Burger shells and the shared restaurant parking. |
 | Pizza and Burger (`burger`) | X -106…-70; Z 23…59.6 (28 Oct 2026; was the middle Burger shell X -53…-37) | L-shaped Pizza and Burger in the former police lot with its own parking. |

@@ -43,6 +43,10 @@ var busy := false
 var copies := {}
 ## unit key -> its LoadingEntrance nodes.
 var entrances := {}
+## unit key -> Callable returning true while the player may not leave by its doors (it says why
+## itself): the welcome tutorial keeps the player in the supermarket until the fruit is paid for
+## (scripts/learning/tutorial_shop.gd, 14 Dec 2026).
+var holds := {}
 var _zone: Node
 var _hidden := {}
 var _away := {}
@@ -144,6 +148,8 @@ func go_through(key: String, gate: Node3D, spec: Dictionary) -> void:
 	if busy:
 		return
 	var entering: bool = gate.to_local(main.player.global_position).z >= 0.0
+	if not entering and holds.has(key) and (holds[key] as Callable).call():
+		return
 	busy = true
 	main.sync_player_controls()
 	await gate.open(entering)

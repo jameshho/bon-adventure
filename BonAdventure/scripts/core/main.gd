@@ -460,7 +460,8 @@ const ENTRANCES := {
 	"taqueria": ["taqueria", 0, "", Vector3(16.0, 0.1, -12.5), Vector3(16.0, 0.1, -8.0)],
 	"home": ["home", 0, "", Vector3(1.0, 0.1, 22.0), Vector3(1.0, 0.1, 17.0)],
 	"supermarket": ["supermarket", 0, "", SPAWN_MARKET_LOCAL, SPAWN_MARKET_DOOR],
-	"library": ["library", 0, "", Vector3(-15.0, 0.1, 33.5), Vector3(-15.0, 0.1, 37.5)],
+	# The library is part 3 of the school since 14 Dec 2026 (in its sports hall; its own frame).
+	"library": ["school", 3, "", Vector3(-15.0, 0.1, 33.5), Vector3(-15.0, 0.1, 37.5)],
 	"bank": ["bank", 0, "", Vector3(25.0, 0.1, 33.5), Vector3(25.0, 0.1, 37.5)],
 	"airport": ["airport", 0, "", Vector3(0.0, 0.1, -21.0), Vector3(0.0, 0.1, -9.0)],
 	"barn": ["barn", 0, "", Vector3(0.0, 0.1, -13.0), Vector3(0.0, 0.1, -4.7)],

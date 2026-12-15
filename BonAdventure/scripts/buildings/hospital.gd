@@ -3,7 +3,7 @@ extends RefCounted
 ## hospital unit (scenes/town/hospital.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- hospital
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rename_doctor_plush", "palette_snap", "doctor_li_outside", "bed_meshes_once"]
+const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rename_doctor_plush", "palette_snap", "doctor_li_outside", "bed_meshes_once", "moved_west"]
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
 func solid_roofs(town: Node3D, _game) -> void:
@@ -59,3 +59,11 @@ func bed_meshes_once(town: Node3D, game) -> void:
 	for piece in pieces:
 		if piece.owner != null and piece.owner.scene_file_path.ends_with("hospital_bed.tscn"):
 			bake._retire(piece)
+
+## The hospital moves 9 m west (+X), away from the school, which grows into the room (14 Dec 2026,
+## bigger school; docs/guides/TOWN_DESIGN_BRIEF.md). Its lot, cars and crossing move in the base
+## step `hospital_warehouse_lots`; its NPC spots in data/npcs.json moved with it.
+const SHIFT := Vector3(9, 0, 0)
+
+func moved_west(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/site_move.gd").move_unit(town, "hospital", SHIFT)

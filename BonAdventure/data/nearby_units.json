@@ -43,20 +43,6 @@
 				139.3
 			]
 		],
-		"library": [
-			[
-				42.6,
-				21.0,
-				58.0,
-				44.5
-			],
-			[
-				44.7,
-				40.7,
-				57.3,
-				42.2
-			]
-		],
 		"restaurants": [
 			[
 				-53.0,
@@ -278,38 +264,50 @@
 				-18.0,
 				217.0,
 				38.0,
-				291.0
+				293.0
 			],
 			[
 				-17.7,
 				205.5,
 				38.0,
-				292.2
+				293.1
 			],
 			[
 				-2.2,
 				217.4,
 				22.2,
 				239.2
+			],
+			[
+				23.1,
+				256.8,
+				37.8,
+				278.1
+			],
+			[
+				25.2,
+				276.5,
+				37.8,
+				278.1
 			]
 		],
 		"hospital": [
 			[
-				40.0,
+				49.0,
 				217.0,
-				74.0,
+				83.0,
 				255.0
 			],
 			[
-				41.3,
+				50.3,
 				220.6,
-				72.4,
+				81.4,
 				253.4
 			],
 			[
-				47.0,
+				56.0,
 				218.9,
-				65.0,
+				74.0,
 				221.2
 			]
 		],
@@ -329,9 +327,9 @@
 		],
 		"warehouse": [
 			[
-				-51.0,
+				-59.0,
 				213.6,
-				-19.0,
+				-27.0,
 				236.8
 			]
 		],
@@ -348,7 +346,6 @@
 		"mahjong_mei": "home",
 		"shop_supermarket": "supermarket",
 		"checkout_supermarket": "supermarket",
-		"library_rosa": "library",
 		"restaurant_twinkle": "restaurants",
 		"teller_bank": "bank",
 		"lineup_rocco": "police",
@@ -356,6 +353,7 @@
 		"flight_bruno": "airport",
 		"radar_patrol": "airport",
 		"grammar_lana": "school",
+		"library_rosa": "school",
 		"warehouse_ramon": "warehouse",
 		"mystery_luna": "mystery"
 	}

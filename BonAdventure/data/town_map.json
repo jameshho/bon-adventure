@@ -1,13 +1,13 @@
 {
 	"_comment": "Written by tools/bake_town_map.gd (do not edit by hand). frame: the picture assets/maps/town_map.png covers town x from west (left edge) to east and z from north (top edge) to south; places: each building's standing point outside its entrance (at) and its door, in town coordinates (Main's Apartment frame, +X west / +Z north); games: where each minigame's NPC (or box) stands. Used by scripts/ui/town_map_panel.gd and guide_arrow.gd.",
 	"frame": {
-		"east": -195.3,
-		"north": 326.2,
+		"east": -195.5,
+		"north": 327.1,
 		"pixels": [
 			1400,
-			1269
+			1274
 		],
-		"south": -20.3,
+		"south": -21.0,
 		"west": 187.1
 	},
 	"games": {
@@ -20,7 +20,7 @@
 			84.7
 		],
 		"family_dr_li": [
-			53.0,
+			61.9,
 			219.3
 		],
 		"feeding_nico": [
@@ -36,8 +36,8 @@
 			237.4
 		],
 		"library_rosa": [
-			50.5,
-			28.1
+			31.0,
+			263.9
 		],
 		"lineup_rocco": [
 			-152.1,
@@ -60,15 +60,15 @@
 			36.8
 		],
 		"shop_supermarket": [
-			-130.0,
-			121.4
+			-135.0,
+			128.6
 		],
 		"teller_bank": [
 			127.9,
 			111.9
 		],
 		"warehouse_ramon": [
-			-43.9,
+			-51.9,
 			218.5
 		]
 	},
@@ -99,15 +99,15 @@
 		},
 		{
 			"at": [
-				51.0,
-				44.5
+				31.5,
+				280.3
 			],
 			"door": [
-				51.0,
-				40.5
+				31.5,
+				276.3
 			],
 			"name": "library",
-			"unit": "library"
+			"unit": "school"
 		},
 		{
 			"at": [
@@ -183,11 +183,11 @@
 		},
 		{
 			"at": [
-				-47.2,
+				-55.2,
 				216.3
 			],
 			"door": [
-				-47.2,
+				-55.2,
 				221.0
 			],
 			"name": "warehouse",
@@ -219,11 +219,11 @@
 		},
 		{
 			"at": [
-				56.0,
+				65.0,
 				216.5
 			],
 			"door": [
-				56.0,
+				65.0,
 				221.0
 			],
 			"name": "hospital",

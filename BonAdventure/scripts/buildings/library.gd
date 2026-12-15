@@ -1,7 +1,11 @@
 extends RefCounted
 ## Library own script (docs/guides/MODULAR_TOWN.md, "Changing a building"): code steps for the
 ## library unit (scenes/town/library.scn).
-## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- library
+## RETIRED 14 Dec 2026: the library moved into the school (scripts/buildings/school.gd step
+## `library_move`); its nodes are now parts of the school unit and library.scn is deleted. These
+## steps are kept as the record of how it was built; they no longer run. Change the library with a
+## new step in school.gd.
+## Bake (until 14 Dec 2026):  godot --headless --path . --script res://tools/bake_unit.gd -- library
 ## Never rename or remove a baked step (add a new one that undoes it).
 const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "category_shelves", "glass_windows", "big_books", "return_cart", "cart_frame", "cart_spot", "six_categories", "new_titles", "rear_display", "cosy_room", "readable_signs", "palette_snap"]
 

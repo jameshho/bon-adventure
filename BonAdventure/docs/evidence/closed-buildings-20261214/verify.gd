@@ -67,7 +67,7 @@ func run() -> void:
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	town = main.get_node("Apartment")
 	main.staged_loading = true
-	main.initial_units = NearbyUnits.initial_for(Vector2(-120.0, 164.0), town.transform.basis.get_scale().x, ["supermarket"])
+	main.initial_units = NearbyUnits.initial_for(Vector2(-120.0, 164.0), town.transform.basis.get_scale().x, [])
 	check(not main.initial_units.has("clothing"), "the clothing store is not in the first buildings beside it: %s" % [main.initial_units])
 	root.add_child(main)
 	await until(func() -> bool: return main.closed_buildings != null and main.closed_buildings._zone != null, 120.0)
@@ -80,7 +80,7 @@ func run() -> void:
 	root.add_child(camera)
 	var closed: Node = main.closed_buildings
 	var keys: Array = ModularTown.closed_units().keys()
-	check(keys.size() == 6 and closed.copies.size() == 6 and closed.entrances.size() == 6, "six outsides and their doors: %s" % [keys])
+	check(keys.size() == 10 and closed.copies.size() == 10 and closed.entrances.size() == 10, "ten outsides and their doors: %s" % [keys])
 	check(town.get_node_or_null("Buildings/DrLi") != null, "Dr. Li stands outside without the hospital")
 	var li: Node3D = town.get_node("Buildings/DrLi")
 	check(preload("res://scripts/learning/activity_board.gd").shared().session("family_dr_li") != null, "the family game is there without the hospital")
@@ -171,13 +171,13 @@ func run() -> void:
 	await shoot("dr_li", li_at + Vector3(0.5, 1.4, -3.0), li_at + Vector3.UP * 0.8)
 	main.player.camera.current = true
 	# The hospital's roof (its stamp coin): standing there loads it.
-	stand(Vector3(63.6, 17.3, 249.5), Vector3(0, 0, 1))
+	stand(Vector3(72.6, 17.3, 249.5), Vector3(0, 0, 1))
 	check(await until(func() -> bool: return loaded("hospital") and not closed.busy, 60.0), "standing on the hospital's roof loads it")
 	await create_timer(1.0).timeout
 	check(town.to_local(main.player.global_position).y > 15.0, "the player is still on the roof (y %.1f)" % town.to_local(main.player.global_position).y)
 	await picture("roof")
 	# Far from it without the door (a teleport): freed after the grace time.
-	stand(Vector3(56.0, 0.2, 205.0), Vector3(0, 0, 1))
+	stand(Vector3(65.0, 0.2, 205.0), Vector3(0, 0, 1))
 	check(await until(func() -> bool: return not loaded("hospital"), 15.0), "freed when the player is away")
 	printerr("%d checks, %d failed" % [checks, failures])
 	quit(1 if failures > 0 else 0)

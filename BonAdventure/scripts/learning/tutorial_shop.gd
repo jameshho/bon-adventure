@@ -149,8 +149,18 @@ func _make_door() -> void:
 		"blocking": func() -> bool: return not paid and _inside(space, at, inward, depth * 0.5 + 0.6),
 		"ask": func() -> void: tutorial.remark("guide", "tutorial.pay_first"),
 		"layer": HouseCharacters.FIGURE_LAYER})
+	# The store's door is a closed-door entrance since 14 Dec 2026 (closed_buildings.gd): it says
+	# "pay first" too instead of letting the player out.
+	if main.closed_buildings != null:
+		main.closed_buildings.holds[str(settings.store)] = func() -> bool:
+			if paid:
+				return false
+			tutorial.remark("guide", "tutorial.pay_first")
+			return true
 
 func _remove_door() -> void:
+	if main.closed_buildings != null:
+		main.closed_buildings.holds.erase(str(settings.store))
 	if door == null:
 		return
 	for node in [door.wall, door.zone, door]:

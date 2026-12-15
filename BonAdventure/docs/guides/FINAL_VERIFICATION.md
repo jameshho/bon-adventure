@@ -8732,3 +8732,18 @@ Results, views and what was not checked:
   the old layout or meshes; the checks were corrected, not the game, and then PASS.
 - Local web build in a desktop browser: the school and Alta Cocina entered, no console errors.
 - **Not checked:** any phone, the airport and Mystery House doors in a browser, the full suite.
+
+## Four closed shops and the bigger school with the library — 15 December 2026
+
+The supermarket, electronics store, bakery and sports store became closed-door buildings; the
+library, pool and basketball court moved inside a bigger school; the hospital and warehouse moved.
+Not committed when checked. Results, sizes, views and limits:
+[evidence notes](../evidence/bigger-school-20261215/NOTES.md).
+
+- `check_runtime_resources.gd` 602 checked, 0 failures; NPC registry 29 checks, 0 failed.
+- Closed-buildings `verify.gd` (phone settings, all ten buildings) 197 checks, 0 failed, after
+  removing its stale must-load supermarket (first run: 4 supermarket failures from that).
+- `views.gd` 5 checks, 0 failed.
+- **Not checked:** any phone or web build, `run_checks.py` related checks, the full suite. The
+  school (3.22 MB) is still above the hospital (1.95 MB) target.
+

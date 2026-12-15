@@ -1496,7 +1496,8 @@ User request: "do 5,8" (shrink the building files, bake the lighting in). Views,
   `VT_LIGHT_BAKE=0` skips it): indoor surfaces with plain finishes move into "Baked room" meshes
   (meta `baked_merge` = `"room"`) with one unshaded material, `materials/rooms/baked_room.tres`.
   Vertex colour = the surface's colour, alpha = the light there (lamps with shadows, darker
-  corners). The GPU works out no lights for them.
+  corners). The GPU works out no lights for them. Ceilings above 6 m (`TALL_CEILING`, the
+  school's sports hall, 15 Dec 2026) get no corner shade: in 3 m pieces it showed as jagged patches.
 - **Time of day**: the shader global `room_light`, written by `day_night.gd` `_apply_fill()`, sets
   their brightness together with the indoor fill.
 - **Lit as before**: outdoors, textured, metal, glowing and double-sided finishes, doors, word

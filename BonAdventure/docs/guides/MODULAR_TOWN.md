@@ -362,8 +362,12 @@ every unit before `town_ready`, as before. Since 17 Nov 2026 the tutorial itself
 
 ### Closed-door buildings — 14 December 2026
 
-**Six buildings (user, 14 Dec 2026): first the clothing store and the hospital as a trial, then Alta
-Cocina, the Mystery House, the airport terminal with the control tower, and the school.** A building with a complicated
+**Ten buildings (user, 14 Dec 2026): first the clothing store and the hospital as a trial, then Alta
+Cocina, the Mystery House, the airport terminal with the control tower, and the school; later the
+same day the supermarket, the electronics store, the bakery and the sports store.** The school then
+grew a sports hall (court, pool and the library, which moved in from its own unit: unit
+`library` and `scenes/town/library.scn` are gone, its nodes are school parts 3 and 4, see the
+[design record](TOWN_DESIGN_BRIEF.md#bigger-school-with-the-library--14-december-2026-later)). A building with a complicated
 inside keeps its door shut; its rooms load, all at once, behind a loading screen when the player
 goes in. Its whole outside is always loaded, so it never appears in parts. Which buildings should
 follow is in the [design blueprint](TOWN_DESIGN_BRIEF.md#start-here-current-approved-design);
@@ -376,7 +380,7 @@ checks, pictures and what was not tested:
   `facing`, size, `style` single / double / sliding, `colour`, and where the player stands `inside`
   and `outside`), optional `margin` (how far outside the boxes the player still counts as in the
   building, default 1.5) and optional `repaint` (old colour → new colour, in the outside copy only).
-  A building may have several entrances (airport 2, school 3). The guide arrow leads to the nearest
+  A building may have several entrances (airport 2). The guide arrow leads to the nearest
   one whose box is joined to the target's box by touching boxes, so terminal and tower stay apart.
 - **Outside copy**: `tools/outside_bake.gd`, run by `tools/bake_unit.gd`, writes
   `scenes/town/outside/<unit>.scn`: everything outside the boxes with solid windows, its signs,
