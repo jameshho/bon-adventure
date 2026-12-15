@@ -523,6 +523,18 @@ static func built_characters() -> Array:
 			found.append(instance_from_id(id))
 	return found
 
+## What the cache knows `root` was built as ({key, meshes}; {} when unknown). A costume keeps it
+## before it reshapes its wearer and puts it back as it takes the changes off
+## (plush_costume.gd undress()), so the next costume's key matches the bare sculpt again.
+static func built_entry(root: Node3D) -> Dictionary:
+	return _built.get(root.get_instance_id(), {}).duplicate()
+
+static func set_built_entry(root: Node3D, entry: Dictionary) -> void:
+	if entry.is_empty():
+		_built.erase(root.get_instance_id())
+	else:
+		_built[root.get_instance_id()] = entry.duplicate()
+
 ## Drops `root`'s meshes (see above). False when there is nothing to drop or a mesh cannot be saved.
 static func strip(root: Node3D) -> bool:
 	var id := root.get_instance_id()

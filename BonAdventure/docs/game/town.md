@@ -132,6 +132,9 @@ doctor, chef, pilot…) and keeps one.
 Since 18 Nov its storefront is in the shared [shop-row look](../guides/TOWN_DESIGN_BRIEF.md#game-palette-and-shop-row--18-november-2026) (cream walls, rose pink accents; [outside view](../evidence/shop-row-20261118/after-clothing.png)).
 Since 14 Dec its double door is shut: open it with E or a tap. On the web the store then
 loads behind a loading screen ([outside](../evidence/closed-buildings-20261214/clothing_2_front.jpg)). [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
+Since 15 Dec a lion's mane, a sheep's wool or a crocodile's spikes come back when BonBon
+changes out of a hat ([after](../evidence/outfit-fur-20261215/after_4_lion_teacher_again.png),
+[fix](../guides/TOWN_DESIGN_BRIEF.md#fitting-room-outfit-picker--9-november-2026)).
 
 ## Electronics store
 

@@ -3097,6 +3097,17 @@ isolated HOME, window 1200 × 900, resized to 844 × 390 for the phone checks): 
 Not checked: a real phone or the web build (touch was simulated with mouse events and
 `touch_mode`), the full town (only the clothing unit loaded).
 
+**15 Dec 2026 — fur comes back after a hat (user bug report and phone video).** A cap,
+straw hat or chef hat presses a lion's mane or a sheep's wool and hides a crocodile's spikes,
+and a shirt tucks the mane. These change the wearer's own parts, outside the `Costume` node, and
+the next outfit only removed `Costume`, so the top of the mane stayed flat even in a hatless
+outfit or the player's own look. Now `PlushCostume.dress_player()` keeps the bare parts (and
+the sculpt cache's record of them) before the first costume (`remember_bare()`), and
+`undress()` puts them back before each change. NPC costumes are unchanged (they are dressed
+once). Two more outfits had no name: *electronics shopkeeper* (*Vendedor de electrónica*,
+電器店店主) and *zookeeper* (*Cuidador del zoo*, 動物園管理員). Check and views:
+[outfit-fur-20261215](../evidence/outfit-fur-20261215/NOTES.md).
+
 ## Mahjong table in the front yard — 9 November 2026
 
 User request and decisions (approved): a Hong Kong mahjong table in front of the home *for now*,

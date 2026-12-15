@@ -26,6 +26,9 @@ const SPOTS := {
 	"left_hip": [-0.46, -0.74], "right_hip": [0.46, -0.74]
 }
 
+# Wearer meta: the parts the first costume found before it hid or reshaped them (undress()).
+const BARE := "plush_costume_bare"
+
 @export var outfit := ""
 ## Pieces given directly (dress_pieces()), used instead of a listed outfit's.
 @export var pieces: Array = []
@@ -66,17 +69,14 @@ static func outfit_ids() -> Array:
 
 ## Dresses the player character (player_controller.gd: Visual/BonBon, animated Arm / Arm_2 and
 ## their rest_poses) in `outfit_id`; "" takes the costume off. Used by every fitting booth and
-## when a saved outfit is put back on at startup (fitting room picker, 9 Nov 2026). BonBon's
-## species has no hide/tuck/press entries, so taking a costume off restores her completely.
+## when a saved outfit is put back on at startup (fitting room picker, 9 Nov 2026). The previous
+## costume comes off through undress(), so a profile avatar's mane, wool or spikes come back.
 static func dress_player(player: Node3D, outfit_id: String) -> void:
 	var bonbon: Node3D = player.get_node_or_null("Visual/BonBon")
 	if bonbon == null:
 		return
 	# Drop the previous costume, including sleeves moved onto the arms.
-	var old: Node = bonbon.get_node_or_null("Costume")
-	if old:
-		bonbon.remove_child(old)
-		old.queue_free()
+	undress(bonbon)
 	for arm_name in ["Arm", "Arm_2"]:
 		var arm: Node = bonbon.get_node_or_null(arm_name)
 		if arm == null:
@@ -96,6 +96,7 @@ static func dress_player(player: Node3D, outfit_id: String) -> void:
 		if arm and rest_poses.has(arm_name):
 			posed[arm_name] = arm.transform
 			arm.transform = rest_poses[arm_name]
+	remember_bare(bonbon)
 	var costume: Node3D = dress(bonbon, outfit_id)
 	for arm_name in posed:
 		bonbon.get_node(arm_name).transform = posed[arm_name]
@@ -117,6 +118,59 @@ static func dress_player(player: Node3D, outfit_id: String) -> void:
 		arm.add_child(piece)
 		piece.transform = (rest as Transform3D).affine_inverse() * in_bonbon
 		piece.set_meta("bonbon_costume_sleeve", true)
+
+## Takes `wearer`'s costume off and puts back what costumes changed on the wearer itself: the
+## species' hide / tuck / press parts (the lion's mane, the sheep's wool, the crocodile's spikes).
+## Those changes are made on the wearer, not in the Costume node, so dropping the node alone left
+## a pressed mane under the next outfit and the own look (user bug report, 15 Dec 2026).
+static func undress(wearer: Node3D) -> void:
+	var old: Node = wearer.get_node_or_null("Costume")
+	if old:
+		wearer.remove_child(old)
+		old.queue_free()
+	if not wearer.has_meta(BARE):
+		return
+	if SculptCache.is_stripped(wearer):
+		SculptCache.unstrip(wearer)
+	var bare: Dictionary = wearer.get_meta(BARE)
+	for path in bare.parts:
+		var node := wearer.get_node_or_null(NodePath(path)) as MeshInstance3D
+		if node != null:
+			node.mesh = bare.parts[path][0]
+			node.visible = bare.parts[path][1]
+	# The sculpt cache keys the next costume on the wearer's meshes: it is the bare sculpt again.
+	SculptCache.set_built_entry(wearer, bare.built)
+	wearer.remove_meta(BARE)
+
+## Remembers `wearer`'s bare hide / tuck / press parts before a costume changes them, for
+## undress(). Only for wearers that are undressed again (the player): NPCs keep their costume,
+## and the meta would hold their bare meshes in memory and in baked scenes.
+static func remember_bare(wearer: Node3D) -> void:
+	if wearer.has_meta(BARE) or wearer.get_node_or_null("Costume") != null:
+		return
+	var paths := _changed_paths(wearer)
+	if paths.is_empty():
+		return
+	if SculptCache.is_stripped(wearer):
+		SculptCache.unstrip(wearer)
+	var parts := {}
+	for path in paths:
+		var node := wearer.get_node_or_null(NodePath(path)) as MeshInstance3D
+		if node != null:
+			parts[path] = [node.mesh, node.visible]
+	wearer.set_meta(BARE, {"parts": parts, "built": SculptCache.built_entry(wearer)})
+
+## Wearer parts this species' costumes hide or reshape (data "species": hide, tuck, press).
+static func _changed_paths(wearer: Node3D) -> Array:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA))
+	var fit: Dictionary = data["species"].get(wearer.scene_file_path.get_file().get_basename(), {}) if data is Dictionary else {}
+	var paths: Array = []
+	for rule in ["hide", "tuck", "press"]:
+		for kind in fit.get(rule, {}):
+			for path in fit[rule][kind]:
+				if not paths.has(str(path)):
+					paths.append(str(path))
+	return paths
 
 ## A costume saved in a town scene (modular town, 6 Nov 2026) is ready before its wearer, whose
 ## sculpt builds the body meshes the garments are measured from: wait for the wearer.

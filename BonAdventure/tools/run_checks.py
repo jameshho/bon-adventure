@@ -173,6 +173,10 @@ CHECKS = [
     # Headless here; with graphics the same script also renders its PNGs.
     dict(id="fitting_room", script="res://docs/evidence/fitting-room-20261109/verify.gd", suites=["full"],
          summary=r"^fitting room: \d+ checks, (?P<n>\d+) failures"),
+    # Outfit changes give back a mane, wool or spikes a hat or shirt changed, and every outfit
+    # has a name (15 Dec 2026); headless here, so it saves no PNGs.
+    dict(id="outfit_fur", script="res://docs/evidence/outfit-fur-20261215/verify.gd", suites=["full"],
+         summary=r"^outfit fur: \d+ checks, (?P<n>\d+) failures"),
     # The minigame test launcher and the shop, cashier and warehouse games on the shared NPC
     # host (9 Nov 2026, docs/guides/MINIGAMES.md#test-launcher); starts every game, so needs the full town.
     dict(id="minigame_launcher", script="res://docs/evidence/minigame-launcher-20261109/verify.gd", suites=["full"],

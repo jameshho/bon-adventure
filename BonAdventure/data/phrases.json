@@ -589,6 +589,7 @@
       "furniture_shopkeeper": {"es": "Vendedor de muebles", "en": "Furniture shopkeeper", "zh": "傢俬店店主"},
       "sports_shopkeeper": {"es": "Vendedor de deportes", "en": "Sports shopkeeper", "zh": "運動用品店店主"},
       "clothing_shopkeeper": {"es": "Vendedor de ropa", "en": "Clothing shopkeeper", "zh": "時裝店店主"},
+      "electronics_shopkeeper": {"es": "Vendedor de electrónica", "en": "Electronics shopkeeper", "zh": "電器店店主"},
       "grocery_shopkeeper": {"es": "Tendero de comestibles", "en": "Grocery shopkeeper", "zh": "雜貨店店主"},
       "police": {"es": "Policía", "en": "Police", "zh": "警察"},
       "doctor": {"es": "Médico", "en": "Doctor", "zh": "醫生"},
@@ -602,6 +603,7 @@
       "warehouse_worker": {"es": "Trabajador de almacén", "en": "Warehouse worker", "zh": "倉庫工人"},
       "fortune_teller": {"es": "Adivino", "en": "Fortune teller", "zh": "占卜師"},
       "librarian": {"es": "Bibliotecario", "en": "Librarian", "zh": "圖書館管理員"},
+      "zookeeper": {"es": "Cuidador del zoo", "en": "Zookeeper", "zh": "動物園管理員", "note": "The zookeeper outfit (Nico at the zoo food booth, 24 Nov 2026)."},
       "farmer": {"es": "Granjero", "en": "Farmer", "zh": "農夫", "note": "The farmer outfit (barn farmer Tomás, 23 Nov 2026)."}
     },
     "toast": {

@@ -8747,3 +8747,17 @@ Not committed when checked. Results, sizes, views and limits:
 - **Not checked:** any phone or web build, `run_checks.py` related checks, the full suite. The
   school (3.22 MB) is still above the hospital (1.95 MB) target.
 
+## Fitting room: fur comes back after a hat — 15 December 2026
+
+A player's mane, wool or spikes that a hat or shirt changed now come back on the next outfit,
+and the electronics shopkeeper and zookeeper outfits have names. Details and views:
+[evidence notes](../evidence/outfit-fur-20261215/NOTES.md).
+
+- New `outfit-fur-20261215/verify.gd` (`run_checks.py` id `outfit_fur`, full suite): before the
+  fix 30 checks, 6 failures; after, 0 failures (window, clothing unit) and PASS (headless, full town).
+- `run_checks.py --only fitting_room,language,npc_registry`: 3 PASS.
+- `check_plush_costumes.gd`: 713 checks, 4 failures, none from this change: the fortune
+  teller's hat does not press lion / sheep hair (3, open since 9 Nov) and "Nine Home plushes"
+  (stale count since the 23 Nov cast move).
+- **Not checked:** a phone or the web build, the full suite.
+
