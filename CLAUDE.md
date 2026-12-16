@@ -6,7 +6,7 @@ then read only the relevant sections of
 `docs/guides/ARCHITECTURE_REVIEW_PART1.md`, `docs/evidence/part2/HANDOFF.md` and
 `docs/guides/FINAL_VERIFICATION.md`. Historical reports describe older snapshots.
 
-## Design reference for AI agents
+## Design reference
 
 For town/building design work, first read the
 [master design blueprint](BonAdventure/docs/guides/TOWN_DESIGN_BRIEF.md#start-here-current-approved-design).
@@ -129,10 +129,11 @@ file lists buildings or `spawn=`.
 
 ## Git
 
-- The repository root is this folder (`Bon Adventure/`); run git commands here.
+- The repository root is this folder (`~/Documents/Projects/apps/bon-adventure/`); run git commands here.
 - History (16 Nov 2026): this repository (`jameshho/bon-adventure`) starts with one commit. Everything
   "in git history" from before that is in the private `jameshho/vocabulary-town` repository and the
-  local bundle `/Users/james/Documents/Codex/vocabulary-town-full-history-20261116.bundle`.
+  local bundle `vocabulary-town-full-history-20261116.bundle` (it was in the old workspace root; it was
+  not found after the workspace moved to `~/Documents/Projects` on 15 Dec 2026).
 - **Always ask the user before every commit.** Show the changed files and the
   proposed commit message, then wait for an explicit yes. Approval covers only
   that one commit. Never push, rewrite history or change branches without asking.

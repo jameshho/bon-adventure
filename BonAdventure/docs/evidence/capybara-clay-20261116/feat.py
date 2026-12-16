@@ -1,6 +1,6 @@
 import sys
 from trace import trace, regions
-EV="/Users/james/Documents/Codex/Bon Adventure/BonAdventure/docs/evidence/capybara-clay-20261116/"
+EV="/Users/james/Documents/Projects/apps/bon-adventure/BonAdventure/docs/evidence/capybara-clay-20261116/"
 RECTS=[("f34",20,360),("front",381,290),("side",695,450),("back",1192,290),("r34",1521,450)]
 kw=dict(layer_difference=14, color_precision=6, filter_speckle=6)
 trace(EV+"reference.png","ref_f.svg",**kw); trace(EV+"turnaround.png","model_f.svg",**kw)

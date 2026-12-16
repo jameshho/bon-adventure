@@ -2,7 +2,7 @@ import sys, prof
 prof.THRESH=34
 from prof import polys, spans
 from trace import trace
-EV="/Users/james/Documents/Codex/Bon Adventure/BonAdventure/docs/evidence/horse-clay-20261117/"
+EV="/Users/james/Documents/Projects/apps/bon-adventure/BonAdventure/docs/evidence/horse-clay-20261117/"
 trace(EV+"turnaround.png","model_fine.svg",hierarchical="stacked",color_precision=6,layer_difference=12)
 ref=polys("ref_fine.svg",minarea=12)
 allm=polys("model_fine.svg",minarea=12)

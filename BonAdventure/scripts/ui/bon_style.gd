@@ -158,7 +158,7 @@ static func corner_button(button: Button) -> void:
 	for name in ["icon_pressed_color", "icon_hover_pressed_color"]:
 		button.add_theme_color_override(name, Color.WHITE)
 
-## A finger-sized scroll bar (AGENTS.md: 24 px × the window factor, never under 14 px) in the
+## A finger-sized scroll bar (CLAUDE.md: 24 px × the window factor, never under 14 px) in the
 ## theme's soft blue look, for a ScrollContainer whose list must scroll (it also drags).
 static func style_scrollbar(scroll: ScrollContainer, f: float) -> void:
 	var width := maxf(24.0 * f, 14.0)

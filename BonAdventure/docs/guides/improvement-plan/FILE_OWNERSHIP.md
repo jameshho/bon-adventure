@@ -1,6 +1,6 @@
 # Improvement plan: file and system ownership
 
-The rules come from the user's 25 Nov brief and AGENTS.md:
+The rules come from the user's 25 Nov brief and CLAUDE.md:
 
 - One writer per file at a time.
 - A workstream that needs a file outside its list asks the coordinator (A8) first. The request and the answer are recorded in [DECISION_LOG.md](DECISION_LOG.md).

@@ -1,6 +1,6 @@
 import sys
 from trace import trace, regions
-EV="/Users/james/Documents/Codex/Bon Adventure/BonAdventure/docs/evidence/capybara-clay-20261116/"
+EV="/Users/james/Documents/Projects/apps/bon-adventure/BonAdventure/docs/evidence/capybara-clay-20261116/"
 RECTS=[("f34",20,360),("front",381,290),("side",695,450),("back",1192,290),("r34",1521,450)]
 def solid(fill):
     r=int(fill[1:3],16); b=int(fill[5:7],16)

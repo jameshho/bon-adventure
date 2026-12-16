@@ -119,7 +119,7 @@ scale. Shapes (pills, cards, cloud banner, bushes) are drawn by `scripts/ui/bon_
 
 ## Rules
 
-- Big, friendly targets (AGENTS.md): buttons at least 64 design px tall, tiles 160+.
+- Big, friendly targets (CLAUDE.md): buttons at least 64 design px tall, tiles 160+.
 - Green = go / confirm / selected; blue = back / informational; cream = minor; coral = destroy.
   One green action per page, bottom right; Back bottom left.
 - Selection is shown two ways at once: green fill and check badge (never colour alone).

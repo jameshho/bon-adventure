@@ -28,7 +28,7 @@ note moved from `vt-resume` to `bon-resume`.
 
 | Task | Read |
 | --- | --- |
-| AI development (rules, git, verification budget) | [Workspace instructions](../AGENTS.md) |
+| AI development (rules, git, verification budget) | [Workspace instructions](../CLAUDE.md) |
 | What is in the game now (playing, town, minigames, status) | [Game guide](docs/game/README.md) |
 | **Find the guide and key files for any task** | [Documentation map: current guides](docs/README.md#current-guides-where-to-make-decisions) (one line per task) |
 | Town and building design | [**Master design blueprint**](docs/guides/TOWN_DESIGN_BRIEF.md#start-here-current-approved-design) |

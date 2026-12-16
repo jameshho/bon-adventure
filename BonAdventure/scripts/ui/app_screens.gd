@@ -16,7 +16,7 @@ extends Control
 ## Text is data/phrases.json "app.*" in languages.json's native language (Lexicon.default_native:
 ## English, whatever a profile picked; user decision 14 Nov 2026: every player reads English).
 ## Sizes follow the window like the money panel (min(h / 800, w / 1100)), shrinking further when
-## a page would not fit (a landscape phone), and every target is finger sized (AGENTS.md).
+## a page would not fit (a landscape phone), and every target is finger sized (CLAUDE.md).
 ## Since 18 Nov 2026 (user) every page is built to the user's mockups in the UI art style
 ## (docs/guides/UI_STYLE.md, scripts/ui/bon_style.gd): a mint card with a cloud title and a meadow,
 ## glossy pill buttons, 4 x 2 character tiles (no Sunny), saved players picked then played with

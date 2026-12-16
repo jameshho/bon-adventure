@@ -42,7 +42,7 @@ const CARD_ROWS := 3
 ## A drag this long (design px) sideways turns the page.
 const SWIPE := 70.0
 ## Finger-sized buttons and readable text on a landscape phone, where the window scale is about
-## 0.5 (touch UI, AGENTS.md): no button under TAP px high, no text under MIN_TEXT px.
+## 0.5 (touch UI, CLAUDE.md): no button under TAP px high, no text under MIN_TEXT px.
 const TAP := 44.0
 const MIN_TEXT := 11
 ## Line icons of the contents cards (ui_icons.gd) until places get drawn icons; "map" otherwise.

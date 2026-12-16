@@ -97,7 +97,7 @@ The full rows are in [TASK_TRACKER.md](TASK_TRACKER.md).
 | P1 | GAME-01 | Library Helper has no walk-away or leave: it soft-locks the HUD, word cards and other games | A4 | confirmed in code |
 | P1 | UI-01 | One `BonStyle.factor()` instead of 17 copies (no visual change) | A5 | confirmed |
 | P1 | UI-02 | Touch-size floor so phone buttons and rows are never about half size | A5 | arithmetic confirmed; needs a phone render |
-| P1 | UI-03 | Drag-to-scroll the journal word list (an AGENTS.md rule it breaks) | A5 | confirmed in code |
+| P1 | UI-03 | Drag-to-scroll the journal word list (an CLAUDE.md rule it breaks) | A5 | confirmed in code |
 | P1 | ANIM-01 | Nodes moved in `_process` with physics interpolation on (animals, NPC hop, gestures, rotors) | A3 | setting and code confirmed; the stutter is speculative |
 | P1 | ANIM-02 | Wandering animals walk sideways or backwards before they turn, and their feet slide at start and stop | A3 | confirmed; already noted in ANIMAL_SYSTEM.md |
 | P1 | GFX-01 | Soft contact ("blob") shadows, so characters and props stop floating | A2 | confirmed in screenshots; **visual change, needs approval** |
@@ -187,7 +187,7 @@ palette tidy-up (D14), far-plush memory.
 ## Milestones (original proposed order)
 
 Each milestone is small, verified once, recorded in [TEST_RESULTS.md](TEST_RESULTS.md) and
-committed separately after the user says yes (AGENTS.md: ask before every commit).
+committed separately after the user says yes (CLAUDE.md: ask before every commit).
 
 | M | Scope | Tasks | Needs from the user | Verify |
 | --- | --- | --- | --- | --- |

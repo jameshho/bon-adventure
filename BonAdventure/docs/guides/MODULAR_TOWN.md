@@ -21,7 +21,7 @@ how to change a building, and the verification.
 - **Not in scope:** streaming buildings in while playing (rejected for now), and any visual
   redesign during the move (the town must look and play the same).
 - Commits: reasonable verified chunks, without asking before each one during this
-  restructure (user, 6 Nov 2026; recorded in `AGENTS.md`). Ask when unsure.
+  restructure (user, 6 Nov 2026; recorded in `CLAUDE.md`). Ask when unsure.
 
 ## Measured starting point — 6 November 2026
 
@@ -72,7 +72,7 @@ garage-door sections, turboprop sweep hulls, the swan boat's town).
    vocabulary, shops, staff, vehicles, sign translation) cope with missing units.
 3. **Cut-over.** Startup no longer runs the retired passes; per-building logic that still has
    to run (sessions, anchors, helpers such as `police_interior.gd::mirror_point()`) moves to
-   the building's own script. Update the README, architecture guide and `AGENTS.md`.
+   the building's own script. Update the README, architecture guide and `CLAUDE.md`.
    *Done 6 Nov 2026:* own scripts plus `tools/bake_unit.gd`; the full bake refuses once a unit has
    own-script steps. Nothing had to move: no retired pass runs at startup, and the runtime code
    that still uses one of their files calls helpers, not passes (`warehouse.gd` builds the

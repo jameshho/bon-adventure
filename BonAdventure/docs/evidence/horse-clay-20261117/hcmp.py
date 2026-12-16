@@ -1,7 +1,7 @@
 import sys
 from trace import trace
 from prof import polys, spans
-EV="/Users/james/Documents/Codex/Bon Adventure/BonAdventure/docs/evidence/horse-clay-20261117/"
+EV="/Users/james/Documents/Projects/apps/bon-adventure/BonAdventure/docs/evidence/horse-clay-20261117/"
 RECTS=[("f34",60,320),("front",433,180),("side",700,460),("back",1250,180),("r34",1520,390)]
 if "notrace" not in sys.argv: trace(EV+"turnaround.png","model.svg",hierarchical="stacked",color_precision=6,layer_difference=12)
 ref=polys("ref.svg")

@@ -60,6 +60,6 @@ most one side session, for G3 or G5, which do not touch the town scenes.
 
 - Each check loads the whole town for minutes.
 - A new worktree needs a fresh Godot import.
-- The AGENTS.md verification budget allows one check run per change.
+- The CLAUDE.md verification budget allows one check run per change.
 
 Two parallel writers would double the check time without saving much.

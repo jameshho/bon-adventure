@@ -1,7 +1,7 @@
 # Documentation map
 
 Start with the [project README](../README.md) for running the game, controls and
-safe test configuration, and [workspace instructions](../../AGENTS.md) before
+safe test configuration, and [workspace instructions](../../CLAUDE.md) before
 editing. Read the relevant guide below rather than every historical report.
 
 **Reviewing the game rather than changing it?** Start with the [game guide](game/README.md):

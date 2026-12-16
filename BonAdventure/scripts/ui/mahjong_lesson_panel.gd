@@ -307,7 +307,7 @@ func _build_text(ids: Array) -> void:
 			text_stack.add_child(other)
 
 ## Shrinks the paragraphs' font until they fit the bubble (long Spanish, pinyin under Chinese),
-## so the page never needs a scroll bar (AGENTS.md).
+## so the page never needs a scroll bar (CLAUDE.md).
 func _fit_text() -> void:
 	await get_tree().process_frame
 	var room := text_room.size.y

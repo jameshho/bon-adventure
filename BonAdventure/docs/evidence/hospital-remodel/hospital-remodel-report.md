@@ -3,7 +3,7 @@
 # Hospital remodel — implementation and review
 
 Implemented directly in:
-`/Users/james/Documents/Codex/Spanish World/Vocabulary_Town_v27`
+`Spanish World/Vocabulary_Town_v27` (the project's earlier folder in the old workspace; no longer present)
 
 The first floor now has reception (Room 1) at bottom left, emergency care (Room 2)
 at top left, examination (Room 3) at top right, and waiting at bottom right, with
