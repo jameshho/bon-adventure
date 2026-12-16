@@ -7,7 +7,7 @@ extends RefCounted
 ##   const STEPS := ["add_bench", ...]          # applied in this order, each exactly once
 ##   func add_bench(town: Node3D, game) -> void # town = Main's Apartment, scale 1.3, town coords
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "remove_bird", "tulip_beds", "plaza_fountains", "bronze_statue", "statue_blueprint", "statue_traced", "statue_traced_refit", "statue_reference", "statue_reference_finish", "statue_angular_portrait", "statue_temple_hair", "statue_hair_relief_fit", "statue_single_bronze", "bench_placement", "statue_patina", "statue_patina_warm", "toy_scooter", "toy_scooter_full_size", "statue_town_bronze", "mystery_house_site", "coplanar_gaps", "coplanar_gaps_2", "lion_blueprint_display", "lion_clay_display", "lion_clay_face_rework", "lion_clay_ears_fit", "lion_clay_eyes_mane", "lion_clay_ears_mane_two_layers", "giraffe_clay_display", "giraffe_clay_colours", "giraffe_clay_refine", "elephant_clay_display", "red_panda_clay_display", "elephant_clay_colours", "panda_clay_display", "cow_clay_display", "gorilla_clay_display", "panda_clay_face", "gorilla_clay_refine", "cow_clay_colours_eyes", "deer_clay_display", "cow_clay_muzzle", "gorilla_clay_eyelids", "deer_clay_eyes_ears", "cow_clay_lower_lip", "cow_clay_muzzle_reverted", "kangaroo_clay_display", "lion_clay_second_pass", "lion_crawl_display", "lion_crawl_colours", "lion_mix_display", "lion_temp_marks", "lion_temp_marks_lower", "rhino_clay_display", "zebra_clay_display", "lion_clay_roams", "lion_designs_removed", "black_bear_clay_display", "black_bear_clay_front_row", "black_bear_clay_soles", "flamingo_clay_display", "flamingo_clay_colours", "black_bear_cub_beside_bear", "black_bear_cub_clear_of_zebra", "flamingo_clay_back_feathers", "black_bear_cub_body", "golden_retriever_clay_display", "black_bear_cub_body_reverted", "black_bear_adult_clay_display", "black_bears_front_row_pair", "black_bear_cub_baby", "black_bear_cub_young_face", "golden_retriever_clay_coat", "duck_clay_display", "black_bear_cub_lighter_fur", "pig_clay_display", "clay_animals_roam", "clay_animals_spacing", "animals_bigger", "zoo_zones", "chapel_old_outline", "home_expansion_ground", "home_side_pad_trim", "statue_word", "clay_animals_unpacked", "parked_vehicles", "warehouse_entrance_walk", "spawn_clear_car", "clay_meshes_external", "pig_clay_walks", "clay_animals_walk", "rooster_clay_display", "capybara_clay_display", "tiger_clay_walks", "monkey_clay_display", "horse_clay_walks", "capybara_clay_walks", "chick_clay_display", "tutorial_lot_clear", "fish_under_water", "zoo_plaza_benches_removed", "zoo_welcome_sign_removed", "zoo_food_booth", "hen_clay_display", "zoo_food_booth_sign_fit", "hen_clay_roams", "monkey_sheep_clay_roam", "pastel_ground", "school_campus_site", "hospital_warehouse_lots", "school_library_lots", "school_library_room", "fewer_cars"]
+const STEPS := ["solid_roofs", "remove_bird", "tulip_beds", "plaza_fountains", "bronze_statue", "statue_blueprint", "statue_traced", "statue_traced_refit", "statue_reference", "statue_reference_finish", "statue_angular_portrait", "statue_temple_hair", "statue_hair_relief_fit", "statue_single_bronze", "bench_placement", "statue_patina", "statue_patina_warm", "toy_scooter", "toy_scooter_full_size", "statue_town_bronze", "mystery_house_site", "coplanar_gaps", "coplanar_gaps_2", "lion_blueprint_display", "lion_clay_display", "lion_clay_face_rework", "lion_clay_ears_fit", "lion_clay_eyes_mane", "lion_clay_ears_mane_two_layers", "giraffe_clay_display", "giraffe_clay_colours", "giraffe_clay_refine", "elephant_clay_display", "red_panda_clay_display", "elephant_clay_colours", "panda_clay_display", "cow_clay_display", "gorilla_clay_display", "panda_clay_face", "gorilla_clay_refine", "cow_clay_colours_eyes", "deer_clay_display", "cow_clay_muzzle", "gorilla_clay_eyelids", "deer_clay_eyes_ears", "cow_clay_lower_lip", "cow_clay_muzzle_reverted", "kangaroo_clay_display", "lion_clay_second_pass", "lion_crawl_display", "lion_crawl_colours", "lion_mix_display", "lion_temp_marks", "lion_temp_marks_lower", "rhino_clay_display", "zebra_clay_display", "lion_clay_roams", "lion_designs_removed", "black_bear_clay_display", "black_bear_clay_front_row", "black_bear_clay_soles", "flamingo_clay_display", "flamingo_clay_colours", "black_bear_cub_beside_bear", "black_bear_cub_clear_of_zebra", "flamingo_clay_back_feathers", "black_bear_cub_body", "golden_retriever_clay_display", "black_bear_cub_body_reverted", "black_bear_adult_clay_display", "black_bears_front_row_pair", "black_bear_cub_baby", "black_bear_cub_young_face", "golden_retriever_clay_coat", "duck_clay_display", "black_bear_cub_lighter_fur", "pig_clay_display", "clay_animals_roam", "clay_animals_spacing", "animals_bigger", "zoo_zones", "chapel_old_outline", "home_expansion_ground", "home_side_pad_trim", "statue_word", "clay_animals_unpacked", "parked_vehicles", "warehouse_entrance_walk", "spawn_clear_car", "clay_meshes_external", "pig_clay_walks", "clay_animals_walk", "rooster_clay_display", "capybara_clay_display", "tiger_clay_walks", "monkey_clay_display", "horse_clay_walks", "capybara_clay_walks", "chick_clay_display", "tutorial_lot_clear", "fish_under_water", "zoo_plaza_benches_removed", "zoo_welcome_sign_removed", "zoo_food_booth", "hen_clay_display", "zoo_food_booth_sign_fit", "hen_clay_roams", "monkey_sheep_clay_roam", "pastel_ground", "school_campus_site", "hospital_warehouse_lots", "school_library_lots", "school_library_room", "fewer_cars", "outdoor_dressing", "gazebo_roof"]
 const Plaza = preload("res://scripts/buildings/monument_plaza.gd")
 
 ## Collision for the decorative gazebo roof cap (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -2267,3 +2267,45 @@ func fewer_cars(town: Node3D, _game) -> void:
 		gone.append(title)
 	var cars := vehicles.get_children().filter(func(n): return str(n.get_meta("word_key", "")) == "car")
 	print("fewer_cars: removed %s; %d regular cars left" % [gone, cars.size()])
+
+## Outdoor dressing between the buildings (15 Dec 2026; scripts/buildings/outdoor_dressing.gd):
+## kerbs round the car parks, paved forecourts, bollards, hedges, planting beds, street trees and
+## tree groups, benches with bins and post lamps, all outside the loop road and clear of doors,
+## drives, vehicles, minigame spots and the airfield. One `OutdoorDressing` node holds them.
+func outdoor_dressing(town: Node3D, game) -> void:
+	preload("res://scripts/buildings/outdoor_dressing.gd").build(town, game)
+
+## Gazebo roof (15 Dec 2026; design brief "Outdoor dressing", open since the 25 Oct audit: "dark
+## slivers visible around roof edge"). The eave under the eight-sided terracotta cap was a round
+## disc (64 sides, radius 3.9) that bulged past the cap's flat sides and hung below it as a
+## second, round roof, its top 0.1 above the cap's base. The disc becomes an eight-sided cream
+## eave board with the cap's outline, centred over the deck with its top at the cap's base (the
+## cap was already centred). Sizes, posts, the "roof" word area and both roof collisions stay.
+func gazebo_roof(town: Node3D, game) -> void:
+	var site := town.get_node("RelocatedSites/Gazebo")
+	var cap := town.get_node("Map facades/GAZEBO/Faceted roof cap") as MeshInstance3D
+	var eave: MeshInstance3D = null
+	for child in site.get_node("Gazebo roof").get_children():
+		if child is MeshInstance3D:
+			eave = child
+	var centre: Vector3 = (site.get_node("Gazebo deck").get_child(0) as Node3D).global_position
+	var cone := cap.mesh as CylinderMesh
+	var board := CylinderMesh.new()
+	board.radial_segments = 8
+	board.rings = 1
+	board.height = (eave.mesh as CylinderMesh).height
+	# Just inside the cap's lower edge, so the two never share an edge line.
+	board.top_radius = cone.bottom_radius * 0.985
+	board.bottom_radius = board.top_radius
+	eave.mesh = board
+	eave.material_override = game.material_for(preload("res://scripts/core/game_palette.gd").TRIM)
+	var rise: float = town.global_transform.basis.get_scale().y
+	var cap_moved := Vector2(centre.x - cap.global_position.x, centre.z - cap.global_position.z)
+	var eave_moved := Vector2(centre.x - eave.global_position.x, centre.z - eave.global_position.z)
+	cap.global_position = Vector3(centre.x, cap.global_position.y, centre.z)
+	var base_y := cap.global_position.y - cone.height * 0.5 * rise
+	eave.global_position = Vector3(centre.x, base_y - board.height * 0.5 * rise, centre.z)
+	# Same turn as the cap, so the eight sides line up.
+	eave.global_rotation = cap.global_rotation
+	print("BASE gazebo_roof: eave board radius %.2f; cap moved %s, board moved %s (world), board top at the cap base, town y %.2f" % [
+		board.top_radius, cap_moved, eave_moved, town.to_local(Vector3(centre.x, base_y, centre.z)).y])

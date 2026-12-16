@@ -19,8 +19,17 @@ const BARK := Color("7a5a43")
         profile = value
         _rebuild()
 
+## Above 0: every mesh of the tree is drawn to this distance (m) instead of the size-based ranges
+## render_culling.gd gives each lobe and limb. The tree then disappears as a whole, and same-kind
+## parts of neighbouring trees batch (the batcher groups by range). Outdoor dressing, 15 Dec 2026.
+@export var draw_range := 0.0:
+    set(value):
+        draw_range = value
+        _rebuild()
+
 static var _materials := {}
 static var _spheres := {}
+static var _woods := {}
 var _rng := RandomNumberGenerator.new()
 var _crown := AABB()
 
@@ -50,6 +59,9 @@ func _rebuild() -> void:
         "cherry tree": _cherry(body)
         "cypress": _cypress(body)
         "maple": _maple(body)
+    if draw_range > 0.0:
+        for part in body.find_children("*", "GeometryInstance3D", true, false):
+            (part as GeometryInstance3D).visibility_range_end = draw_range
     # Crown picking teaches the species; the trunk node below teaches generic "tree".
     var study := Area3D.new()
     study.name = "StudyArea"
@@ -119,6 +131,26 @@ func _grow_crown(bounds: AABB) -> void:
 func _wood(parent: Node3D, a: Vector3, b: Vector3, radius: float, tint := BARK, top := 0.75) -> MeshInstance3D:
     var wood := MeshInstance3D.new()
     wood.name = "Wood"
+    var up := (b - a).normalized()
+    var side := Vector3.RIGHT if absf(up.dot(Vector3.RIGHT)) < 0.9 else Vector3.FORWARD
+    var x := up.cross(side).normalized()
+    wood.material_override = shared_material(tint)
+    if draw_range > 0.0:
+        # One unit mesh per taper, sized by the node's scale: with the shared range every limb
+        # of a group of trees batches into one draw.
+        var key := "%.3f" % top
+        if not _woods.has(key):
+            var unit := CylinderMesh.new()
+            unit.bottom_radius = 1.0
+            unit.top_radius = top
+            unit.height = 1.0
+            unit.radial_segments = 8
+            unit.rings = 1
+            _woods[key] = unit
+        wood.mesh = _woods[key]
+        wood.transform = Transform3D(Basis(x * radius, up * a.distance_to(b), x.cross(up) * radius), (a + b) * 0.5)
+        parent.add_child(wood)
+        return wood
     var mesh := CylinderMesh.new()
     mesh.bottom_radius = radius
     mesh.top_radius = radius * top
@@ -126,10 +158,6 @@ func _wood(parent: Node3D, a: Vector3, b: Vector3, radius: float, tint := BARK, 
     mesh.radial_segments = 8
     mesh.rings = 1
     wood.mesh = mesh
-    wood.material_override = shared_material(tint)
-    var up := (b - a).normalized()
-    var side := Vector3.RIGHT if absf(up.dot(Vector3.RIGHT)) < 0.9 else Vector3.FORWARD
-    var x := up.cross(side).normalized()
     wood.transform = Transform3D(Basis(x, up, x.cross(up)), (a + b) * 0.5)
     parent.add_child(wood)
     return wood
