@@ -68,7 +68,8 @@ func run() -> void:
 	check(station.has_node("Interior") and station.get_meta("venue", "") == "police", "interior built")
 	for title in ["LineupStage", "LineupCamera", "EvidenceTable", "EvidenceCamera"]:
 		check(station.has_node("Interior/" + title), "anchor " + title)
-	for title in ["Interview room", "Holding cell"]:
+	# Shared sliding doors since 15 Dec 2026 (police.gd `shared_doors`): the working door is the leaf.
+	for title in ["Interview room/Interview room door", "Holding cell/Holding cell door"]:
 		var node: Node3D = station.get_node_or_null(title)
 		var registered: bool = node != null and game.doors.has(node)
 		check(registered, "working door kept: " + title)

@@ -3,7 +3,7 @@ extends RefCounted
 ## hospital unit (scenes/town/hospital.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- hospital
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rename_doctor_plush", "palette_snap", "doctor_li_outside", "bed_meshes_once", "moved_west", "exterior_pass"]
+const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rename_doctor_plush", "palette_snap", "doctor_li_outside", "bed_meshes_once", "moved_west", "exterior_pass", "shared_doors", "facade_word"]
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
 func solid_roofs(town: Node3D, _game) -> void:
@@ -113,3 +113,55 @@ func exterior_pass(town: Node3D, game) -> void:
 	var moved: int = parts.shift(town, ["Map facades/HOSPITAL/Hospital entrance fascia", "Map facades/HOSPITAL/Facade lettering"], Vector3(0, 0.12, 0))
 	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "hospital", 5)
 	print("HOSPITAL exterior_pass: removed %d, recoloured %d eaves, moved %d sign parts, coping and plinth added" % [gone, recoloured, moved])
+
+## The pharmacy door and the roof door become the shared door components (15 Dec 2026,
+## docs/guides/DOORS.md; helpers in scripts/buildings/shared_doors.gd). The lift keeps its own
+## doors (hospital_elevator.gd) and the entrance is the closed building's loading entrance.
+## Component roots keep the old names (the old node was the leaf's pivot); the leaves are
+## "PharmacyDoor leaf left/right" and "RoofDoor leaf", word "door".
+## - PharmacyDoor (Pharmacy coordinates): the shopfront opening z 5.1..6.9 in the wall plane
+##   x = 2.0, up to the shopfront frame at 2.95. The one 1.8 wide glass leaf becomes a glazed
+##   double door; both leaves swing into the pharmacy (+x), as the old leaf did.
+## - RoofDoor (Azotea coordinates): the stair house opening x 13.5..15.55 in the wall plane
+##   z = 2.75 (0.3 thick), up to the wall head at 2.9. The old slab left 0.05 to 0.1 open at each
+##   side; the door now fills the opening. Hinged at high x and swinging into the stair house
+##   (-z), as before.
+const HOSPITAL_DOOR_LEAF := Color("789993")
+const HOSPITAL_DOOR_FRAME := Color("6c8989")
+
+func shared_doors(town: Node3D, game) -> void:
+	var Doors := preload("res://scripts/buildings/shared_doors.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var pharmacy: Node3D = town.get_node("Buildings/Hospital/Floor1/Pharmacy")
+	var roof: Node3D = town.get_node("Buildings/Hospital/Azotea")
+	var gone: int = Doors.remove(game, pharmacy, ["PharmacyDoor"]) + Doors.remove(game, roof, ["RoofDoor"])
+	# Local +X = -z, front (+Z) = +x: into the pharmacy.
+	Doors.place(pharmacy, Doors.DOUBLE, "PharmacyDoor", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(2.0, 0, 6.0)), {
+		"width": 1.8, "height": 2.95, "wall_thickness": 0.14,
+		"leaf_name": "PharmacyDoor leaf", "leaf_color": HOSPITAL_DOOR_LEAF, "frame_color": HOSPITAL_DOOR_FRAME, "handle_color": Palette.IRON,
+		"vision_glass": true, "swing_to_front": true})
+	Doors.place(roof, Doors.HINGED, "RoofDoor", Transform3D(Basis.IDENTITY, Vector3(14.525, 0, 2.75)), {
+		"width": 2.05, "height": 2.9, "wall_thickness": 0.3,
+		"leaf_name": "RoofDoor leaf", "leaf_color": HOSPITAL_DOOR_LEAF, "leaf_thickness": 0.08, "frame_color": HOSPITAL_DOOR_FRAME, "handle_color": Palette.IRON,
+		"hinge": 1, "swing_to_front": false, "open_angle": 1.6})   # hinge RIGHT (high x), -z: into the stair house
+	print("HOSPITAL shared_doors: %d old doors replaced" % gone)
+
+## A click on the hospital's glass fronts shows the word "hospital" (15 Dec 2026). The solid
+## bodies of the front and rear facade pieces (glass, sills, piers, lintels, headers, centre
+## panels on all three floors) stand in front of the HOSPITAL map facade and carried no word,
+## so the pick stopped on them (check map_facades, "street ray picks new facade HOSPITAL", known
+## since 28 Oct). They now carry `exterior_word`, as the wall pieces of the shops do. The meta is
+## on the body, not on the mesh node, so the bake still merges the meshes into the shell.
+func facade_word(town: Node3D, _game) -> void:
+	var hospital: Node3D = town.get_node("Buildings/Hospital")
+	var word := String(town.get_node("Map facades/HOSPITAL").get_meta("exterior_word", "hospital"))
+	var tagged := 0
+	for floor_name in ["Floor1", "Floor2", "Floor3"]:
+		for piece in hospital.get_node(floor_name).get_children():
+			var title := String(piece.name)
+			if not ["FacadeGlass", "FacadeSill", "FacadePier", "FacadeLintel", "FacadeHeader", "FacadeCenter"].any(func(prefix): return title.begins_with(prefix)):
+				continue
+			for body in piece.find_children("*", "StaticBody3D", false, false):
+				body.set_meta("exterior_word", word)
+				tagged += 1
+	print("HOSPITAL facade_word: %d facade bodies show the word %s" % [tagged, word])

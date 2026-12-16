@@ -3,7 +3,7 @@ extends RefCounted
 ## home unit (scenes/town/home.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- home
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "bath_fixtures", "mahjong_table", "mahjong_chair_back", "toilet_flush_control", "electrical_box", "coplanar_gaps", "coplanar_gaps_2", "interaction_metas", "house_expansion", "house_furnishing", "door_heights", "family_bath_layout", "family_bath_window", "family_bath_door_inward", "clear_walkway_plants", "garage_bicycle_removed", "record_player", "palette_snap"]
+const STEPS := ["solid_roofs", "bath_fixtures", "mahjong_table", "mahjong_chair_back", "toilet_flush_control", "electrical_box", "coplanar_gaps", "coplanar_gaps_2", "interaction_metas", "house_expansion", "house_furnishing", "door_heights", "family_bath_layout", "family_bath_window", "family_bath_door_inward", "clear_walkway_plants", "garage_bicycle_removed", "record_player", "palette_snap", "shared_doors"]
 ## The mahjong table in the front yard (user request, 9 Nov 2026; docs/guides/MAHJONG.md): its centre in
 ## town coordinates (west of the entry path, north of the front door, near the spawn point),
 ## sizes in town units. Seat 0 (the player's, Mei's until a game starts) is on the north side;
@@ -380,3 +380,57 @@ func record_player(town: Node3D, _game) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "home")
+
+## The house's eleven hinged doors become the shared door component (15 Dec 2026,
+## docs/guides/DOORS.md; helpers in scripts/buildings/shared_doors.gd). Each "<X> door frame"
+## mount (jambs, casings, beads and the panelled leaf "<X> door") is replaced by one door.tscn
+## with the mount's name and transform; its leaf keeps the name "<X> door", so the paths
+## RelocatedSites/Home/<X> door frame/<X> door, the tutorial's door names (data/tutorial.json)
+## and the registry entries stay. Hinge side, swing side and open angle are read from each old
+## leaf (its pivot, its extent and its door_state angle), the colours from its backing, jamb and
+## lever. The old leaves stood 0.08 clear of each jamb and 0.02 under the head (DOORS.md); the
+## new leaf fills the wall opening's width (1.72) up to 2.8, and a 0.2 frame takes the place of
+## the casings, up to the wall above at 3.0.
+const HOME_DOORS := ["Front", "Terrace", "Hall", "Study", "Master bedroom", "Bathroom", "Yellow bedroom", "Family bathroom", "Guest bath", "Guest suite bathroom", "Garage access"]
+const HOME_DOOR_WIDTH := 1.72
+const HOME_DOOR_HEIGHT := 2.8
+
+func shared_doors(town: Node3D, game) -> void:
+	var Doors := preload("res://scripts/buildings/shared_doors.gd")
+	var home: Node3D = town.get_node("RelocatedSites/Home")
+	var done := 0
+	for title in HOME_DOORS:
+		var mount := home.get_node_or_null("%s door frame" % title) as Node3D
+		var leaf: Node3D = mount.get_node_or_null("%s door" % title) if mount != null else null
+		if leaf == null or not (game.doors.has(leaf) or leaf.has_meta("door_state")):
+			push_error("home shared_doors: no working %s door" % title)
+			continue
+		var state: Dictionary = game.doors[leaf] if game.doors.has(leaf) else leaf.get_meta("door_state")
+		var angle := float(state.get("angle", 1.5708))
+		# Which way the leaf runs from its pivot (mount coordinates), and where it swings to.
+		var middle := 0.0
+		var count := 0
+		for mesh in leaf.find_children("*", "MeshInstance3D", true, false):
+			if (mesh as MeshInstance3D).mesh != null:
+				middle += (leaf.transform * (mesh as MeshInstance3D).transform * (mesh as MeshInstance3D).mesh.get_aabb().get_center()).x
+				count += 1
+		var runs := signf(middle / maxf(count, 1) - leaf.position.x)
+		var to_front := -sin(angle) * runs > 0.0
+		var look := func(part: String, fallback: Color) -> Color:
+			var found := mount.find_child(part, true, false) as MeshInstance3D
+			var material: Material = Doors.material_of(found)
+			return (material as BaseMaterial3D).albedo_color if material is BaseMaterial3D else fallback
+		var settings := {
+			"width": HOME_DOOR_WIDTH, "height": HOME_DOOR_HEIGHT, "wall_thickness": 0.22,
+			"leaf_name": "%s door" % title, "leaf_color": look.call("Door backing", Color("bba381")), "leaf_thickness": 0.08,
+			"frame_color": look.call("Jamb", Color("f0e7d7")), "frame_width": 0.2, "handle_color": look.call("Lever handle", Color("b79258")),
+			"hinge": 0 if runs > 0.0 else 1, "swing_to_front": to_front, "open_angle": absf(angle)}
+		var sound := str(state.get("sound", ""))
+		if sound != "":
+			settings["sound"] = sound
+		var at := mount.transform
+		Doors.drop(game, mount)
+		Doors.place(home, Doors.HINGED, "%s door frame" % title, at, settings)
+		print("home shared_doors: %s door, hinge %s, swings to %s, angle %.2f" % [title, "left" if runs > 0.0 else "right", "front" if to_front else "back", absf(angle)])
+		done += 1
+	print("HOME shared_doors: %d of %d doors replaced" % [done, HOME_DOORS.size()])

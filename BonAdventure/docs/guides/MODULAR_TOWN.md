@@ -119,6 +119,9 @@ The unit scenes in `scenes/town/` are the source of truth. Two ways to change on
   `scripts/buildings/roof_solids.gd` (step `solid_roofs` of home, playground, police, airport,
   hospital, restaurants, chapel and base, 7 Nov 2026,
   [record](FINAL_VERIFICATION.md#decorative-roofs-made-solid--7-november-2026)).
+  Room finishing pieces (floor finishes, wall bands, pictures, lamps, rugs, kitchen and barn
+  pieces, outside windows, service doors, lamps, downpipes; one shared mesh per kind):
+  `scripts/buildings/room_finish.gd` (15 Dec 2026, restaurants, burger, taqueria, barn, airport).
   Faces that share a plane and flicker (z-fighting): `scripts/buildings/coplanar_gaps.gd`, steps
   `coplanar_gaps` and `coplanar_gaps_2` in every unit; find new ones with
   `docs/evidence/coplanar-scan-20261110/scan.gd` (10 Nov 2026,

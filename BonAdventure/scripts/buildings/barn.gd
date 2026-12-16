@@ -5,7 +5,7 @@ extends RefCounted
 ## 12 x 9 foundation. Barn frame: town units (Apartment scale 1.3 applies), door on local -Z,
 ## walls centred on x +-6 and z +-4.5. The constants were moved here from the deleted startup
 ## pass barn_interior.gd (6 Nov 2026); docs/evidence/barn-20261101/verify.gd uses them.
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "hen_house", "walk_in_hen_house", "roomier_hen_house", "hen_house_flock", "palette_snap", "smaller_flock"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "hen_house", "walk_in_hen_house", "roomier_hen_house", "hen_house_flock", "palette_snap", "smaller_flock", "tack_and_feed"]
 
 const W2 := 6.0
 const D2 := 4.5
@@ -787,3 +787,20 @@ func _part(game, parent: Node3D, title: String, pos: Vector3, size: Vector3, col
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
     preload("res://scripts/buildings/palette_snap.gd").snap(town, "barn")
+
+## Tack and feed on the free stretch of the rear wall under the hayloft (15 Dec 2026;
+## docs/guides/TOWN_DESIGN_BRIEF.md "Restaurant, barn and airport finish",
+## docs/evidence/interiors-restaurants-barn-airport-20261215/; pieces from
+## scripts/buildings/room_finish.gd, town coordinates: the rear wall's inside face is z 75.625,
+## the floor .16). The barn and the hen house already met the bar inside and out, so this is all:
+## a saddle on a wall bracket, a tack board (bridle, rope, horseshoes), a stack of feed sacks and
+## a hook lantern. No word keys; the sacks stop only the player.
+func tack_and_feed(town: Node3D, game) -> void:
+    var Finish := preload("res://scripts/buildings/room_finish.gd")
+    var kit := Finish.new(town, game, town.get_node("Barn"), "Tack and feed")
+    var into_barn := Vector2(0, 1)
+    kit.saddle_rack(Vector3(64.9, 1.35, 75.625), into_barn)
+    kit.tack_board(Vector3(67.7, 2.0, 75.625), into_barn)
+    kit.sacks(Vector3(68.0, .16, 75.98), 0.0)
+    kit.lantern(Vector3(66.0, 2.3, 75.625), into_barn)
+    print("BARN ", kit.report())

@@ -4,7 +4,7 @@ extends RefCounted
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bakery
 ## Never rename or remove a baked step (add a new one that undoes it).
 ## Record: docs/guides/TOWN_DESIGN_BRIEF.md "Supermarket product art — 8 November 2026" (reuse).
-const STEPS := ["shop_products", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "table_meals", "palette_snap", "exterior_pass"]
+const STEPS := ["shop_products", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "table_meals", "palette_snap", "exterior_pass", "exterior_sides"]
 const Products = preload("res://scripts/buildings/supermarket_products.gd")
 const INTERIOR := "Buildings/BakeryCafe/Interior"
 ## Plain bottles in the drinks fridge by colour, and the three drink words, as product models.
@@ -136,3 +136,30 @@ func exterior_pass(town: Node3D, game) -> void:
 	if old != null and not old.visible:
 		old.free()
 	print("bakery exterior_pass: base %d, board %d triangles; plinth 1, coping 5 pieces; hidden old label removed: %s" % [base, board, old != null])
+
+
+## Side and rear walls get some detail (sides pass, 15 Dec 2026; docs/evidence/exterior-sides-20261215,
+## scripts/buildings/exterior_sides.gd): high windows and a pale coral band on the two long sides; at the
+## back a closed kitchen door with a lamp, a meter box, a vent, a bin store, two high windows and downpipes.
+## Blind windows only, so nothing opens into the building; every piece is written into the merged shell (no new nodes or draws).
+func exterior_sides(town: Node3D, game) -> void:
+	var Sides := preload("res://scripts/buildings/exterior_sides.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var cafe: Node3D = town.get_node("Buildings/BakeryCafe")
+	var sides = Sides.new(town, game, [cafe, town.get_node("Map facades/BAKERY _ CAFE")], cafe)
+	sides.wall("x", 148.09, 1)   # rear
+	sides.door(161.0, Palette.accent("coral", 2))   # the south end: a tree stands by the north end
+	sides.lamp(161.0, 2.75)
+	sides.meter(162.6)
+	sides.vent(162.6, 3.3)
+	sides.bins(164.1, 166.1, Palette.accent("meadow", 2))
+	for z in [168.2, 171.0]:
+		sides.window(z, 3.3, 1.6, 0.7, "coral")
+	sides.downpipe(159.3, 4.4)
+	sides.downpipe(172.7, 4.4)
+	for south in [true, false]:
+		sides.wall("z", 158.91 if south else 173.09, -1 if south else 1)
+		sides.band(127.4, 148.07, 2.55, 2.75, Palette.accent("coral", 0))
+		for x in [132.5, 138.5, 144.5]:
+			sides.window(x, 3.3, 1.6, 0.7, "coral")
+	print("bakery exterior_sides: ", sides.commit())

@@ -3,7 +3,7 @@ extends RefCounted
 ## airport unit (scenes/town/airport.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- airport
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign", "exterior_pass"]
+const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign", "exterior_pass", "shared_doors", "terminal_finish"]
 const BathFixtures := preload("res://scripts/world/bath_fixtures.gd")
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -988,3 +988,120 @@ func exterior_pass(town: Node3D, game) -> void:
 		[-78.88, 235.74, -78.82, 241.40]])                                   # east, up to the tower
 	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "airport", 9)
 	print("AIRPORT exterior_pass: removed %d, coping and plinth added" % gone)
+
+## The terminal's two restroom doors, its boarding door and the tower's deck door become the
+## shared door components (15 Dec 2026, docs/guides/DOORS.md; helpers in
+## scripts/buildings/shared_doors.gd). Component roots keep the old door names (the old node was
+## the leaf's pivot); the leaves are "<name> leaf", word "door".
+## - Restroom doors (terminal Interior coordinates, wall plane z = RESTROOM_FRONT): each fills its
+##   wall opening (DOOR_WIDTH x DOOR_HEIGHT from RESTROOM_FLOOR); the old navy jambs and lintel
+##   strip go, the component's navy frame lines the opening. Hinges and swing as before (women's
+##   at low x, men's at high x, both into the restroom); the figure is the component's sign.
+## - Boarding door: a closed door on the rear wall (never opened): `interactive` false. Its frame
+##   board and stuck-on window go.
+## - Deck door (tower Interior coordinates, cabin wall plane x = 5.5, 0.24 thick): a glazed sliding
+##   door hung on the deck face under its track, sliding south (-z) as before. The old jambs,
+##   head and track go; the component's frame lines the 1.6 x 2.5 wall opening.
+const AIRPORT_DOOR_NAVY := Color("1f3f78")
+const AIRPORT_DOOR_LEAF := Color("c9d1d6")
+const AIRPORT_GATE_LEAF := Color("8c949c")
+const AIRPORT_DECK_WHITE := Color("dff3f4")
+
+func shared_doors(town: Node3D, game) -> void:
+	var Doors := preload("res://scripts/buildings/shared_doors.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var interior: Node3D = town.get_node("Airport/Terminal/Interior")
+	var gone: int = Doors.remove(game, interior, ["Women's restroom door", "Men's restroom door", "Boarding door", "Boarding door frame", "Door window"])
+	var frames := []
+	# [name, wall opening low x, hinge (0 LEFT = low x, 1 RIGHT), sign (1 WOMEN, 2 MEN)]
+	for spec in [["Women's restroom door", 11.12, 0, 1], ["Men's restroom door", 15.13, 1, 2]]:
+		var x0: float = spec[1]
+		frames.append_array(Doors.remove_inside(game, interior, AABB(Vector3(x0 - 0.02, RESTROOM_FLOOR - 0.02, RESTROOM_FRONT - 0.1), Vector3(DOOR_WIDTH + 0.04, DOOR_HEIGHT + 0.1, 0.2))))
+		Doors.place(interior, Doors.HINGED, spec[0], Transform3D(Basis.IDENTITY, Vector3(x0 + DOOR_WIDTH * 0.5, RESTROOM_FLOOR, RESTROOM_FRONT)), {
+			"width": DOOR_WIDTH, "height": DOOR_HEIGHT, "wall_thickness": RESTROOM_WALL,
+			"leaf_name": "%s leaf" % spec[0], "leaf_color": AIRPORT_DOOR_LEAF, "frame_color": AIRPORT_DOOR_NAVY, "handle_color": Palette.IRON,
+			"hinge": spec[2], "swing_to_front": true, "open_angle": 1.5, "sign": spec[3]})   # +z: into the restroom
+	# Boarding door: on the rear wall's paint (z 8.845), facing the gate area (-z).
+	Doors.place(interior, Doors.HINGED, "Boarding door", Transform3D(Basis(Vector3.UP, PI), Vector3(9.0, 0.095, 8.8)), {
+		"width": 1.5, "height": 2.64, "wall_thickness": 0.06, "interactive": false,
+		"leaf_name": "Boarding door leaf", "leaf_color": AIRPORT_GATE_LEAF, "frame_color": AIRPORT_DOOR_NAVY, "frame_width": 0.12, "handle_color": Palette.IRON})
+	# Deck door: local +X = -z (south), front (+Z) = +x (the deck).
+	var room: Node3D = town.get_node("Airport/ControlTower/Interior")
+	gone += Doors.remove(game, room, ["Deck door"])
+	frames.append_array(Doors.remove_inside(game, room, AABB(Vector3(5.37, DECK_FLOOR - 0.01, -1.53), Vector3(0.44, 2.66, 3.27))))
+	Doors.place(room, Doors.SLIDING, "Deck door", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(5.5, DECK_FLOOR, 0.88)), {
+		"width": 1.6, "height": 2.5, "wall_thickness": 0.24,
+		"leaf_name": "Deck door leaf", "leaf_color": AIRPORT_DECK_WHITE, "leaf_thickness": 0.06, "frame_color": AIRPORT_DECK_WHITE, "handle_color": Palette.IRON,
+		"vision_glass": true, "slide": 1, "slide_distance": 1.5, "face_offset": 0.2})   # TO_RIGHT = -z, 1.5 as before
+	print("AIRPORT shared_doors: %d old doors and parts replaced, frame parts removed: %s" % [gone, frames])
+
+## The terminal and the tower lobby warmed up, and the terminal's blank outside walls dressed
+## (15 Dec 2026; docs/guides/TOWN_DESIGN_BRIEF.md "Restaurant, barn and airport finish",
+## docs/evidence/interiors-restaurants-barn-airport-20261215/; pieces from
+## scripts/buildings/room_finish.gd, town coordinates: terminal inside x -112.87..-79.12,
+## z 236.12..253.88, floor .1, ceiling 7). Decoration only: counters, seats, words, the Flight
+## Finder desk, the restrooms and the walk lines are as they were; the tower cabin (Radar Patrol)
+## is not touched.
+## - Terminal: carpets under the waiting seats, the gate lounge and the café, a compass inlay in
+##   the hall floor, a rank of baggage trolleys by the door and two loaded ones at baggage claim,
+##   travel posters (pictures only), a navy surround with a route map on the back of the
+##   departures board and a clock on top, four ceiling lamps.
+## - Tower lobby: a rug, a bench, a picture, a notice board, a plant, a ceiling lamp.
+## - Outside: windows with blue frames on the rear and the two end walls, a closed boarding door
+##   (scenes/props/door.tscn, never opens) behind the one inside, a lamp over it, vents and downpipes.
+func terminal_finish(town: Node3D, game) -> void:
+	var Finish := preload("res://scripts/buildings/room_finish.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var airport: Node3D = town.get_node("Airport")
+	var kit := Finish.new(town, game, airport, "Terminal finish")
+	var n := Vector2(0, 1)
+	var s := Vector2(0, -1)
+	var to_west := Vector2(1, 0)    # +X is west
+	var to_east := Vector2(-1, 0)
+	var floor_y := .1
+	var navy := AIRPORT_DOOR_NAVY
+	var warm := Palette.CORAL.lerp(Palette.STONE, .45)
+	kit.carpet("Waiting carpet", Vector3(-93.15, floor_y, 240.75), Vector2(4.3, 5.6), warm, Palette.CREAM)
+	kit.carpet("Gate lounge carpet", Vector3(-85.55, floor_y, 249.1), Vector2(7.8, 5.4), Palette.accent("sky", 1), Palette.CREAM)
+	kit.carpet("Cafe carpet", Vector3(-106.9, floor_y, 244.7), Vector2(5.6, 3.4), Palette.SUN.lerp(Palette.CREAM, .45), warm)
+	kit.medallion(Vector3(-97.0, floor_y, 241.3), 2.8, navy, Palette.SUN.lerp(Palette.CREAM, .3), Palette.CREAM)
+	for x in [-92.2, -92.95, -93.7]:
+		kit.trolley(Vector3(x, floor_y, 236.85), PI)
+	for z in [239.9, 241.1]:
+		kit.trolley(Vector3(-79.75, floor_y, z), -PI / 2, true)
+	# Travel posters: baggage claim wall (x -79.12) and above the shop shelves (x -112.87).
+	kit.picture("beach", Vector3(-79.12, 2.6, 237.9), to_east, Vector2(1.4, 1.8), navy)
+	kit.picture("peaks", Vector3(-79.12, 2.6, 242.3), to_east, Vector2(1.1, 1.5), navy)
+	kit.picture("city", Vector3(-112.87, 3.3, 237.4), to_west, Vector2(1.4, 1.8), navy)
+	kit.picture("plane", Vector3(-112.87, 3.3, 239.6), to_west, Vector2(1.4, 1.8), navy)
+	# Departures board (x -97.6..-94.4, y 1.68..3.38, z 244.53..244.67): a route map on its back,
+	# framed wider than the board so the navy edge shows from the front too; a clock on top.
+	kit.picture("routes", Vector3(-96.0, 2.53, 244.675), n, Vector2(3.5, 2.0), navy)
+	kit.clock(Vector3(-96.0, 3.95, 244.6), s, navy, .9)
+	kit.clock(Vector3(-96.0, 3.95, 244.6), n, navy, .9)
+	for at in [Vector2(-93.15, 240.75), Vector2(-99.8, 241.3), Vector2(-106.9, 244.7), Vector2(-85.55, 249.1)]:
+		kit.pendant(Vector3(at.x, 7.0, at.y), 2.5, navy, 1.1)
+	# Tower lobby (x -71.5..-67.1, z 245.1..249.7, floor .08, ceiling 5.18).
+	kit.rug("Lobby rug", Vector3(-69.3, .105, 247.5), Vector2(2.8, 3.0), [Palette.accent("sky", 1), Palette.accent("sky", 0), Palette.CREAM], false)
+	kit.bench(Vector3(-67.42, .08, 247.5), PI / 2, 2.0)
+	kit.picture("plane", Vector3(-67.1, 2.3, 247.5), to_east, Vector2(1.5, 1.1), navy)
+	kit.picture("notice", Vector3(-69.3, 1.95, 245.1), n, Vector2(1.8, 1.1))
+	kit.plant(Vector3(-67.55, .08, 245.55), 1.2)
+	kit.pendant(Vector3(-69.3, 5.18, 247.5), 1.5, navy, .8)
+	print("AIRPORT ", kit.report())
+
+	var out := Finish.new(town, game, airport, "Outside finish")
+	# Rear wall (z 254.13, faces north): a window per bay, the boarding door behind the gate lounge.
+	for x in [-82.5, -91.5, -96.5, -101.5, -106.5, -110.8]:
+		out.window("Rear window", Vector3(x, 3.7, 254.13), n, Vector2(2.4, 1.5), 3, "sky")
+	out.service_door("Boarding door outside", Vector3(-87.0, .05, 254.13), n, Vector2(1.5, 2.64), AIRPORT_GATE_LEAF, navy)
+	out.wall_lamp(Vector3(-87.0, 3.35, 254.13), n)
+	out.vent(Vector3(-99.0, 1.6, 254.13), n, Vector2(.9, .5))
+	for x in [-112.6, -96.0, -79.4]:
+		out.downpipe(Vector3(x, 0, 254.13), n, 7.1)
+	# End walls: x -113.12 (faces east: shop, café, check-in) and x -78.88 (faces west: baggage claim).
+	for z in [238.6, 244.2, 249.8]:
+		out.window("End window", Vector3(-113.12, 3.7, z), to_east, Vector2(2.4, 1.5), 3, "sky")
+	out.downpipe(Vector3(-113.12, 0, 253.5), to_east, 7.1)
+	out.window("End window", Vector3(-78.88, 3.7, 238.6), to_west, Vector2(2.4, 1.5), 3, "sky")
+	print("AIRPORT ", out.report())

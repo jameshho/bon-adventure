@@ -145,10 +145,12 @@ func run():
 	check(mapped, "map entry")
 	# Doors: the glass sliding entrance in the reception front, the hinged hall door in the
 	# partition.
-	var entrance: Node3D = wh.get_node("Architecture/Warehouse entrance door")
-	var hall_door: Node3D = wh.get_node("Architecture/Warehouse hall door")
-	check(game.doors.has(entrance) and game.doors[entrance].type == "slide" and absf(entrance.position.x - Warehouse.ENTRANCE_X) < .01 and entrance.position.x < Warehouse.RX, "entrance: registered sliding door in the reception front")
-	check(game.doors.has(hall_door) and game.doors[hall_door].type == "hinge" and absf(hall_door.position.x - (Warehouse.RX - Warehouse.T * .5)) < .01, "hall door: registered hinged door in the partition")
+	# Shared door components since 15 Dec 2026 (warehouse.gd `shared_doors`): the working door is
+	# the component's leaf; the component root stands in the opening.
+	var entrance: Node3D = wh.get_node("Architecture/Warehouse entrance door/Warehouse entrance door leaf")
+	var hall_door: Node3D = wh.get_node("Architecture/Warehouse hall door/Warehouse hall door leaf")
+	check(game.doors.has(entrance) and game.doors[entrance].type == "slide" and absf(entrance.get_parent().position.x - Warehouse.ENTRANCE_X) < .01 and entrance.get_parent().position.x < Warehouse.RX, "entrance: registered sliding door in the reception front")
+	check(game.doors.has(hall_door) and game.doors[hall_door].type == "hinge" and absf(hall_door.get_parent().position.x - (Warehouse.RX - Warehouse.T * .5)) < .01, "hall door: registered hinged door in the partition")
 	var ramp: Node3D = wh.get_node_or_null("Architecture/Warehouse entrance ramp")
 	check(ramp != null and absf(ramp.position.x - Warehouse.ENTRANCE_X) < .01 and ramp.position.z < 0, "entrance ramp in front of the entrance")
 	# Reception at the east end, inside the footprint: desk, Paty, counter scale and ruler.
@@ -221,7 +223,7 @@ func run():
 	var missing: Array = FORMER_WORDS.filter(func(w): return not found.has(w))
 	check(missing.is_empty(), "every former warehouse word has an object in town: missing " + str(missing))
 	# Picks through the real picking rule.
-	var picks := {"Architecture/Warehouse rear wall": "warehouse", "Architecture/Reception front wall": "warehouse", "Architecture/Warehouse entrance door": "door", "Architecture/Warehouse hall door": "door", "Exterior/Cardboard box": "cardboard box", "Exterior/Platform cart": "trolley", "Exterior/Container": "container", "Hall/Shelf level 1": "shelf", "Hall/Work table": "table", "Hall/Supply cabinet": "cabinet", "Reception/Counter scale": "scale", "Reception/Counter ruler": "ruler", "Exterior/Delivery truck": "truck", "Exterior/Ramon": "boss", "Reception/Receptionist": "employee", "Reception/Package": "package"}
+	var picks := {"Architecture/Warehouse rear wall": "warehouse", "Architecture/Reception front wall": "warehouse", "Architecture/Warehouse entrance door/Warehouse entrance door leaf": "door", "Architecture/Warehouse hall door/Warehouse hall door leaf": "door", "Exterior/Cardboard box": "cardboard box", "Exterior/Platform cart": "trolley", "Exterior/Container": "container", "Hall/Shelf level 1": "shelf", "Hall/Work table": "table", "Hall/Supply cabinet": "cabinet", "Reception/Counter scale": "scale", "Reception/Counter ruler": "ruler", "Exterior/Delivery truck": "truck", "Exterior/Ramon": "boss", "Reception/Receptionist": "employee", "Reception/Package": "package"}
 	for path in picks:
 		var node: Node = wh.get_node_or_null(path)
 		var key := ""

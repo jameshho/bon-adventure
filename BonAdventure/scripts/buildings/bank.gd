@@ -3,7 +3,7 @@ extends RefCounted
 ## bank unit (scenes/town/bank.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bank
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -800,3 +800,27 @@ func exterior_pass(town: Node3D, game) -> void:
 			[149.80, 102.10, 150.20, 113.90]], 4.22)
 	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "bank", 7)
 	print("BANK exterior_pass: removed %d, moved %d sign parts, plinth and annex coping added" % [gone, moved])
+
+
+## Side and rear walls get some detail (sides pass, 15 Dec 2026; docs/evidence/exterior-sides-20261215,
+## scripts/buildings/exterior_sides.gd): two tall windows on each side of the main block (none on the
+## vault annex), a vent on the annex, and at the back of the annex a security lamp, a meter box and downpipes.
+## Blind windows only, so nothing opens into the building; every piece is written into the merged shell (no new nodes or draws).
+func exterior_sides(town: Node3D, game) -> void:
+	var Sides := preload("res://scripts/buildings/exterior_sides.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var site: Node3D = town.get_node("RelocatedSites/Bank")
+	var sides = Sides.new(town, game, [site], site)
+	var GlassWindow := preload("res://scripts/world/glass_window.gd")
+	for south in [true, false]:
+		sides.wall("z", 101.89 if south else 114.11, -1 if south else 1)
+		for x in [131.5, 137.0]:
+			sides.window(x, 2.9, 1.4, 1.6, "", GlassWindow.FrameStyle.CIVIC)
+		if south:
+			sides.vent(145.8, 3.2)
+	sides.wall("x", 150.0, 1)   # annex rear
+	sides.lamp(108.0, 3.0)
+	sides.meter(104.2)
+	sides.downpipe(102.25, 3.95)
+	sides.downpipe(113.75, 3.95)
+	print("bank exterior_sides: ", sides.commit())

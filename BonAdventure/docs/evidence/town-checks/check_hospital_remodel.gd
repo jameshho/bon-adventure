@@ -56,6 +56,10 @@ func set_door(door: Node3D, open: bool) -> void:
     check(game.doors.has(door),"Door registered: "+str(door.name))
     game.doors[door]["open"]=open
     door.rotation.y=float(game.doors[door]["angle"]) if open else 0.0
+    # A double door's other leaf moves with it (door_animator.gd toggle(), `door_partners`).
+    for partner in door.get_meta("door_partners",[]):
+        game.doors[partner]["open"]=open
+        partner.rotation.y=float(game.doors[partner]["angle"]) if open else 0.0
     await physics_frame
     await physics_frame
 func blocked(from: Vector3, to: Vector3) -> bool:
@@ -101,7 +105,7 @@ func run() -> void:
                 await walk_to(Vector3(x,0,6))
                 await walk_to(Vector3(0,0,6))
             if floor_index==0:
-                var door: Node3D=hospital.get_node("Floor1/Pharmacy/PharmacyDoor")
+                var door: Node3D=hospital.get_node("Floor1/Pharmacy/PharmacyDoor/PharmacyDoor leaf left")   # shared double door since 15 Dec 2026: a leaf; its partner follows
                 check(blocked(Vector3(.5,1.2,6),Vector3(3.5,1.2,6)),"Closed pharmacy door blocks the doorway")
                 check(blocked(Vector3(.5,1.2,9.5),Vector3(3.5,1.2,9.5)),"Pharmacy shopfront glass is solid")
                 await set_door(door,true)
@@ -132,7 +136,7 @@ func run() -> void:
             else:
                 # Roof (31 Oct 2026): the stair house door opens onto the annex roof.
                 await walk_to(Vector3(14.6,0,1.6))
-                var roof_door: Node3D=hospital.get_node("Azotea/RoofDoor")
+                var roof_door: Node3D=hospital.get_node("Azotea/RoofDoor/RoofDoor leaf")   # shared door since 15 Dec 2026: the leaf
                 check(blocked(Vector3(14.6,ROOF_Y+1.2,1.8),Vector3(14.6,ROOF_Y+1.2,3.8)),"Closed roof door blocks the stair house")
                 await set_door(roof_door,true)
                 # Out past the rooftop vents and round the rear roof.

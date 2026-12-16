@@ -7,7 +7,7 @@ extends RefCounted
 ## islands and the salesperson.
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- furniture
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["showroom_tidy", "coplanar_gaps", "coplanar_gaps_2", "shop_row_style", "palette_snap", "exterior_pass"]
+const STEPS := ["showroom_tidy", "coplanar_gaps", "coplanar_gaps_2", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides"]
 
 const Y0 := .03
 const FIGURE_LAYER: int = preload("res://scripts/characters/house_characters.gd").FIGURE_LAYER
@@ -191,3 +191,29 @@ func exterior_pass(town: Node3D, game) -> void:
 	name_label.global_position = town.global_transform * Vector3(126.0, 5.0, 227.07)
 	preload("res://scripts/world/world_sign.gd").restyle(name_label, {"read": 15.0, "colour": trim.Palette.TRIM, "board": deep, "fit_width": 20.0})
 	print("furniture exterior_pass: parapet painted %d, plaque nodes %d, logo %d triangles removed; plinth 3, coping 4 pieces" % [painted, removed, sofa])
+
+
+## Side and rear walls get some detail (sides pass, 15 Dec 2026; docs/evidence/exterior-sides-20261215,
+## scripts/buildings/exterior_sides.gd): high windows and a pale teal band on the two long sides; at the
+## back a closed service door with a lamp, a meter box, a bin store, three high windows and downpipes.
+## Blind windows only, so nothing opens into the building; every piece is written into the merged shell (no new nodes or draws).
+func exterior_sides(town: Node3D, game) -> void:
+	var Sides := preload("res://scripts/buildings/exterior_sides.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var store: Node3D = town.get_node("Buildings/FurnitureStore")
+	var sides = Sides.new(town, game, [store], store)
+	sides.wall("z", 253.59, 1)   # rear
+	sides.door(117.0, Palette.INK)
+	sides.lamp(117.0, 2.8)
+	sides.meter(118.7)
+	sides.bins(120.2, 122.2, Palette.accent("meadow", 2))
+	for x in [126.0, 130.5, 135.0]:
+		sides.window(x, 3.4, 2.0, 0.7, "teal")
+	sides.downpipe(114.3, 4.45)
+	sides.downpipe(137.7, 4.45)
+	for west in [true, false]:
+		sides.wall("x", 113.91 if west else 138.09, -1 if west else 1)
+		sides.band(227.9, 253.57, 2.65, 2.85, Palette.accent("teal", 0))
+		for z in [234.0, 240.5, 247.0]:
+			sides.window(z, 3.4, 2.0, 0.7, "teal")
+	print("furniture exterior_sides: ", sides.commit())

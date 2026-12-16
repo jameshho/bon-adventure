@@ -93,7 +93,7 @@ func run():
     game.player.hide()
     var lift=hospital.get_node("Elevator")
     if lift.hint: lift.hint.hide()
-    hospital.get_node("Azotea/RoofDoor").rotation.y=-1.6
+    hospital.get_node("Azotea/RoofDoor/RoofDoor leaf").rotation.y=-1.6   # shared door since 15 Dec 2026: the leaf turns
     var camera:=Camera3D.new()
     game.add_child(camera)
     camera.current=true

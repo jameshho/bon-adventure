@@ -4,7 +4,7 @@ extends RefCounted
 ## Alta Cocina alone; Pizza and Burger and the taquería are the units `burger` and `taqueria`.
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- restaurants
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "dining_room_refresh", "pizza_burger_refit", "coplanar_gaps", "coplanar_gaps_2", "dining_game_tables", "glass_windows", "glass_windows_2", "fine_dining_dark_glass", "fine_dining_dark_glass_2", "fine_dining_real_windows", "fine_dining_real_windows_2", "fine_dining_real_windows_3", "fine_dining_single_glass", "fine_dining_single_glass_2", "facade_sign_padding", "pizza_burger_door", "taqueria_tray", "door_sounds", "palette_snap", "own_buildings", "exterior_base"]
+const STEPS := ["solid_roofs", "dining_room_refresh", "pizza_burger_refit", "coplanar_gaps", "coplanar_gaps_2", "dining_game_tables", "glass_windows", "glass_windows_2", "fine_dining_dark_glass", "fine_dining_dark_glass_2", "fine_dining_real_windows", "fine_dining_real_windows_2", "fine_dining_real_windows_3", "fine_dining_single_glass", "fine_dining_single_glass_2", "facade_sign_padding", "pizza_burger_door", "taqueria_tray", "door_sounds", "palette_snap", "own_buildings", "exterior_base", "kitchen_and_outside_finish"]
 
 ## Alta Cocina dining room (Restaurants/Pizza, local frame): inside faces of the walls at
 ## x = ±14.70 and z = ±7.70, floor y .09, ceiling y 6.44. Front wall (entrance, z < 0) has the
@@ -1121,3 +1121,82 @@ func exterior_base(town: Node3D, _game) -> void:
 		[-52.06, 17.94, -52.0, 42.06],    # west wall
 	])
 	print("restaurants exterior_base: %d front triangles painted stone, %d raised, %d plinth faces added" % [painted, raised, faces])
+
+## Alta Cocina's kitchen finished and its blank outside walls dressed (15 Dec 2026;
+## docs/guides/TOWN_DESIGN_BRIEF.md "Restaurant, barn and airport finish",
+## docs/evidence/interiors-restaurants-barn-airport-20261215/; pieces from
+## scripts/buildings/room_finish.gd, town coordinates). The dining room already met the bar and is
+## not touched. Decoration only: no word keys, no lights, nothing in the walk lines.
+## - Kitchen (x -51.75..-36, z 18.25..26, floor .08, ceiling 4.2): a cream and terracotta
+##   checkerboard, a white tile wainscot with a green row (the range keeps its own hood), a pot
+##   rack over the prep island, two wall shelves, a utensil rail, two ceiling lamps, a clock and a
+##   picture.
+## - Outside: arched windows on the two long side walls, two small high windows behind the bar,
+##   wall lamps, downpipes and vents; the kitchen wing gets a lamp over its back door, a window on
+##   its street side and vents.
+## - The fixed `Kitchen back door` slab (merged into the shell, docs/guides/DOORS.md) goes, on both
+##   faces; a closed shared door (scenes/props/door.tscn, never opens) stands on each face.
+func kitchen_and_outside_finish(town: Node3D, game) -> void:
+	var Finish := preload("res://scripts/buildings/room_finish.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var part: Node3D = town.get_node("Restaurants")
+	var kit := Finish.new(town, game, part, "Kitchen finish")
+	var tile := Palette.TRIM
+	var green := Palette.accent("meadow", 2)
+	var warm := Palette.WOOD.lerp(Palette.CREAM, .5)
+	kit.floor_finish("Kitchen floor finish", .08, func() -> void:
+		kit.slab(-51.75, -36.0, 18.25, 26.0, Palette.CREAM_DEEP)
+		kit.checker(-51.75, -36.0, 18.25, 26.0, 21, 10, warm))
+	var n := Vector2(0, 1)
+	var s := Vector2(0, -1)
+	var to_west := Vector2(1, 0)    # +X is west
+	var to_east := Vector2(-1, 0)
+	# Wainscot: south wall either side of the back door, the two end walls, the north wall round
+	# the dining-room door and under the pass (no rail there: the pass shelf is the cap).
+	for run in [[-51.75, -49.72], [-48.38, -36.0]]:
+		kit.band("Kitchen wall tiles", Vector3(run[0], .08, 18.25), Vector3(run[1], .08, 18.25), n, 1.1, tile, green, Palette.STONE, .5)
+	kit.band("Kitchen wall tiles", Vector3(-51.75, .08, 18.25), Vector3(-51.75, .08, 26.0), to_west, 1.1, tile, green, Palette.STONE, .5)
+	kit.band("Kitchen wall tiles", Vector3(-36.0, .08, 18.25), Vector3(-36.0, .08, 26.0), to_east, 1.1, tile, green, Palette.STONE, .5)
+	for run in [[-51.75, -50.95, true], [-49.25, -45.7, true], [-45.7, -39.3, false], [-39.3, -36.0, true]]:
+		kit.band("Kitchen wall tiles", Vector3(run[0], .08, 26.0), Vector3(run[1], .08, 26.0), s, 1.05 if not run[2] else 1.1, tile, green, Palette.STONE if run[2] else null, .5)
+	kit.pot_rack(Vector3(-44.0, 4.2, 22.8), 0.0, 3.4, 1.25)
+	kit.utensil_rail(Vector3(-47.6, 2.05, 18.25), n, 1.7)
+	kit.wall_shelf("jars", Vector3(-36.0, 1.95, 22.7), to_east, 2.4, Palette.WOOD_DARK)
+	kit.wall_shelf("plates", Vector3(-51.75, 1.95, 21.9), to_west, 2.4, Palette.WOOD_DARK)
+	kit.picture("herbs", Vector3(-36.0, 2.2, 25.0), to_east, Vector2(1.1, .9), Palette.WOOD_DARK)
+	kit.clock(Vector3(-47.5, 3.2, 26.0), s, Palette.WOOD_DARK)
+	for x in [-49.2, -39.4]:
+		kit.pendant(Vector3(x, 4.2, 21.6), .9, Palette.TRIM, .7)
+	print("ALTA COCINA ", kit.report())
+
+	var out := Finish.new(town, game, part, "Outside finish")
+	# Street side (x -22, faces west) and alley side (x -52, faces east): the dining room.
+	for z in [30.0, 34.0, 38.0]:
+		out.window("Side window", Vector3(-22.0, 2.3, z), to_west, Vector2(1.5, 1.9), 4, "", true, true)
+	for z in [32.0, 36.0]:
+		out.wall_lamp(Vector3(-22.0, 3.3, z), to_west)
+	for z in [27.2, 40.8]:
+		out.downpipe(Vector3(-22.0, 0, z), to_west, 6.1)
+	for z in [31.0, 37.0]:
+		out.window("Side window", Vector3(-52.0, 2.3, z), to_east, Vector2(1.5, 1.9), 4, "", true, true)
+	out.downpipe(Vector3(-52.0, 0, 40.8), to_east, 6.1)
+	out.vent(Vector3(-52.0, 3.0, 28.0), to_east)
+	# Rear of the dining room (z 26, the bar inside): small high windows, a lamp, a vent.
+	for x in [-25.5, -31.5]:
+		out.window("Bar window", Vector3(x, 4.5, 26.0), s, Vector2(1.6, .9), 1)
+	out.wall_lamp(Vector3(-28.5, 3.2, 26.0), s)
+	out.vent(Vector3(-34.0, 1.5, 26.0), s)
+	out.downpipe(Vector3(-22.8, 0, 26.0), s, 6.1)
+	# Kitchen wing: street side (x -35.75), rear (z 18), alley side (x -52).
+	out.window("Kitchen side window", Vector3(-35.75, 2.5, 23.2), to_west, Vector2(1.2, 1.0), 1)
+	out.vent(Vector3(-35.75, 3.1, 19.7), to_west)
+	out.vent(Vector3(-43.5, 3.3, 18.0), s, Vector2(.9, .5))
+	out.wall_lamp(Vector3(-49.05, 3.05, 18.0), s)
+	out.downpipe(Vector3(-51.3, 0, 18.0), s, 4.0)
+	out.downpipe(Vector3(-36.4, 0, 18.0), s, 4.0)
+	out.vent(Vector3(-52.0, 3.0, 22.0), to_east)
+	# The old fixed back door (a slab through the kitchen's rear wall) becomes two shared doors.
+	var gone: int = Finish.remove_baked(town, [part], AABB(Vector3(-49.72, .02, 17.8), Vector3(1.34, 2.66, .7)))
+	out.service_door("Kitchen service door", Vector3(-49.05, .08, 18.0), s, Vector2(1.1, 2.4), Palette.WOOD_DARK)
+	out.service_door("Kitchen service door inside", Vector3(-49.05, .08, 18.25), n, Vector2(1.1, 2.4), Palette.WOOD_DARK)
+	print("ALTA COCINA %s; old back door triangles removed: %d" % [out.report(), gone])

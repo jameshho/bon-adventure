@@ -9,7 +9,7 @@ extends RefCounted
 ## with its own pick area; repeated items reuse the vocabulary prefabs (scenes/props/vocabulary,
 ## models in sports_props.gd); shelving and table blockers are on FIGURE_LAYER (they stop the
 ## player but not the pointer), so goods on and in fixtures can all be clicked.
-const STEPS := ["interior_refit", "second_pass", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass"]
+const STEPS := ["interior_refit", "second_pass", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides"]
 
 const Art := preload("res://scripts/buildings/supermarket_products.gd")
 const Props := preload("res://scripts/buildings/sports_props.gd")
@@ -924,3 +924,29 @@ func exterior_pass(town: Node3D, game) -> void:
 	if old != null and not old.visible:
 		old.free()
 	print("sports exterior_pass: plinth 3, coping 5 pieces; hidden old label removed: %s" % (old != null))
+
+
+## Side and rear walls get some detail (sides pass, 15 Dec 2026; docs/evidence/exterior-sides-20261215,
+## scripts/buildings/exterior_sides.gd): high windows and a pale green band on the two long sides; at the
+## back a closed service door with a lamp, a meter box, a bin store, two high windows and downpipes.
+## Blind windows only, so nothing opens into the building; every piece is written into the merged shell (no new nodes or draws).
+func exterior_sides(town: Node3D, game) -> void:
+	var Sides := preload("res://scripts/buildings/exterior_sides.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var store: Node3D = town.get_node("Buildings/SportsStore")
+	var sides = Sides.new(town, game, [store], store)
+	sides.wall("z", 254.09, 1)   # rear
+	sides.door(91.4, Palette.accent("meadow", 2))
+	sides.lamp(91.4, 2.75)
+	sides.meter(93.0)
+	sides.bins(94.2, 96.2, Palette.accent("meadow", 2))
+	for x in [98.3, 100.9]:
+		sides.window(x, 3.3, 1.6, 0.7, "meadow")
+	sides.downpipe(89.3, 4.35)
+	sides.downpipe(102.7, 4.35)
+	for west in [true, false]:
+		sides.wall("x", 88.91 if west else 103.09, -1 if west else 1)
+		sides.band(230.4, 254.07, 2.55, 2.75, Palette.accent("meadow", 0))
+		for z in [236.0, 242.0, 248.0]:
+			sides.window(z, 3.3, 1.6, 0.7, "meadow")
+	print("sports exterior_sides: ", sides.commit())
