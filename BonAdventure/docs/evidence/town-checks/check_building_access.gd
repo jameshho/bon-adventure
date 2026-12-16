@@ -3,14 +3,18 @@ extends SceneTree
 ## (building dimensions, school / supermarket / café-bank exteriors, market interior, school
 ## partition) that no other check covers, without stored fingerprints:
 ## - the door registry holds every saved door_state of the loaded town;
-## - the approved school (24 x 18, single story, 4.6 m) and supermarket (26 x 26) dimensions;
+## - the school's old front shell (24 x 18, single story) with its open-plan roof heights (6.1 m,
+##   sports and pool halls 8.6 m) and the approved supermarket (26 x 26) dimensions;
 ## - entrance and main aisle walk paths of the school, supermarket, café and bank (player
 ##   capsule clear and floor underneath);
 ## - each school and supermarket word can be picked with the real interaction controller from a
 ##   clear nearby spot, and the market's picks open the dictionary card.
+## The school, café (bakery) and supermarket are closed-door buildings: their insides are loaded
+## and their entrance doors opened for the dimension and walk checks, then shut again.
 ## Facade obstacles are covered by check_map_facades.gd; the classroom by grammar-class verify.
 ## Uses Main, which can save progress: run with an isolated HOME (README), VT_FOCUS=all.
 const Interactable := preload("res://scripts/core/interactable.gd")
+const CLOSED := ["school", "bakery", "supermarket"]
 var checks := 0
 var failures := 0
 var game
@@ -66,7 +70,10 @@ func dimensions_check() -> void:
 	# The school moved 10 units west (+X) on 5 Nov 2026 (approved, warehouse room): axis x = 10.
 	check(floor_box.position.is_equal_approx(Vector3(-2, -.2, 221)), "school front and axis retained")
 	check(not school.has_node("Floor2") and not school.has_node("LearningWing") and not school.has_node("StairRoof"), "school single story")
-	check(is_equal_approx(game.reference_layout.bounds(school.get_node("MainRoof")).position.y, 4.6), "school 4.6 clear height")
+	# Open plan (15 Dec 2026, TOWN_DESIGN_BRIEF.md): underside of the roof seen from inside.
+	# Hall, corridor, classroom, library, canteen; then sports hall and pool hall.
+	check_roof(6.1, [Vector2(10, 230), Vector2(10, 240.5), Vector2(0, 227), Vector2(20, 228), Vector2(10, 271)], "school 6.1 clear height")
+	check_roof(8.6, [Vector2(-10, 268), Vector2(10, 285)], "school 8.6 sports and pool hall height")
 	var market: Node3D = town.get_node("RelocatedSites/Supermarket")
 	var foundation: AABB = game.reference_layout.bounds(market.get_node("Expanded foundation"))
 	check(foundation.size.is_equal_approx(Vector3(26, .2, 26)), "market 26 x 26 floor")
@@ -78,13 +85,29 @@ func dimensions_check() -> void:
 	check(walls.size.is_equal_approx(Vector3(26, 5.8, 26)), "market exact external wall envelope")
 	check(is_equal_approx(game.reference_layout.bounds(market.get_node("Supermarket roof")).position.y - .1, 5.71), "market clear height above finished floor")
 
+## Every town-coordinate point (x, z) has its first solid overhead `height` metres up.
+func check_roof(height: float, points: Array, label: String) -> void:
+	var wrong: Array = []
+	for point in points:
+		var from := town.to_global(Vector3(point.x, 3, point.y))
+		var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * 12)
+		ray.exclude = [game.player.get_rid()]
+		var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(ray)
+		var found: float = town.to_local(hit.position).y if not hit.is_empty() else -1.0
+		if absf(found - height) > .01: wrong.append([point, found])
+	check(wrong.is_empty(), "%s %s" % [label, str(wrong)])
+
 func paths_check() -> void:
 	# Town coordinates; school axis x = 10 since 5 Nov 2026. Lines end where approved fittings
-	# begin (café front counter at x 142). School: its front door is shut (closed-door building), and
-	# since 14 Dec 2026 a hall leads to the playground and a corridor to both wings.
+	# begin (café front counter at x 142). School (open plan, 15 Dec 2026): front door, entrance
+	# hall, corridor, playground; the +x wing (library) is entered from the playground side.
 	route(town, Vector3(10, .1, 200), Vector3(10, .1, 219.5), "school parking and front door")
+	route(town, Vector3(10, .1, 219.5), Vector3(10, .1, 222.2), "school through the front door")
 	route(town, Vector3(10, .1, 222.2), Vector3(10, .1, 241), "school hall to the playground")
-	route(town, Vector3(-3, .1, 222.8), Vector3(24, .1, 222.8), "school corridor into the +x wing")
+	route(town, Vector3(10, .1, 240.5), Vector3(11, .1, 240.5), "school corridor to the playground door")
+	route(town, Vector3(11, .1, 240.5), Vector3(11, .1, 247), "school corridor out to the playground")
+	route(town, Vector3(11, .1, 245), Vector3(15, .1, 245), "school playground to the +x wing")
+	route(town, Vector3(15, .1, 245), Vector3(15, .1, 240), "school corridor into the +x wing")
 	route(town, Vector3(-3, .1, 222.8), Vector3(-3, .1, 233.5), "school -x link")
 	route(town, Vector3(-3, .1, 233.5), Vector3(-7, .1, 233.5), "school -x link into its wing")
 	for x in [5.0, 15.0]: route(town, Vector3(10, .1, 227.0), Vector3(x, .1, 227.0), "school hall into the classroom x=%s" % x)
@@ -171,10 +194,17 @@ func run() -> void:
 	game.interaction.set_physics_process(false)
 	town = game.apartment
 	doors_check()
+	# Natively every unit is already loaded; ensure_unit covers a run with nearby loading.
+	for key in CLOSED:
+		await game.ensure_unit(key)
+		await town.get_node("Entrance_%s_0" % key).open(true)
+	await physics_frame
+	await physics_frame
 	dimensions_check()
-	await physics_frame
-	await physics_frame
 	paths_check()
+	for key in CLOSED: town.get_node("Entrance_%s_0" % key).shut()
+	await physics_frame
+	await physics_frame
 	words_check()
 	print("BUILDING ACCESS: ", checks, " checks, ", failures, " failures")
 	quit(0 if failures == 0 else 1)

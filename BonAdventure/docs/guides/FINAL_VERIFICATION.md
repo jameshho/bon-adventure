@@ -8768,6 +8768,11 @@ PASS 5, NEW 1 (`building_access` 4: school clear height, school corridor route, 
 routes — inside closed-door buildings the check never loads; stale, **P3**); closed-buildings
 `verify.gd` 231/0. Not the full suite. [Notes](../evidence/school-open-plan-20261215/NOTES.md).
 
+**Update, same day:** those four are fixed in `check_building_access.gd`, which now opens the
+bakery, supermarket and school doors and follows the open plan (two roof heights, a new walk to
+the library). `run_checks.py --only building_access`, once, full town: PASS, 501 checks, 0
+failures. [Notes](../evidence/building-access-closed-20261215/NOTES.md).
+
 ## Fitting room: fur comes back after a hat — 15 December 2026
 
 A player's mane, wool or spikes that a hat or shirt changed now come back on the next outfit,
