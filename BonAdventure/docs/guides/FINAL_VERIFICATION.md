@@ -8760,6 +8760,14 @@ Results, sizes, views and limits: [evidence notes](../evidence/school-ground-up-
   purpose; corrected, not re-run).
 - **Not checked:** any phone or web build, the full suite.
 
+## School open plan — 15 December 2026
+
+`dev_focus.txt` = `all`, isolated `HOME`, each run once, uncommitted work on top of `c7dc053c`:
+`run_checks.py --only library_shelves,library_sorting,signs,grammar_class,building_access,runtime_resources`
+PASS 5, NEW 1 (`building_access` 4: school clear height, school corridor route, café and market
+routes — inside closed-door buildings the check never loads; stale, **P3**); closed-buildings
+`verify.gd` 231/0. Not the full suite. [Notes](../evidence/school-open-plan-20261215/NOTES.md).
+
 ## Fitting room: fur comes back after a hat — 15 December 2026
 
 A player's mane, wool or spikes that a hat or shirt changed now come back on the next outfit,
@@ -8774,3 +8782,17 @@ and the electronics shopkeeper and zookeeper outfits have names. Details and vie
   (stale count since the 23 Nov cast move).
 - **Not checked:** a phone or the web build, the full suite.
 
+
+## Phone lag cuts, closed chapel and taquería, tutorial skip — 15 December 2026
+
+Half the regular cars and one school bus gone, three hens and two chicks, the chapel and
+taquería behind closed doors, and Skip dims before the player gets up. Details and views:
+[evidence notes](../evidence/fewer-cars-20261215/NOTES.md).
+
+- `fewer-cars-20261215/verify.gd` 6 checks, 0 failures; `smaller-flock-20261215/verify.gd`
+  headless 9/0, windowed 5/0.
+- Closed-buildings `verify.gd` (phone settings, twelve buildings) 231 checks, 0 failed.
+- `run_checks.py --only runtime_resources,npc_registry`: 2 PASS.
+- `tutorial-skip-20261215/verify.gd` 10 checks, 1 failure (the check counted the first loading
+  screen fading out); check corrected and re-run: 0 failures.
+- **Not checked:** any phone or web build, the full suite.

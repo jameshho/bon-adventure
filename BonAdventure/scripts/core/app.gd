@@ -270,7 +270,15 @@ func _load_rest(director: Node) -> void:
 			return
 		var now := Time.get_ticks_msec()
 		if not is_instance_valid(director) or not director.running:
+			# Skipped: the loading screen comes once skip has dimmed the screen (tutorial.gd skip()).
+			while is_instance_valid(director) and director.skipping:
+				await get_tree().process_frame
+			# The screen stays dark until the loading screen is up and done (director.hold_dark).
+			if is_instance_valid(director):
+				director.hold_dark = true
 			await _finish_loading(town)
+			if is_instance_valid(director):
+				director.hold_dark = false
 			return
 		# The title cutscene covers the screen: one building after another, no gap (it stays up
 		# until they are in, tutorial.gd _play_cutscene()). Before it, in the house act, nothing:

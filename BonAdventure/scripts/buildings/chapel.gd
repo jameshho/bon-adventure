@@ -17,7 +17,7 @@ extends RefCounted
 ## the exterior word "church" and carry no collision except the tower's RoofSolid
 ## (docs/evidence/town-checks/check_map_facades.gd); the front wall's collision is a thin body in the site, behind
 ## the glass, so a street ray still picks the facade.
-const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rebuild", "grand_chapel", "inner_ladder", "palette_snap"]
+const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rebuild", "grand_chapel", "inner_ladder", "palette_snap", "closed_entrance", "closed_entrance_2"]
 
 const Geo := preload("res://scripts/buildings/mystery.gd")
 const SITE := "RelocatedSites/Chapel"
@@ -1081,3 +1081,31 @@ func _sphere_mesh(radius: float) -> SphereMesh:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "chapel")
+
+## The chapel keeps its door shut and loads behind it (user, 15 Dec 2026: "close the chapel";
+## closed-door buildings, docs/guides/MODULAR_TOWN.md): the loading entrance is its front door
+## now (data/buildings.json `closed`), so the two leaves that always stood open inside go.
+func closed_entrance(town: Node3D, _game) -> void:
+	var site: Node3D = town.get_node("RelocatedSites/Chapel")
+	var gone := 0
+	for child in site.get_children():
+		if str(child.name).begins_with("Chapel door"):
+			site.remove_child(child)
+			child.free()
+			gone += 1
+	if gone != 2:
+		push_error("chapel closed_entrance: removed %d door leaves, expected 2" % gone)
+
+## The second leaf had no name of its own (two "Chapel door" nodes under one parent: Godot named
+## it @Node3D@...), so closed_entrance missed it: the "door" leaf right of the doorway goes here.
+func closed_entrance_2(town: Node3D, _game) -> void:
+	var site: Node3D = town.get_node("RelocatedSites/Chapel")
+	var gone := 0
+	for child in site.get_children():
+		if child is Node3D and str(child.get_meta("word_key", "")) == "door" \
+				and child.position.distance_to(Vector3(CX + DOOR_W * 0.5 - 0.04, FLOOR + 1.05, FRONT + T + 0.5)) < 0.3:
+			site.remove_child(child)
+			child.free()
+			gone += 1
+	if gone != 1:
+		push_error("chapel closed_entrance_2: removed %d door leaves, expected 1" % gone)

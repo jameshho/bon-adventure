@@ -145,6 +145,10 @@ var _progress_label: Label
 ## green left, Skip coral right). While it is up the steps hold (until()), the player is held
 ## (_apply_gate()) and clicks do not move a line on (_input()).
 var asking_skip := false
+## Skip is dimming the screen and moving the player (skip()); app.gd's loading screen waits for it.
+var skipping := false
+## Set by app.gd while its loading screen follows a skip: the screen stays dark until it is done.
+var hold_dark := false
 var _cutscene: CanvasLayer
 ## "confine" step: the player stays inside these world XZ rects (none = free); `_confine_line`
 ## flashes when the player is held back (at most every CONFINE_FLASH_MS).
@@ -370,16 +374,35 @@ func skip() -> void:
 	if not running:
 		return
 	var spot: Dictionary = data.skip_to
+	skipping = true
 	_stop()
 	_save({"act": 0, "done": true})
-	# A fade already running (a place step) ends first, and the player gets up from a bed or
-	# seat (the stand-up movement would otherwise carry them back after placing).
+	# A fade already running (a place step) ends first.
 	var ends := Time.get_ticks_msec() + 3000
-	while (zone.fading or main.player.seated or main.player.sit_transition) and Time.get_ticks_msec() < ends:
+	while zone.fading and Time.get_ticks_msec() < ends:
+		await get_tree().process_frame
+	# The screen dims first, and the player gets up from the bed or seat in the dark (user,
+	# 15 Dec 2026: skipping as the first line starts showed BonBon's friend getting off the bed
+	# before the loading screen; the stand-up movement would also carry them back after placing).
+	# app.gd waits for `skipping` before its loading screen, so that comes on the dark screen.
+	zone.fading = true
+	await zone.fade_to(1.0)
+	ends = Time.get_ticks_msec() + 3000
+	while (main.player.seated or main.player.sit_transition) and Time.get_ticks_msec() < ends:
 		if main.player.seated and not main.player.sit_transition:
 			main.seating.stand()
 		await get_tree().process_frame
-	await zone.fade_through(func() -> void: zone.place_player(_space(spot.space), _vec(spot.at), _look(spot.look)))
+	zone.place_player(_space(spot.space), _vec(spot.at), _look(spot.look))
+	await get_tree().physics_frame
+	skipping = false
+	# app.gd sees `skipping` end on its next frame and holds the dark screen while its loading
+	# screen comes and goes (check, 15 Dec 2026: fading in at once showed the town before it).
+	for i in 2:
+		await get_tree().process_frame
+	while hold_dark:
+		await get_tree().process_frame
+	await zone.fade_to(0.0)
+	zone.fading = false
 	finished.emit(true)
 
 func _play(run: int) -> void:

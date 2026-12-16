@@ -80,7 +80,7 @@ func run() -> void:
 	root.add_child(camera)
 	var closed: Node = main.closed_buildings
 	var keys: Array = ModularTown.closed_units().keys()
-	check(keys.size() == 10 and closed.copies.size() == 10 and closed.entrances.size() == 10, "ten outsides and their doors: %s" % [keys])
+	check(keys.size() == 12 and closed.copies.size() == 12 and closed.entrances.size() == 12, "twelve outsides and their doors: %s" % [keys])
 	check(town.get_node_or_null("Buildings/DrLi") != null, "Dr. Li stands outside without the hospital")
 	var li: Node3D = town.get_node("Buildings/DrLi")
 	check(preload("res://scripts/learning/activity_board.gd").shared().session("family_dr_li") != null, "the family game is there without the hospital")

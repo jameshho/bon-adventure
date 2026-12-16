@@ -14,7 +14,7 @@ extends RefCounted
 ## plan (docs/guides/TOWN_DESIGN_BRIEF.md, "School"): outer walls x -27.5..27.5, z -12.08..60.3;
 ## the hall runs x -1.8..1.8 between the classrooms, a corridor z 5.68..9.0 crosses the building,
 ## and the library's interior is the room x 15.57..27.5, z 9..24.3 (its outside is gone).
-const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up"]
+const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2"]
 
 ## Lana, the sheep teacher, under Buildings/School.
 const LANA := "TeacherLana"
@@ -2154,3 +2154,233 @@ func _cut_mesh(node: MeshInstance3D, at: Transform3D, box: AABB) -> bool:
 	if changed:
 		node.mesh = mesh
 	return changed
+
+# ------------------------------------------------------------------ open plan (15 Dec 2026)
+
+## The user's redrawn floor plan (docs/guides/TOWN_DESIGN_BRIEF.md, "School"): the music room moves
+## into the old art room; the art set becomes the classroom's craft corner (the old computer room);
+## the computers and their bookshelves join the library, which takes the old music and science rooms
+## and the corridor beside them as one open space entered from the hall; the classroom gets glass
+## toward the corridor and the hall; the cafeteria opens onto the playground; the pool hall wall
+## gets two wide openings.
+func open_plan(town: Node3D, game) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var plan: Node3D = school.get_node("Floor plan")
+	var rooms: Node3D = school.get_node(CAMPUS + "/Wing B")
+	# Music: turned round into the old art room (x -27.4..-13.5, z 9.1..22.5).
+	_move_by(school, rooms.get_node("Room 2"), _turn(PI, Vector3(20.5, 0, -3.4), Vector3(-20.5, 0, 15.8)))
+	# Computers and bookshelves: turned round into the library's east end (the old music room).
+	_move_by(school, rooms.get_node("Room 1"), _turn(PI, Vector3(-19.6, 0, -3.25), Vector3(19.6, 0, -3.25)))
+	# Art: easels, table and stools to the classroom's west end; the sink under the corridor
+	# window; the paintings on the west face of the classroom's side wall (x -11.88).
+	var painting_z := [-9.5, -6.5, -3.5]
+	for node: Node3D in rooms.get_node("Room 3").get_children():
+		var at := _local_to(school, node).origin
+		if node.get_meta("word_key", "") == "painting":
+			var gap := at.z - 9.1
+			_move_by(school, node, _turn(-PI / 2, at, Vector3(-12.005 - gap, at.y, painting_z.pop_front())))
+		elif at.x > -17.0 and at.z > 21.0:
+			_move_by(school, node, Transform3D(Basis(), Vector3(0, 0, -16.6)))
+		else:
+			_move_by(school, node, Transform3D(Basis(), Vector3(0, 0, -21.06)))
+	# The corridor lockers beside the library go to the corridor's west end.
+	_move_by(school, school.get_node(CAMPUS + "/Wing A/Lockers"), Transform3D(Basis(), Vector3(-23.5, 0, 0)))
+	# Library: no wall between the old science and music rooms, none toward the corridor (a beam
+	# stays), the corridor's end closed at x 2.7, glass toward the playground.
+	_op_open(town, AABB(Vector3(11.7, .005, -11.95), Vector3(.36, 6.03, 17.55)))
+	_op_open(town, AABB(Vector3(2.8, .005, 5.5), Vector3(24.575, 5.145, .36)))
+	_op_open(town, AABB(Vector3(2.8, .005, 8.85), Vector3(12.87, 6.03, .25)))
+	_op_open(town, AABB(Vector3(15.67, .005, 8.85), Vector3(11.705, 5.145, .25)))
+	# (above the library floor: the old notice board on the library side)
+	_op_open(town, AABB(Vector3(15.67, .5, 9.1), Vector3(11.705, 4.65, .3)))
+	# What hung on the removed walls goes to the hall wall's library face (x 2.0).
+	var learning: Node3D = school.get_node("RetainedLearningObjects")
+	var chart: Node3D = learning.get_node("Continent chart")
+	var at_chart := _local_to(school, chart.get_node("Continent chart board")).origin
+	_move_by(school, chart, _turn(PI, at_chart, Vector3(2.0 + 11.755 - at_chart.x, at_chart.y, -10.0)))
+	var plaque: Node3D = learning.get_node("Geography plaque")
+	var at_plaque := _local_to(school, plaque).origin
+	_move_by(school, plaque, _turn(-PI / 2, at_plaque, Vector3(2.0 + 5.555 - at_plaque.z, at_plaque.y, -2.5)))
+	_gu_wall(game, plan, "Library wall", false, 2.7, 5.805, 8.9, GU_H)
+	_wall(game, plan, "Library glass", true, 9.0, 2.8, 15.67, GU_H, [[5.0, DOOR_W]], true)
+	_block(game, plan, "Beam trim", false, Vector2(2.8, GU_X - WALL_T * .5), Vector2(5.12, 5.18), Vector2(5.52, 5.84), C_TRIM)
+	_block(game, plan, "Beam trim", false, Vector2(15.67, GU_X - WALL_T * .5), Vector2(5.12, 5.18), Vector2(8.87, 9.13), C_TRIM)
+	_block(game, plan, "Wall end", false, Vector2(2.78, 2.86), Vector2(0, 5.15), Vector2(5.52, 5.84), C_TRIM)
+	# Classroom: the side wall stops at z 0.4 (the music corner and months poster stay on it); glass
+	# with a door toward the corridor; glass toward the entrance hall.
+	_op_open(town, AABB(Vector3(-12.06, .005, .4), Vector3(.36, 6.03, 5.2)))
+	_block(game, plan, "Wall end", false, Vector2(-12.03, -11.73), Vector2(0, GU_H - .06), Vector2(.35, .45), C_TRIM)
+	_op_open(town, AABB(Vector3(-GU_X + WALL_T * .5, .005, 5.5), Vector3(GU_X - WALL_T * .5 - 11.88, 6.03, .36)))
+	_wall(game, plan, "Classroom glass", true, 5.68, -GU_X + WALL_T * .5, -11.88, GU_H, [[-20.0, DOOR_W]], true)
+	_op_open(town, AABB(Vector3(-2.03, .005, -11.95), Vector3(.26, 6.03, 4.68)))
+	_wall(game, plan, "Classroom glass", false, -GU_HALL, -11.955, -7.27, GU_H, [], true)
+	# Cafeteria: open to the playground under a beam, on three columns.
+	_op_open(town, AABB(Vector3(-13.4, .025, 31.85), Vector3(28.87, 5.175, .3)))
+	_block(game, plan, "Beam trim", false, Vector2(-13.4, 15.47), Vector2(5.17, 5.23), Vector2(31.87, 32.13), C_TRIM)
+	for x in [-6.2, 1.0, 8.2]:
+		_solid(game, plan, "Cafeteria column", Vector3(x, 2.6, 32.0), Vector3(.4, 5.2, .4), C_PLASTER)
+	var cafeteria: Node3D = school.get_node(CAMPUS + "/Canteen/Cafeteria sign")
+	cafeteria.global_transform = school.global_transform * Transform3D(Basis(Vector3.UP, PI), Vector3(6.0, 5.62, 31.84))
+	# Pool hall: two wide openings from the cafeteria.
+	for xs in [Vector2(-12.8, -3.0), Vector2(1.0, 12.0)]:
+		_op_open(town, AABB(Vector3(xs.x, .005, 43.8), Vector3(xs.y - xs.x, 3.595, .3)))
+		for side in [xs.x, xs.y]:
+			_part(game, plan, "Doorway trim", Vector3(side, 1.8, 43.95), Vector3(.12, 3.6, PART_T + .06), C_TRIM)
+		_part(game, plan, "Doorway trim", Vector3((xs.x + xs.y) * .5, 3.56, 43.95), Vector3(xs.y - xs.x + .12, .08, PART_T + .06), C_TRIM)
+	# Signs: MUSIC over the old art door, CLASSROOM over the corridor door, LIBRARY at the hall.
+	_sign_template = plan.get_node("Computers sign")
+	for title in ["Music sign", "Art sign", "Library sign", "Science Classroom sign"]:
+		plan.get_node(title).free()
+	for s in [["MUSIC", Vector3(-20, 3.35, 8.87), Vector2(0, -1)], ["CLASSROOM", Vector3(-20, 3.35, 5.84), Vector2(0, 1)],
+			["LIBRARY", Vector3(GU_HALL - .13, 3.35, -6.2), Vector2(-1, 0)]]:
+		_sign(plan, s[0], s[1], s[2]).visible = true
+	_sign_template.free()
+	# A light over the old science room if none is near.
+	var lights := plan.find_children("*", "OmniLight3D", false, false)
+	var spot := Vector3(7, 5.1, -3)
+	if not lights.any(func(light: OmniLight3D) -> bool: return light.position.distance_to(spot) < 5.0):
+		var light: OmniLight3D = lights[0].duplicate()
+		plan.add_child(light, true)
+		light.owner = town
+		light.position = spot
+		print("open_plan: light added over the old science room")
+	var plaster: Material = game.material_for(C_PLASTER)
+	var grey: Material = game.material_for(C_WALL)
+	for mesh in plan.find_children("*", "MeshInstance3D", true, false):
+		if mesh.material_override == grey:
+			mesh.material_override = plaster
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "school", 7)
+	preload("res://scripts/buildings/palette_snap.gd").snap(town, "school")
+	print("open_plan: floor plan %d pieces" % plan.get_child_count())
+
+## Cuts `box` (school-local) out of the school's walls: merged meshes (school, site, library site,
+## facade), the floor plan's own meshes and every solid box there (split into what is left).
+func _op_open(town: Node3D, box: AABB) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var nodes: Array = []
+	for path in ["Buildings/School", "RelocatedSites/School", "RelocatedSites/Library"]:
+		nodes.append_array(town.get_node(path).get_children().filter(func(node): return node is MeshInstance3D and node.has_meta("baked_merge")))
+	for part in [school.get_node("Floor plan"), school.get_node_or_null("ApprovedShell"), town.get_node("Map facades/SCHOOL")]:
+		if part == null:
+			continue
+		nodes.append_array(part.find_children("*", "MeshInstance3D", true, false))
+		nodes.append_array(part.find_children("*", "CollisionShape3D", true, false))
+	var cut := [0, 0]
+	for node in nodes:
+		if String(node.get_meta("baked_merge", "")) == "far":
+			continue
+		var at := _local_to(school, node)
+		if node is MeshInstance3D:
+			if node.mesh != null and node.mesh.get_surface_count() > 0 and _overlaps(at * node.mesh.get_aabb(), box):
+				cut[0] += int(_cut_mesh(node, at, box))
+		elif node.shape is BoxShape3D and at.basis.is_equal_approx(Basis()):
+			var full := at * AABB(-node.shape.size * .5, node.shape.size)
+			if not _overlaps(full, box):
+				continue
+			cut[1] += 1
+			var rest: Array[AABB] = []
+			for axis in [1, 0, 2]:
+				var a0: float = full.position[axis]
+				var a1: float = full.end[axis]
+				var b0: float = maxf(a0, box.position[axis])
+				var b1: float = minf(a1, box.end[axis])
+				for range in [[a0, b0], [b1, a1]]:
+					if range[1] - range[0] > .01:
+						var piece := full
+						piece.position[axis] = range[0]
+						piece.size[axis] = range[1] - range[0]
+						rest.append(piece)
+				full.position[axis] = b0
+				full.size[axis] = b1 - b0
+			var body: Node3D = node.get_parent()
+			var inverse := _local_to(school, body).affine_inverse()
+			for piece in rest:
+				var other := CollisionShape3D.new()
+				other.name = "Cut shape"
+				var cube := BoxShape3D.new()
+				cube.size = piece.size
+				other.shape = cube
+				other.transform = inverse * Transform3D(Basis(), piece.get_center())
+				body.add_child(other, true)
+				other.owner = town
+			body.remove_child(node)
+			node.free()
+	print("  open_plan %s: %d meshes, %d solid boxes cut" % [box, cut[0], cut[1]])
+
+## See-through room glass and a furnished library (15 Dec 2026, after `open_plan`). The classroom's
+## glass and the library's glass become the shared see-through window (glass_windows.gd), so the
+## classroom can be seen into from the corridor and the hall (user: "natural looking glass windows
+## that you can look into the classroom"). The old library wall (z 8.9..9.1) kept its north face
+## where open_plan opened it (the face lay on the edge of the cut): it is cut away here, so the
+## reading room opens onto the library hall. Low bookcases under the front windows and a reading rug
+## fill the big new library hall.
+func open_plan_glass(town: Node3D, game) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var plan: Node3D = school.get_node("Floor plan")
+	var faces := 0
+	for mesh in plan.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null or mesh.mesh.get_surface_count() == 0:
+			continue
+		var at := _local_to(school, mesh)
+		var box: AABB = at * mesh.mesh.get_aabb()
+		if absf(box.position.z - 8.9) > .01 or absf(box.size.z - .2) > .01:
+			continue
+		faces += int(_cut_mesh(mesh, at, AABB(Vector3(2.8, .005, 8.85), Vector3(12.87, 6.03, .4))))
+		faces += int(_cut_mesh(mesh, at, AABB(Vector3(15.67, .005, 8.85), Vector3(11.705, 5.145, .4))))
+	print("open_plan_glass: %d old wall faces cut" % faces)
+	var windows := preload("res://scripts/buildings/glass_windows.gd")
+	var made := 0
+	for holder in plan.get_children():
+		var title := String(holder.name)
+		if not (title.begins_with("Library glass glass") or title.begins_with("Classroom glass glass")):
+			continue
+		for pane in holder.get_children():
+			if pane is MeshInstance3D and pane.mesh is BoxMesh:
+				made += int(windows.replace(pane, true) != null)
+	print("open_plan_glass: %d see-through panes" % made)
+	# Low bookcases (1 m, under the window band at 1.1 m) along the front wall of the library hall.
+	var library := Node3D.new()
+	library.name = "Library hall furniture"
+	plan.add_child(library, true)
+	library.owner = town
+	var spines := [C_CORAL, C_BLUE, C_SUN, C_LEAF, Color("8e5bb5"), Color("e98aa4")]
+	var n := 0
+	for x0: float in [12.7, 16.2, 19.7, 23.2]:
+		var case := _solid(game, library, "Low bookcase", Vector3(x0 + 1.5, .5, -11.68), Vector3(3.0, 1.0, .42), C_WOOD)
+		for row in 2:
+			var y := .3 + row * .42
+			var x := x0 + .12
+			while x < x0 + 2.85:
+				var w := .07 + .03 * ((n * 7) % 3)
+				var h := .26 + .04 * ((n * 5) % 3)
+				_part(game, case, "Book", Vector3(x + w * .5 - (x0 + 1.5), y + h * .5 - .5, .19), Vector3(w, h, .08), spines[n % spines.size()])
+				x += w + .015
+				n += 1
+	# A reading rug with floor cushions in the open floor between the bookcases and the tables.
+	_part(game, library, "Reading rug", Vector3(16.5, .03, -6.5), Vector3(5.0, .02, 4.0), Color("f2a65a"))
+	_part(game, library, "Reading rug border", Vector3(16.5, .025, -6.5), Vector3(5.4, .02, 4.4), C_BLUE)
+	for spot: Vector3 in [Vector3(15.0, .14, -5.4), Vector3(18.0, .14, -5.4), Vector3(16.5, .14, -7.8)]:
+		_part(game, library, "Floor cushion", spot, Vector3(.8, .22, .8), [C_SUN, C_LEAF, C_CORAL][int(spot.x) % 3])
+	print("open_plan_glass: %d books on %d bookcases" % [n, 4])
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "school", 8)
+	preload("res://scripts/buildings/palette_snap.gd").snap(town, "school")
+
+## The two classroom panes `open_plan_glass` missed (15 Dec 2026): their holders took auto names
+## ("@Node3D@…") because the names were taken. Found by place: the corridor run east of the door
+## (z 5.68) and the hall pane (x -1.9).
+func open_plan_glass_2(town: Node3D, _game) -> void:
+	var plan: Node3D = town.get_node("Buildings/School/Floor plan")
+	var windows := preload("res://scripts/buildings/glass_windows.gd")
+	var made := 0
+	for holder in plan.get_children():
+		if not (holder is Node3D and String(holder.get_meta("word_key", "")) == "window"):
+			continue
+		var at: Vector3 = holder.position
+		var corridor := absf(at.z - 5.68) < .01 and at.x > -27.0 and at.x < -11.88
+		var hall := absf(at.x + 1.9) < .01 and at.z > -12.0 and at.z < -7.27
+		if not (corridor or hall):
+			continue
+		for pane in holder.get_children():
+			if pane is MeshInstance3D and pane.mesh is BoxMesh:
+				made += int(windows.replace(pane, true) != null)
+	print("open_plan_glass_2: %d see-through panes" % made)

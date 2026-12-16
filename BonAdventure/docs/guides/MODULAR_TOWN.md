@@ -362,9 +362,10 @@ every unit before `town_ready`, as before. Since 17 Nov 2026 the tutorial itself
 
 ### Closed-door buildings — 14 December 2026
 
-**Ten buildings (user, 14 Dec 2026): first the clothing store and the hospital as a trial, then Alta
+**Twelve buildings (user, 14–15 Dec 2026): first the clothing store and the hospital as a trial, then Alta
 Cocina, the Mystery House, the airport terminal with the control tower, and the school; later the
-same day the supermarket, the electronics store, the bakery and the sports store.** The school then
+same day the supermarket, the electronics store, the bakery and the sports store; on 15 Dec the
+chapel and the taquería (twelve in all; [record](TOWN_DESIGN_BRIEF.md#phone-lag-cuts-closed-chapel-and-taquería--15-december-2026)).** The school then
 grew a sports hall (court, pool and the library, which moved in from its own unit: unit
 `library` and `scenes/town/library.scn` are gone, its nodes are school parts 3 and 4, see the
 [design record](TOWN_DESIGN_BRIEF.md#bigger-school-with-the-library--14-december-2026-later)); on 15 Dec 2026 step `ground_up` rebuilt it on one floor plan with the library's inside as one room and its outside removed ([record](TOWN_DESIGN_BRIEF.md#school-rebuilt-on-one-floor-plan--15-december-2026)). A building with a complicated

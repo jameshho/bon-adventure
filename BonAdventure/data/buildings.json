@@ -5,7 +5,7 @@
     "supermarket": {"label": "Supermarket", "parts": ["RelocatedSites/Supermarket", "Buildings/MarketDisplays", "Map facades/SUPERMARKET"], "closed": {"inside": [[-159.0, 113.0, -133.2, 139.0, 6.05]], "entrances": [{"at": [-133.12, 0.05, 126.0], "facing": [1, 0], "width": 5.6, "height": 4.7, "style": "sliding", "inside": [-135.4, 0.1, 126.0], "outside": [-130.6, 0.1, 126.0]}]}},
     "restaurants": {"label": "Alta Cocina restaurant", "parts": ["Restaurants", "Map facades/FINE DINING"], "closed": {"inside": [[-51.95, 25.8, -22.05, 41.95, 6.55], [-51.95, 18.05, -35.8, 26.7, 4.3]], "entrances": [{"at": [-37.0, 0.08, 41.95], "facing": [0, 1], "width": 3.5, "height": 3.3, "style": "double", "colour": "7a4a2c", "inside": [-37.0, 0.15, 39.6], "outside": [-37.0, 0.1, 45.2]}]}},
     "burger": {"label": "Pizza and Burger", "aliases": ["pizza"], "parts": ["BurgerSite", "Map facades/PIZZA AND BURGER"]},
-    "taqueria": {"label": "Taquería", "parts": ["TaqueriaSite", "Map facades/TAQUERÍA"]},
+    "taqueria": {"label": "Taquería", "parts": ["TaqueriaSite", "Map facades/TAQUERÍA"], "closed": {"inside": [[-67.5, 26.0, -54.5, 41.7, 5.2]], "entrances": [{"at": [-61.0, 0.05, 42.1], "facing": [0, 1], "width": 3.4, "height": 2.9, "style": "double", "colour": "c0582f", "inside": [-61.0, 0.1, 39.8], "outside": [-61.0, 0.1, 44.4]}]}},
     "sports": {"label": "Sports store", "parts": ["RelocatedSites/Sports", "Buildings/SportsStore", "Map facades/SPORTS"], "closed": {"inside": [[89.0, 230.0, 103.0, 254.0, 4.85]], "entrances": [{"at": [96.0, 0.05, 230.0], "facing": [0, -1], "width": 3.6, "height": 3.4, "style": "double", "colour": "2f8a3a", "inside": [96.0, 0.1, 232.3], "outside": [96.0, 0.1, 227.7]}]}},
     "clothing": {"label": "Clothing store", "parts": ["RelocatedSites/Clothing", "Buildings/ClothingStore", "Map facades/CLOTHING"],
       "closed": {"inside": [[-144.35, 158.5, -129.45, 169.5, 5.2]], "repaint": {"3a8f9e": "738fa1"},
@@ -24,7 +24,7 @@
       "closed": {"inside": [[56.08, 221.08, 73.92, 253.0, 16.55], [73.0, 231.2, 80.92, 245.12, 16.55], [50.45, 230.3, 57.0, 235.75, 21.9]],
         "entrances": [{"at": [65.0, 0.0, 221.0], "facing": [0, -1], "width": 3.6, "height": 3.8, "style": "sliding",
           "inside": [65.0, 0.1, 223.6], "outside": [65.0, 0.1, 217.4]}]}},
-    "chapel": {"label": "Chapel", "parts": ["RelocatedSites/Chapel", "Map facades/CHAPEL"]},
+    "chapel": {"label": "Chapel", "parts": ["RelocatedSites/Chapel", "Map facades/CHAPEL"], "closed": {"inside": [[-85.2, 169.2, -72.9, 183.4, 5.0], [-88.5, 168.8, -85.1, 172.2, 7.0]], "entrances": [{"at": [-79.0, 0.05, 169.15], "facing": [0, -1], "width": 2.0, "height": 2.2, "style": "double", "colour": "7f512c", "inside": [-79.0, 0.15, 171.2], "outside": [-79.0, 0.1, 166.8]}]}},
     "warehouse": {"label": "Warehouse", "parts": ["Warehouse"]},
     "mystery": {"label": "Mystery House (Casa de las Estrellas)", "parts": ["MysteryHouse"], "closed": {"inside": [[116.05, 70.05, 125.95, 93.95, 6.2], [125.85, 70.05, 145.95, 93.95, 7.98], [118.3, 69.9, 146.7, 94.1, -3.0, -12.5]], "entrances": [{"at": [116.2, 0.62, 82.0], "facing": [-1, 0], "width": 3.1, "height": 4.5, "style": "double", "colour": "6a3ab8", "inside": [118.8, 0.7, 82.0], "outside": [112.2, 0.15, 82.0]}]}}
   }

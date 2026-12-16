@@ -9,10 +9,6 @@
       "zone": "supermarket",
       "reason": "Delivery truck home area; parked in the warehouse lot since 18 Nov 2026 (base step tutorial_lot_clear)."
     },
-    "Vehicles/Bus": {
-      "zone": "school",
-      "reason": "School bus home area; parked on street frontage."
-    },
     "Vehicles/Fire_Truck": {
       "zone": "school",
       "reason": "Existing school frontage placement; no fire station exists."

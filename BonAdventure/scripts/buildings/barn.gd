@@ -5,7 +5,7 @@ extends RefCounted
 ## 12 x 9 foundation. Barn frame: town units (Apartment scale 1.3 applies), door on local -Z,
 ## walls centred on x +-6 and z +-4.5. The constants were moved here from the deleted startup
 ## pass barn_interior.gd (6 Nov 2026); docs/evidence/barn-20261101/verify.gd uses them.
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "hen_house", "walk_in_hen_house", "roomier_hen_house", "hen_house_flock", "palette_snap"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "hen_house", "walk_in_hen_house", "roomier_hen_house", "hen_house_flock", "palette_snap", "smaller_flock"]
 
 const W2 := 6.0
 const D2 := 4.5
@@ -719,6 +719,22 @@ func hen_house_flock(town: Node3D, _game) -> void:
     for i in FLOCK_CHICKS.size():
         _flock_bird(town, hens, "Chick %d" % (i + 1), "chick", hen_h * CHICK_SIZE, FLOCK_CHICKS[i][0], i * 1.9, FLOCK_CHICKS[i][1])
     print("HEN HOUSE FLOCK: %d birds, hen %.3f tall" % [hens.get_child_count(), hen_h])
+
+## A smaller flock (user, 15 Dec 2026, phone lag: "only three hens and then two chicks"): the hen
+## house keeps Hen 1 and Hen 2 in the yard, Hen 5 inside by the nest boxes, and Chick 1 and Chick 2
+## (both follow Hen 1); the other five hens, the rooster and three chicks are removed. Each bird
+## had its own wandering, gait and draws, so this cuts per-frame work at the farm.
+const SMALL_FLOCK_KEEP := ["Hen 1", "Hen 2", "Hen 5", "Chick 1", "Chick 2"]
+
+func smaller_flock(town: Node3D, _game) -> void:
+    var hens: Node3D = town.get_node("Barn/Hen house/Hens")
+    var removed := []
+    for bird in hens.get_children():
+        if not SMALL_FLOCK_KEEP.has(String(bird.name)):
+            removed.append(String(bird.name))
+            hens.remove_child(bird)
+            bird.free()
+    print("smaller_flock: kept %s; removed %s" % [hens.get_children().map(func(n): return String(n.name)), removed])
 
 ## One wandering clay bird without a word under `hens` (house frame = town coordinates): the
 ## clay model turned half round (it faces -Z, wanderers +Z), its Footprint body off, `height`
