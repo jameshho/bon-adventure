@@ -2,7 +2,7 @@ extends RefCounted
 ## Warehouse own script (docs/guides/MODULAR_TOWN.md, "Changing a building"); saved in scenes/town/warehouse.scn.
 ## The hall and reception are built by scripts/world/warehouse.gd and the minigame scripts; this
 ## file only holds baked steps.
-const STEPS := ["drivable_truck", "coplanar_gaps", "coplanar_gaps_2", "entrance_ramp", "glass_windows", "glass_windows_2", "half_depth_redesign", "two_level_shelf", "openable_cabinet", "door_sounds", "palette_snap", "moved_east", "exterior_pass"]
+const STEPS := ["drivable_truck", "coplanar_gaps", "coplanar_gaps_2", "entrance_ramp", "glass_windows", "glass_windows_2", "half_depth_redesign", "two_level_shelf", "openable_cabinet", "door_sounds", "palette_snap", "moved_east", "exterior_pass", "shared_doors", "exterior_sides"]
 const W := preload("res://scripts/world/warehouse.gd")
 
 ## The delivery truck (box_truck.tscn) became a DriveableVehicle on 8 Nov 2026. Its scene root now
@@ -489,3 +489,50 @@ func exterior_pass(town: Node3D, game) -> void:
 		[-50.10, 221.00, -49.80, 235.10]], SHIFT.x), 4.45)
 	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "warehouse", 8)
 	print("WAREHOUSE exterior_pass: removed %d, %d ribs reach the plinth, plinth and copings added" % [gone, ribs])
+
+## The entrance and the hall door become the shared door components (15 Dec 2026,
+## docs/guides/DOORS.md; helpers in scripts/buildings/shared_doors.gd). Architecture coordinates.
+## Component roots keep the old door names; the leaves are "<name> leaf", word "door".
+## - Warehouse entrance door: the reception front's opening (x -13.3..-11.1, floor 0.15 to the
+##   wall head at 2.85, wall 0.3 thick): a glazed pocket sliding door that runs west (+x) into the
+##   solid front wall, as the old glass slab did.
+## - Warehouse hall door: the partition's opening (z 2.7..4.5, same heights): a hinged door with
+##   vision glass on its north jamb, swinging into the reception (-x), as before. Its six frame
+##   strips go; the component's frame (0.1 wide, the old strips' width) lines the opening.
+## The roll-up loading doors are not door components (user choice, DOORS.md "Out of scope").
+## The Stack & Pack copy of the hall is built at runtime by scripts/world/warehouse.gd doors(),
+## which still makes the old doors there.
+func shared_doors(town: Node3D, game) -> void:
+	var Doors := preload("res://scripts/buildings/shared_doors.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var shell: Node3D = town.get_node("Warehouse/Architecture")
+	var floor_y: float = W.FLOOR
+	var gone: int = Doors.remove(game, shell, ["Warehouse entrance door", "Warehouse hall door"])
+	var frames: Array = Doors.remove_inside(game, shell, AABB(Vector3(-8.36, floor_y - 0.01, 2.58), Vector3(0.42, 2.82, 2.04)))
+	var handle := Color("c9d1d6")
+	Doors.place(shell, Doors.SLIDING, "Warehouse entrance door", Transform3D(Basis.IDENTITY, Vector3(W.ENTRANCE_X, floor_y, 0.15)), {
+		"width": 2.2, "height": 2.7, "wall_thickness": 0.3,
+		"leaf_name": "Warehouse entrance door leaf", "leaf_color": Palette.IRON, "frame_color": Palette.IRON, "handle_color": handle,
+		"vision_glass": true, "slide": 1})   # TO_RIGHT: +x, into the front wall
+	# Local +X = -z, front (+Z) = +x (the hall); hinge LEFT = the north jamb (high z).
+	Doors.place(shell, Doors.HINGED, "Warehouse hall door", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(W.RX - W.T * 0.5, floor_y, W.HALL_DOOR_Z)), {
+		"width": 1.8, "height": 2.7, "wall_thickness": 0.3,
+		"leaf_name": "Warehouse hall door leaf", "leaf_color": Color("8796a5"), "leaf_thickness": 0.07, "frame_color": Palette.IRON, "frame_width": 0.1, "handle_color": handle,
+		"vision_glass": true, "hinge": 0, "swing_to_front": false, "open_angle": 1.75})   # -x: into the reception
+	print("WAREHOUSE shared_doors: %d old doors replaced, frame parts removed: %s" % [gone, frames])
+
+
+## Side and rear walls get some detail (sides pass, 15 Dec 2026; docs/evidence/exterior-sides-20261215,
+## scripts/buildings/exterior_sides.gd): the back of the reception gets a closed staff door with a lamp
+## and a meter box (the hall already has its cladding and high windows).
+## Blind windows only, so nothing opens into the building; every piece is written into the merged shell (no new nodes or draws).
+func exterior_sides(town: Node3D, game) -> void:
+	var Sides := preload("res://scripts/buildings/exterior_sides.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var ext: Node3D = town.get_node("Warehouse/Exterior")
+	var sides = Sides.new(town, game, [town.get_node("Warehouse")], ext)
+	sides.wall("z", 235.31, 1)   # rear, reception end
+	sides.door(-55.6, Palette.IRON)
+	sides.lamp(-55.6, 2.85)
+	sides.meter(-53.9)
+	print("warehouse exterior_sides: ", sides.commit())

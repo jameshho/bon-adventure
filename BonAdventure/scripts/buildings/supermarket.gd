@@ -4,7 +4,7 @@ extends RefCounted
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- supermarket
 ## Never rename or remove a baked step (add a new one that undoes it).
 ## Record: docs/guides/TOWN_DESIGN_BRIEF.md "Supermarket product art — 8 November 2026".
-const STEPS := ["product_models", "fixture_finish", "checkout_props", "seafood_ice", "surface_gaps", "coplanar_gaps", "coplanar_gaps_2", "coplanar_envelope", "glass_windows", "tutorial_fruit", "world_signs", "clear_sections", "compact_layout", "clay_products", "real_windows", "price_sign", "storage_room", "palette_snap", "clerk_inside", "exterior_pass"]
+const STEPS := ["product_models", "fixture_finish", "checkout_props", "seafood_ice", "surface_gaps", "coplanar_gaps", "coplanar_gaps_2", "coplanar_envelope", "glass_windows", "tutorial_fruit", "world_signs", "clear_sections", "compact_layout", "clay_products", "real_windows", "price_sign", "storage_room", "palette_snap", "clerk_inside", "exterior_pass", "exterior_sides"]
 const Products = preload("res://scripts/buildings/supermarket_products.gd")
 const WorldSign = preload("res://scripts/world/world_sign.gd")
 const INTERIOR := "RelocatedSites/Supermarket/MarketInterior"
@@ -1093,3 +1093,31 @@ func exterior_pass(town: Node3D, game) -> void:
 	if old != null and not old.visible:
 		old.free()
 	print("supermarket exterior_pass: wood base recoloured %d front, %d rear triangles; plinth 2, coping 4 pieces; hidden old lettering removed: %s" % [front, rear, old != null])
+
+
+## Side and rear walls get some detail (sides pass, 15 Dec 2026; docs/evidence/exterior-sides-20261215,
+## scripts/buildings/exterior_sides.gd): high windows, a pale blue band, and at the back a closed service
+## door with a lamp, a meter box, a bin store and corner downpipes.
+## Blind windows only, so nothing opens into the building; every piece is written into the merged shell (no new nodes or draws).
+func exterior_sides(town: Node3D, game) -> void:
+	var Sides := preload("res://scripts/buildings/exterior_sides.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var site: Node3D = town.get_node("RelocatedSites/Supermarket")
+	var sides = Sides.new(town, game, [site, town.get_node("Map facades/SUPERMARKET")], site)
+	var pale: Color = Palette.accent("sky", 0)
+	sides.wall("x", -159.06, -1)   # rear
+	sides.band(112.96, 139.04, 3.45, 3.7, pale)
+	for z in [124.5, 128.5, 132.5, 136.5]:
+		sides.window(z, 4.3, 1.8, 0.8, "meadow")
+	sides.door(117.0, Palette.accent("sky", 2))
+	sides.lamp(117.0, 2.85)
+	sides.meter(115.4)
+	sides.bins(118.7, 120.7, Palette.accent("meadow", 2))
+	sides.downpipe(113.35, 5.55)
+	sides.downpipe(138.65, 5.55)
+	for south in [true, false]:
+		sides.wall("z", 112.94 if south else 139.06, -1 if south else 1)
+		sides.band(-159.04, -133.3, 3.45, 3.7, pale)
+		for x in [-153.5, -146.0, -138.5]:
+			sides.window(x, 4.3, 1.8, 0.8, "meadow")
+	print("supermarket exterior_sides: ", sides.commit())

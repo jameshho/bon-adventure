@@ -196,7 +196,8 @@ func run():
 	check(str(board.get_meta("word_key", "")) == "bathroom", "RESTROOMS board teaches bathroom")
 	var doors := []
 	for title in ["Women's restroom door", "Men's restroom door"]:
-		var door: Node3D = interior.get_node(title)
+		# Shared door components since 15 Dec 2026 (airport.gd `shared_doors`): the working door is the leaf.
+		var door: Node3D = interior.get_node("%s/%s leaf" % [title, title])
 		check(game.doors.has(door), "%s registered" % title)
 		doors.append(door)
 	var at := func(x: float, z: float) -> Vector3: return terminal.to_global(Vector3(x, .1, z))

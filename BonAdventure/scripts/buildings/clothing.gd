@@ -3,7 +3,7 @@ extends RefCounted
 ## clothing unit (scenes/town/clothing.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- clothing
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -57,3 +57,24 @@ func exterior_pass(town: Node3D, game) -> void:
 	if old != null and not old.visible:
 		old.free()
 	print("clothing exterior_pass: plinth 3, coping 4 pieces; hidden old label removed: %s" % (old != null))
+
+
+## Side and rear walls get some detail (sides pass, 15 Dec 2026; docs/evidence/exterior-sides-20261215,
+## scripts/buildings/exterior_sides.gd): the blank back gets a closed service door with a lamp, a meter
+## box, a bin store, two high windows and corner downpipes (the sides already have windows).
+## Blind windows only, so nothing opens into the building; every piece is written into the merged shell (no new nodes or draws).
+func exterior_sides(town: Node3D, game) -> void:
+	var Sides := preload("res://scripts/buildings/exterior_sides.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var store: Node3D = town.get_node("Buildings/ClothingStore")
+	var sides = Sides.new(town, game, [store], store)
+	sides.wall("x", -144.68, -1)   # rear
+	sides.door(160.7, Palette.accent("rose", 2))
+	sides.lamp(160.7, 2.85)
+	sides.meter(162.3)
+	sides.bins(163.6, 165.6, Palette.accent("meadow", 2))
+	for z in [164.6, 167.6]:
+		sides.window(z, 3.75, 1.6, 0.8, "rose")
+	sides.downpipe(158.7, 5.05)
+	sides.downpipe(169.3, 5.05)
+	print("clothing exterior_sides: ", sides.commit())

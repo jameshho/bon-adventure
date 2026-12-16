@@ -81,7 +81,7 @@ func can_interact() -> Variant:      # optional: true, false (no badge) or a rea
 | Mechanism | Owner | Why it is separate |
 | --- | --- | --- |
 | Hinged doors, sliding doors and drawers, shower curtains | `door_animator.gd`: one registry (`main.doors`), types `hinge`, `slide`, `curtain`; every entry is an interactable | The standard. A new door or drawer is a node with a `door_state` meta. A hinge door may name a `spin` child (and `spin_angle`): that wheel turns first and the door waits for it (the bank safe, 21 Nov 2026). A hinge door with `seconds` (door scenes: `swing_seconds`) swings slowly and heavily over that time (the bank vault, 23 Nov 2026). A closing hinge door whose leaf would hit the player (the player's capsule tested against the leaf's box collision shapes at the next angle, in plain geometry, player within 4 m) opens again with the "doorway occupied" toast, like `safe_slide` (P3-07, 25 Nov 2026). Sound (25 Nov 2026): `toggle()` plays `door.<kind>.open` / `.close` at the leaf; the kind is the state's `sound` (door scenes: `sound`; steps: `set_sound_kind()`), else hinge `room`, sliding `sliding`, drawers and curtains silent ([sound effects](VOICE.md#sound-effects-25-nov-2026)) |
-| Walk-through doors (frame, leaf, handles, sign) | `scenes/props/door.tscn`, `double_door.tscn`, `sliding_door.tscn` ([Doors guide](DOORS.md)) | Build the door and register its leaf with the animator. **Paused 13 Nov 2026: built, no building migrated yet** |
+| Walk-through doors (frame, leaf, handles, sign) | `scenes/props/door.tscn`, `double_door.tscn`, `sliding_door.tscn` ([Doors guide](DOORS.md)) | Build the door and register its leaf with the animator. In use since 15 Dec 2026 in the home, bank, police, airport and tower, hospital, warehouse and the Pizza and Burger entrance (a `shared_doors` step per unit, helpers in `scripts/buildings/shared_doors.gd`); what is left is in the [Doors guide](DOORS.md#inventory-and-plan-what-is-left) |
 | Loading entrance (closed-door buildings, 14 Dec 2026) | `scenes/props/loading_entrance.tscn` ([Doors guide](DOORS.md#loading-entrance--14-december-2026)) | Wraps the shared doors; used from both sides and moves the player through, so it is not in the animator's registry |
 | Garage door | `scripts/world/garage_door.gd` | Sectional panels on a curved track; reverses mid-travel |
 | Zoo and farm gates | `scripts/world/zoo_gate.gd` | Two leaves at their own speed. Could move to the animator, but its swing speed would change; left as it is (user, 13 Nov 2026). Since 23 Nov 2026 `toggle_gate(from)` opens the leaves away from the opener (the player's position) |
@@ -338,7 +338,7 @@ in every language and prints which buildings still have small labels.
 
 | Priority | Item |
 | --- | --- |
-| Medium | Shared doors: migrate the buildings ([steps](DOORS.md#steps-to-finish)) |
+| Medium | Shared doors: the rest ([what is left](DOORS.md#what-is-left-15-december-2026)) |
 | Medium | World signs: migrate the other buildings' sign code, one building script step and bake each ([list](#world-signs)); the check prints which still have small labels |
 | Medium | Clay animal animation: the 17 clay zoo animals walk (16 Nov 2026); not checked on the web or a phone, the golden retriever rig is heavy (72k triangles), and the 11 older piece-built animals still glide ([rollout](ANIMAL_SYSTEM.md#all-clay-zoo-animals-walk-16-nov-2026)) |
 | Low | The player's arm swing uses BonBon's shoulder point; measure it when another plush needs to walk |

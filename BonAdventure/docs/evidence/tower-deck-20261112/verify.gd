@@ -82,13 +82,15 @@ func run() -> void:
 	# Parts.
 	check(room.get_node_or_null("Cabin top slab") == null and room.get_node_or_null("Cabin top fascia") == null and room.get_node_or_null("Cabin ledge") == null and room.get_node_or_null("Cabin rail") == null, "old top slab, fascia, ledge and thin rail removed")
 	check(room.get_node_or_null("Tower roof slab") != null and room.get_node_or_null("Faceted roof cap") != null, "new roof slab and cap")
-	var door: Node3D = room.get_node_or_null("Deck door")
+	# Since 15 Dec 2026 the deck door is the shared sliding door (airport.gd `shared_doors`): the
+	# working door is the component's leaf, and its solid part is the leaf's "Door body".
+	var door: Node3D = room.get_node_or_null("Deck door/Deck door leaf")
 	check(door != null and game.doors.has(door) and str(game.doors[door].get("type")) == "slide", "deck door registered as a sliding door")
 	if door == null:
 		print("TOWER DECK VERIFY: ", checks, " checks, ", failures, " failures")
 		quit(1)
 		return
-	var leaf: Node = door.get_node("Deck door leaf")
+	var leaf: Node = door.get_node("Door body")
 	check(Interaction.vocabulary_target(leaf, town, game.doors) == door and str(door.get_meta("word_key", "")) == "door", "pointing at the leaf picks the door (word door)")
 	# Air space: nothing outside the tower within the deck ring, from the deck slab to above the roof.
 	var query := PhysicsShapeQueryParameters3D.new()

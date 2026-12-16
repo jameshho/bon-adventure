@@ -59,6 +59,8 @@ the street from inside ([views](../evidence/real-windows-20261118/after-supermar
 [product art](../guides/TOWN_DESIGN_BRIEF.md#supermarket-product-art--8-november-2026) ·
 [sign readability](../guides/BUILDING_DESIGN_BLUEPRINT.md#sign-readability)
 
+Since 15 Dec the outside is finished all round: the two sides and the back have high windows over a pale blue band; at the back a closed service door, a lamp, a meter box and a bin store. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-supermarket.jpg), [after](../evidence/exterior-sides-20261215/after-supermarket.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
+
 ## Library
 
 <img src="../evidence/library-signs-20261117/after-doorway.png" width="480" alt="Library shelves">
@@ -91,6 +93,13 @@ longer holds a tray in front of his face ([record](../guides/TOWN_DESIGN_BRIEF.m
 Since 14 Dec Alta Cocina's front door is shut and its inside loads on entering
 ([outside](../evidence/closed-buildings-20261214/restaurants_2_front.jpg)); the other two stay walk-in. [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
 
+15 Dec finish (not yet reviewed): Alta Cocina's kitchen has a checker tile floor, tiled walls, a
+pot rack, shelves and lamps ([kitchen](../evidence/interiors-restaurants-barn-airport-20261215/after_alta_kitchen_b.jpg)); Pizza and Burger has a red
+diner band, pictures, a clock and hanging lamps ([diner](../evidence/interiors-restaurants-barn-airport-20261215/after_burger_from_door.jpg)); the
+side and rear walls of all three have windows, service doors, lamps and downpipes
+([Alta Cocina rear](../evidence/interiors-restaurants-barn-airport-20261215/after_out_alta_rear.jpg), [taquería rear](../evidence/interiors-restaurants-barn-airport-20261215/after_out_taqueria_rear.jpg),
+[record](../guides/TOWN_DESIGN_BRIEF.md#restaurant-barn-and-airport-finish--15-december-2026)).
+
 [Alta Cocina](../guides/TOWN_DESIGN_BRIEF.md#alta-cocina-italian-remodel-and-plush-staff--1-november-2026) ·
 [Pizza and Burger](../guides/TOWN_DESIGN_BRIEF.md#restaurants-and-police-relocation--28-october-2026) ·
 [Taquería](../guides/TOWN_DESIGN_BRIEF.md#mexican-restaurant-taquería--28-october-2026)
@@ -108,6 +117,8 @@ Since 23 Nov the five table words (*breakfast*, *lunch*, *dinner*, *food*, *coff
 ([record](../guides/TOWN_DESIGN_BRIEF.md#café-table-meals--23-november-2026);
 [counter, 28 Oct](../evidence/bakery-cafe-interior-20261028/counter.png)).
 
+Since 15 Dec the outside is finished all round: the two sides have high windows over a pale coral band; at the back a closed kitchen door, a lamp, a vent, a meter box and a bin store. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-bakery.jpg), [after](../evidence/exterior-sides-20261215/after-bakery.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
+
 ## Sports store
 
 <img src="../evidence/interiors-polish-20261109/pass2-sports-entrance.png" width="480" alt="Sports store entrance">
@@ -118,6 +129,8 @@ Zoned departments, including winter sports, a running track and a checkout featu
 sports item is clickable. Plush salespeople.
 [Design record](../guides/TOWN_DESIGN_BRIEF.md#sports-store-interior--28-october-2026)
 Since 18 Nov its storefront is in the shared [shop-row look](../guides/TOWN_DESIGN_BRIEF.md#game-palette-and-shop-row--18-november-2026) (cream walls, meadow green, with new striped window awnings accents; [outside view](../evidence/shop-row-20261118/after-sports.png)).
+
+Since 15 Dec the outside is finished all round: the two sides have high windows over a pale green band; at the back a closed service door, a lamp, a meter box and a bin store. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-sports.jpg), [after](../evidence/exterior-sides-20261215/after-sports.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
 
 ## Clothing store
 
@@ -136,6 +149,8 @@ Since 15 Dec a lion's mane, a sheep's wool or a crocodile's spikes come back whe
 changes out of a hat ([after](../evidence/outfit-fur-20261215/after_4_lion_teacher_again.png),
 [fix](../guides/TOWN_DESIGN_BRIEF.md#fitting-room-outfit-picker--9-november-2026)).
 
+Since 15 Dec the outside is finished all round: the back has a closed service door, a lamp, a meter box, a bin store and two high windows. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-clothing.jpg), [after](../evidence/exterior-sides-20261215/after-clothing.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
+
 ## Electronics store
 
 <img src="../evidence/electronics-makeover-20261118/after-overview.png" width="480" alt="Electronics store">
@@ -153,6 +168,8 @@ Since 23 Nov the small products are 20% bigger and the small appliances are word
 *kettle*, *blender* and *rice cooker* ([appliances](../evidence/shops-polish-20261123/after-electronics-appliances.png),
 [record](../guides/TOWN_DESIGN_BRIEF.md#bigger-products-and-appliance-words--23-november-2026)).
 
+Since 15 Dec the outside is finished all round: the back has a closed service door, a lamp, a meter box, a bin store and two high windows. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-electronics.jpg), [after](../evidence/exterior-sides-20261215/after-electronics.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
+
 ## Furniture store
 
 <img src="../evidence/interiors-polish-20261109/after-furniture-living.png" width="480" alt="Furniture showroom">
@@ -163,6 +180,8 @@ A showroom with living-room, bedroom, dining, office and lighting departments; c
 and blankets are clickable too.
 [Design record](../guides/TOWN_DESIGN_BRIEF.md#furniture-showroom--29-october-2026)
 Since 18 Nov its storefront is in the shared [shop-row look](../guides/TOWN_DESIGN_BRIEF.md#game-palette-and-shop-row--18-november-2026) (cream walls, teal accents; [outside view](../evidence/shop-row-20261118/after-furniture.png)).
+
+Since 15 Dec the outside is finished all round: the two sides have high windows over a pale teal band; at the back a closed service door, a lamp, a meter box and a bin store. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-furniture.jpg), [after](../evidence/exterior-sides-20261215/after-furniture.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
 
 ## Bank
 
@@ -186,6 +205,8 @@ wide enough for BonBon (it was narrower than BonBon) and the three teller chairs
 [refresh](../guides/TOWN_DESIGN_BRIEF.md#bank-interior-refresh--18-november-2026),
 [rework](../guides/TOWN_DESIGN_BRIEF.md#bank-rework--23-november-2026)
 
+Since 15 Dec the outside is finished all round: each side of the main block has two tall windows; the vault annex stays windowless and gets a vent, a security lamp, a meter box and downpipes. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-bank.jpg), [after](../evidence/exterior-sides-20261215/after-bank.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
+
 ## Police station
 
 <img src="../evidence/real-windows-20261118/after-police-room.png" width="480" alt="Police station lobby with its real front windows">
@@ -200,6 +221,8 @@ Since 23 Nov the two lockers by the records shelves are separate and each door o
 tap ([open](../evidence/civic-fixes-20261123/after-police-lockers-open.png)).
 [Enlargement and games](../guides/TOWN_DESIGN_BRIEF.md#police-station-enlargement-and-detective-games--6-november-2026)
 
+Since 15 Dec the outside is finished all round: the two sides have high windows over a pale blue band; at the back a closed staff door, a lamp, a meter box and a bin store. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-police.jpg), [after](../evidence/exterior-sides-20261215/after-police.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
+
 ## Airport and control tower
 
 <img src="../evidence/tower-deck-20261112/far_south.png" width="480" alt="Control tower and airport">
@@ -211,6 +234,11 @@ working toilets; Capitán Bruno's desk (Flight Finder) is just inside the door. 
 is walkable (lift and stairs, a ladder to the glass control room, a roof deck) and holds the
 Radar Patrol radars. The airfield has the plane and the helicopter. Since 14 Dec the terminal and
 the tower each have a shut door and load on entering ([outside](../evidence/closed-buildings-20261214/airport_2_front.jpg)). [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
+15 Dec finish (not yet reviewed): carpets under the seating, a compass on the hall floor, baggage
+trolleys, travel posters, a route map on the back of the departures board and hanging lamps; a rug,
+bench, picture and notice board in the tower lobby; windows on the terminal's rear and end walls
+([hall](../evidence/interiors-restaurants-barn-airport-20261215/after_terminal_from_door.jpg), [lobby](../evidence/interiors-restaurants-barn-airport-20261215/after_tower_lobby_a.jpg),
+[rear wall](../evidence/interiors-restaurants-barn-airport-20261215/after_out_terminal_rear.jpg), [record](../guides/TOWN_DESIGN_BRIEF.md#restaurant-barn-and-airport-finish--15-december-2026)).
 [Terminal](../guides/TOWN_DESIGN_BRIEF.md#airport-terminal-interior--28-october-2026) ·
 [tower](../guides/TOWN_DESIGN_BRIEF.md#airport-control-tower--29-october-2026) ·
 [tower deck](../guides/TOWN_DESIGN_BRIEF.md#control-tower-roof-and-observation-deck--12-november-2026) ·
@@ -277,6 +305,8 @@ is parked outside. Since 23 Nov the supply cabinet's doors open outside the game
 ([open](../evidence/civic-fixes-20261123/after-warehouse-cabinet-open.png)).
 [Warehouse guide](../guides/WAREHOUSE.md#redesign-14-nov-2026)
 
+Since 15 Dec the outside is finished all round: the back of the reception has a closed staff door, a lamp and a meter box. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-warehouse.jpg), [after](../evidence/exterior-sides-20261215/after-warehouse.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
+
 ## Mystery House
 
 <img src="../evidence/closed-buildings-20261214/mystery_2_front.jpg" width="480" alt="Mystery House front">
@@ -291,7 +321,9 @@ shut and the inside loads on entering. [How closed doors work](../guides/MODULAR
 
 ## Chapel
 
-*No screenshot of the rebuilt chapel in the docs yet.*
+<img src="../evidence/shared-doors-20261215/chapel_outside_three_quarter.jpg" width="480" alt="The chapel from the street">
+
+*Chapel, 15 Dec. More: [front](../evidence/shared-doors-20261215/chapel_outside_front.jpg), [tower side](../evidence/shared-doors-20261215/chapel_outside_tower_side.jpg), [nave](../evidence/shared-doors-20261215/chapel_nave_to_altar.jpg), [nave toward the door](../evidence/shared-doors-20261215/chapel_nave_to_door.jpg), [belfry](../evidence/shared-doors-20261215/chapel_tower_belfry.jpg), [bell](../evidence/shared-doors-20261215/chapel_tower_bell.jpg).*
 
 A small chapel with a slate roof, a belfry and spire, a rose window and stained glass; inside,
 pews either side of a red runner and a raised chancel with the altar, candles and lectern.
@@ -309,6 +341,8 @@ the entrance leads into the tower, where a ladder climbs through a hatch to the 
 A red gambrel-roofed barn with a hayloft up a climbable ladder, tools, hay and supplies (no
 animal stalls); farm animals graze outside. Tomás the farmer (a bear in overalls and a
 straw hat) stands by the tool rack and chats about farm life (23 Nov, [NPCs](../guides/NPCS.md)).
+15 Dec (not yet reviewed): a saddle, a tack board, feed sacks and a lantern on the rear wall
+([view](../evidence/interiors-restaurants-barn-airport-20261215/after_barn_rear_wall.jpg), [record](../guides/TOWN_DESIGN_BRIEF.md#restaurant-barn-and-airport-finish--15-december-2026)).
 [Design record](../guides/TOWN_DESIGN_BRIEF.md#farm-barn-gambrel-roof-hayloft-and-supplies-interior--1-november-2026)
 
 **Hen house** (24 Nov; 20% bigger with a fuller inside and clay hens since 25 Nov): a big red walk-in coop beside the barn where the hens lay eggs over

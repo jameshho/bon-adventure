@@ -53,7 +53,7 @@ dated history of rules and implementation.
 | Zoo food booth and Feeding Time! | **User decisions, 24 Nov 2026:** a food booth just inside the zoo gate (on the grass strip in front of Wildlife Plains, beside the path; the zoo footprint is unchanged, the user left expanding north to the agent and it was not needed) run by **Nico, a sheep zookeeper**, who both sells and hosts the game. Five foods: meat, apple, fish, carrot, bamboo (bamboo a new word). Free buying with a paper bag that works like the supermarket basket; animals walk to the food and eat it. The minigame asks for an animal by name; Nico always hands the food over. | Designed and built 24 Nov 2026 (base step `zoo_food_booth`; check `docs/evidence/zoo-feeding-20261124/verify.gd`); see [record](#zoo-food-booth-and-feeding-time--24-november-2026) and the [learning card](../game/minigames.md#feeding-time). |
 | Home pool and sidewalks | Sunken home pool with real depth; curbed, raised sidewalks along the loop road. | Implemented 28 October 2026; see [pool and sidewalks](#home-pool-depth-and-raised-sidewalks--28-october-2026). |
 | Completed interiors | House and library remain as built. | Preserve rooms, furnishings, doors and learning content. |
-| Remaining interiors | Follow each building's detailed program below. | Future stages, one building at a time; no wholesale interior construction in the exterior stage. |
+| Remaining interiors | Follow each building's detailed program below. | One building at a time. The restaurant, barn and airport terminal interiors were finished (decoration only) on 15 Dec 2026, [record](#restaurant-barn-and-airport-finish--15-december-2026); not yet reviewed by the user. |
 | Vocabulary and saves | Keep every existing word learnable; preserve keys, aliases, categories/progress; one primary Mexican Spanish translation per word (28 October 2026, see [word audit](../archive/WORD_AUDIT.md#one-mexican-translation-per-word--28-october-2026)). | Keys, aliases and saves unchanged; Spanish values simplified on 28 October 2026. Physical props need not be removed because a word is taught elsewhere. Reorganized at the user's request on 28 October 2026: one word file `data/words.json`, 18 categories with written rules; the [word audit](../archive/WORD_AUDIT.md) decisions were applied the same day: 464 words, every one clickable. |
 | Vehicles / police | Preserve working vehicle placement and controls. **5 November:** warehouse box-truck redesign and integrated entry/exit doors approved ([record](#warehouse-truck-and-integrated-vehicle-doors--5-november-2026)). | Police station remains (removal still not approved); relocated east, south of the supermarket, on 28 October 2026. |
 | Additional buildings | No museum, hotel, bus/train station, fire station, standalone pharmacy or post office construction. | Not approved. Report useful existing related content before changing it. |
@@ -765,8 +765,8 @@ Confirmed decisions above resolve restaurant mapping, school/hospital design pre
 5. **P1 — compatible retail rollout.** Clothing, electronics, sports, furniture: identity, one clear sign, believable openings, supported trim, limited planting. Keep displays and interiors untouched. Avoid blindly copying the pilot's whole facade.
 6. **P1 — restaurant exterior concepts.** Fine dining/burger now have approved site identities; the taquería is built (28 October 2026). Approve the two remaining elevations before construction; their interiors remain a later task.
 7. **P2 — hospital and airport.** Hospital exterior must fit the new floor program while protecting bed/heli systems; clarify which additional complex features need preservation during its future brief. Airport approach/glazing work must protect airfield/vehicle operations. The elevator was subsequently authorized and implemented in the 26 October hospital remodel.
-8. **P2 — barn and chapel.** (Barn roof, doors and interior done 1 November 2026, [record](#farm-barn-gambrel-roof-hayloft-and-supplies-interior--1-november-2026).) Establish actual pitched-roof/door proposals, preserve farm/gates/sanctuary, and resolve chapel sign obstruction. Furnishing farm/terminal/restaurant shells waits for interior stages.
-9. **P3 — landscape and remaining elevations.** Review hardstanding edges, blank sides/rears, gazebo roof, home finishes and walking-camera scale. No landmark-circle or attraction redesign.
+8. **P2 — barn and chapel.** (Barn roof, doors and interior done 1 November 2026, [record](#farm-barn-gambrel-roof-hayloft-and-supplies-interior--1-november-2026).) Establish actual pitched-roof/door proposals, preserve farm/gates/sanctuary, and resolve chapel sign obstruction. (Chapel sign: resolved by the [rebuild](#chapel-rebuild--1012-november-2026), which dropped the portico that hid the old CHAPEL lettering; checked in approach views on 15 Dec 2026, [record](#building-sides-and-backs--15-december-2026).) Furnishing farm/terminal/restaurant shells waits for interior stages.
+9. **P3 — landscape and remaining elevations.** Review hardstanding edges, blank sides/rears (shops, bank, police and warehouse done 15 Dec 2026, [record](#building-sides-and-backs--15-december-2026)), gazebo roof, home finishes and walking-camera scale. No landmark-circle or attraction redesign.
 10. **Separate decision — police.** Retain unchanged for now. User must explicitly authorize deletion after reviewing asset/lesson/interaction retention plan.
 
 Each accepted task must name owners, exact surfaces, preserved routes/keys, measured clearances, before/after views and targeted tests. A future interior redesign is not authorization to remove vocabulary or player progress. See [verification record](FINAL_VERIFICATION.md#exterior-audit--25-october-2026) for exact checks, limitations and the original facade failure.
@@ -4740,3 +4740,78 @@ the chapel" and "close the mexican restaurant" (closed-door buildings like the o
 Closed-door buildings are now twelve ([how](MODULAR_TOWN.md#closed-door-buildings--14-december-2026)).
 Checks: [phone lag cuts evidence](../evidence/fewer-cars-20261215/NOTES.md).
 
+## Building sides and backs — 15 December 2026
+
+**Task (15 Dec 2026, from the open landscape item "blank sides/rears"):** the fronts were finished
+by the three exterior passes of the day, but most side and rear walls were plain cream rectangles.
+
+**Built 15 Dec 2026 (not yet reviewed by the user).** Step `exterior_sides` in nine building
+scripts, with the shared helper `scripts/buildings/exterior_sides.gd`. Same single outside style
+(stone base, cream roof edge); no awnings, cornices or signs were added.
+
+| Building | Sides | Back |
+| --- | --- | --- |
+| Supermarket | three high windows each, pale blue band | four high windows, pale blue band, service door, lamp, meter box, bin store, corner downpipes |
+| Sports store | three high windows each, pale green band | service door, lamp, meter box, bin store, two high windows, downpipes |
+| Furniture store | three high windows each, pale teal band | service door, lamp, meter box, bin store, three high windows, downpipes |
+| Bakery / Café | three high windows each, pale coral band | kitchen door, lamp, vent, meter box, bin store, two high windows, downpipes |
+| Police station | three high windows each, pale blue band | staff door, lamp, meter box, bin store, three high windows, downpipes |
+| Clothing, Electronics | unchanged (they have windows) | service door, lamp, meter box, bin store, two high windows, downpipes |
+| Bank | two tall windows each on the main block; a vent on the vault annex | annex: security lamp, meter box, downpipes; no window or door (vault) |
+| Warehouse | unchanged | reception end: staff door, lamp, meter box |
+
+Left as they are after looking at every side: home, hospital, Mystery House and chapel already
+have windows and trim all round.
+
+Design choices to confirm: every new window is blind (dark glass, nothing behind it) and every new
+door is closed for good; the bands are the palette's pale accent tone of each building; bins are
+green in all buildings. Windows and doors are built by the shared window and door components and
+then written into the merged shell with the other pieces, so the pass adds no draw calls and no
+new word objects ([notes, triangle counts, views and checks](../evidence/exterior-sides-20261215/NOTES.md)).
+
+**Chapel sign obstruction (open since the 25 Oct audit): resolved, nothing to build.** The old
+CHAPEL lettering sat behind the portico lintel. The rebuild of 10–12 Nov removed the portico and
+put the sign board on the wall over the door. In the 15 Dec approach views (path, near, from the
+east) the CAPILLA board and the IGLESIA notice board by the path are both fully visible; no tree,
+roof edge, tower or other sign covers either
+([views](../evidence/exterior-sides-20261215/chapel-sign-approach-far.jpg)).
+
+## Restaurant, barn and airport finish — 15 December 2026
+
+**Task (15 Dec 2026):** bring the restaurant, barn and airport terminal interiors up to the
+game's best rooms, and finish those buildings' blank side and rear walls in the single outside
+style. Decoration only: no floor plan, door, word, NPC, minigame or route change.
+
+**Built 15 Dec 2026 (not yet reviewed by the user).** One step per unit, built with the new kit
+`scripts/buildings/room_finish.gd` (one shared mesh per kind of piece):
+`restaurants.gd` `kitchen_and_outside_finish`, `burger.gd` `diner_finish`, `taqueria.gd`
+`outside_walls` (new script), `barn.gd` `tack_and_feed`, `airport.gd` `terminal_finish`.
+
+| Room | Found | Done |
+| --- | --- | --- |
+| Alta Cocina dining room | already at the bar | left |
+| Alta Cocina kitchen | plain floor, bare walls | cream and terracotta checker floor, white wall tiles with a green row, pot rack, utensil rail, jar and plate shelves, herb picture, clock, two lamps |
+| Pizza and Burger dining room and kitchen | blank walls and ceiling | red diner band with a chrome rail, pizza/burger/soda pictures, clock, red hanging lamps; kitchen tiles with a red row, shelf, utensil rail, sink window, lamps |
+| Taquería | already the best of the three | left |
+| Barn and hen house | already good | saddle rack, tack board, feed sacks and a lantern on the rear wall only |
+| Terminal | furnished but pale | coral, sky and sand carpets under the seating, compass inlay, three trolleys by the door and two loaded ones at baggage claim, four travel posters, a route map on the back of the departures board with two clocks, four navy lamps |
+| Tower lobby | bare | rug, bench, plane picture, notice board, plant, lamp |
+| Tower cabin | already good | left |
+
+Outside (stone base and cream roof edge carried round where missing, no awnings): Alta Cocina
+has arched windows on both side walls, two small bar windows at the back, a kitchen window, wall
+lamps, vents and downpipes; the taquería gets its stone base and roof edge on the sides and
+back (it was never in an exterior pass) with side windows, high rear windows and a service
+door; Pizza and Burger gets a kitchen sink window, vents, lamps and downpipes; the terminal gets
+six rear windows, a boarding door behind the gate lounge, three end windows and downpipes. The
+barn's outside was left (windows all round already).
+
+Fixed back doors ([Doors guide](DOORS.md#what-is-left-15-dec-2026)): the Pizza and Burger `Back
+door` and Alta Cocina's `Kitchen back door` are now the shared static door, one leaf on each
+face of the wall. `Arched back door` and `Entrance door leaf` are left.
+
+Design choices to confirm: the new windows of the three closed buildings (Alta Cocina,
+taquería, terminal) are outside-only dark glass (nothing shows inside the rooms); the tile row
+is green in Alta Cocina and red in Pizza and Burger; Alta Cocina's side windows are arched to
+match its front; the terminal's rear windows sit high on the wall.
+[Notes, triangle counts, views and checks](../evidence/interiors-restaurants-barn-airport-20261215/NOTES.md).

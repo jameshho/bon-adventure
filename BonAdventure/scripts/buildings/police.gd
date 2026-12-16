@@ -13,7 +13,7 @@ extends RefCounted
 ## the checks in docs/police-*/ use them.
 const STEPS := ["solid_roofs", "evidence_poster_words", "evidence_shelf_objects", "lobby_layout", "reception_officer_chairs",
 	"interiors_polish",
-	"coplanar_gaps", "coplanar_gaps_2", "glass_windows", "real_windows", "two_lockers", "door_sounds", "palette_snap", "exterior_pass"]
+	"coplanar_gaps", "coplanar_gaps_2", "glass_windows", "real_windows", "two_lockers", "door_sounds", "palette_snap", "exterior_pass", "shared_doors", "exterior_sides"]
 
 const LEFT := 33.12
 const RIGHT := 52.88
@@ -694,3 +694,70 @@ func exterior_pass(town: Node3D, game) -> void:
 		[-161.18, 69.89, -161.12, 90.11]])                                  # back
 	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "police", 6)
 	print("POLICE exterior_pass: removed %d, moved %d sign parts, plinth added" % [gone, moved])
+
+## The three room doors become the shared door components (15 Dec 2026, docs/guides/DOORS.md;
+## helpers in scripts/buildings/shared_doors.gd). Station coordinates; the rear rooms' front wall
+## is the plane z = ROW, 0.14 thick, the lobby on its -z side. Component roots keep the old door
+## names (the old node was the leaf itself); the leaves are "<name> door" / "... leaf", word "door".
+## - Lineup room door: the hinged door in the corner doorway (x 33.5..35.1, head at 2.35), still
+##   hinged at the side wall and swinging into the room.
+## - Interview room: the 28 Oct slab covered its 2.73 wide opening only up to 2.75 of the room's
+##   3.0. A wall head now closes it from 2.35 up and the sliding door hangs on the lobby face and
+##   runs toward -x over the room's front wall, as before.
+## - Holding cell: the steel sliding door between the bars (x 40.73..43.87), up to the header
+##   beam, on the lobby face, running toward -x as before; it keeps the "cell" sound.
+const Palette := preload("res://scripts/core/game_palette.gd")
+const SHARED_DOOR_HEAD := 2.35
+const POLICE_DOOR_LEAF := Color("c9b79c")
+const POLICE_CELL_LEAF := Color("728c9e")
+
+func shared_doors(town: Node3D, game) -> void:
+	var Doors := preload("res://scripts/buildings/shared_doors.gd")
+	var site: Node3D = town.get_node("RelocatedSites/Police")
+	var wall_look: Material = Doors.material_of(site.get_node_or_null("Partitions/Interview front wall"))
+	var gone: int = Doors.remove(game, site, ["Lineup room door", "Interview room", "Holding cell"])
+	var thick := 0.14
+	Doors.place(site, Doors.HINGED, "Lineup room door", Transform3D(Basis.IDENTITY, Vector3((LINEUP_DOORWAY.x + LINEUP_DOORWAY.y) * 0.5, 0, ROW)), {
+		"width": LINEUP_DOORWAY.y - LINEUP_DOORWAY.x, "height": SHARED_DOOR_HEAD, "wall_thickness": thick,
+		"leaf_name": "Lineup room door leaf", "leaf_color": POLICE_DOOR_LEAF, "frame_color": Palette.TRIM, "handle_color": Palette.IRON,
+		"hinge": 0, "swing_to_front": true, "open_angle": 1.55})   # hinge LEFT (low x), +z: into the room
+	# Interview room: opening from the front wall's end (x 50.13) to the right wall's paint (52.86).
+	var interview := Vector2(50.13, 52.86)
+	Doors.wall(site.get_node("Partitions"), game, "Interview door head", Vector3(interview.x, SHARED_DOOR_HEAD, ROW - thick * 0.5), Vector3(interview.y, ROOM_HEIGHT, ROW + thick * 0.5), wall_look if wall_look != null else Palette.WALL_CREAM)
+	Doors.place(site, Doors.SLIDING, "Interview room", Transform3D(Basis.IDENTITY, Vector3((interview.x + interview.y) * 0.5, 0, ROW)), {
+		"width": interview.y - interview.x, "height": SHARED_DOOR_HEAD, "wall_thickness": thick,
+		"leaf_name": "Interview room door", "leaf_color": POLICE_DOOR_LEAF, "leaf_thickness": 0.06, "frame_color": Palette.TRIM, "handle_color": Palette.IRON,
+		"slide": 0, "slide_distance": 2.6, "face_offset": -0.12})   # TO_LEFT: -x, on the lobby face
+	# Holding cell: between the bars; the leaf sits where the old slab did (z 51.77..51.91).
+	var cell := Vector2(40.73, 43.87)
+	Doors.place(site, Doors.SLIDING, "Holding cell", Transform3D(Basis.IDENTITY, Vector3((cell.x + cell.y) * 0.5, 0, ROW)), {
+		"width": cell.y - cell.x, "height": 2.92, "wall_thickness": thick,
+		"leaf_name": "Holding cell door", "leaf_color": POLICE_CELL_LEAF, "leaf_thickness": 0.14, "frame_color": Palette.IRON, "handle_color": Palette.TRIM,
+		"slide": 0, "slide_distance": 3.0, "face_offset": -0.16, "sound": "cell"})
+	print("POLICE shared_doors: %d old doors replaced" % gone)
+
+
+## Side and rear walls get some detail (sides pass, 15 Dec 2026; docs/evidence/exterior-sides-20261215,
+## scripts/buildings/exterior_sides.gd): high windows and a pale blue band on the two sides; at the back a
+## closed staff door with a lamp, a meter box, a bin store, three high windows and corner downpipes.
+## Blind windows only, so nothing opens into the building; every piece is written into the merged shell (no new nodes or draws).
+func exterior_sides(town: Node3D, game) -> void:
+	var Sides := preload("res://scripts/buildings/exterior_sides.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var site: Node3D = town.get_node("RelocatedSites/Police")
+	var sides = Sides.new(town, game, [site], site)
+	sides.wall("x", -161.12, -1)   # rear
+	sides.door(73.2, Palette.accent("sky", 2))
+	sides.lamp(73.2, 2.85)
+	sides.meter(74.9)
+	sides.bins(76.4, 78.4, Palette.accent("meadow", 2))
+	for z in [81.5, 84.5, 87.5]:
+		sides.window(z, 4.0, 1.2, 0.7, "sky")
+	sides.downpipe(70.3, 5.75)
+	sides.downpipe(89.7, 5.75)
+	for south in [true, false]:
+		sides.wall("z", 69.89 if south else 90.11, -1 if south else 1)
+		sides.band(-161.1, -138.95, 3.25, 3.45, Palette.accent("sky", 0))
+		for x in [-156.0, -150.0, -144.0]:
+			sides.window(x, 4.0, 1.2, 0.7, "sky")
+	print("police exterior_sides: ", sides.commit())
