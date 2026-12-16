@@ -3,7 +3,7 @@ extends RefCounted
 ## airport unit (scenes/town/airport.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- airport
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign", "exterior_pass", "shared_doors", "terminal_finish"]
+const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign", "exterior_pass", "shared_doors", "terminal_finish", "remove_travel_hub"]
 const BathFixtures := preload("res://scripts/world/bath_fixtures.gd")
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -1105,3 +1105,17 @@ func terminal_finish(town: Node3D, game) -> void:
 	out.downpipe(Vector3(-113.12, 0, 253.5), to_east, 7.1)
 	out.window("End window", Vector3(-78.88, 3.7, 238.6), to_west, Vector2(2.4, 1.5), 3, "sky")
 	print("AIRPORT ", out.report())
+
+## The travel learning hub on the kerb in front of the airport (the "BOLETO" and "TREN -
+## ESTACIÓN" boards on posts and the blue toy train; words "ticket", "station", "train") is
+## removed (user request, 16 Dec 2026; docs/evidence/cleanup-outdoor-20261216/NOTES.md).
+func remove_travel_hub(town: Node3D, _game) -> void:
+	var hub := town.get_node_or_null("RelocatedSites/Travel/TravelLearningHub")
+	if hub == null:
+		push_warning("remove_travel_hub: hub not found")
+		return
+	var count := hub.find_children("*", "", true, false).size()
+	hub.get_parent().remove_child(hub)
+	hub.free()
+	print("AIRPORT remove_travel_hub: removed the hub and its %d descendants" % count)
+

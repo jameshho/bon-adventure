@@ -4,7 +4,7 @@ extends RefCounted
 ## steps are in scripts/buildings/restaurants.gd).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- burger
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["exterior_base", "diner_finish"]
+const STEPS := ["exterior_base", "diner_finish", "far_dining"]
 const Trim := preload("res://scripts/buildings/exterior_trim.gd")
 
 ## One base and one roof edge (exterior pass, 15 Dec 2026; BUILDING_DESIGN_BLUEPRINT.md
@@ -116,3 +116,97 @@ func diner_finish(town: Node3D, game) -> void:
 	out.service_door("Back door", Vector3(-85.0, .08, 25.3), to_east, Vector2(1.1, 2.4), green)
 	out.service_door("Back door inside", Vector3(-84.75, .08, 25.3), to_west, Vector2(1.1, 2.4), green)
 	print("PIZZA AND BURGER %s; old back door parts removed: %d" % [out.report(), gone])
+
+## The dining room seen from afar (16 Dec 2026, docs/evidence/cleanup-pizza-hospital-20261216/).
+## The glass front shows the room, but its tables, chairs and booths are word props, each its own
+## draw, which render_culling.gd hides beyond 31.5 m (mid props, MID_PROP_RANGE * RANGE_SHARE), so
+## the room looked empty from the street. Drawing them further would cost about 5 draws a table
+## (50+ in all) as far as the shell range; opaque glass would hide the room up close too. Instead
+## one copy of their shapes, vertex-coloured in one mesh ("Far dining": one draw, no shadow), is
+## drawn from where the real props hide (visibility_range_begin) out to the unit's far stand-in.
+## Each piece is drawn 2 % smaller about its own middle, so where a real prop is still showing
+## (one kept because it faces outdoors) the real one covers it instead of flickering. Meta
+## keep_own_draw keeps it out of the runtime batches; its range start keeps it out of the shell
+## bake (tools/shell_bake.gd) and the runtime trim. Nothing in the room changes.
+const FAR_DINING_WORDS := ["table", "chair", "bench"]
+const FAR_DINING_SHRINK := 0.98
+
+func far_dining(town: Node3D, _game) -> void:
+	var RenderCulling := preload("res://scripts/world/render_culling.gd")
+	var shop: Node3D = town.get_node("BurgerSite/Burger")
+	var old := shop.get_node_or_null("Far dining")
+	if old != null:
+		shop.remove_child(old)
+		old.free()
+	var to_shop := Trim._to_town(town, shop).affine_inverse()
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colours := PackedColorArray()
+	var indices := PackedInt32Array()
+	var pieces := 0
+	for holder_name in ["Dining room", "Booths"]:
+		for prop in shop.get_node(holder_name).find_children("*", "Node3D", true, false):
+			if not String(prop.get_meta("word_key", "")) in FAR_DINING_WORDS:
+				continue
+			for child in prop.get_children():
+				var shape := child as MeshInstance3D
+				if shape == null or not String(shape.name) in ["Model", "Seat"] or shape.mesh == null:
+					continue
+				var mesh: Mesh = shape.mesh
+				var place: Transform3D = to_shop * Trim._to_town(town, shape)
+				var middle: Vector3 = place * shape.get_aabb().get_center()
+				for s in mesh.get_surface_count():
+					var arrays: Array = RenderCulling.surface_arrays(mesh, s)
+					if arrays.is_empty():
+						continue
+					var material: Material = shape.get_surface_override_material(s)
+					if material == null:
+						material = shape.material_override if shape.material_override != null else mesh.surface_get_material(s)
+					var tint := Color(0.7, 0.7, 0.7)
+					var own_colours := false
+					if material is BaseMaterial3D:
+						tint = (material as BaseMaterial3D).albedo_color
+						own_colours = (material as BaseMaterial3D).vertex_color_use_as_albedo
+					var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+					var faces = arrays[Mesh.ARRAY_NORMAL]
+					var painted = arrays[Mesh.ARRAY_COLOR]
+					var order = arrays[Mesh.ARRAY_INDEX]
+					var start := vertices.size()
+					for i in points.size():
+						vertices.append(middle + (place * points[i] - middle) * FAR_DINING_SHRINK)
+						normals.append((place.basis * faces[i]).normalized() if faces != null else Vector3.UP)
+						var colour: Color = tint
+						if own_colours and painted != null:
+							colour = tint * (painted as PackedColorArray)[i]
+						colour.a = 1.0
+						colours.append(colour)
+					if order == null or (order as PackedInt32Array).is_empty():
+						for i in points.size():
+							indices.append(start + i)
+					else:
+						for i in order:
+							indices.append(start + i)
+				pieces += 1
+	var merged := []
+	merged.resize(Mesh.ARRAY_MAX)
+	merged[Mesh.ARRAY_VERTEX] = vertices
+	merged[Mesh.ARRAY_NORMAL] = normals
+	merged[Mesh.ARRAY_COLOR] = colours
+	merged[Mesh.ARRAY_INDEX] = indices
+	var far_mesh := ArrayMesh.new()
+	far_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, merged)
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	finish.roughness = 0.85
+	far_mesh.surface_set_material(0, finish)
+	var far := MeshInstance3D.new()
+	far.name = "Far dining"
+	far.mesh = far_mesh
+	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	far.visibility_range_begin = RenderCulling.MID_PROP_RANGE * RenderCulling.RANGE_SHARE
+	far.set_meta("keep_own_draw", true)
+	shop.add_child(far)
+	far.owner = town
+	print("BURGER far_dining: %d pieces, %d triangles in one far mesh from %.1f m" % [pieces, indices.size() / 3, far.visibility_range_begin])
+

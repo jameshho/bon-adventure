@@ -297,6 +297,12 @@ little at runtime, and gives each unit a far stand-in:
 
 Measurements and views: [building-shells-20261209](../evidence/building-shells-20261209/NOTES.md).
 
+Shop fronts (16 Dec 2026): `scripts/buildings/facade_cleanup.gd` is shared by the `facade_cleanup`
+steps of the clothing store, taquería and electronics store. `match_glazing()` swaps a shop
+window that was only a teal quad in the Baked shell for a copy of the window component;
+`door_transom()` fills the open strip above a closed building's loading door with wall and a
+framed transom ([notes](../evidence/cleanup-shops-20261216/NOTES.md)).
+
 ### Finding a building at runtime
 
 Parts keep their historical node paths (`RelocatedSites/Police`, `Buildings/School`,

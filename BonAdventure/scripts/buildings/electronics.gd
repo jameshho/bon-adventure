@@ -3,7 +3,7 @@ extends RefCounted
 ## electronics unit (scenes/town/electronics.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- electronics
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "clay_makeover", "bigger_products", "palette_snap", "exterior_pass", "exterior_sides"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "clay_makeover", "bigger_products", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -95,3 +95,11 @@ func exterior_sides(town: Node3D, game) -> void:
 	sides.downpipe(131.55, 5.1)
 	sides.downpipe(142.45, 5.1)
 	print("electronics exterior_sides: ", sides.commit())
+
+
+## Shop front clean-up (user, 16 Dec 2026; docs/evidence/cleanup-shops-20261216/NOTES.md): the
+## second shop window becomes a copy of the first (it was a teal quad in the facade's shell, so the
+## two windows differed in colour). The door fills its opening (4.19), so no transom is needed.
+func facade_cleanup(town: Node3D, _game) -> void:
+	var fix := preload("res://scripts/buildings/facade_cleanup.gd")
+	print("electronics facade_cleanup: ", fix.match_glazing(town, "Map facades/ELECTRONICS", "Shop window glazing/Glass"))

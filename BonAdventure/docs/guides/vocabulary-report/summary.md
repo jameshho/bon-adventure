@@ -9,16 +9,16 @@ Generated 2026-12-16 by `tools/vocabulary_report.gd -- --write` (whole town load
 | | Words |
 | --- | ---: |
 | In data/words.json | 810 |
-| Placed in the saved scenes | 786 |
-| Clickable somewhere (study by clicking) | 763 |
+| Placed in the saved scenes | 781 |
+| Clickable somewhere (study by clicking) | 757 |
 | Placed only by scripts at load (runtime) | 1 |
 | Only on a bound world label (poster) | 0 |
 | Tested by a game | 250 |
 | Only shown by a game | 36 |
 | Can fill a phrase slot | 36 |
-| **Placed nowhere and used by no game** | **23** |
+| **Placed nowhere and used by no game** | **28** |
 | Placed nowhere but used by a game | 0 |
-| Placed but not clickable (no pick collision) | 24 |
+| Placed but not clickable (no pick collision) | 25 |
 
 ## Hard errors (unknown word keys)
 
@@ -54,7 +54,7 @@ Decision 6 (user, 7 Nov 2026). The police lineup is not tracked: each round name
 - **shop_supermarket** tests: apple, avocado, baguette, banana, bell pepper, bread, broccoli, butter, cake, candy, carrot, cheese, cherry, chicken, chili pepper, chocolate, coconut, coffee, cookie, corn, cracker, croissant, cucumber, cupcake, detergent, donut, eggs, fish, garlic, grapes, ham, juice, lemon, lettuce, lime, mango, meat, milk, mushroom, onion, orange, peach, pear, pineapple, potato, salad, sausage, shampoo, shrimp, soap, soda, sponge, steak, strawberry, toilet paper, tomato, toothbrush, toothpaste, water bottle, watermelon, yogurt
 - **warehouse_ramon** tests: blue, green, next to, on, red, right, up, yellow
 
-## Placed nowhere and used by no game (23)
+## Placed nowhere and used by no game (28)
 
 - **Actions** (2): to listen, to look at
 - **Animals** (1): crocodile
@@ -62,11 +62,14 @@ Decision 6 (user, 7 Nov 2026). The police lineup is not tracked: each round name
 - **Building Parts** (1): base
 - **Colors & Descriptions** (16): brown, creamy, crunchy, dark, dry, fizzy, fresh, juicy, loud, medium, noisy, quiet, refreshing, shiny, wet, with ice
 - **People** (1): nurse
+- **Places & Rooms** (2): park, station
+- **Shopping & Money** (1): ticket
+- **Streets & Town** (2): street, street sign
 - **Vehicles** (1): bus
 
-## Placed but not clickable (24)
+## Placed but not clickable (25)
 
-airplane, ambulance, armchair, banker, bed, car, electrical box, fire truck, gate, helicopter, label, library, motorcycle, pilot, police car, radar, school bus, soccer, sofa, taxi, teacher, tennis, truck, wheelchair
+airplane, ambulance, armchair, banker, bed, car, electrical box, fire truck, gate, helicopter, label, library, motorcycle, pilot, police car, radar, school bus, soccer, sofa, taxi, teacher, tennis, train, truck, wheelchair
 
 ## Same meaning twice (2 groups)
 

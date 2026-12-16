@@ -3,7 +3,7 @@ extends RefCounted
 ## clothing unit (scenes/town/clothing.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- clothing
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -78,3 +78,15 @@ func exterior_sides(town: Node3D, game) -> void:
 	sides.downpipe(158.7, 5.05)
 	sides.downpipe(169.3, 5.05)
 	print("clothing exterior_sides: ", sides.commit())
+
+
+## Shop front clean-up (user, 16 Dec 2026; docs/evidence/cleanup-shops-20261216/NOTES.md): the
+## open strip between the loading door (3.17 high) and the front header (4.14) is filled with wall and a
+## rose shop-front transom, and the second shop window becomes a copy of the first (it was a teal quad
+## in the facade's shell; the closed outside's repaint 3a8f9e -> 738fa1 had hidden that only outside).
+func facade_cleanup(town: Node3D, game) -> void:
+	var fix := preload("res://scripts/buildings/facade_cleanup.gd")
+	var store: Node3D = town.get_node("Buildings/ClothingStore")
+	print("clothing facade_cleanup: ", fix.match_glazing(town, "Map facades/CLOTHING", "Shop window glazing/Glass"))
+	print("clothing facade_cleanup: ", fix.door_transom(town, game, store, store.get_node("FrontHeader"),
+			[162.2, 165.8], [-129.49, -129.30], 3.17, 4.14, Vector2(1, 0), "rose"))

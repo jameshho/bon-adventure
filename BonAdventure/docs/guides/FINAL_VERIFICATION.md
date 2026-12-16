@@ -8845,3 +8845,28 @@ committed when this was written. Views: [`bank-teller-levels-20261215/`](../evid
   now uses Mahjong Club as its game without levels.
 - A windowed run stalled after its first picture while the display slept; `--disable-vsync` let it finish.
 - Not run: the full suite.
+
+## Town cleanup and the turned school library — 16 December 2026
+
+Thirteen fixes from the user's screenshots, in four pieces of work, not committed when this was
+written: the school library turned and opened to the entrance hall, the family board moved into it
+and classroom glass where it hung, a glass bus shelter with a seat
+([school-library-turn-20261216](../evidence/school-library-turn-20261216/NOTES.md));
+airport, park, house-corner and grey-ground fixes ([cleanup-outdoor-20261216](../evidence/cleanup-outdoor-20261216/NOTES.md));
+clothing, taquería, electronics and bank fronts ([cleanup-shops-20261216](../evidence/cleanup-shops-20261216/NOTES.md));
+the pizza place's far dining copy and the hospital windows ([cleanup-pizza-hospital-20261216](../evidence/cleanup-pizza-hospital-20261216/NOTES.md)).
+`dev_focus.txt` = `all`, isolated `HOME`, each run once; each folder's notes list its own runs.
+
+- School run (10 checks): PASS `runtime_resources`, `signs`, `grammar_class`, `building_access`,
+  `npc_registry`, `seats_swan_boats`; `library_shelves` and `library_sorting` failed on the old
+  library layout (fixtures updated to turn with it; rerun: **PASS 2**, 135 and 134 checks).
+  [Checks](../evidence/school-library-turn-20261216/CHECKS.md).
+- **Not from this work:** `world_signs` `supermarket sign labels: 36` (all three runs that included it);
+  `map_facades` `street ray picks new facade LIBRARY` (since the 15 Dec school rebuild, **P3**);
+  `hospital_remodel` 114 `Walk blocked` at the shut hospital door (113 recorded on 15 Dec, **P3**);
+  `part2` `fourteen marked front parking areas` (13) and three `warehouse` labels (site, tower gap,
+  Paty's seat), units not changed here (**P3**, not traced).
+- `docs/evidence/town-checks/check_transport_navigation_time.gd` still refers to `TravelLearningHub`;
+  it is not in `run_checks.py` (stale, **P3**).
+- Not run: the full suite, a baseline comparison, a phone/web build. The shader catalogue was
+  not rebuilt for the new glass and palette materials.

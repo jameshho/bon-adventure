@@ -7,7 +7,7 @@ extends RefCounted
 ##   const STEPS := ["add_bench", ...]          # applied in this order, each exactly once
 ##   func add_bench(town: Node3D, game) -> void # town = Main's Apartment, scale 1.3, town coords
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "remove_bird", "tulip_beds", "plaza_fountains", "bronze_statue", "statue_blueprint", "statue_traced", "statue_traced_refit", "statue_reference", "statue_reference_finish", "statue_angular_portrait", "statue_temple_hair", "statue_hair_relief_fit", "statue_single_bronze", "bench_placement", "statue_patina", "statue_patina_warm", "toy_scooter", "toy_scooter_full_size", "statue_town_bronze", "mystery_house_site", "coplanar_gaps", "coplanar_gaps_2", "lion_blueprint_display", "lion_clay_display", "lion_clay_face_rework", "lion_clay_ears_fit", "lion_clay_eyes_mane", "lion_clay_ears_mane_two_layers", "giraffe_clay_display", "giraffe_clay_colours", "giraffe_clay_refine", "elephant_clay_display", "red_panda_clay_display", "elephant_clay_colours", "panda_clay_display", "cow_clay_display", "gorilla_clay_display", "panda_clay_face", "gorilla_clay_refine", "cow_clay_colours_eyes", "deer_clay_display", "cow_clay_muzzle", "gorilla_clay_eyelids", "deer_clay_eyes_ears", "cow_clay_lower_lip", "cow_clay_muzzle_reverted", "kangaroo_clay_display", "lion_clay_second_pass", "lion_crawl_display", "lion_crawl_colours", "lion_mix_display", "lion_temp_marks", "lion_temp_marks_lower", "rhino_clay_display", "zebra_clay_display", "lion_clay_roams", "lion_designs_removed", "black_bear_clay_display", "black_bear_clay_front_row", "black_bear_clay_soles", "flamingo_clay_display", "flamingo_clay_colours", "black_bear_cub_beside_bear", "black_bear_cub_clear_of_zebra", "flamingo_clay_back_feathers", "black_bear_cub_body", "golden_retriever_clay_display", "black_bear_cub_body_reverted", "black_bear_adult_clay_display", "black_bears_front_row_pair", "black_bear_cub_baby", "black_bear_cub_young_face", "golden_retriever_clay_coat", "duck_clay_display", "black_bear_cub_lighter_fur", "pig_clay_display", "clay_animals_roam", "clay_animals_spacing", "animals_bigger", "zoo_zones", "chapel_old_outline", "home_expansion_ground", "home_side_pad_trim", "statue_word", "clay_animals_unpacked", "parked_vehicles", "warehouse_entrance_walk", "spawn_clear_car", "clay_meshes_external", "pig_clay_walks", "clay_animals_walk", "rooster_clay_display", "capybara_clay_display", "tiger_clay_walks", "monkey_clay_display", "horse_clay_walks", "capybara_clay_walks", "chick_clay_display", "tutorial_lot_clear", "fish_under_water", "zoo_plaza_benches_removed", "zoo_welcome_sign_removed", "zoo_food_booth", "hen_clay_display", "zoo_food_booth_sign_fit", "hen_clay_roams", "monkey_sheep_clay_roam", "pastel_ground", "school_campus_site", "hospital_warehouse_lots", "school_library_lots", "school_library_room", "fewer_cars", "outdoor_dressing", "gazebo_roof"]
+const STEPS := ["solid_roofs", "remove_bird", "tulip_beds", "plaza_fountains", "bronze_statue", "statue_blueprint", "statue_traced", "statue_traced_refit", "statue_reference", "statue_reference_finish", "statue_angular_portrait", "statue_temple_hair", "statue_hair_relief_fit", "statue_single_bronze", "bench_placement", "statue_patina", "statue_patina_warm", "toy_scooter", "toy_scooter_full_size", "statue_town_bronze", "mystery_house_site", "coplanar_gaps", "coplanar_gaps_2", "lion_blueprint_display", "lion_clay_display", "lion_clay_face_rework", "lion_clay_ears_fit", "lion_clay_eyes_mane", "lion_clay_ears_mane_two_layers", "giraffe_clay_display", "giraffe_clay_colours", "giraffe_clay_refine", "elephant_clay_display", "red_panda_clay_display", "elephant_clay_colours", "panda_clay_display", "cow_clay_display", "gorilla_clay_display", "panda_clay_face", "gorilla_clay_refine", "cow_clay_colours_eyes", "deer_clay_display", "cow_clay_muzzle", "gorilla_clay_eyelids", "deer_clay_eyes_ears", "cow_clay_lower_lip", "cow_clay_muzzle_reverted", "kangaroo_clay_display", "lion_clay_second_pass", "lion_crawl_display", "lion_crawl_colours", "lion_mix_display", "lion_temp_marks", "lion_temp_marks_lower", "rhino_clay_display", "zebra_clay_display", "lion_clay_roams", "lion_designs_removed", "black_bear_clay_display", "black_bear_clay_front_row", "black_bear_clay_soles", "flamingo_clay_display", "flamingo_clay_colours", "black_bear_cub_beside_bear", "black_bear_cub_clear_of_zebra", "flamingo_clay_back_feathers", "black_bear_cub_body", "golden_retriever_clay_display", "black_bear_cub_body_reverted", "black_bear_adult_clay_display", "black_bears_front_row_pair", "black_bear_cub_baby", "black_bear_cub_young_face", "golden_retriever_clay_coat", "duck_clay_display", "black_bear_cub_lighter_fur", "pig_clay_display", "clay_animals_roam", "clay_animals_spacing", "animals_bigger", "zoo_zones", "chapel_old_outline", "home_expansion_ground", "home_side_pad_trim", "statue_word", "clay_animals_unpacked", "parked_vehicles", "warehouse_entrance_walk", "spawn_clear_car", "clay_meshes_external", "pig_clay_walks", "clay_animals_walk", "rooster_clay_display", "capybara_clay_display", "tiger_clay_walks", "monkey_clay_display", "horse_clay_walks", "capybara_clay_walks", "chick_clay_display", "tutorial_lot_clear", "fish_under_water", "zoo_plaza_benches_removed", "zoo_welcome_sign_removed", "zoo_food_booth", "hen_clay_display", "zoo_food_booth_sign_fit", "hen_clay_roams", "monkey_sheep_clay_roam", "pastel_ground", "school_campus_site", "hospital_warehouse_lots", "school_library_lots", "school_library_room", "fewer_cars", "outdoor_dressing", "gazebo_roof", "outdoor_cleanup", "park_sign_label"]
 const Plaza = preload("res://scripts/buildings/monument_plaza.gd")
 
 ## Collision for the decorative gazebo roof cap (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -2309,3 +2309,70 @@ func gazebo_roof(town: Node3D, game) -> void:
 	eave.global_rotation = cap.global_rotation
 	print("BASE gazebo_roof: eave board radius %.2f; cap moved %s, board moved %s (world), board top at the cap base, town y %.2f" % [
 		board.top_radius, cap_moved, eave_moved, town.to_local(Vector3(centre.x, base_y, centre.z)).y])
+
+## Outdoor clean-up (user list, 16 Dec 2026; docs/evidence/cleanup-outdoor-20261216/NOTES.md).
+## Removed: the park's green "Central Park sign" board and its two posts on the lake path, and
+## the cream "PARK" plaque floating at the lake edge (word "park") with its label; the stray
+## crosswalk stripes, the grey "Street" slab (word "street"), the "MAIN STREET" street sign and
+## pole and the bare traffic-light pole beside the home; the bench left of the school bus stop.
+## The warehouse and clothing car parks stopped 2.4 m inside the loop road, 4 cm above the
+## asphalt, leaving a raised grey step across the lanes: each pad now ends at the road's edge
+## (z 205.4 / x -117.4), and its drive ribbon, which then showed as a strip in the road at a
+## third height, is hidden (its collision and road metas stay for the map and checks).
+const CLEANUP_NODES := ["Park sign post", "Park sign post2", "Central Park sign", "Park plaque",
+	"PARK upgrade sign", "Crosswalk3", "Crosswalk4", "Crosswalk5", "Street", "Street Sign",
+	"MAIN STREET upgrade sign", "Street sign pole", "Signal pole", "Signal lens", "Signal lens2",
+	"Signal lens3", "Park bench13", "Park bench14", "Park bench15", "Park bench16"]
+
+func outdoor_cleanup(town: Node3D, _game) -> void:
+	var removed := 0
+	for title in CLEANUP_NODES:
+		var node := town.get_node_or_null(NodePath(title))
+		if node == null:
+			push_warning("outdoor_cleanup: %s not found" % title)
+			continue
+		node.get_parent().remove_child(node)
+		node.free()
+		removed += 1
+	# [lot, drive, world axis, road-side edge, far edge]
+	for lot in [["Warehouse parking", "Warehouse parking drive", "z", 205.4, 215.0],
+			["Clothing parking", "Clothing parking drive", "x", -117.4, -127.0]]:
+		var pad := town.get_node(NodePath(lot[0])) as Node3D
+		var length: float = absf(float(lot[4]) - float(lot[3]))
+		var centre: float = (float(lot[3]) + float(lot[4])) * .5
+		# Both pads are turned 0 or -90 degrees: the world axis is local z or local x.
+		var local_axis := 2 if absf(pad.basis.z[2 if lot[2] == "z" else 0]) > .5 else 0
+		for child in pad.find_children("*", "", true, false):
+			if child is MeshInstance3D and child.mesh is BoxMesh:
+				var box := (child.mesh as BoxMesh).duplicate() as BoxMesh
+				var size := box.size
+				size[local_axis] = length
+				box.size = size
+				child.mesh = box
+			elif child is CollisionShape3D and child.shape is BoxShape3D:
+				var shape := (child.shape as BoxShape3D).duplicate() as BoxShape3D
+				var extent := shape.size
+				extent[local_axis] = length
+				shape.size = extent
+				child.shape = shape
+		if lot[2] == "z":
+			pad.position.z = centre
+		else:
+			pad.position.x = centre
+		(town.get_node(NodePath(lot[1])) as Node3D).visible = false
+		print("BASE outdoor_cleanup: %s now %.1f long on %s, centre %.2f; drive hidden" % [lot[0], length, lot[2], centre])
+	print("BASE outdoor_cleanup: removed %d of %d nodes" % [removed, CLEANUP_NODES.size()])
+
+## The "Central Park" board's text was a separate, unnamed Label3D in front of it, left floating
+## over the lake path by outdoor_cleanup (render check, 16 Dec 2026): removed by its place.
+func park_sign_label(town: Node3D, _game) -> void:
+	var removed := 0
+	for label in town.get_children():
+		if label is Label3D and Vector2(label.position.x, label.position.z).distance_to(Vector2(-22.5, 84.0)) < .3:
+			print("BASE park_sign_label: removing %s \"%s\"" % [label.name, label.text])
+			town.remove_child(label)
+			label.free()
+			removed += 1
+	if removed != 1:
+		push_warning("park_sign_label: expected one label, removed %d" % removed)
+

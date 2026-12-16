@@ -755,13 +755,13 @@
    "node": "RelocatedSites/Library/Librarian",
    "pose": "stand",
    "at": [
-    32.035,
-    0.04,
-    254.7
+    34.88,
+    0.022,
+    229.165
    ],
    "facing": [
-    0.243,
-    -0.97
+    -0.951,
+    -0.308
    ],
    "role": "host",
    "activity": "library_rosa",

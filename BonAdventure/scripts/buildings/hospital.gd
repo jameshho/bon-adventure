@@ -3,7 +3,7 @@ extends RefCounted
 ## hospital unit (scenes/town/hospital.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- hospital
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rename_doctor_plush", "palette_snap", "doctor_li_outside", "bed_meshes_once", "moved_west", "exterior_pass", "shared_doors", "facade_word"]
+const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rename_doctor_plush", "palette_snap", "doctor_li_outside", "bed_meshes_once", "moved_west", "exterior_pass", "shared_doors", "facade_word", "side_windows"]
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
 func solid_roofs(town: Node3D, _game) -> void:
@@ -165,3 +165,61 @@ func facade_word(town: Node3D, _game) -> void:
 				body.set_meta("exterior_word", word)
 				tagged += 1
 	print("HOSPITAL facade_word: %d facade bodies show the word %s" % [tagged, word])
+
+## The side windows match the front (16 Dec 2026, docs/evidence/cleanup-pizza-hospital-20261216/).
+## The ward windows on the west and east faces (Floor1..3 "Glass*", 5.2 wide) had their mullions
+## inside the glass in near-white, so they read as bare openings, and a pale grey sill bar
+## (2ee21aa3, d6e2df, 7.7 wide, from the floor to the glass) under each. The front windows have a
+## teal frame (6c8989) outside the glass and wall colour below. So: the sill bars take the wall
+## colour (edf0e8) in the merged shell, or by material on a sill that kept its own mesh, and each
+## side window gets the front's frame outside the glass: a rail along the top and bottom and a bar
+## at each side and in the middle, written into the Baked shell (exterior_sides.gd piece(): no
+## new node or draw).
+const SIDE_FRAME := 0.1
+const SIDE_WALL := Color("edf0e8")
+const SIDE_SILL := Color("d6e2df")
+
+func side_windows(town: Node3D, game) -> void:
+	var Trim := preload("res://scripts/buildings/exterior_trim.gd")
+	var hospital: Node3D = town.get_node("Buildings/Hospital")
+	var roots := [hospital]
+	var sides = preload("res://scripts/buildings/exterior_sides.gd").new(town, game, roots, hospital)
+	var middle_x: float = (Trim._to_town(town, hospital) * Vector3.ZERO).x
+	var wall_finish: Material = load("res://materials/palette/4132660a29e6ed35.tres")
+	var windows := 0
+	var recoloured := 0
+	var own_sills := 0
+	for floor_name in ["Floor1", "Floor2", "Floor3"]:
+		var level: Node3D = hospital.get_node(floor_name)
+		var floor_y: float = (Trim._to_town(town, level) * Vector3.ZERO).y
+		for glass in level.get_children():
+			if not glass is MeshInstance3D or not String(glass.name).begins_with("Glass") or glass.mesh == null:
+				continue
+			var box: AABB = Trim._to_town(town, glass) * (glass as MeshInstance3D).get_aabb()
+			if box.size.x > 0.2 or box.size.z < 3.0:
+				continue   # only the side faces' wide panes
+			var face: float = box.get_center().x
+			var out := 1.0 if face > middle_x else -1.0
+			var z0 := box.position.z
+			var z1 := box.end.z
+			var y0 := box.position.y
+			var y1 := box.end.y
+			# The sill bar: same box as the window, 1.3 wider each side, from the floor to the glass.
+			var sill := AABB(Vector3(face - 0.2, floor_y - 0.05, z0 - 1.35), Vector3(0.4, y0 - floor_y + 0.1, z1 - z0 + 2.7))
+			recoloured += Trim.edit_shell(town, roots, SIDE_SILL, sill, "recolour", SIDE_WALL)
+			var sill_node := level.get_node_or_null(String(glass.name).replace("Glass", "Sill"))
+			if sill_node is MeshInstance3D and sill_node.mesh != null and (sill_node as MeshInstance3D).get_aabb().size.length() > 0.01:
+				(sill_node as MeshInstance3D).material_override = wall_finish
+				own_sills += 1
+			sides.wall("x", face, out)
+			var f := SIDE_FRAME * 0.5
+			var d0 := box.size.x * 0.5
+			var d1 := d0 + 0.06
+			sides.piece(z0 - f, z1 + f, y0 - f, y0 + f, d0, d1, HOSPITAL_DOOR_FRAME)
+			sides.piece(z0 - f, z1 + f, y1 - f, y1 + f, d0, d1, HOSPITAL_DOOR_FRAME)
+			for u in [z0, (z0 + z1) * 0.5, z1]:
+				sides.piece(u - f, u + f, y0 + f, y1 - f, d0, d1, HOSPITAL_DOOR_FRAME)
+			windows += 1
+	var counts: Dictionary = sides.commit()
+	print("HOSPITAL side_windows: %d windows framed (%d boxes), %d sill triangles and %d own sills in wall colour" % [windows, counts.boxes, recoloured, own_sills])
+

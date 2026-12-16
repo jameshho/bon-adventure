@@ -1,7 +1,7 @@
 # Town master design blueprint
 
 **Design authority:** user brief and follow-up decisions, 25–26 October 2026.  
-**Stage:** the school is one building on one floor plan since 15 December 2026 ([record](#school-rebuilt-on-one-floor-plan--15-december-2026)), with the library as one of its rooms; open plan since later that day ([record](#school-open-plan--15-december-2026)): the library takes the front-left corner and the classroom the front-right. Its rooms got an interior finish that evening, not yet reviewed by the user ([record](#school-interior-finish--15-december-2026)). The supermarket fit-out and other buildings remain as built.  
+**Stage:** the school is one building on one floor plan since 15 December 2026 ([record](#school-rebuilt-on-one-floor-plan--15-december-2026)), with the library as one of its rooms; open plan since later that day ([record](#school-open-plan--15-december-2026)): the library takes the front-left corner and the classroom the front-right. Its rooms got an interior finish that evening, not yet reviewed by the user ([record](#school-interior-finish--15-december-2026)). On 16 December the library was turned 90° and opened to the entrance hall, with a computer lab behind it, not yet reviewed ([record](#school-library-turned-and-opened-to-the-hall--16-december-2026)). The supermarket fit-out and other buildings remain as built.  
 **Implementation evidence:** dated below; requirements are not claims of completion.
 
 ## Start here: current approved design
@@ -424,6 +424,40 @@ doors, word objects, NPCs or the two games. Decoration only: no word keys, no wo
   lines in es, en and zh ([notes](../evidence/ser-estar-poster-20261215/NOTES.md)).
 - **Open:** user review; the shader catalogue was not rebuilt (shared file, see the notes);
   not tried on a phone. [Before and after, checks](../evidence/school-interior-20261215/NOTES.md).
+
+## School library turned and opened to the hall — 16 December 2026
+
+**Status: built and rendered, not yet reviewed by the user.** Request (16 Dec 2026): "rearrange
+the library inside the school, rotate it 90 degree … the back of the library should be on the
+left wall, and the NPC should be facing the entrance … small computer lab next to it. carpet
+floor. the library should be a welcoming opening space next to the entrance"; move the family
+board onto a library wall and put windows into the classroom where it hung; a seat at the bus
+stop. The user was not available for questions, so these readings were chosen and are open to
+review:
+
+- **Turn:** "left" is the left of a player walking in the front door (school +X). The furniture of
+  the library hall (the six category shelves, NEW BOOKS display, return cart, desk) and of the
+  reading room behind it swapped places and turned 90°: the shelves now stand along the left
+  wall, Rosa's desk faces the front door (Rosa at town x 34.88, z 229.17, turned to the entrance),
+  and the hall's old computers, tables and low bookcases form the **computer lab and reading
+  room** behind it (z 9..24). The three west bookcases slid forward to stay against the wall.
+- **Carpet:** a coral carpet with a wood border covers the library hall (14.65 × 12.7 m); the
+  old reading rugs and floor cushions are gone.
+- **Open to the hall:** the hall wall's 2 m door to the library became one 5.8 m opening, 3 m
+  high, with trim (z −11..−5.2); the continent chart hangs above it. The BIBLIOTECA sign keeps
+  its place above the opening.
+- **Family board:** `Classroom poster family` moved to the library face of the hall wall
+  (x 2.07, z 0.18), the geography plaque above the continent chart; on the classroom wall a
+  glass band (sill 1.07 m, head 2.93 m, z −5.08..5.5, three mullions) looks into the classroom
+  from the hall, the *el* / *las* posters moved 1.9 m up, over it.
+- **Bus stop:** the shelter's fixed seat became a wooden bench to sit on (`sit_enabled`, faces the
+  road), the grey back and new side panes are see-through glass, with a coral fascia and a
+  timetable. The loose bench left of the stop was removed (outdoor clean-up, `base.gd`).
+- **Ownership:** steps `library_turn`, `family_board_glass` and `bus_stop_seat` of
+  `scripts/buildings/school.gd`; the closed.inside box (`data/buildings.json`), the library zone
+  (`data/zones.json`) and the librarian (`data/npcs.json`) follow. No word keys changed.
+- **Open:** user review of all of the readings above; not tried on a phone.
+  [Views and checks](../evidence/school-library-turn-20261216/NOTES.md).
 
 ## Supermarket interior review — 26 October 2026
 

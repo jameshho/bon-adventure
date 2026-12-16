@@ -3,7 +3,7 @@ extends RefCounted
 ## bank unit (scenes/town/bank.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bank
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -824,3 +824,22 @@ func exterior_sides(town: Node3D, game) -> void:
 	sides.downpipe(102.25, 3.95)
 	sides.downpipe(113.75, 3.95)
 	print("bank exterior_sides: ", sides.commit())
+
+
+## Front clean-up (user, 16 Dec 2026; docs/evidence/cleanup-shops-20261216/NOTES.md): the small
+## "BUILDING" sign floating in the open front doorway goes (word object `building`; the word stays on
+## the "Building plaque" above the door, so journal_places' bank entry still holds), and so does the
+## "ATMs INSIDE" lettering on the facade above the left window.
+func facade_cleanup(town: Node3D, game) -> void:
+	var gone := 0
+	for path in ["RelocatedSites/Bank/Building", "RelocatedSites/Bank/BUILDING upgrade sign2",
+			"Map facades/BANK/Facade lettering2"]:
+		var node := town.get_node_or_null(path)
+		if node == null:
+			push_error("bank facade_cleanup: no node " + path)
+			continue
+		game.doors.erase(node)
+		node.get_parent().remove_child(node)
+		node.free()
+		gone += 1
+	print("bank facade_cleanup: removed %d nodes" % gone)

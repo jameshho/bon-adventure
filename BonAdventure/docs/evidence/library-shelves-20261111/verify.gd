@@ -12,6 +12,7 @@ extends SceneTree
 ## HOME=<scratch> VT_FOCUS=all VT_SPAWN=none godot --headless --path . --script res://docs/evidence/library-shelves-20261111/verify.gd
 ## Writes nothing (study progress stays in the isolated HOME).
 const Library := preload("res://scripts/buildings/library.gd")
+const School := preload("res://scripts/buildings/school.gd")
 const SignLanguage := preload("res://scripts/world/sign_language.gd")
 var checks := 0
 var failures := 0
@@ -93,13 +94,16 @@ func run() -> void:
 	capsule.height = 1.6
 	var shape := PhysicsShapeQueryParameters3D.new()
 	shape.shape = capsule
+	# Since 16 Dec 2026 the library stands turned 90 degrees in the school's entrance hall
+	# (scripts/buildings/school.gd library_turn); the routes keep their old layout and turn with it.
+	var turn: Transform3D = School.library_turn_in_site(game.apartment.get_node("Buildings/School"), library)
 	for route in [[Vector2(-15, 38.2), Vector2(-15, 48.6), "entrance spine"], [Vector2(-15, 48.6), Vector2(-13.2, 48.6), "front of the return shelf"],
 			[Vector2(-19.75, 42.5), Vector2(-19.75, 50.6), "west bookcase aisle"], [Vector2(-10.3, 42.5), Vector2(-10.3, 49.0), "east bookcase aisle"],
 			[Vector2(-19.5, 47.0), Vector2(-10.5, 47.0), "rear cross aisle"], [Vector2(-13.2, 48.6), Vector2(-12.3, 51.0), "to the NEW BOOKS display"]]:
 		var blocked := ""
 		for i in range(41):
 			var p: Vector2 = route[0].lerp(route[1], i / 40.0)
-			shape.transform = Transform3D(library.global_basis.orthonormalized(), library.to_global(Vector3(p.x, 1.0, p.y)))
+			shape.transform = Transform3D(library.global_basis.orthonormalized(), library.to_global(turn * Vector3(p.x, 1.0, p.y)))
 			var hits := space.intersect_shape(shape, 1)
 			if not hits.is_empty():
 				blocked = "%s at %s" % [hits[0].collider.get_parent().name, p]

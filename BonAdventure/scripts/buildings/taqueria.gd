@@ -4,7 +4,7 @@ extends RefCounted
 ## steps are in scripts/buildings/restaurants.gd).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- taqueria
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["outside_walls"]
+const STEPS := ["outside_walls", "facade_cleanup"]
 const Trim := preload("res://scripts/buildings/exterior_trim.gd")
 
 ## The side and rear walls take the town's single outside style (15 Dec 2026;
@@ -46,3 +46,15 @@ func outside_walls(town: Node3D, game) -> void:
 	for x in [-67.2, -54.8]:
 		out.downpipe(Vector3(x, 0, 25.87), s, 5.0)
 	print("TAQUERIA ", out.report())
+
+
+## Shop front clean-up (user, 16 Dec 2026; docs/evidence/cleanup-shops-20261216/NOTES.md): the
+## open strip between the loading door (2.9 high) and the door header (3.6) is filled with wall and a
+## cream shop-front transom, and the right-hand window becomes a copy of the left one (it was a teal
+## quad in the facade's shell, so the two windows differed in colour).
+func facade_cleanup(town: Node3D, game) -> void:
+	var fix := preload("res://scripts/buildings/facade_cleanup.gd")
+	var cafe: Node3D = town.get_node("TaqueriaSite/Cafe")
+	print("taqueria facade_cleanup: ", fix.match_glazing(town, "Map facades/TAQUERÍA", "Blue glazing/Glass"))
+	print("taqueria facade_cleanup: ", fix.door_transom(town, game, cafe, cafe.get_node("DoorHeader"),
+			[-62.7, -59.3], [41.88, 42.13], 2.9, 3.6, Vector2(0, 1), ""))

@@ -20,6 +20,7 @@ const Book := preload("res://scripts/world/library_book.gd")
 const PracticeLog := preload("res://scripts/learning/practice_log.gd")
 const Interactable := preload("res://scripts/core/interactable.gd")
 const Session := preload("res://scripts/learning/library_session.gd")
+const School := preload("res://scripts/buildings/school.gd")
 const SignLanguage := preload("res://scripts/world/sign_language.gd")
 var checks := 0
 var failures := 0
@@ -84,7 +85,9 @@ func run() -> void:
 	var site: Node3D = shelves.get_parent()
 	check(not site.get_children().any(func(n): return str(n.get_meta("word_key", "")) in ["computer", "keyboard", "desk"]), "the computer desks are gone")
 	var rack: Node3D = shelves.get_node("New books shelf")
-	check(rack.position.distance_to(Library.DISPLAY_SPOT) < .01 and librarian.position.distance_to(Library.ROSA_SPOT) < .01 and session.cart.position.distance_to(Library.CART_SPOT_2) < .01, "display at the rear wall, Rosa and the cart beside it")
+	# Since 16 Dec 2026 the library stands turned 90 degrees (school.gd library_turn); the spots turn with it.
+	var turn: Transform3D = School.library_turn_in_site(game.apartment.get_node("Buildings/School"), site)
+	check(rack.position.distance_to(turn * Library.DISPLAY_SPOT) < .01 and librarian.position.distance_to(turn * Library.ROSA_SPOT) < .01 and session.cart.position.distance_to(turn * Library.CART_SPOT_2) < .01, "display at the rear wall, Rosa and the cart beside it")
 	check(site.get_node_or_null("CosyRoom") != null and site.get_node("CosyRoom").get_child_count() >= 12, "the cosy room furnishings")
 	# --- the cart is waiting at load
 	check(not session.playing and session.books.size() >= 3 and session.books.all(func(b): return session._on_cart(b) and Library.BOOK_WORDS.values().has(str(b.get_meta("word_key")))), "the cart holds 3-6 books at load, with topic words (%d)" % session.books.size())

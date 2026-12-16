@@ -14,7 +14,7 @@ extends RefCounted
 ## plan (docs/guides/TOWN_DESIGN_BRIEF.md, "School"): outer walls x -27.5..27.5, z -12.08..60.3;
 ## the hall runs x -1.8..1.8 between the classrooms, a corridor z 5.68..9.0 crosses the building,
 ## and the library's interior is the room x 15.57..27.5, z 9..24.3 (its outside is gone).
-const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2", "interior_finish", "ser_estar_poster"]
+const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2", "interior_finish", "ser_estar_poster", "library_turn", "family_board_glass", "bus_stop_seat"]
 
 ## Lana, the sheep teacher, under Buildings/School.
 const LANA := "TeacherLana"
@@ -1960,7 +1960,9 @@ func _shift(town: Node3D, box: AABB, by: Transform3D) -> void:
 				triangles += _shift_triangles(node, _local_to(school, node), box, by)
 	print("  moved %s and %d merged triangles" % [moved, triangles])
 
-func _shift_triangles(node: MeshInstance3D, at: Transform3D, box: AABB, by: Transform3D) -> int:
+## keep_floor: big flat triangles at floor height (y 0) stay, so a box down to the floor moves
+## what stands on it (lamp feet) but not the floor itself (library_turn, 16 Dec 2026).
+func _shift_triangles(node: MeshInstance3D, at: Transform3D, box: AABB, by: Transform3D, keep_floor := false) -> int:
 	var own := at.affine_inverse() * by * at
 	var moved := 0
 	var mesh := ArrayMesh.new()
@@ -1971,9 +1973,7 @@ func _shift_triangles(node: MeshInstance3D, at: Transform3D, box: AABB, by: Tran
 		var inside := {}
 		var kept := {}
 		for i in range(0, indices.size() - 2, 3):
-			var whole := true
-			for k in 3:
-				whole = whole and box.has_point(at * vertices[indices[i + k]])
+			var whole := _whole_in(at, vertices, indices, i, box, keep_floor)
 			for k in 3:
 				(inside if whole else kept)[indices[i + k]] = true
 			moved += int(whole)
@@ -2001,9 +2001,7 @@ func _shift_triangles(node: MeshInstance3D, at: Transform3D, box: AABB, by: Tran
 				inside[copies[v]] = true
 		if not copies.is_empty():
 			for i in range(0, indices.size() - 2, 3):
-				var whole := true
-				for k in 3:
-					whole = whole and box.has_point(at * vertices[indices[i + k]])
+				var whole := _whole_in(at, vertices, indices, i, box, keep_floor)
 				if whole:
 					for k in 3:
 						if copies.has(indices[i + k]):
@@ -2024,6 +2022,16 @@ func _shift_triangles(node: MeshInstance3D, at: Transform3D, box: AABB, by: Tran
 	if moved > 0:
 		node.mesh = mesh
 	return moved
+
+func _whole_in(at: Transform3D, vertices: PackedVector3Array, indices: PackedInt32Array, i: int, box: AABB, keep_floor: bool) -> bool:
+	var p: Array[Vector3] = []
+	for k in 3:
+		p.append(at * vertices[indices[i + k]])
+		if not box.has_point(p[k]):
+			return false
+	if keep_floor and absf(p[0].y) < .0015 and absf(p[1].y) < .0015 and absf(p[2].y) < .0015:
+		return (p[1] - p[0]).cross(p[2] - p[0]).length() * .5 <= .5
+	return true
 
 ## Cuts `box` (school-local) out of the front block's shell and facade: meshes and solid boxes.
 func _open(town: Node3D, box: AABB) -> void:
@@ -2530,3 +2538,227 @@ func _ser_estar_picture(art, kind: String, Palette) -> ArrayMesh:
 		art.prism(Vector3(.3, -.02, -.004), Vector3(.1, .12, .008), hex.call(Palette.GREEN), 0, Vector3(0, 0, PI))
 		art.cyl(Vector3(.3, .08, -.01), Vector3(.05, .006, .05), hex.call(Palette.TRIM), 0, Vector3(PI / 2, 0, 0), 8)
 	return art.finish("School poster " + kind)
+
+# ------------------------------------------------------------ cleanup (16 Dec 2026)
+## The library turns a quarter (user, 16 Dec 2026: "rotate it 90 degree ... the back of the library
+## should be on the left wall, and the NPC should be facing the entrance ... small computer lab next
+## to it. carpet floor. a welcoming opening space next to the entrance"; the reading of it is in
+## docs/guides/TOWN_DESIGN_BRIEF.md "School library (16 Dec 2026)"). Two swaps by a quarter turn:
+## the library (desk, Rosa, category bookcases, reading tables, story seats; RelocatedSites/Library)
+## comes out of the back reading room into the open hall by the entrance, its back wall (the desk
+## and the BORROW & RETURN sign) on the hall's left wall (x 27.3, left as you walk in) and Rosa
+## facing the entrance; the hall's older pieces (bookshelves, reading tables and chairs, lamps) go
+## into the back room, which becomes a quiet reading room. The three tall bookcases that would stand
+## in front of the street windows slide along the left wall instead. The computers stay where they
+## were, behind the bookcase row (the computer lab); a carpet covers the library floor. Merged
+## pieces move with their objects (_shift_triangles); the reading rug and floor cushions go.
+const LT_HALL := Transform3D(Basis(Vector3.UP, -PI / 2), Vector3(20.25, .03, -3.3))   # (x, z) -> (-z + 20.25, x - 3.3)
+const LT_HALL_BOX := AABB(Vector3(12.4, -.001, -9.5), Vector3(14.85, 3.0, 11.9))
+const LT_ROOM := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(3.38, -.018, 18.0))    # (x, z) -> (z + 3.38, -x + 18)
+const LT_ROOM_BOX := AABB(Vector3(15.72, .015, 9.3), Vector3(11.33, 3.985, 14.62))
+const LT_WEST_CASES := AABB(Vector3(26.3, .015, 13.7), Vector3(.75, 3.985, 7.6))
+const LT_WEST_SLIDE := Transform3D(Basis(), Vector3(0, -.018, -15.35))
+const LT_ENTRANCE := Vector3(0, 0, -12.08)
+## The library turn as it acts on the library site's own frame (RelocatedSites/Library), for checks
+## written against the library's layout before 16 Dec 2026: old site-local point -> turned point.
+static func library_turn_in_site(school: Node3D, site: Node3D) -> Transform3D:
+	var school_from_site := school.global_transform.affine_inverse() * site.global_transform
+	return school_from_site.affine_inverse() * LT_ROOM * school_from_site
+
+func library_turn(town: Node3D, game) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var library: Node3D = town.get_node("RelocatedSites/Library")
+	var room: Node3D = school.get_node(CAMPUS + "/Wing B/Room 1")
+	var finish: Node3D = school.get_node("Interior finish")
+	var merged := func(parent: Node) -> Array:
+		return parent.get_children().filter(func(node): return node is MeshInstance3D and node.has_meta("baked_merge") and String(node.get_meta("baked_merge")) != "far")
+	# 1. The reading rug, its border and cushions, and the two reading-table rugs go.
+	var furniture: Node3D = school.get_node("Floor plan/Library hall furniture")
+	var gone := 0
+	for node in furniture.get_children():
+		if String(node.name).begins_with("Reading rug") or String(node.name).begins_with("Floor cushion"):
+			node.free()
+			gone += 1
+	for title in ["Reading table rug", "Reading table rug 2"]:
+		gone += _gu_free(finish, [title])
+	var cut := 0
+	for mesh in merged.call(school):
+		var at := _local_to(school, mesh)
+		for box: AABB in [AABB(Vector3(13.7, .005, -8.75), Vector3(5.6, .3, 4.5)), AABB(Vector3(19.5, .005, -6.2), Vector3(4.0, .02, 7.85))]:
+			if _overlaps(at * mesh.mesh.get_aabb(), box):
+				cut += int(_cut_mesh(mesh, at, box))
+	print("library_turn: %d rug and cushion nodes freed, %d merged meshes cut" % [gone, cut])
+	# 2. Who moves where, decided before anything moves.
+	var to_room: Array = []
+	for parent in [room, finish]:
+		for node in parent.get_children():
+			if node is Node3D and LT_HALL_BOX.has_point(_local_to(school, node).origin):
+				to_room.append(node)
+	var to_hall: Array = []
+	var slide: Array = []
+	var queue: Array = library.get_children()
+	while not queue.is_empty():
+		var node = queue.pop_front()
+		if not node is Node3D or node.has_meta("baked_merge"):
+			continue
+		if node.name in [&"LibraryRefresh", &"CategoryShelves"]:
+			queue.append_array(node.get_children())
+			continue
+		var origin := _local_to(school, node).origin
+		if LT_WEST_CASES.has_point(origin) and String(node.name).begins_with("Bookcase"):
+			slide.append(node)
+		elif LT_ROOM_BOX.has_point(origin) and origin.y > .035:
+			to_hall.append(node)
+	# 3. Move: the hall's pieces into the room, the west bookcases along the wall, the library out.
+	for node in to_room:
+		_move_by(school, node, LT_HALL)
+	var tris := [0, 0, 0]
+	for parent in [school, town.get_node("RelocatedSites/School")]:
+		for mesh in merged.call(parent):
+			tris[0] += _shift_triangles(mesh, _local_to(school, mesh), LT_HALL_BOX, LT_HALL, true)
+	for node in slide:
+		_move_by(school, node, LT_WEST_SLIDE)
+	for mesh in merged.call(library):
+		tris[1] += _shift_triangles(mesh, _local_to(school, mesh), LT_WEST_CASES, LT_WEST_SLIDE)
+	for node in to_hall:
+		_move_by(school, node, LT_ROOM)
+	for mesh in merged.call(library):
+		tris[2] += _shift_triangles(mesh, _local_to(school, mesh), LT_ROOM_BOX, LT_ROOM)
+	print("library_turn: %d hall pieces to the reading room, %d bookcases slid, %d library pieces to the hall; merged triangles %s" % [to_room.size(), slide.size(), to_hall.size(), tris])
+	# 4. Rosa faces the entrance: her forward (data/npcs.json "facing", town x/z) after the turn,
+	# turned onto the line to the front door.
+	var rosa: Node3D = library.get_node("Librarian")
+	var origin := _local_to(school, rosa).origin
+	var forward := LT_ROOM.basis * Vector3(.243, 0, -.97)
+	var look := LT_ENTRANCE - origin
+	var turn := atan2(look.x, look.z) - atan2(forward.x, forward.z)
+	_move_by(school, rosa, _turn(turn, origin, origin))
+	forward = Basis(Vector3.UP, turn) * forward
+	print("library_turn: Rosa at town %s facing %s" % [town.to_local(rosa.global_position), Vector2(forward.x, forward.z).normalized()])
+	# 5. The framed prints (word objects with their own draw) go up over the reading room's bookshelves.
+	var prints := library.find_children("Framed print*", "Node3D", true, false).filter(func(node): return not String(node.get_parent().name).begins_with("Framed print"))
+	for node in prints:
+		_move_by(school, node, Transform3D(Basis(), Vector3(0, .7, 0)))
+	print("library_turn: %d framed prints raised" % prints.size())
+	# 6. A warm carpet over the library floor (under the furniture, over the hall floor).
+	var plan: Node3D = school.get_node("Floor plan")
+	_part(game, plan, "Library carpet", Vector3(19.925, .017, -5.05), Vector3(14.65, .01, 12.7), Color("e8a27c"))
+	_part(game, plan, "Library carpet border", Vector3(19.925, .0165, -5.05), Vector3(14.85, .009, 12.9), C_WOOD)
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "school", 10)
+	preload("res://scripts/buildings/palette_snap.gd").snap(town, "school")
+
+## The family relationship board moves onto the library side of the hall's east wall (user, 16 Dec
+## 2026), and where it hung, the hall's west wall gets a window band into the general classroom
+## (sill 1.1, top 2.9, as the other room glass). The library-side pictures it covers go; the
+## classroom's TIME and DIRECTIONS posters (el, las) and their cork boards rise above the glass.
+func family_board_glass(town: Node3D, game) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var plan: Node3D = school.get_node("Floor plan")
+	# 1. The library side of the east wall: the pictures there go.
+	var face := AABB(Vector3(2.005, 1.15, -5.2), Vector3(.145, 3.35, 10.7))
+	var cut := 0
+	for parent in [school, town.get_node("RelocatedSites/School")]:
+		for mesh in parent.get_children():
+			if mesh is MeshInstance3D and mesh.has_meta("baked_merge") and String(mesh.get_meta("baked_merge")) != "far":
+				var at := _local_to(school, mesh)
+				if _overlaps(at * mesh.mesh.get_aabb(), face):
+					cut += int(_cut_mesh(mesh, at, face))
+	var freed: Array = []
+	for node in school.get_node("Interior finish").get_children():
+		if node is Node3D and face.has_point(_local_to(school, node).origin):
+			freed.append(node.name)
+			node.free()
+	print("family_board_glass: %d meshes cut, freed %s" % [cut, freed])
+	# 2. The board moves 3.8 m east, from the hall face of the west wall to the library face.
+	_shift(town, AABB(Vector3(-1.81, .4, -3.2), Vector3(.21, 4.1, 8.7)), Transform3D(Basis(), Vector3(3.805, 0, -.99)))
+	# 3. The classroom posters and their cork boards rise 1.9 m (above the glass).
+	_shift(town, AABB(Vector3(-2.1, 1.0, -3.1), Vector3(.17, 2.6, 8.3)), Transform3D(Basis(), Vector3(0, 1.9, 0)))
+	# 4. The window band through the wall, then the glass, mullions, sill, head and jambs.
+	var z0 := -5.08
+	var z1 := 5.5
+	_op_open(town, AABB(Vector3(-2.04, 1.1, z0), Vector3(.28, 1.8, z1 - z0)))
+	var length := z1 - z0
+	var mid := (z0 + z1) * .5
+	var glass := _solid(game, plan, "Classroom glass 2 glass", Vector3(-GU_HALL, 2.0, mid), Vector3(WALL_T * .5, 1.8, length), C_GLASS, "window")
+	var panes := maxi(1, int(round(length / 2.4)))
+	for i in range(1, panes):
+		_part(game, plan, "Mullion", Vector3(-GU_HALL, 2.0, z0 + length * i / panes), Vector3(.2, 1.8, .1), C_TRIM)
+	_part(game, plan, "Window sill", Vector3(-GU_HALL, 1.07, mid), Vector3(.2 + .14, .06, length), C_TRIM)
+	_part(game, plan, "Window head", Vector3(-GU_HALL, 2.93, mid), Vector3(.2 + .06, .06, length + .12), C_TRIM)
+	for z in [z0, z1]:
+		_part(game, plan, "Window jamb", Vector3(-GU_HALL, 2.0, z), Vector3(.2 + .06, 1.8, .1), C_TRIM)
+	var windows := preload("res://scripts/buildings/glass_windows.gd")
+	var made := 0
+	for pane in glass.get_children():
+		if pane is MeshInstance3D and pane.mesh is BoxMesh:
+			made += int(windows.replace(pane, true) != null)
+	print("family_board_glass: %d see-through panes, %d mullions" % [made, panes - 1])
+	# 5. The library opens onto the entrance hall: the 2 m door (z -7.2..-5.2) and the wall in front
+	# of it become one 5.8 m opening, 3 m high. The continent chart that hung there and the
+	# geography plaque (left in front of the board) go above it; the hall's boat picture goes.
+	_shift(town, AABB(Vector3(2.02, 1.6, -11.0), Vector3(.2, 1.4, 2.0)), Transform3D(Basis(), Vector3(0, 1.8, 1.6)))
+	_shift(town, AABB(Vector3(2.11, 2.4, -3.3), Vector3(.14, .6, 1.6)), Transform3D(Basis(), Vector3(0, 1.45, -3.8)))
+	var finish: Node3D = school.get_node("Interior finish")
+	var doorway := AABB(Vector3(1.7, .005, -11.0), Vector3(.45, 2.995, 5.8))
+	for node in finish.get_children():
+		if node is Node3D and doorway.has_point(_local_to(school, node).origin):
+			node.free()
+	for node in plan.get_children():
+		if node is Node3D and String(node.name).begins_with("@") and doorway.has_point(_local_to(school, node).origin) and not node.has_meta("word_key"):
+			if (node as Node3D).find_children("*", "CollisionShape3D", true, false).is_empty():
+				node.free()
+	_op_open(town, doorway)
+	for z in [-11.0, -5.2]:
+		_part(game, plan, "Doorway trim", Vector3(1.9, 1.5, z), Vector3(WALL_T + .06, 3.0, .12), C_TRIM)
+	_part(game, plan, "Doorway trim", Vector3(1.9, 3.0, -8.1), Vector3(WALL_T + .06, .08, 5.92), C_TRIM)
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "school", 11)
+	preload("res://scripts/buildings/palette_snap.gd").snap(town, "school")
+
+## The school bus stop (user, 16 Dec 2026: "improve the busstop and allow user to sit there"): the
+## plain plank becomes a bench (word "bench", so seating_controller.gd offers it and the bake keeps
+## its own draw) with legs and a back rail, the shelter gets glass side panels, a timetable and a
+## coral fascia.
+func bus_stop_seat(town: Node3D, game) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var stops := school.find_children("Bus stop", "Node3D", true, false)
+	assert(stops.size() == 1, "bus_stop_seat: %d bus stops" % stops.size())
+	var stop: Node3D = stops[0]
+	var old := stop.get_node_or_null("Shelter seat") as Node3D
+	if old != null:
+		var box := _local_to(school, old) * AABB(Vector3(-1.25, -.06, -.22), Vector3(2.5, .12, .44))
+		for mesh in school.get_children():
+			if mesh is MeshInstance3D and mesh.has_meta("baked_merge") and String(mesh.get_meta("baked_merge")) != "far":
+				var at := _local_to(school, mesh)
+				if _overlaps(at * mesh.mesh.get_aabb(), box):
+					_cut_mesh(mesh, at, box)
+		old.free()
+	var bench := _solid(game, stop, "Bench seat", Vector3(0, .46, .3), Vector3(2.4, .07, .44), C_WOOD, "bench")
+	bench.set_meta("sit_enabled", true)
+	bench.set_meta("sit_label", "bench")
+	bench.set_meta("sit_forward", Vector3(0, 0, -1))
+	_part(game, bench, "Bench back", Vector3(0, .34, .21), Vector3(2.4, .28, .05), C_WOOD)
+	for x in [-1.05, 1.05]:
+		_part(game, bench, "Bench leg", Vector3(x, -.24, 0), Vector3(.07, .42, .38), C_IRON)
+	# The grey back becomes see-through glass, with two side panes.
+	var back := stop.get_node_or_null("Shelter back") as Node3D
+	if back != null:
+		var box := _local_to(school, stop) * AABB(Vector3(-1.46, .18, .55), Vector3(2.92, 2.04, .1))
+		for mesh in school.get_children():
+			if mesh is MeshInstance3D and mesh.has_meta("baked_merge") and String(mesh.get_meta("baked_merge")) != "far":
+				var at := _local_to(school, mesh)
+				if _overlaps(at * mesh.mesh.get_aabb(), box):
+					_cut_mesh(mesh, at, box)
+		back.free()
+	var windows := preload("res://scripts/buildings/glass_windows.gd")
+	var panes: Array = [_solid(game, stop, "Shelter back glass", Vector3(0, 1.2, .6), Vector3(2.92, 2.0, .04), C_GLASS, "window")]
+	for x in [-1.5, 1.5]:
+		panes.append(_solid(game, stop, "Shelter side glass", Vector3(x, 1.25, .05), Vector3(.04, 1.9, 1.0), C_GLASS, "window"))
+	for holder: Node3D in panes:
+		for pane in holder.get_children():
+			if pane is MeshInstance3D and pane.mesh is BoxMesh:
+				windows.replace(pane, true)
+	_part(game, stop, "Shelter back rail", Vector3(0, .2, .6), Vector3(2.92, .06, .06), C_IRON)
+	_part(game, stop, "Shelter fascia", Vector3(0, 2.45, -.71), Vector3(3.24, .2, .04), C_CORAL)
+	_part(game, stop, "Timetable", Vector3(-.9, 1.5, .56), Vector3(.6, .8, .03), C_TRIM)
+	_part(game, stop, "Timetable header", Vector3(-.9, 1.84, .545), Vector3(.6, .12, .01), C_BLUE)
+	print("bus_stop_seat: bench at %s" % town.to_local(bench.global_position))

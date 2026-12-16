@@ -1541,3 +1541,12 @@ already has a range keeps it, so:
 Result: 80 pieces drawn singly, +25 draw calls per view on average.
 [Numbers](../../evidence/outdoor-dressing-20261215/NOTES.md#cost). Not done: `draw_range` on the
 older garden and zoo trees (their limbs still draw one by one).
+
+## Pizza and Burger far dining copy — 16 December 2026
+
+The diner's tables and chairs were cut by their mid-prop range, so from the street the glass
+front showed an empty room. Step `far_dining` of `burger.gd` bakes one vertex-coloured copy of
+them (`BurgerSite/Burger/Far dining`, 110 pieces, 14,720 triangles): **+1 draw**, no shadow,
+drawn from 31.5 m, where the real ones stop, out to the stand-in swap. The options weighed (opaque
+windows, longer ranges for the real pieces) are in the
+[notes](../../evidence/cleanup-pizza-hospital-20261216/NOTES.md). Not measured on a phone.
