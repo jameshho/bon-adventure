@@ -388,6 +388,10 @@ func flight_game(game) -> void:
 	if session == null:
 		return
 	var id := "flight_bruno"
+	# Level 3 is the game these rows were written for (15 Dec 2026: at a new profile's level 1,
+	# set by the 25 Nov levels, no question came with exactly a time word and a country, so no
+	# row was ever tested).
+	preload("res://scripts/learning/game_progress.gd").shared().unlock(id, 3)
 	session.open_game()
 	var rows := {"near miss": false, "other country": false, "right": false}
 	for round in 40:
@@ -475,8 +479,8 @@ func _desk_of(session, answer: String, right: bool) -> String:
 	return ""
 
 ## A Chinese class: a measure-word question answered wrong (negative), one right (positive),
-## one unanswered (nothing), one with the card's bubble (translated). Spanish questions have
-## no noun and open no question.
+## one unanswered (nothing), one with the card's bubble (translated). A Spanish question opens
+## a question only when it has a tracked word (estar; 15 Dec 2026).
 func grammar_game(game) -> void:
 	var session = game.get_node_or_null("GrammarSession")
 	check(session != null, "grammar session exists")
@@ -489,7 +493,10 @@ func grammar_game(game) -> void:
 	session.offered = true
 	await session.start_class()
 	await frames(3)
-	check(session.in_class() and not log.is_open(), "a %s class question opens no question" % foreign)
+	# Since 15 Dec 2026 a Spanish or English question with a "word" (estar, to be, a listed
+	# preposition) is tracked too; one without (ser, the -s rule) still opens no question.
+	var tracked: String = session.bank.tracked_key(session.questions[session.current])
+	check(session.in_class() and log.is_open() == (tracked != ""), "a %s class question opens a question only when it has a tracked word (%s)" % [foreign, tracked])
 	session.end_class("")
 	settings.set_languages(native, "zh")
 	lang = "zh"

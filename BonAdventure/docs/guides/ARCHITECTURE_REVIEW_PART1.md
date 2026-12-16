@@ -683,19 +683,28 @@ day, part and clock questions about a day other than today also record that day'
 right when the tapped flight leaves that day, `WEEKDAY_TRACKED`; a country-less question on a
 board with arrivals records *to arrive* / *to depart*, right when the tapped flight goes that
 way), and the grammar class's Chinese
-measure-word noun (`grammar_session.gd`: questions with a `noun`; the submitted desk is the
+measure-word noun and, since 15 Dec 2026, the `word` of Spanish estar and ser (`to be`, `to be (identity)`), English to be and
+listed-preposition questions (`grammar_session.gd`: questions with a `noun` or a `word`, `grammar_questions.gd` `tracked_key()`; the submitted desk is the
 answer and completes the question; an unanswered question records nothing unless the
 translation was shown; ending the class abandons), and the police evidence game
 (`police_detective_session.gd`, since its redesign of 8 Nov 2026: one property word decides
 each round, so each round is one question on that word; the first answer counts, the solved
-round completes it, leaving abandons). **Not tracked:** cashier (money), the grammar class's
-Spanish and English questions, flight clock times, and the police lineup. **The lineup is
-deliberately untracked** (user decision, 7 Nov 2026): each round names two clue words and the
+round completes it, leaving abandons), and since 15 Dec 2026 the police lineup
+(`police_detective_session.gd`, `detective_clues.gd` `tested_word()` / `clue_marks()`: each round
+is one question on the describing word of each clue, the last of its `words`; the first suspect
+chosen marks a word right when that suspect fits its clue, and since every wrong suspect fits
+all the clues but one, a wrong choice counts against the misread word only; the solved round
+completes it, leaving abandons; the same per-word rule as the flight game's time word and
+country). **Not tracked:** cashier and bank teller (money amounts), the grammar class's
+questions without a listed word (Spanish ser, English -s endings, do / does, in / on / at before
+dates), and flight clock times. **Until 15 Dec 2026 the lineup was
+deliberately untracked** (user decision, 7 Nov 2026; the 15 Dec tracking is to be confirmed by the user): each round names two clue words and the
 answer is a suspect, so no single word can be credited or blamed (the
 [usage report](#vocabulary-usage-report) lists its words as "shows"). Option (b) of that
 decision, rounds decided by one clue, was taken for the evidence game on 8 Nov 2026; for the
-lineup the options remain, **not approved**: (a) credit both clue words of a round (noisy, but
-`begin()` already accepts several word keys); (b) the same redesign. A new minigame with one clear tested word calls the four functions above, adds
+lineup the options were: (a) credit both clue words of a round (noisy, but
+`begin()` already accepts several word keys); (b) the same redesign. The 15 Dec 2026 tracking is a
+narrower form of (a): one word per clue, each marked by whether the chosen suspect fits it, with no change to how the game plays. A new minigame with one clear tested word calls the four functions above, adds
 its source to `tools/vocabulary_report.gd` `_game_words()`, and adds its readable name
 `games.<activity id>` (es / en / zh) to `data/phrases.json` for the
 [vocabulary book](#vocabulary-book)'s detail view; the `vocabulary_book` check fails for an

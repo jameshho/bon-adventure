@@ -2,7 +2,7 @@
 
 [← Minigames](minigames.md) · [Game guide](README.md)
 
-Generated 2026-12-14 by `tools/vocabulary_report.gd -- --write` from the game data. **Do not edit by hand**: words live in `data/words.json` and each game's data file; rerun the report after changing them. "Tested" words are the ones a question checks and the journal tracks; "shown" words appear in the game without being checked one at a time. Phrases (dialogue) are not listed. Words are sorted by their [tier](minigames.md#word-tiers) (1 starter, 2 everyday, 3 wider, 4 specialist; a language with its own tier shows it in brackets). Where each word is placed in town: [vocabulary report](../guides/vocabulary-report/summary.md).
+Generated 2026-12-15 by `tools/vocabulary_report.gd -- --write` from the game data. **Do not edit by hand**: words live in `data/words.json` and each game's data file; rerun the report after changing them. "Tested" words are the ones a question checks and the journal tracks; "shown" words appear in the game without being checked one at a time. Phrases (dialogue) are not listed. Words are sorted by their [tier](minigames.md#word-tiers) (1 starter, 2 everyday, 3 wider, 4 specialist; a language with its own tier shows it in brackets). Where each word is placed in town: [vocabulary report](../guides/vocabulary-report/summary.md).
 
 ## Grocery Run
 
@@ -243,34 +243,72 @@ Activity id `restaurant_twinkle`. Tested: 38 · shown only: 18. Tested by tier 1
 
 ## Desk Dash
 
-Activity id `grammar_lana`. Tested: 16 · shown only: 0. Tested by tier 1–4: 14 · 2 · 0 · 0.
+Activity id `grammar_lana`. Tested: 54 · shown only: 0. Tested by tier 1–4: 30 · 23 · 1 · 0.
 
 **Tested**
 
 | Tier | English | Spanish | Chinese |
 | ---: | --- | --- | --- |
+| 1 | airplane | el avión | 飛機 |
 | 1 | apple | la manzana | 蘋果 |
 | 1 | bed | la cama | 床 |
+| 1 | bicycle | la bicicleta | 單車 |
 | 1 | book | el libro | 書 |
 | 1 | bowl | el tazón | 碗 |
+| 1 | car | el carro | 汽車 |
 | 1 | cat | el gato | 貓 |
+| 1 | coffee | el café | 咖啡 |
 | 1 | cow | la vaca | 牛 |
 | 1 | desk | el escritorio | 書枱 |
 | 1 | dog | el perro | 狗 |
 | 1 | fish | el pez (animal) / el pescado (comida) | 魚 |
+| 1 | flower | la flor | 花 |
+| 1 | hat | el sombrero | 帽 |
 | 1 | horse | el caballo | 馬 |
+| 1 | inside | dentro de | 在…裡面 |
 | 1 | knife | el cuchillo | 刀 |
+| 1 | near | cerca | 近 |
+| 1 | on | sobre | 在…上 |
+| 1 | orange | la naranja | 橙 |
+| 1 | outside | fuera de | 在…外面 |
 | 1 | pants | los pantalones | 長褲 |
 | 1 | shirt | la camisa | 恤衫 |
+| 1 | shoes | los zapatos | 鞋 |
+| 1 | sofa | el sofá | 梳化 |
+| 1 | tea | el té | 茶 |
+| 1 | teacher | el profesor / la profesora | 老師 |
+| 1 | under | debajo de | 在…下面 |
 | 1 | water | el agua | 水 |
+| 2 | at night | por la noche | 在晚上 |
+| 2 | behind | detrás de | 在…後面 |
+| 2 | cloud | la nube | 雲 |
+| 2 | dictionary | el diccionario | 字典 |
 | 2 | duck | el pato | 鴨 |
+| 2 | gloves | los guantes | 手套 |
+| 2 | in front of | delante de | 在…前面 |
+| 2 | in the morning | por la mañana | 在早上 |
+| 2 | jacket | la chamarra | 外套 |
+| 2 | leaf | la hoja | 葉 |
 | 2 | map | el mapa | 地圖 |
+| 2 | mountain | la montaña | 山 |
+| 2 | next to | al lado de | 在…旁邊 |
+| 2 | on top of | encima de | 在…上面 |
+| 2 | poster | el cartel | 海報 |
+| 2 | rabbit | el conejo | 兔 |
+| 2 | scarf | la bufanda | 頸巾 |
+| 2 | scissors | las tijeras | 剪刀 |
+| 2 | skirt | la falda | 裙 |
+| 2 | snake | la serpiente | 蛇 |
+| 2 | sweater | el suéter | 毛衣 |
+| 2 | to be | estar | 在 |
+| 2 | to be | ser | 是 |
+| 3 | at noon | al mediodía | 在中午 |
 
 ## Spot the Suspect
 
-Activity id `lineup_rocco`. Tested: 0 · shown only: 23.
+Activity id `lineup_rocco`. Tested: 20 · shown only: 3. Tested by tier 1–4: 12 · 4 · 4 · 0.
 
-**Shown only**
+**Tested**
 
 | Tier | English | Spanish | Chinese |
 | ---: | --- | --- | --- |
@@ -278,14 +316,11 @@ Activity id `lineup_rocco`. Tested: 0 · shown only: 23.
 | 1 | black | negro | 黑色 |
 | 1 | blue | azul | 藍色 |
 | 1 | green | verde | 綠色 |
-| 1 | hair | el pelo / el cabello | 頭髮 |
 | 1 | long | largo | 長 |
-| 1 | nose | la nariz | 鼻 |
 | 1 | orange (color) | naranja | 橙色 |
 | 1 | pink | rosa | 粉紅色 |
 | 1 | purple | morado | 紫色 |
 | 1 | red | rojo | 紅色 |
-| 1 | shirt | la camisa | 恤衫 |
 | 1 | small | pequeño | 小 |
 | 1 | tall | alto | 高 |
 | 1 | yellow | amarillo | 黃色 |
@@ -297,6 +332,14 @@ Activity id `lineup_rocco`. Tested: 0 · shown only: 23.
 | 3 | brown (hair) | castaño | 啡色（頭髮） |
 | 3 | moustache | el bigote | 小鬍子 |
 | 3 | red-haired | pelirrojo | 紅頭髮 |
+
+**Shown only**
+
+| Tier | English | Spanish | Chinese |
+| ---: | --- | --- | --- |
+| 1 | hair | el pelo / el cabello | 頭髮 |
+| 1 | nose | la nariz | 鼻 |
+| 1 | shirt | la camisa | 恤衫 |
 
 ## Feel the Clues
 

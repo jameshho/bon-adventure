@@ -49,10 +49,11 @@ const PracticeLog := preload("res://scripts/learning/practice_log.gd")
 const ACTIVITY := "grammar_lana"
 const ANSWER_SECONDS := 10.0
 const Progress := preload("res://scripts/learning/game_progress.gd")
-## The current level's seconds per question and harder-question level (data/activities.json
-## grammar_lana "levels": "seconds", "min_level"; LEARN-06, 25 Nov 2026).
+## The current level's seconds per question and question-bank level (data/activities.json
+## grammar_lana "levels": "seconds", "bank_level"; LEARN-06, 25 Nov 2026; since 15 Dec 2026 each
+## game level draws its own bank level).
 var answer_seconds := ANSWER_SECONDS
-var _min_level := 1
+var _bank_level := 1
 const FEEDBACK_SECONDS := 2.0
 ## After a wrong or missed answer the explanation stays up until the player presses Continue
 ## (the card's Confirm button, relabelled) or this many seconds pass (user, 9 Nov 2026).
@@ -364,8 +365,8 @@ func _begin_questions() -> void:
 	# Own copies: a class marks its misses ("missed") without touching the bank.
 	var settings: Dictionary = Progress.shared().params(ACTIVITY)
 	answer_seconds = float(settings.get("seconds", ANSWER_SECONDS))
-	_min_level = int(settings.get("min_level", 1))
-	questions = bank.pick(Board.shared().rounds(ACTIVITY), _rng, _min_level).map(func(q: Dictionary) -> Dictionary: return q.duplicate())
+	_bank_level = int(settings.get("bank_level", 1))
+	questions = bank.pick(Board.shared().rounds(ACTIVITY), _rng, _bank_level).map(func(q: Dictionary) -> Dictionary: return q.duplicate())
 	points = 0
 	current = -1
 	card.show_native = GameSettings.shared().peeking
@@ -375,12 +376,15 @@ func _begin_questions() -> void:
 func _title() -> Dictionary:
 	return lexicon.line("grammar.question_title", {"n": maxi(current + 1, 1), "total": questions.size()})
 
-## Practice tracking (practice_log.gd): only questions with a "noun" (Chinese measure words)
-## test one word (decision 6); the submitted desk is the answer and completes the question
-## (an unanswered question records nothing, unless the translation was shown).
+## Practice tracking (practice_log.gd): a question with a tracked key (grammar_questions.gd
+## tracked_key(): the noun of a Chinese measure-word question; since 15 Dec 2026 also the "word"
+## of a Spanish estar question, an English to be question or a listed preposition) tests that
+## one word (decision 6); the submitted desk is the answer and completes the question (an
+## unanswered question records nothing, unless the translation was shown).
 func _practice_begin(question: Dictionary) -> void:
-	if str(question.get("noun", "")) != "":
-		PracticeLog.shared().begin(ACTIVITY, [str(question.noun)])
+	var key := Questions.tracked_key(question)
+	if key != "":
+		PracticeLog.shared().begin(ACTIVITY, [key])
 	elif PracticeLog.shared().game_id() == ACTIVITY:
 		PracticeLog.shared().abandon()
 

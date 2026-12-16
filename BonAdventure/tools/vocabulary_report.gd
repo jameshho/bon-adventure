@@ -30,10 +30,12 @@ extends SceneTree
 ## the levels order from since 21 Nov 2026), family (the relative), restaurant (the dish), warehouse (the item,
 ## and since 8 Nov 2026 the colour and size its sentence names),
 ## flight (the time expression's word and the destination country; redesign of 7 Nov 2026),
-## grammar class (the noun of Chinese measure-word questions), Library Helper (the book's topic and
-## its category, 17 Nov 2026). Shows: words a game displays
-## without testing them one at a time (restaurant properties, police clues and objects — two
-## clue words per round, so not tracked — the month and weekday words of the family game and
+## grammar class (the noun of Chinese measure-word questions; since 15 Dec 2026 also the "word" of
+## Spanish estar, English to be and listed-preposition questions), Library Helper (the book's topic and
+## its category, 17 Nov 2026), the police lineup (since 15 Dec 2026 the word of each clue that tells
+## suspects apart: red, long, beard). Shows: words a game displays
+## without testing them one at a time (restaurant properties, the lineup's shirt / hair / nose
+## nouns and the evidence objects, the month and weekday words of the family game and
 ## the weekday words of the flight board). Till money amounts and flight clock times and
 ## dates are generated language, not words.
 ## Dialogue: only words that fill a {slot:form} ('slots' in data/phrases.json) are reported;
@@ -46,6 +48,8 @@ const LiveLabels := preload("res://scripts/language/live_labels.gd")
 const FamilyTree := preload("res://scripts/learning/family_tree.gd")
 const FamilyQuestions := preload("res://scripts/learning/family_questions.gd")
 const FlightQuestions := preload("res://scripts/learning/flight_questions.gd")
+const GrammarQuestions := preload("res://scripts/learning/grammar_questions.gd")
+const DetectiveClues := preload("res://scripts/learning/detective_clues.gd")
 const OUT_DIR := "res://docs/guides/vocabulary-report/"
 ## Generated per-game word list of the game guide (docs/game/README.md), 16 Nov 2026.
 const GUIDE_WORDS := "res://docs/game/words.md"
@@ -214,9 +218,12 @@ func _game_words() -> void:
 		if not file.ends_with(".json"):
 			continue
 		for question in _json(GRAMMAR_DIR + file).get("questions", []):
-			if question.has("noun"):
-				# Only the Chinese bank has nouns; the game id is the activity's (practice_log.gd).
-				use(tests, "grammar_lana", str(question.noun))
+			# The tracked key of a question (grammar_questions.gd tracked_key(): the noun of a Chinese
+			# measure-word question; since 15 Dec 2026 the "word" of Spanish estar, English to be and
+			# listed prepositions). The game id is the activity's (practice_log.gd).
+			var tracked: String = GrammarQuestions.tracked_key(question)
+			if tracked != "":
+				use(tests, "grammar_lana", tracked)
 	# Mystery Doors (9 Nov 2026): every door colour and shape can be a clue's tested word.
 	var mystery = load("res://scripts/buildings/mystery.gd")
 	for raw in mystery.COLORS.keys() + mystery.SHAPES:
@@ -239,8 +246,11 @@ func _game_words() -> void:
 		var section: Dictionary = detective.get(game, {})
 		for clue in section.get("clues", []):
 			for raw in clue.get("words", []):
-				# Evidence rounds (8 Nov 2026) are decided by one clue word and tracked.
-				use(tests if game == "evidence" else shows, id, str(raw))
+				# Evidence rounds (8 Nov 2026) are decided by one clue word and tracked. A lineup clue
+				# (15 Dec 2026) tests its last word (detective_clues.gd tested_word()): red in "a red
+				# shirt"; the noun before it (shirt, hair, nose) is only shown.
+				var tested: bool = game == "evidence" or str(raw) == DetectiveClues.tested_word(clue)
+				use(tests if tested else shows, id, str(raw))
 		for object in section.get("objects", {}).values():
 			use(shows, id, str(object.word))
 

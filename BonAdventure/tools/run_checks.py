@@ -162,6 +162,16 @@ CHECKS = [
          summary=r"^warehouse game: \d+ checks, (?P<n>\d+) failures"),
     dict(id="grammar_class", script="res://docs/evidence/grammar-class-20261106/verify.gd", suites=["full"],
          summary=r"GRAMMAR CLASS: \d+ checks, (?P<n>\d+) failures"),
+    # Desk Dash levels (each level its own questions) and tracking in all three languages, and
+    # Spot the Suspect's clue-word tracking (15 Dec 2026); plays classes and a lineup through the
+    # real sessions (Main saves: isolated HOME).
+    dict(id="minigame_tracking", script="res://docs/evidence/minigame-tracking-20261215/verify.gd", suites=["full"],
+         summary=r"MINIGAME TRACKING: \d+ checks, (?P<n>\d+) failures", timeout=480),
+    # Next, Please! levels and stars (15 Dec 2026, a proposal to confirm): an old save starts at
+    # level 1, each level's plan and amounts, stars and the unlock through real sessions (Main
+    # saves: isolated HOME).
+    dict(id="bank_teller_levels", script="res://docs/evidence/bank-teller-levels-20261215/verify.gd", suites=["full"],
+         summary=r"BANK TELLER LEVELS: \d+ checks, (?P<n>\d+) failures", timeout=480),
     # The Mystery House and Madame Luna's Mystery Doors game (9 Nov 2026); plays a game through
     # the real session (Main saves: isolated HOME).
     dict(id="mystery_house", script="res://docs/evidence/mystery-house-20261109/verify.gd", suites=["full"],

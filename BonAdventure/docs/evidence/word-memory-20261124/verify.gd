@@ -206,7 +206,8 @@ func run():
 	var bank := Grammar.new()
 	if Grammar.has_bank("zh") and bank.load_bank("zh"):
 		GameSettings.shared().set_languages("en", "zh")
-		var nouns: Array = bank.questions.map(func(q): return str(q.get("noun", ""))).filter(func(n): return n != "")
+		# Level 1's nouns: since 15 Dec 2026 a class draws only its own level's questions.
+		var nouns: Array = bank.of_level(1).map(func(q): return str(q.get("noun", ""))).filter(func(n): return n != "")
 		if nouns.size() > 2:
 			var target := str(nouns[nouns.size() - 1])
 			answer([target], false)

@@ -1,5 +1,5 @@
 {
-  "about": "Grammar Classroom questions taught in Chinese (Lana's class in the school; scripts/learning/grammar_questions.gd reads them, scripts/learning/grammar_session.gd plays them; guide: docs/guides/GRAMMAR_CLASS.md). One file per taught language, named by its code in data/languages.json; a language without a file has no class. Each question: 'id' (unique, never reused), 'topic' (a key of 'topics'), 'level' (1 = beginner), 'text' (the sentence in this language with exactly one ___ blank), 'choices' (four different answers in this language; the order here does not matter, desks are shuffled), 'answer' (one of the choices: the answer is the word itself, so shuffling can never change it), 'explain' (one short reason per OTHER language: the player's native language), 'meaning' (optional: the sentence in each other language) and, for Chinese, 'noun' (the words.json key of the noun, so the class uses the game's own word). Every wrong choice must be impossible in that sentence, not just less usual; sentences where two answers work are left out (user decisions 6 Nov 2026: Chinese uses only measure words that are the same in Mandarin and Hong Kong writing; no Simplified Chinese; no made-up answers at runtime). Checked by tools/language_check.gd. Chinese and the Chinese explanations are Claude's draft, awaiting review by a speaker.",
+  "about": "Grammar Classroom questions taught in Chinese (Lana's class in the school; scripts/learning/grammar_questions.gd reads them, scripts/learning/grammar_session.gd plays them; guide: docs/guides/GRAMMAR_CLASS.md). One file per taught language, named by its code in data/languages.json; a language without a file has no class. Each question: 'id' (unique, never reused), 'topic' (a key of 'topics'), 'level' (1 = beginner), 'text' (the sentence in this language with exactly one ___ blank), 'choices' (four different answers in this language; the order here does not matter, desks are shuffled), 'answer' (one of the choices: the answer is the word itself, so shuffling can never change it), 'explain' (one short reason per OTHER language: the player's native language), 'meaning' (optional: the sentence in each other language) and, for Chinese, 'noun' (the words.json key of the noun, so the class uses the game's own word). Every wrong choice must be impossible in that sentence, not just less usual; sentences where two answers work are left out (user decisions 6 Nov 2026: Chinese uses only measure words that are the same in Mandarin and Hong Kong writing; no Simplified Chinese; no made-up answers at runtime). Checked by tools/language_check.gd. Chinese and the Chinese explanations are Claude's draft, awaiting review by a speaker. Levels (15 Dec 2026): 'level' is 1 to 4 and a class at game level n (data/activities.json grammar_lana 'levels', 'bank_level') draws only the questions of that level, so every level needs at least 5; what each level adds is on the game's learning card (docs/game/minigames.md#desk-dash). Tracking (15 Dec 2026): a question with 'noun' (Chinese) or 'word' (the words.json key the answer is a form of, or the listed expression the answer completes: Spanish estar is 'to be' and ser is 'to be (identity)', English am/is/are is one of those two by its meaning, a place preposition or 'at night') is one practice question on that key (practice_log.gd); a question without either is not tracked.",
   "language": "zh",
   "topics": {
     "measure_words": {
@@ -361,6 +361,666 @@
         "es": "un tazón"
       },
       "noun": "bowl"
+    },
+    {
+      "id": "zh-017",
+      "topic": "measure_words",
+      "level": 2,
+      "text": "一 ___ 兔",
+      "choices": [
+        "隻",
+        "本",
+        "張",
+        "件"
+      ],
+      "answer": "隻",
+      "explain": {
+        "en": "隻 is used for rabbits and many other small animals.",
+        "es": "隻 se usa con los conejos y con muchos otros animales pequeños."
+      },
+      "meaning": {
+        "en": "a rabbit",
+        "es": "un conejo"
+      },
+      "noun": "rabbit"
+    },
+    {
+      "id": "zh-018",
+      "topic": "measure_words",
+      "level": 2,
+      "text": "一 ___ 字典",
+      "choices": [
+        "本",
+        "隻",
+        "條",
+        "杯"
+      ],
+      "answer": "本",
+      "explain": {
+        "en": "本 is used for dictionaries and other bound books.",
+        "es": "本 se usa con los diccionarios y con otros libros."
+      },
+      "meaning": {
+        "en": "a dictionary",
+        "es": "un diccionario"
+      },
+      "noun": "dictionary"
+    },
+    {
+      "id": "zh-019",
+      "topic": "measure_words",
+      "level": 2,
+      "text": "一 ___ 海報",
+      "choices": [
+        "張",
+        "本",
+        "隻",
+        "件"
+      ],
+      "answer": "張",
+      "explain": {
+        "en": "張 is used for flat sheets such as posters and paper.",
+        "es": "張 se usa con cosas planas como los carteles y el papel."
+      },
+      "meaning": {
+        "en": "a poster",
+        "es": "un cartel"
+      },
+      "noun": "poster"
+    },
+    {
+      "id": "zh-020",
+      "topic": "measure_words",
+      "level": 2,
+      "text": "一 ___ 蛇",
+      "choices": [
+        "條",
+        "本",
+        "張",
+        "件"
+      ],
+      "answer": "條",
+      "explain": {
+        "en": "條 is used for long, thin animals and things.",
+        "es": "條 se usa con animales y cosas largas y delgadas."
+      },
+      "meaning": {
+        "en": "a snake",
+        "es": "una serpiente"
+      },
+      "noun": "snake"
+    },
+    {
+      "id": "zh-021",
+      "topic": "measure_words",
+      "level": 2,
+      "text": "一 ___ 外套",
+      "choices": [
+        "件",
+        "條",
+        "本",
+        "張"
+      ],
+      "answer": "件",
+      "explain": {
+        "en": "件 is used for clothes worn on the upper body.",
+        "es": "件 se usa con la ropa de la parte de arriba del cuerpo."
+      },
+      "meaning": {
+        "en": "a jacket",
+        "es": "una chamarra"
+      },
+      "noun": "jacket"
+    },
+    {
+      "id": "zh-022",
+      "topic": "measure_words",
+      "level": 2,
+      "text": "一 ___ 梳化",
+      "choices": [
+        "張",
+        "條",
+        "本",
+        "件"
+      ],
+      "answer": "張",
+      "explain": {
+        "en": "張 is also used for furniture such as beds, tables and sofas.",
+        "es": "張 también se usa con muebles como las camas, las mesas y los sofás."
+      },
+      "meaning": {
+        "en": "a sofa",
+        "es": "un sofá"
+      },
+      "noun": "sofa"
+    },
+    {
+      "id": "zh-023",
+      "topic": "measure_words",
+      "level": 2,
+      "text": "一 ___ 茶",
+      "choices": [
+        "杯",
+        "本",
+        "張",
+        "件"
+      ],
+      "answer": "杯",
+      "explain": {
+        "en": "杯 means a cup or a glass of a drink.",
+        "es": "杯 es una taza o un vaso de una bebida."
+      },
+      "meaning": {
+        "en": "a cup of tea",
+        "es": "una taza de té"
+      },
+      "noun": "tea"
+    },
+    {
+      "id": "zh-024",
+      "topic": "measure_words",
+      "level": 2,
+      "text": "一 ___ 橙",
+      "choices": [
+        "個",
+        "本",
+        "張",
+        "件"
+      ],
+      "answer": "個",
+      "explain": {
+        "en": "個 is the general measure word; it is used for round fruit such as oranges.",
+        "es": "個 es el clasificador general; se usa con frutas redondas como las naranjas."
+      },
+      "meaning": {
+        "en": "an orange",
+        "es": "una naranja"
+      },
+      "noun": "orange"
+    },
+    {
+      "id": "zh-025",
+      "topic": "measure_words",
+      "level": 2,
+      "text": "一 ___ 剪刀",
+      "choices": [
+        "把",
+        "本",
+        "件",
+        "杯"
+      ],
+      "answer": "把",
+      "explain": {
+        "en": "把 is used for tools held in the hand.",
+        "es": "把 se usa con las herramientas que se sostienen con la mano."
+      },
+      "meaning": {
+        "en": "a pair of scissors",
+        "es": "unas tijeras"
+      },
+      "noun": "scissors"
+    },
+    {
+      "id": "zh-026",
+      "topic": "measure_words",
+      "level": 2,
+      "text": "一 ___ 裙",
+      "choices": [
+        "條",
+        "本",
+        "張",
+        "隻"
+      ],
+      "answer": "條",
+      "explain": {
+        "en": "條 is used for skirts and trousers.",
+        "es": "條 se usa con las faldas y los pantalones."
+      },
+      "meaning": {
+        "en": "a skirt",
+        "es": "una falda"
+      },
+      "noun": "skirt"
+    },
+    {
+      "id": "zh-027",
+      "topic": "measure_words",
+      "level": 3,
+      "text": "一 ___ 汽車",
+      "choices": [
+        "輛",
+        "本",
+        "隻",
+        "件"
+      ],
+      "answer": "輛",
+      "explain": {
+        "en": "輛 is used for vehicles with wheels.",
+        "es": "輛 se usa con los vehículos con ruedas."
+      },
+      "meaning": {
+        "en": "a car",
+        "es": "un carro"
+      },
+      "noun": "car"
+    },
+    {
+      "id": "zh-028",
+      "topic": "measure_words",
+      "level": 3,
+      "text": "一 ___ 單車",
+      "choices": [
+        "輛",
+        "本",
+        "張",
+        "杯"
+      ],
+      "answer": "輛",
+      "explain": {
+        "en": "輛 is used for bicycles, cars and buses.",
+        "es": "輛 se usa con las bicicletas, los carros y los autobuses."
+      },
+      "meaning": {
+        "en": "a bicycle",
+        "es": "una bicicleta"
+      },
+      "noun": "bicycle"
+    },
+    {
+      "id": "zh-029",
+      "topic": "measure_words",
+      "level": 3,
+      "text": "一 ___ 鞋",
+      "choices": [
+        "雙",
+        "本",
+        "張",
+        "杯"
+      ],
+      "answer": "雙",
+      "explain": {
+        "en": "雙 means a pair: two things that are used together.",
+        "es": "雙 es un par: dos cosas que van juntas."
+      },
+      "meaning": {
+        "en": "a pair of shoes",
+        "es": "un par de zapatos"
+      },
+      "noun": "shoes"
+    },
+    {
+      "id": "zh-030",
+      "topic": "measure_words",
+      "level": 3,
+      "text": "一 ___ 手套",
+      "choices": [
+        "雙",
+        "本",
+        "張",
+        "條"
+      ],
+      "answer": "雙",
+      "explain": {
+        "en": "雙 means a pair; gloves come in pairs.",
+        "es": "雙 es un par; los guantes van en pares."
+      },
+      "meaning": {
+        "en": "a pair of gloves",
+        "es": "un par de guantes"
+      },
+      "noun": "gloves"
+    },
+    {
+      "id": "zh-031",
+      "topic": "measure_words",
+      "level": 3,
+      "text": "一 ___ 葉",
+      "choices": [
+        "片",
+        "本",
+        "件",
+        "杯"
+      ],
+      "answer": "片",
+      "explain": {
+        "en": "片 is used for thin, flat pieces such as leaves.",
+        "es": "片 se usa con cosas delgadas y planas como las hojas."
+      },
+      "meaning": {
+        "en": "a leaf",
+        "es": "una hoja"
+      },
+      "noun": "leaf"
+    },
+    {
+      "id": "zh-032",
+      "topic": "measure_words",
+      "level": 3,
+      "text": "一 ___ 花",
+      "choices": [
+        "朵",
+        "本",
+        "件",
+        "匹"
+      ],
+      "answer": "朵",
+      "explain": {
+        "en": "朵 is used for flowers and clouds.",
+        "es": "朵 se usa con las flores y las nubes."
+      },
+      "meaning": {
+        "en": "a flower",
+        "es": "una flor"
+      },
+      "noun": "flower"
+    },
+    {
+      "id": "zh-033",
+      "topic": "measure_words",
+      "level": 3,
+      "text": "一 ___ 飛機",
+      "choices": [
+        "架",
+        "本",
+        "匹",
+        "朵"
+      ],
+      "answer": "架",
+      "explain": {
+        "en": "架 is used for aeroplanes and machines.",
+        "es": "架 se usa con los aviones y las máquinas."
+      },
+      "meaning": {
+        "en": "an aeroplane",
+        "es": "un avión"
+      },
+      "noun": "airplane"
+    },
+    {
+      "id": "zh-034",
+      "topic": "measure_words",
+      "level": 3,
+      "text": "一 ___ 帽",
+      "choices": [
+        "頂",
+        "本",
+        "匹",
+        "杯"
+      ],
+      "answer": "頂",
+      "explain": {
+        "en": "頂 is used for hats.",
+        "es": "頂 se usa con los sombreros."
+      },
+      "meaning": {
+        "en": "a hat",
+        "es": "un sombrero"
+      },
+      "noun": "hat"
+    },
+    {
+      "id": "zh-035",
+      "topic": "measure_words",
+      "level": 3,
+      "text": "一 ___ 山",
+      "choices": [
+        "座",
+        "本",
+        "件",
+        "杯"
+      ],
+      "answer": "座",
+      "explain": {
+        "en": "座 is used for mountains and large buildings.",
+        "es": "座 se usa con las montañas y los edificios grandes."
+      },
+      "meaning": {
+        "en": "a mountain",
+        "es": "una montaña"
+      },
+      "noun": "mountain"
+    },
+    {
+      "id": "zh-036",
+      "topic": "measure_words",
+      "level": 3,
+      "text": "一 ___ 老師",
+      "choices": [
+        "位",
+        "隻",
+        "本",
+        "張"
+      ],
+      "answer": "位",
+      "explain": {
+        "en": "位 is the polite measure word for people.",
+        "es": "位 es el clasificador cortés para las personas."
+      },
+      "meaning": {
+        "en": "a teacher",
+        "es": "un profesor"
+      },
+      "noun": "teacher"
+    },
+    {
+      "id": "zh-037",
+      "topic": "measure_words",
+      "level": 4,
+      "text": "我有兩 ___ 貓。",
+      "choices": [
+        "隻",
+        "本",
+        "張",
+        "件"
+      ],
+      "answer": "隻",
+      "explain": {
+        "en": "隻 is used for cats; the measure word is the same after any number.",
+        "es": "隻 se usa con los gatos; el clasificador no cambia con el número."
+      },
+      "meaning": {
+        "en": "I have two cats.",
+        "es": "Tengo dos gatos."
+      },
+      "noun": "cat"
+    },
+    {
+      "id": "zh-038",
+      "topic": "measure_words",
+      "level": 4,
+      "text": "這 ___ 書是我的。",
+      "choices": [
+        "本",
+        "隻",
+        "條",
+        "杯"
+      ],
+      "answer": "本",
+      "explain": {
+        "en": "After 這 (this) a noun still needs its measure word: 本 for books.",
+        "es": "Después de 這 (este) el sustantivo también lleva su clasificador: 本 con los libros."
+      },
+      "meaning": {
+        "en": "This book is mine.",
+        "es": "Este libro es mío."
+      },
+      "noun": "book"
+    },
+    {
+      "id": "zh-039",
+      "topic": "measure_words",
+      "level": 4,
+      "text": "我有三 ___ 蘋果。",
+      "choices": [
+        "個",
+        "本",
+        "張",
+        "件"
+      ],
+      "answer": "個",
+      "explain": {
+        "en": "個 is used for apples, whatever the number.",
+        "es": "個 se usa con las manzanas, con cualquier número."
+      },
+      "meaning": {
+        "en": "I have three apples.",
+        "es": "Tengo tres manzanas."
+      },
+      "noun": "apple"
+    },
+    {
+      "id": "zh-040",
+      "topic": "measure_words",
+      "level": 4,
+      "text": "我要一 ___ 咖啡。",
+      "choices": [
+        "杯",
+        "本",
+        "張",
+        "隻"
+      ],
+      "answer": "杯",
+      "explain": {
+        "en": "Drinks are counted by the cup: 杯.",
+        "es": "Las bebidas se cuentan por tazas: 杯."
+      },
+      "meaning": {
+        "en": "I want a cup of coffee.",
+        "es": "Quiero una taza de café."
+      },
+      "noun": "coffee"
+    },
+    {
+      "id": "zh-041",
+      "topic": "measure_words",
+      "level": 4,
+      "text": "那 ___ 汽車很大。",
+      "choices": [
+        "輛",
+        "本",
+        "隻",
+        "杯"
+      ],
+      "answer": "輛",
+      "explain": {
+        "en": "After 那 (that) a noun still needs its measure word: 輛 for cars.",
+        "es": "Después de 那 (ese) el sustantivo también lleva su clasificador: 輛 con los carros."
+      },
+      "meaning": {
+        "en": "That car is big.",
+        "es": "Ese carro es grande."
+      },
+      "noun": "car"
+    },
+    {
+      "id": "zh-042",
+      "topic": "measure_words",
+      "level": 4,
+      "text": "他有一 ___ 毛衣。",
+      "choices": [
+        "件",
+        "輛",
+        "本",
+        "杯"
+      ],
+      "answer": "件",
+      "explain": {
+        "en": "件 is used for clothes worn on the upper body.",
+        "es": "件 se usa con la ropa de la parte de arriba del cuerpo."
+      },
+      "meaning": {
+        "en": "He has a sweater.",
+        "es": "Él tiene un suéter."
+      },
+      "noun": "sweater"
+    },
+    {
+      "id": "zh-043",
+      "topic": "measure_words",
+      "level": 4,
+      "text": "天上有一 ___ 雲。",
+      "choices": [
+        "朵",
+        "本",
+        "件",
+        "杯"
+      ],
+      "answer": "朵",
+      "explain": {
+        "en": "朵 is used for clouds as well as flowers.",
+        "es": "朵 se usa con las nubes y también con las flores."
+      },
+      "meaning": {
+        "en": "There is a cloud in the sky.",
+        "es": "Hay una nube en el cielo."
+      },
+      "noun": "cloud"
+    },
+    {
+      "id": "zh-044",
+      "topic": "measure_words",
+      "level": 4,
+      "text": "這 ___ 地圖很大。",
+      "choices": [
+        "張",
+        "隻",
+        "杯",
+        "輛"
+      ],
+      "answer": "張",
+      "explain": {
+        "en": "張 is used for flat sheets such as maps; 這 (this) comes before it.",
+        "es": "張 se usa con cosas planas como los mapas; 這 (este) va antes."
+      },
+      "meaning": {
+        "en": "This map is big.",
+        "es": "Este mapa es grande."
+      },
+      "noun": "map"
+    },
+    {
+      "id": "zh-045",
+      "topic": "measure_words",
+      "level": 4,
+      "text": "我有一 ___ 新鞋。",
+      "choices": [
+        "雙",
+        "本",
+        "輛",
+        "杯"
+      ],
+      "answer": "雙",
+      "explain": {
+        "en": "雙 counts a pair; the measure word comes before 新 (new).",
+        "es": "雙 cuenta un par; el clasificador va antes de 新 (nuevo)."
+      },
+      "meaning": {
+        "en": "I have a pair of new shoes.",
+        "es": "Tengo un par de zapatos nuevos."
+      },
+      "noun": "shoes"
+    },
+    {
+      "id": "zh-046",
+      "topic": "measure_words",
+      "level": 4,
+      "text": "這 ___ 頸巾很長。",
+      "choices": [
+        "條",
+        "本",
+        "輛",
+        "杯"
+      ],
+      "answer": "條",
+      "explain": {
+        "en": "條 is used for long things such as scarves.",
+        "es": "條 se usa con cosas largas como las bufandas."
+      },
+      "meaning": {
+        "en": "This scarf is long.",
+        "es": "Esta bufanda es larga."
+      },
+      "noun": "scarf"
     }
   ]
 }

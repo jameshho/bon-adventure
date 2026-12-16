@@ -16,6 +16,11 @@ extends Node
 ## the buttons. Clicking a suspect (or keys 1-5) is the accusation: no second click on the card
 ## (user decision, 8 Nov 2026; the card has no "¡Es este!" button any more). In the
 ## lineup a wrong guess names the clue that does not fit (detective_clues.failing_clue()).
+## Lineup practice tracking (15 Dec 2026; it was untracked): each round is one practice question
+## on the tested word of each clue (detective_clues.gd tested_word(): red, long, beard). The first
+## suspect chosen marks a word right when that suspect fits its clue (clue_marks()), so a wrong
+## suspect, who fits every clue but one, blames only the word that was misread; the solved round
+## completes the question and leaving abandons it. How the game plays is unchanged.
 ## EVIDENCE GAME (redesigned 8 Nov 2026, docs/guides/MINIGAMES.md): ONE property word decides each
 ## round, and the rounds alternate (data "evidence.rounds"):
 ##   find:   four objects, "¿Qué objeto es blando?"; a click on an object (or keys 1-4) is the
@@ -262,6 +267,10 @@ func new_round() -> void:
 			card.set_choices(answers)
 		# One practice question on the round's one word (practice_log.gd).
 		PracticeLog.shared().begin(str(spec.activity), Clues.words_of(round.clues))
+	else:
+		# Lineup (15 Dec 2026): one practice question on the tested word of each clue; the first
+		# suspect chosen marks each word by whether that suspect fits its clue (accuse()).
+		PracticeLog.shared().begin(str(spec.activity), Clues.tested_words(round.clues))
 
 ## The officer's line: "El sospechoso es alto y tiene barba." (lineup), "¿Qué objeto es
 ## blando?" (evidence find) or "¿Es la piedra dura o blanda?" (evidence report).
@@ -458,8 +467,17 @@ func accuse() -> void:
 		return
 	var candidate: Dictionary = round.candidates[_selected]
 	var failing: Dictionary = Clues.failing_clue(candidate, round.clues)
+	# The first suspect chosen is the practice result of each clue word (practice_log.gd): a word
+	# is right when that suspect fits its clue, so a wrong suspect blames only the clue it fails.
+	if not _answered:
+		_answered = true
+		_first_try = failing.is_empty()
+		if PracticeLog.shared().game_id() == str(spec.activity):
+			PracticeLog.shared().first_answer(Clues.clue_marks(candidate, round.clues))
 	if failing.is_empty() and _selected == int(round.target):
 		_solved = true
+		if PracticeLog.shared().game_id() == str(spec.activity):
+			PracticeLog.shared().complete()
 		_remember_round()
 		_finished = Board.shared().add_success(str(spec.activity))
 		card.set_feedback(lexicon.line(str(spec.correct)), true)

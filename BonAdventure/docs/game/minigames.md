@@ -36,8 +36,8 @@ words". Buttons: **Continue exploring** and **Play again**. Details:
 
 *Approved by the user on 18 Nov 2026; built for Grocery Run (and Pay Up! until it became Grocery
 Run's checkout on 21 Nov) and Feeding Time! (24 Nov), and for every other game with a designed
-ladder on 25 Nov (decision D11, "all designed levels").* Next, Please! still grows harder only
-within a session; Mahjong Club and Radar Patrol are pastimes with none. One shared system for every learning game; the code and data are
+ladder on 25 Nov (decision D11, "all designed levels").* Desk Dash's levels have their own questions since 15 Dec. Next, Please! has four levels since 15 Dec too (a ladder **to confirm**, on
+[its card](#next-please)); Mahjong Club and Radar Patrol are pastimes with none. One shared system for every learning game; the code and data are
 described in [MINIGAMES.md → Progression](../guides/MINIGAMES.md#progression).
 
 - **Levels.** Each learning game has up to four levels. Level 1 is the easiest, often today's
@@ -89,9 +89,9 @@ reviews the ones they are about to forget. The code is in
   now (lowest [word tier](#word-tiers) first), then other words you have met, least well remembered first,
   then the other new words (so a game always has enough).
 - **Per game:** Grocery Run, Library Helper and On the Menu order their items by it; Stack & Pack
-  picks the box; Desk Dash puts the wanted nouns' questions first; Feel the Clues picks the clue;
-  Who's Who?, Flight Finder and Mystery Doors make a few rounds and keep the first whose words
-  are wanted. Games without tracked words (pastimes, Spot the Suspect) are unchanged.
+  picks the box; Desk Dash puts one question of each wanted word first (within its level, 15 Dec); Feel the Clues picks the clue;
+  Who's Who?, Flight Finder, Mystery Doors and, since 15 Dec, Spot the Suspect make a few rounds and keep the first whose words
+  are wanted. Games without tracked words (pastimes, Next, Please!) are unchanged.
 - **Saved** per profile and per learned language. A save from before starts from its practice
   record (each word once).
 - Simulated learner (check, 24 Nov): about 21 new words per 100 questions, all 120 met by 600,
@@ -279,14 +279,15 @@ Since 25 Nov Esc mid-game asks whether to stop, as the entrance does, instead of
 
 Five bear suspects in a lineup; two clues (*no tiene bigote y lleva una camisa rosa*: no moustache, a pink shirt) point to
 one. Four rounds. Teaches describing people: height, hair, beard, nose, clothes, and negation.
-Not tracked yet.
+Tracked since 15 Dec: each clue's describing word (*rojo*, *largo*, *la barba*), right when the first
+suspect you choose fits that clue ([results card](../evidence/minigame-tracking-20261215/lineup-results.png)).
 [Design](../guides/TOWN_DESIGN_BRIEF.md#police-station-enlargement-and-detective-games--6-november-2026)
 
 | Learning card | |
 | --- | --- |
 | Purpose | Describe people: height, hair, beard, nose, clothes and negation. |
 | Words | [Generated list](words.md#spot-the-suspect) |
-| Tracked in the journal | No: each round has two clue words and the answer is a suspect, so no single tested word (user decision, 7 Nov) |
+| Tracked in the journal | Yes, since 15 Dec 2026 (**to confirm**: it replaces the 7 Nov decision "no single tested word"): the word of each clue that tells suspects apart (*alto*, *calvo*, *rojo* in "a red shirt", *largo* in "long hair", *la barba* in "no beard"). The first suspect chosen decides: a word is right when that suspect fits its clue. Every wrong suspect fits all the clues but one, so a wrong choice counts against the one word that was misread and for the others. The nouns every suspect shares (shirt, hair, nose) are shown, not tracked. Leaving a round records nothing. Play is unchanged; the word memory now prefers rounds whose words are due or new |
 | Session | 4 rounds, a round counts when solved |
 | Progression | **Built 25 Nov (LEARN-06, D11).** L1 four suspects, two clues, no negation · L2 five suspects · L3 + negation (*no tiene barba*; the game before levels) · L4 five suspects and three clues (user, 25 Nov: the lineup room has five numbered spots, so not the six first designed). Stars: a wrong suspect is a miss |
 
@@ -322,7 +323,11 @@ heavy/light with ten everyday objects. Tracked.
 A fill-in-the-blank sentence is on the board and the four answers lie on four desks: sit at the
 right one within 10 seconds. Five questions, and each one missed comes back once at the end.
 Grammar depends on the language: Spanish *ser*/*estar*, Chinese measure words, English
-agreement and prepositions. Points only; Chinese measure words are tracked. Hold the top-right
+agreement and prepositions. Points only. Since 15 Dec each of the four levels has its own questions
+(46 per language) and the tested word is tracked in all three languages where there is one
+([level 4 in Spanish](../evidence/minigame-tracking-20261215/desk-dash-l4-es.png),
+[Chinese](../evidence/minigame-tracking-20261215/desk-dash-l4-zh.png),
+[English](../evidence/minigame-tracking-20261215/desk-dash-l4-en.png)). Hold the top-right
 EN button to translate the card and see the question's meaning (23 Nov; the card's own EN bubble is gone).
 [Guide](../guides/GRAMMAR_CLASS.md)
 
@@ -330,9 +335,9 @@ EN button to translate the card and see the question's meaning (23 Nov; the card
 | --- | --- |
 | Purpose | Grammar of the language being learned (ser/estar, measure words, agreement and prepositions). |
 | Words | [Generated list](words.md#desk-dash) |
-| Tracked in the journal | Points only; the noun of Chinese measure-word questions is tracked |
+| Tracked in the journal | Since 15 Dec 2026, the word a question tests, where the word list has one. **Chinese:** the noun of every question (the noun decides the measure word). **Spanish:** every question: *estar* (the word `to be`: where or how) when the answer is a form of estar, and *ser* (the word `to be (identity)`, added 15 Dec: who or what) when it is a form of ser. **English:** am / is / are questions use one of those two words by the sentence's meaning (*We are students* is identity; *Everyone is here today*, *I am hungry* and *there is / are* are place or state), and the place word or time expression the answer completes (*on*, *under*, *behind*, *in front of*, *next to*, *inside*, *outside*, *on top of*, *near*, *at night*, *at noon*, *in the morning*). **Not tracked, no word to hold them:** English -s endings, *do / does*, *have / has*, and *in / on / at* before months, seasons and dates (rules, not words). A class's results card lists the tracked words ([view](../evidence/minigame-tracking-20261215/desk-dash-results.png)) |
 | Session | 5 questions plus each miss once more (at most 10) |
-| Progression | **Built 25 Nov (LEARN-06, D11).** L1 15 s per question · L2 10 s (the game before levels) · L3 harder questions first (a question bank `level` of 2 or more) · L4 the same at 7 s. Lana's intro says the level's seconds. **Open:** every bank question is still level 1, so L3 plays like L2 until harder questions are written (and reviewed) in each language. Stars: a question missed the first time is a miss |
+| Progression | **Built 25 Nov (LEARN-06, D11); own questions per level 15 Dec 2026.** Each level asks only its own questions (16 at level 1, 10 at each of levels 2 to 4, per language) and the seconds are as before: L1 15 s · L2 10 s · L3 10 s · L4 7 s. Lana's intro says the level's seconds. One small step per level, one clear thing per question, never a trick answer. **Spanish (ser / estar only):** L1 who you are, jobs, where from, where, feelings (*Yo ___ cansado ahora.*) · L2 what a thing is, whose it is, the time, *estoy bien*, where things are (*___ las tres.*) · L3 what is happening now (*está leyendo*), questions (*¿Dónde ___ ustedes?* / *¿De dónde ___ ustedes?*), what a thing is made of, full, sick today · L4 two ideas in one sentence (*Ana es de España, pero ahora ___ en México.*), where an event is, *estar de viaje*, *estar de acuerdo*. **Chinese (measure words only):** L1 一 ___ 貓 with ten measure words · L2 the same measure words with new nouns · L3 new measure words (輛 雙 片 朵 架 頂 座 位) · L4 in a short sentence, after a number, 這 or 那 or before an adjective (這 ___ 書是我的。). **English (agreement and prepositions only):** L1 am / is / are, he plays, at / in / on, a few place words · L2 noun subjects (*My sister ___ tea*), *at night*, *in winter*, on / under / inside · L3 *Does she…?*, *They do not…*, *there is / are*, in front of / behind / on top of / outside / next to · L4 *everyone is*, *the boy with the two dogs is*, *one of my friends lives*, *at noon*, *in the morning*, *on the 5th of May*, near. A class longer than a level (the picker's rounds) fills up from the easier levels. **Open:** the new Spanish and Chinese text and all explanations are Claude's draft, awaiting review by a speaker; whether L2 should keep 15 s now that it also has new questions. Stars: a question missed the first time is a miss |
 
 ## Mystery Doors
 
@@ -481,16 +486,16 @@ session and she lets you go, with a "You've Been Let Go" card (23 Nov).
 Saying "not enough" shows you telling them ("Lo siento, no tiene fondos suficientes."), and they
 answer "¿Qué? ¡Eso es imposible!". About 70% of customers give a reason; the rest just ask and
 say thanks. Mistakes get an in-character answer (what they received, in words) and a retry.
-Lines are short and simple (21 Nov). Not tracked.
+Lines are short and simple (21 Nov). Not tracked (looked at again 15 Dec; the card says why).
 [Design](../guides/TOWN_DESIGN_BRIEF.md#bank-teller-game--18-november-2026)
 
 | Learning card | |
 | --- | --- |
 | Purpose | Understand spoken amounts from 100 to 500 (cien … quinientos, ciento cincuenta, trescientos sesenta y cinco), compare them with a balance written in digits, and count them out in bills of 5, 10, 50 and 100. Check who is asking: the photo on the account must be the customer at the window (user, 21 Nov 2026); paying an impostor has a consequence: the manager's warning, then being let go (user, 23 Nov 2026). |
 | Words | [Generated list](words.md#next-please) (amounts are generated language, not word-list words) |
-| Tracked in the journal | No (amounts are generated language, like Pay Up!) |
+| Tracked in the journal | No. Looked at again 15 Dec 2026: what decides a customer is the amount (*trescientos sesenta y cinco*), and amounts are generated language made by the number rules, not words in the word list, so the journal and the word memory have nothing to hold them (the same as Pay Up!). The story words (bike, cakes, telescope) and *sacar* / *billetes pequeños* are heard but never decide whether the answer is right, so crediting them would be a guess. The impostor is a picture check (the photo and the face), not a word. To track it, numbers would first need journal entries of their own (for example one per hundred); not designed |
 | Session | 5 customers (`data/activities.json`); a customer counts when served right the first time (the exact cash, a correct "not enough", or the alarm for an impostor). A paid impostor does not count; a second one in a session ends it early (`payouts_to_fire`, `data/bank_teller.json`; no Play again, nothing saved) |
-| Progression | Within a session (user, 18 Nov 2026): first whole hundreds (cien … quinientos), then hundreds and fifty, then any multiple of 5 that needs the $10 and $5 bills; one customer is short of money (a balance a little under the request) and one wants change for whole hundreds; in most sessions (`impostor_chance` 0.75, `data/bank_teller.json`) another withdrawal customer is an impostor whose account photo is a different animal (user, 21 Nov 2026); after a paid impostor and the manager's warning, another impostor comes later in the session (`impostor_again`, user 23 Nov 2026). Not yet across sessions |
+| Progression | Within a session (user, 18 Nov 2026): first whole hundreds (cien … quinientos), then hundreds and fifty, then any multiple of 5 that needs the $10 and $5 bills; one customer is short of money (a balance a little under the request) and one wants change for whole hundreds; in most sessions (`impostor_chance` 0.75, `data/bank_teller.json`) another withdrawal customer is an impostor whose account photo is a different animal (user, 21 Nov 2026); after a paid impostor and the manager's warning, another impostor comes later in the session (`impostor_again`, user 23 Nov 2026). **Levels built 15 Dec 2026; the ladder is Claude's proposal, to confirm** (not a user decision). Each level adds one thing and keeps the ramp above inside its own limits: L1 whole hundreds only, $100 to $300; every account has enough, so every customer is counted out (no "not enough", no change customer, no impostor) · L2 + hundreds and fifty, up to $500, and one customer short of money (the "not enough" answer) · L3 + amounts that need the $10 and $5 bills and the customer who wants change without $100 bills · L4 + the impostor, the alarm button and the manager (the game before levels). Stars: a customer with any mistake (a wrong count, a wrong "not enough", a $100 bill to the change customer, an impostor not caught at once) is a miss and one more customer comes; no miss ★★★, up to three ★★, more ★. Being let go by the manager finishes nothing: no stars. A profile from before starts at level 1 (the picker's stepper moves between unlocked levels). No level changes the time or the hints: the game has no timer. [Check and screenshots](../evidence/bank-teller-levels-20261215/). **Open:** whether a returning player should start at level 4 (the game they knew) instead of level 1; whether L4 should be harder than the old game (for example up to $1,000) |
 
 ## Feeding Time!
 

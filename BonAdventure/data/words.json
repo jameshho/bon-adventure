@@ -772,6 +772,7 @@
     "yesterday": {"text": {"en": "yesterday", "es": "ayer", "zh": "昨天"}, "category": "Time & Directions", "tier": 1, "prefab_size": [1.06, 0.72, 0.24]},
     "to arrive": {"text": {"en": "to arrive", "es": "llegar", "zh": "到達"}, "category": "Actions", "tier": 2, "note": "Its forms llegó / llega / va a llegar appear in the flight game's arrival sentences (data/phrases.json group 'flight', 8 Nov 2026); tracked when the verb decides the answer."},
     "to be": {"text": {"en": "to be", "es": "estar", "zh": "在"}, "category": "Actions", "tier": 2, "note": "estar: where something is or how it is (location or state), not ser."},
+    "to be (identity)": {"text": {"en": "to be", "es": "ser", "zh": "是"}, "category": "Actions", "tier": 2, "note": "ser: who or what someone or something is (identity, job, origin, the time), not estar."},
     "to bring": {"text": {"en": "to bring", "es": "traer", "zh": "拿來"}, "category": "Actions", "tier": 2},
     "to carry": {"text": {"en": "to carry", "es": "llevar", "zh": "拿去"}, "category": "Actions", "tier": 2},
     "to close": {"text": {"en": "to close", "es": "cerrar", "zh": "關上"}, "category": "Actions", "tier": 1},

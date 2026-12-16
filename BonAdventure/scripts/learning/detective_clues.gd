@@ -5,7 +5,8 @@ extends RefCounted
 ##
 ## A round: {"candidates": [Dictionary], "target": index, "clues": [clue dicts], ...}.
 ## Lineup rounds also carry "instruction" (always ""); candidates are suspects ({"gender",
-## "height", "hair", "hair_color", "facial_hair", "nose", "shirt"}) and there are 2 clues.
+## "height", "hair", "hair_color", "facial_hair", "nose", "shirt"}) and there are 2 clues; each
+## clue tests one word (tested_word(); tracked since 15 Dec 2026, clue_marks()).
 ## Evidence rounds (redesigned 8 Nov 2026) carry "type" ("find" or "report") and ONE clue;
 ## candidates are objects ({"kind", "word", "size" or "length", "color", "shiny"?,
 ## "hardness"?, "texture", "weight"}); a report round has one object and "options" (the clue
@@ -173,7 +174,21 @@ func _force(suspect: Dictionary, clue: Dictionary, fit: bool, rng: RandomNumberG
 		suspect["hair_color"] = _pick(rng, (_lineup().get("attributes", {}) as Dictionary).get("hair_color", ["black"]))
 	return repair(suspect)
 
+## A lineup round. Since 15 Dec 2026 the word memory has a say (word_memory.gd pick_round()):
+## a few sound rounds are made and the first whose tested clue words are wanted (due, or an
+## allowed new word) is kept; the suspects, the clue count and the rules are as before.
 func generate_lineup(rng: RandomNumberGenerator) -> Dictionary:
+	var picked: Variant = preload("res://scripts/learning/word_memory.gd").shared().pick_round(
+			func() -> Dictionary: return _make_lineup(rng),
+			func(made: Dictionary) -> Array: return tested_words(made.get("clues", [])))
+	var round: Dictionary = picked if picked is Dictionary else {}
+	if round.is_empty():
+		push_error("detective_clues: no valid lineup")
+		return {}
+	_remember(round.clues)
+	return round
+
+func _make_lineup(rng: RandomNumberGenerator) -> Dictionary:
 	var count: int = int(_lineup().get("suspects", 5))
 	var clue_count: int = int(_lineup().get("clue_count", 2))
 	var clues_data: Array = _lineup().get("clues", [])
@@ -198,9 +213,7 @@ func generate_lineup(rng: RandomNumberGenerator) -> Dictionary:
 			continue
 		var round := _shuffled({"candidates": candidates, "target": 0, "clues": clues, "instruction": ""}, rng)
 		if validate(round) == "":
-			_remember(clues)
 			return round
-	push_error("detective_clues: no valid lineup")
 	return {}
 
 # --- Evidence ----------------------------------------------------------------------------
@@ -376,6 +389,32 @@ static func _shuffle(values: Array, rng: RandomNumberGenerator) -> void:
 		var swap: Variant = values[i]
 		values[i] = values[j]
 		values[j] = swap
+
+## The one word a lineup clue tests (15 Dec 2026): the word that tells suspects apart, the last
+## of its "words": red in "wears a red shirt" (every suspect has a shirt), long in "has long
+## hair", beard in "has no beard". "" for a clue without words.
+static func tested_word(clue: Dictionary) -> String:
+	var words: Array = clue.get("words", [])
+	return str(words.back()) if not words.is_empty() else ""
+
+## The tested word of each clue, in order, without repeats.
+static func tested_words(clues: Array) -> Array:
+	var found: Array = []
+	for clue in clues:
+		var key := tested_word(clue)
+		if key != "" and not found.has(key):
+			found.append(key)
+	return found
+
+## Lineup practice marks for a first choice: {tested word: whether `candidate` fits its clue}.
+## A wrong suspect fits every clue but the one(s) misread, so only those words count as wrong.
+static func clue_marks(candidate: Dictionary, clues: Array) -> Dictionary:
+	var marks := {}
+	for clue in clues:
+		var key := tested_word(clue)
+		if key != "":
+			marks[key] = matches(candidate, clue) and bool(marks.get(key, true))
+	return marks
 
 ## Every word key the clues practise, in order, without repeats.
 static func words_of(clues: Array) -> Array:
