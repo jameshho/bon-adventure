@@ -264,6 +264,20 @@ basketball court, the pool and the town [library](#library). Only the front door
 ([pictures and checks](../evidence/bigger-school-20261215/NOTES.md),
 [record](../guides/TOWN_DESIGN_BRIEF.md#bigger-school-with-the-library--14-december-2026-later)).
 
+On the evening of 15 Dec the rooms were finished inside (**not yet reviewed**): oak floors in the
+library, classroom and music room, tiles in the hall and corridor, a checkerboard in the canteen
+and restrooms, a maple sports floor; a colour band on every room's walls; each room's name on a
+coloured board; rugs, plants, lamps, bunting, notice boards and pictures. Decoration only: no new
+words ([hall](../evidence/school-interior-20261215/after_hall_from_front_door.jpg),
+[library](../evidence/school-interior-20261215/after_library_from_east.jpg),
+[music room](../evidence/school-interior-20261215/after_music_room.jpg),
+[before and after](../evidence/school-interior-20261215/NOTES.md),
+[record](../guides/TOWN_DESIGN_BRIEF.md#school-interior-finish--15-december-2026)).
+The classroom also has a SER / ESTAR poster right of the whiteboard for Desk Dash (two clickable
+words, **not yet reviewed**; the word ser arrives separately:
+[close-up](../evidence/ser-estar-poster-20261215/closeup.png),
+[notes](../evidence/ser-estar-poster-20261215/NOTES.md)).
+
 A single-storey school whose general classroom is Lana's grammar class (Desk Dash), with
 teaching areas and posters (family tree, months) that prepare words for Who's Who?. Since 23 Nov
 the science room has a framed mountain picture and a continent chart in

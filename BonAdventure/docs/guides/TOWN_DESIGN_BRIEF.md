@@ -1,7 +1,7 @@
 # Town master design blueprint
 
 **Design authority:** user brief and follow-up decisions, 25–26 October 2026.  
-**Stage:** the school is one building on one floor plan since 15 December 2026 ([record](#school-rebuilt-on-one-floor-plan--15-december-2026)), with the library as one of its rooms; open plan since later that day ([record](#school-open-plan--15-december-2026)): the library takes the front-left corner and the classroom the front-right. The supermarket fit-out and other buildings remain as built.  
+**Stage:** the school is one building on one floor plan since 15 December 2026 ([record](#school-rebuilt-on-one-floor-plan--15-december-2026)), with the library as one of its rooms; open plan since later that day ([record](#school-open-plan--15-december-2026)): the library takes the front-left corner and the classroom the front-right. Its rooms got an interior finish that evening, not yet reviewed by the user ([record](#school-interior-finish--15-december-2026)). The supermarket fit-out and other buildings remain as built.  
 **Implementation evidence:** dated below; requirements are not claims of completion.
 
 ## Start here: current approved design
@@ -388,6 +388,42 @@ hall wall — **wider openings**; the computer lab — **inside the library** (a
 
 Word keys, the Library Helper and sorting games, Rosa and the grammar class are unchanged.
 **Memory:** school scene 2.64 MB (was 2.58; the bookcases, books and glass).
+
+
+## School interior finish — 15 December 2026
+
+**Status: built and rendered, not yet reviewed by the user.** Request (15 Dec 2026): the rebuilt
+school "looks unfinished" inside (one bleached floor, blank cream walls, sparse rooms, a sign that
+read mirrored); bring every room up to the old library's standard without changing the floor plan,
+doors, word objects, NPCs or the two games. Decoration only: no word keys, no word data.
+
+- **Floors:** oak in the library hall, classroom, craft corner, music room and reading room (the two
+  "floor" word roots keep their size and take the oak colour by override); warm tiles in the
+  entrance hall and corridor with a runner and two teal lines; cream and coral checkerboard in the
+  canteen, sky checkerboard in the restrooms, mint in the nurse's room, maple in the sports hall
+  with three gym mats, sand under the pool deck. The single pale slab keeps its collision only.
+- **Walls:** a colour band up to the window sills in every room (teal hall and corridor, sky
+  classroom, sage library, pink music, mint nurse, sky restrooms, yellow canteen, wood sports hall,
+  aqua pool hall), with a cream rail on walls without windows.
+- **Signs:** every room sign sits on a coloured board, lettered by `world_sign.gd` for 9 m and
+  single-sided. STORY CORNER, left hanging mirrored in an opening by the open plan, is on the
+  reading room's east wall. New: WELCOME, SPORTS (both sports hall doors), ART (craft corner),
+  COMPUTERS; only texts already in `data/sign_translations.json`.
+- **Furnishing:** rugs, potted plants, floor lamps, drawn ceiling lamps (no lights), bunting,
+  notice boards, pictures, a trophy cabinet, a bench, low shelves, beanbags, a painting line,
+  pennants, wall bars, a scoreboard, life rings. None has a word.
+- **Ownership:** step `interior_finish` of `scripts/buildings/school.gd`, built by
+  `scripts/buildings/school_interior.gd` (loaded only in a bake) under `Buildings/School/Interior
+  finish`. Colours are mixes of named palette colours and are not snapped to the palette (the oak
+  would snap to stone). The six floor meshes are in group `school_floor_finish`, which keeps them
+  out of the shell and light bake: baked piece by piece, the open canteen came out half baked and
+  half lit.
+- **SER / ESTAR poster (same evening, not yet reviewed):** step `ser_estar_poster` adds
+  `Classroom poster ser estar` right of the whiteboard: word roots `Verb ser` (`to be (identity)`,
+  a word added on another branch) and `Verb estar` (`to be`), with pictures, hints and example
+  lines in es, en and zh ([notes](../evidence/ser-estar-poster-20261215/NOTES.md)).
+- **Open:** user review; the shader catalogue was not rebuilt (shared file, see the notes);
+  not tried on a phone. [Before and after, checks](../evidence/school-interior-20261215/NOTES.md).
 
 ## Supermarket interior review — 26 October 2026
 

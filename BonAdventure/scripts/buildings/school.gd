@@ -14,7 +14,7 @@ extends RefCounted
 ## plan (docs/guides/TOWN_DESIGN_BRIEF.md, "School"): outer walls x -27.5..27.5, z -12.08..60.3;
 ## the hall runs x -1.8..1.8 between the classrooms, a corridor z 5.68..9.0 crosses the building,
 ## and the library's interior is the room x 15.57..27.5, z 9..24.3 (its outside is gone).
-const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2"]
+const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2", "interior_finish", "ser_estar_poster"]
 
 ## Lana, the sheep teacher, under Buildings/School.
 const LANA := "TeacherLana"
@@ -2384,3 +2384,149 @@ func open_plan_glass_2(town: Node3D, _game) -> void:
 			if pane is MeshInstance3D and pane.mesh is BoxMesh:
 				made += int(windows.replace(pane, true) != null)
 	print("open_plan_glass_2: %d see-through panes" % made)
+
+## The interior finish (15 Dec 2026, user: the rooms looked unfinished beside the rest of the game):
+## a floor finish and a wall colour band per room, boards behind the room signs (the mirrored STORY
+## CORNER lettering moves to a wall), rugs, plants, drawn lamps, bunting, notice boards and
+## pictures. Decoration only; built by scripts/buildings/school_interior.gd, loaded here so the
+## game itself never loads it (docs/evidence/school-interior-20261215/).
+func interior_finish(town: Node3D, game) -> void:
+	load("res://scripts/buildings/school_interior.gd").new().build(town, game)
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "school", 9)
+
+## The SER / ESTAR poster (15 Dec 2026, user: Desk Dash teaches ser vs estar, and neither verb had
+## an object in town): on the board wall right of the whiteboard, where the desks face. Two word
+## cards side by side, built like the other classroom posters (each card one word root with its
+## mesh, pick area and bound labels; poster_inspect_ui.gd opens the close-up from either):
+## `to be (identity)` (ser: who or what something is) and `to be` (estar: where or how it is).
+## The word labels come from words.json; the hint and example lines are per-language texts given
+## to existing poster phrases (Lexicon value_text() takes {code: text}), because this step may
+## not add phrases. The lettering is copied from the before / after poster.
+const SER_ESTAR_POSTER := "Classroom poster ser estar"
+const SER_ESTAR_CARDS := [
+	{"name": "Verb ser", "word": "to be (identity)", "x": .72, "picture": "badge",
+		"hint": {"first": {"es": "¿quién?", "en": "who?", "zh": "誰？"}, "second": {"es": "¿qué?", "en": "what?", "zh": "甚麼？"}},
+		"lines": [{"es": "Soy BonBon.", "en": "I am BonBon.", "zh": "我是BonBon。"}, {"es": "Es un libro.", "en": "It is a book.", "zh": "這是一本書。"}]},
+	{"name": "Verb estar", "word": "to be", "x": -.72, "picture": "house",
+		"hint": {"first": {"es": "¿dónde?", "en": "where?", "zh": "在哪裡？"}, "second": {"es": "¿cómo?", "en": "how?", "zh": "怎麼樣？"}},
+		"lines": [{"es": "Estoy en casa.", "en": "I am at home.", "zh": "我在家。"}, {"es": "Estoy cansado.", "en": "I am tired.", "zh": "我累了。"}]},
+]
+
+func ser_estar_poster(town: Node3D, game) -> void:
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var LiveLabels := preload("res://scripts/language/live_labels.gd")
+	var school: Node3D = town.get_node("Buildings/School")
+	var template: Node3D = school.get_node_or_null("Classroom poster before after")
+	if template == null:
+		push_error("school: the before / after poster (the template) was not found")
+		return
+	var poster := Node3D.new()
+	poster.name = SER_ESTAR_POSTER
+	school.add_child(poster)
+	poster.owner = town
+	# Poster frame: it faces local -Z (the room), local +X is the viewer's left.
+	# The free wall between the whiteboard's edge (x -9.2) and the glass run (x -11.88) is 2.7 m wide.
+	poster.position = Vector3(-10.58, 2.55, 5.515)
+	poster.scale = Vector3.ONE * .82
+	var width := 2.9
+	var height := 1.95
+	# Frame, paper and header are one mesh with its own draw (meta keep_own_draw): merged into the
+	# room's baked meshes they would be missing from the close-up's copy.
+	var header_colour: Color = Palette.accent("meadow", 2).lerp(Palette.INK, .45)
+	var art = preload("res://scripts/buildings/supermarket_products.gd").new()
+	art.begin()
+	art.bx(Vector3(0, 0, .03), Vector3(width + .1, height + .1, .04), Palette.WOOD.to_html(false), 1)
+	art.bx(Vector3.ZERO, Vector3(width, height, .02), Palette.CREAM.to_html(false))
+	art.bx(Vector3(0, height * .5 - .22, -.02), Vector3(width - .1, .3, .02), header_colour.to_html(false))
+	var backing := MeshInstance3D.new()
+	backing.name = "Poster backing"
+	backing.mesh = art.finish("School poster ser estar backing")
+	backing.set_meta("keep_own_draw", true)
+	poster.add_child(backing)
+	var title_like: Label3D
+	var word_like: Label3D
+	for label: Label3D in template.find_children("*", "Label3D", true, false):
+		if label.get_parent() == template:
+			title_like = label
+		elif label.has_meta("lexicon_text"):
+			word_like = label
+	var title := _poster_label(poster, title_like, Vector3(0, height * .5 - .22, -.05), .0052)
+	LiveLabels.bind(title, {"phrase": "posters.title", "values": {
+		"first": {"es": "SER", "en": "TO BE (WHO, WHAT)", "zh": "是"}, "second": {"es": "ESTAR", "en": "TO BE (WHERE, HOW)", "zh": "在"}}}, width - .4)
+	var tints := [Palette.accent("sky", 0).lerp(Palette.CREAM, .35), Palette.SUN.lerp(Palette.CREAM, .6)]
+	for k in SER_ESTAR_CARDS.size():
+		var spec: Dictionary = SER_ESTAR_CARDS[k]
+		var size := Vector3(1.34, 1.36, .02)
+		var card := Node3D.new()
+		card.name = spec.name
+		poster.add_child(card)
+		card.owner = town
+		card.position = Vector3(spec.x, -.17, -.035)
+		card.set_meta("word_key", spec.word)
+		card.set_meta("assigned_zone", "school")
+		var face := MeshInstance3D.new()
+		face.name = "Card"
+		face.mesh = game.shared_box_mesh(size)
+		face.material_override = game.material_for(tints[k])
+		card.add_child(face)
+		var area := Area3D.new()
+		area.name = "Pick"
+		area.set_meta("object_name", spec.name)
+		area.set_meta("word", spec.word)
+		area.set_meta("root", card)
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = size
+		shape.shape = box
+		area.add_child(shape)
+		card.add_child(area)
+		var picture := MeshInstance3D.new()
+		picture.name = "Picture"
+		picture.mesh = _ser_estar_picture(art, spec.picture, Palette)
+		picture.position = Vector3(0, .4, -.012)
+		card.add_child(picture)
+		var word := _poster_label(card, word_like, Vector3(0, .07, -.014), .0078)
+		word.modulate = header_colour
+		LiveLabels.bind(word, {"word": spec.word}, 1.2)
+		var hint := _poster_label(card, word_like, Vector3(0, -.14, -.014), .0044)
+		hint.modulate = Palette.TERM
+		LiveLabels.bind(hint, {"phrase": "posters.title", "values": spec.hint}, 1.2)
+		for row in spec.lines.size():
+			var line := _poster_label(card, word_like, Vector3(0, -.36 - row * .2, -.014), .0046)
+			LiveLabels.bind(line, {"phrase": "posters.month_row", "values": {"number": "•", "month": spec.lines[row]}}, 1.22)
+
+## A copy of poster label `like` (its font and look) under `parent`, unbound, facing the room.
+func _poster_label(parent: Node3D, like: Label3D, at: Vector3, pixel: float) -> Label3D:
+	var label := like.duplicate() as Label3D
+	label.name = "Text"
+	for meta in label.get_meta_list():
+		label.remove_meta(meta)
+	parent.add_child(label, true)
+	label.position = at
+	label.rotation = Vector3(0, PI, 0)
+	label.pixel_size = pixel
+	label.double_sided = false
+	return label
+
+## Card pictures, one mesh each (mesh kit; drawn facing local -Z, 0.5 m wide): a name badge with a
+## face (who it is) and a house with a place pin (where it is).
+func _ser_estar_picture(art, kind: String, Palette) -> ArrayMesh:
+	art.begin()
+	var hex := func(colour: Color) -> String: return colour.to_html(false)
+	if kind == "badge":
+		art.bx(Vector3(0, 0, 0), Vector3(.56, .4, .012), hex.call(Palette.TRIM))
+		art.bx(Vector3(0, .16, -.008), Vector3(.56, .08, .006), hex.call(Palette.BLUE))
+		art.cyl(Vector3(.14, -.02, -.008), Vector3(.2, .006, .2), hex.call(Palette.PIG), 0, Vector3(PI / 2, 0, 0), 12)
+		for eye in [-.035, .035]:
+			art.cyl(Vector3(.14 + eye, -.005, -.013), Vector3(.026, .004, .026), hex.call(Palette.INK), 0, Vector3(PI / 2, 0, 0), 6)
+		for row in 2:
+			art.bx(Vector3(-.12, .02 - row * .1, -.008), Vector3(.22, .035, .006), hex.call(Palette.INK_SOFT))
+	else:
+		art.bx(Vector3(0, -.07, 0), Vector3(.4, .26, .012), hex.call(Palette.TRIM))
+		art.prism(Vector3(0, .13, 0), Vector3(.52, .18, .012), hex.call(Palette.CORAL))
+		art.bx(Vector3(0, -.12, -.008), Vector3(.1, .16, .006), hex.call(Palette.WOOD))
+		art.bx(Vector3(-.11, -.03, -.008), Vector3(.08, .08, .006), hex.call(Palette.BLUE_LIGHT))
+		art.cyl(Vector3(.3, .08, -.004), Vector3(.13, .008, .13), hex.call(Palette.GREEN), 0, Vector3(PI / 2, 0, 0), 10)
+		art.prism(Vector3(.3, -.02, -.004), Vector3(.1, .12, .008), hex.call(Palette.GREEN), 0, Vector3(0, 0, PI))
+		art.cyl(Vector3(.3, .08, -.01), Vector3(.05, .006, .05), hex.call(Palette.TRIM), 0, Vector3(PI / 2, 0, 0), 8)
+	return art.finish("School poster " + kind)
