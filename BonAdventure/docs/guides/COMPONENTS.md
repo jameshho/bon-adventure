@@ -338,7 +338,7 @@ in every language and prints which buildings still have small labels.
 
 | Priority | Item |
 | --- | --- |
-| Medium | Shared doors: the rest ([what is left](DOORS.md#what-is-left-15-december-2026)) |
+| Medium | Shared doors: the rest ([what is left](DOORS.md#what-is-left-15-dec-2026)) |
 | Medium | World signs: migrate the other buildings' sign code, one building script step and bake each ([list](#world-signs)); the check prints which still have small labels |
 | Medium | Clay animal animation: the 17 clay zoo animals walk (16 Nov 2026); not checked on the web or a phone, the golden retriever rig is heavy (72k triangles), and the 11 older piece-built animals still glide ([rollout](ANIMAL_SYSTEM.md#all-clay-zoo-animals-walk-16-nov-2026)) |
 | Low | The player's arm swing uses BonBon's shoulder point; measure it when another plush needs to walk |

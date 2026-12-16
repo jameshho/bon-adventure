@@ -1,6 +1,6 @@
 # Vocabulary usage report
 
-Generated 2026-12-15 by `tools/vocabulary_report.gd -- --write` (whole town loaded; how to run and what each column means: the script's header and [the guide](../ARCHITECTURE_REVIEW_PART1.md#vocabulary-usage-report)). Full table: [report.csv](report.csv).
+Generated 2026-12-16 by `tools/vocabulary_report.gd -- --write` (whole town loaded; how to run and what each column means: the script's header and [the guide](../ARCHITECTURE_REVIEW_PART1.md#vocabulary-usage-report)). Full table: [report.csv](report.csv).
 
 **Dialogue:** only words that fill a `{slot:form}` in `data/phrases.json` are reported (column `phrase_slots`). Words written as plain text inside dialogue lines are not matched, so a word can appear in dialogue and still be listed here as unused.
 
@@ -9,15 +9,15 @@ Generated 2026-12-15 by `tools/vocabulary_report.gd -- --write` (whole town load
 | | Words |
 | --- | ---: |
 | In data/words.json | 810 |
-| Placed in the saved scenes | 785 |
-| Clickable somewhere (study by clicking) | 762 |
+| Placed in the saved scenes | 786 |
+| Clickable somewhere (study by clicking) | 763 |
 | Placed only by scripts at load (runtime) | 1 |
 | Only on a bound world label (poster) | 0 |
 | Tested by a game | 250 |
 | Only shown by a game | 36 |
 | Can fill a phrase slot | 36 |
 | **Placed nowhere and used by no game** | **23** |
-| Placed nowhere but used by a game | 1 |
+| Placed nowhere but used by a game | 0 |
 | Placed but not clickable (no pick collision) | 24 |
 
 ## Hard errors (unknown word keys)
