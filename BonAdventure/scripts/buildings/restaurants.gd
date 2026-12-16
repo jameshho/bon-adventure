@@ -4,7 +4,7 @@ extends RefCounted
 ## Alta Cocina alone; Pizza and Burger and the taquería are the units `burger` and `taqueria`.
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- restaurants
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "dining_room_refresh", "pizza_burger_refit", "coplanar_gaps", "coplanar_gaps_2", "dining_game_tables", "glass_windows", "glass_windows_2", "fine_dining_dark_glass", "fine_dining_dark_glass_2", "fine_dining_real_windows", "fine_dining_real_windows_2", "fine_dining_real_windows_3", "fine_dining_single_glass", "fine_dining_single_glass_2", "facade_sign_padding", "pizza_burger_door", "taqueria_tray", "door_sounds", "palette_snap", "own_buildings"]
+const STEPS := ["solid_roofs", "dining_room_refresh", "pizza_burger_refit", "coplanar_gaps", "coplanar_gaps_2", "dining_game_tables", "glass_windows", "glass_windows_2", "fine_dining_dark_glass", "fine_dining_dark_glass_2", "fine_dining_real_windows", "fine_dining_real_windows_2", "fine_dining_real_windows_3", "fine_dining_single_glass", "fine_dining_single_glass_2", "facade_sign_padding", "pizza_burger_door", "taqueria_tray", "door_sounds", "palette_snap", "own_buildings", "exterior_base"]
 
 ## Alta Cocina dining room (Restaurants/Pizza, local frame): inside faces of the walls at
 ## x = ±14.70 and z = ±7.70, floor y .09, ceiling y 6.44. Front wall (entrance, z < 0) has the
@@ -1098,3 +1098,26 @@ func _cut_mesh(node: MeshInstance3D) -> Dictionary:
 			parts[side].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, own)
 			parts[side].surface_set_material(parts[side].get_surface_count() - 1, source.surface_get_material(s))
 	return parts
+
+## One base for the town's outsides (exterior pass, 15 Dec 2026; BUILDING_DESIGN_BLUEPRINT.md
+## "Exterior pass", docs/evidence/exterior-leisure-20261215): the dark iron base band under the
+## front (two runs beside the door and the pilaster feet, merged in the Baked shell) becomes
+## the shared stone plinth (Palette.STONE, top exterior_trim.PLINTH_TOP), and the side, rear and
+## kitchen walls, bare to the ground until now, get the same band, added straight into the
+## Baked shell (under the deep eaves the shell merge would file separate pieces as interior, and
+## the closed building's outside shows only the shell). The hip roof keeps its eave.
+func exterior_base(town: Node3D, _game) -> void:
+	var trim := preload("res://scripts/buildings/exterior_trim.gd")
+	var site: Node3D = town.get_node("Restaurants")
+	var parts := [site, town.get_node("Map facades/FINE DINING")]
+	var front := AABB(Vector3(-52.2, -0.05, 42.0), Vector3(30.4, 0.7, 0.4))
+	var painted := trim.edit_shell(town, parts, Color("33454d"), front, "recolour", trim.Palette.STONE)
+	var raised := trim.edit_shell(town, parts, trim.Palette.STONE, front, "set_y", [0.45, 0.65, trim.PLINTH_TOP])
+	var faces := trim.plinth_in_shell(town, [site], [
+		[-22.0, 26.0, -21.94, 42.06],     # east wall
+		[-35.75, 25.94, -21.94, 26.0],    # dining room rear wall
+		[-35.75, 17.94, -35.69, 26.0],    # kitchen east wall
+		[-52.06, 17.94, -35.69, 18.0],    # kitchen rear wall
+		[-52.06, 17.94, -52.0, 42.06],    # west wall
+	])
+	print("restaurants exterior_base: %d front triangles painted stone, %d raised, %d plinth faces added" % [painted, raised, faces])

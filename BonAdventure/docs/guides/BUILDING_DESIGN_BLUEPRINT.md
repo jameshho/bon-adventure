@@ -503,3 +503,19 @@ door, and the airport's 5.6 m doors keep the sign on its header. Parts that carr
 words were kept even where they are hidden. What was removed, the triangle counts and the
 before/after pictures are in
 [the evidence notes](../evidence/exterior-civic-20261215/NOTES.md).
+
+## Exterior pass (15 December 2026)
+
+One base, one roof edge and one sign style for every outside (approved task from the user's
+exterior pass; three groups, shared numbers agreed between them). Town units (before the 1.3 scale):
+
+- **Plinth:** Palette.STONE `c9b79c` from the ground to 0.62, 0.06 proud of the wall face, open at
+  doors. **Flat-roof edge:** Palette.TRIM `fbf5ea` coping 0.18 high on the parapet/fascia; pitched
+  and hip roofs keep their eaves. **Signs:** the world sign component, board bottom 0.4 above the
+  door head or canopy. Houses (home, Mystery House) keep their character and need no plinth,
+  coping or sign rule.
+- Helper: `scripts/buildings/exterior_trim.gd` (`plinth()`, `coping()`, `plinth_in_shell()` for walls
+  under deep eaves, `edit_shell()` to remove or recolour pieces already merged into a Baked shell).
+- Leisure group (restaurants, burger, mystery, home, playground):
+  [notes, triangle counts and pictures](../evidence/exterior-leisure-20261215/NOTES.md).
+
