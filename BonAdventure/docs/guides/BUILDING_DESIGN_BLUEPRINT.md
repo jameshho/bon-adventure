@@ -484,3 +484,22 @@ board in the shop's colour with cream lettering. Helper: `scripts/buildings/exte
 Shops group (supermarket, electronics, sports, clothing, furniture, bakery): one
 `exterior_pass` step each. The furniture plaque and the bakery's cream board were replaced by
 fascia signs. [Notes, triangle counts and before/after pictures](../evidence/exterior-shops-20261215/NOTES.md).
+
+## Exterior pass: civic buildings — 15 December 2026
+
+The hospital, police station, bank, warehouse and airport terminal follow the shared exterior
+rules agreed for this pass with the shop and leisure buildings (each group adds its own dated section):
+- **Base:** a stone plinth (`Palette.STONE`, up to 0.62 m, 0.06 m proud) on every wall, stopping
+  at doors.
+- **Roof edge:** a trim coping (`Palette.TRIM`, 0.18 m high, 0.10 m proud) on every flat-roof
+  edge. Pitched roofs keep their eaves.
+- **Signs:** the sign board's bottom sits 0.4 m above the canopy or door head.
+- **Clean-up:** doubled trims, hidden or floating leftovers and the striped awnings under the
+  police and bank canopies are gone.
+
+Built with the shared `scripts/buildings/exterior_trim.gd` in a new `exterior_pass` step per
+unit. The sign rule has two exceptions: the warehouse sign sits on the hall wall, not over a
+door, and the airport's 5.6 m doors keep the sign on its header. Parts that carry vocabulary
+words were kept even where they are hidden. What was removed, the triangle counts and the
+before/after pictures are in
+[the evidence notes](../evidence/exterior-civic-20261215/NOTES.md).

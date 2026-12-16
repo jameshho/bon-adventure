@@ -13,7 +13,7 @@ extends RefCounted
 ## the checks in docs/police-*/ use them.
 const STEPS := ["solid_roofs", "evidence_poster_words", "evidence_shelf_objects", "lobby_layout", "reception_officer_chairs",
 	"interiors_polish",
-	"coplanar_gaps", "coplanar_gaps_2", "glass_windows", "real_windows", "two_lockers", "door_sounds", "palette_snap"]
+	"coplanar_gaps", "coplanar_gaps_2", "glass_windows", "real_windows", "two_lockers", "door_sounds", "palette_snap", "exterior_pass"]
 
 const LEFT := 33.12
 const RIGHT := 52.88
@@ -670,3 +670,27 @@ func door_sounds(town: Node3D, game) -> void:
 ## scripts/buildings/palette_snap.gd; before/after in docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "police")
+
+## Exterior pass (15 Dec 2026, one base / one roof edge / one sign height for the civic buildings;
+## docs/guides/BUILDING_DESIGN_BLUEPRINT.md "Exterior pass", docs/evidence/exterior-civic-20261215/).
+## Goes: the striped awning under the canopy, the cornice under the eave fascia, the sign panel
+## hidden behind the sign band, the badge squeezed between canopy and sign (the gable shield stays)
+## and the grey storefront plinths. Adds the stone plinth on all four walls (stopping at the door);
+## the sign band and lettering come down 0.13 so the board sits 0.4 above the canopy (top 4.24).
+## The pitched roof keeps its eave fascia.
+func exterior_pass(town: Node3D, game) -> void:
+	var parts := preload("res://scripts/buildings/exterior_parts.gd")
+	var site := "RelocatedSites/Police/"
+	var face := "Map facades/POLICE STATION/"
+	var odd := [site + "Awning top4", site + "Police Station cornice", site + "Police Station sign panel",
+			site + "Police badge emblem", face + "Storefront plinth", face + "@Node3D@27617"]
+	for i in range(42, 55):
+		odd.append(site + "Awning stripe%d" % i)
+	var gone: int = parts.remove(town, game, odd)
+	var moved: int = parts.shift(town, [face + "Sign band", face + "Facade lettering"], Vector3(0, -0.13, 0))
+	preload("res://scripts/buildings/exterior_trim.gd").plinth(game, town.get_node("RelocatedSites/Police"), [
+		[-138.62, 70.47, -138.56, 78.0], [-138.62, 82.0, -138.56, 89.53],   # front, either side of the door
+		[-161.18, 69.83, -138.46, 69.89], [-161.18, 90.11, -138.46, 90.17], # sides
+		[-161.18, 69.89, -161.12, 90.11]])                                  # back
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "police", 6)
+	print("POLICE exterior_pass: removed %d, moved %d sign parts, plinth added" % [gone, moved])

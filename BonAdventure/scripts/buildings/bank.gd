@@ -3,7 +3,7 @@ extends RefCounted
 ## bank unit (scenes/town/bank.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bank
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -766,3 +766,37 @@ func door_sounds(town: Node3D, game) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "bank")
+
+## Exterior pass (15 Dec 2026, one base / one roof edge / one sign height for the civic buildings;
+## docs/guides/BUILDING_DESIGN_BLUEPRINT.md "Exterior pass", docs/evidence/exterior-civic-20261215/).
+## Goes: the second entrance canopy and its braces (the map facade's canopy stays), the striped
+## awning under it, the sign panel behind the sign frame, the front cornices (three trims were
+## stacked on the front eave), the side cornices (the hall eaves now match the police station's),
+## the colour band floating across the door, the plaque poking through the canopy, and the 0.70
+## plinths and annex cornices. Adds the stone plinth on all walls (stopping at the door) and the
+## trim coping on the annex's flat roof; the sign frame and lettering come down 0.10 so the board
+## sits 0.4 above the canopy (top 4.13).
+func exterior_pass(town: Node3D, game) -> void:
+	var parts := preload("res://scripts/buildings/exterior_parts.gd")
+	var trim := preload("res://scripts/buildings/exterior_trim.gd")
+	var site := "RelocatedSites/Bank/"
+	var face := "Map facades/BANK/"
+	var odd := [site + "Bank entrance canopy", site + "Bank canopy brace", site + "Bank canopy brace2",
+			site + "Awning top3", site + "Bank sign panel", site + "Bank cornice", site + "Color band3",
+			site + "Building plaque", site + "Annex cornice", site + "@Node3D@2535", site + "@Node3D@2539",
+			site + "Annex plinth", site + "@Node3D@2537", site + "@Node3D@2541",
+			face + "Bank front cornice", face + "Bank side cornice", face + "@Node3D@27446",
+			face + "Bank plinth", face + "@Node3D@27428", face + "Bank side base", face + "@Node3D@27444"]
+	for i in range(29, 42):
+		odd.append(site + "Awning stripe%d" % i)
+	var gone: int = parts.remove(town, game, odd)
+	var moved: int = parts.shift(town, [face + "Bank sign frame", face + "Bank sign face", face + "Facade lettering"], Vector3(0, -0.10, 0))
+	var root := town.get_node("RelocatedSites/Bank") as Node3D
+	trim.plinth(game, root, [
+		[126.17, 102.0, 126.23, 105.71], [126.17, 110.29, 126.23, 114.0],  # front, either side of the door
+		[126.17, 101.83, 150.06, 101.89], [126.17, 114.11, 150.06, 114.17], # sides
+		[150.0, 101.89, 150.06, 114.11]])                                   # annex back
+	trim.coping(game, root, [[141.62, 101.70, 150.20, 102.10], [141.62, 113.90, 150.20, 114.30],
+			[149.80, 102.10, 150.20, 113.90]], 4.22)
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "bank", 7)
+	print("BANK exterior_pass: removed %d, moved %d sign parts, plinth and annex coping added" % [gone, moved])

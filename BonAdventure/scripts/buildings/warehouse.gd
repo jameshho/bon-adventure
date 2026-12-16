@@ -2,7 +2,7 @@ extends RefCounted
 ## Warehouse own script (docs/guides/MODULAR_TOWN.md, "Changing a building"); saved in scenes/town/warehouse.scn.
 ## The hall and reception are built by scripts/world/warehouse.gd and the minigame scripts; this
 ## file only holds baked steps.
-const STEPS := ["drivable_truck", "coplanar_gaps", "coplanar_gaps_2", "entrance_ramp", "glass_windows", "glass_windows_2", "half_depth_redesign", "two_level_shelf", "openable_cabinet", "door_sounds", "palette_snap", "moved_east"]
+const STEPS := ["drivable_truck", "coplanar_gaps", "coplanar_gaps_2", "entrance_ramp", "glass_windows", "glass_windows_2", "half_depth_redesign", "two_level_shelf", "openable_cabinet", "door_sounds", "palette_snap", "moved_east", "exterior_pass"]
 const W := preload("res://scripts/world/warehouse.gd")
 
 ## The delivery truck (box_truck.tscn) became a DriveableVehicle on 8 Nov 2026. Its scene root now
@@ -458,3 +458,34 @@ const SHIFT := Vector3(-8, 0, 0)
 
 func moved_east(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/site_move.gd").move_unit(town, "warehouse", SHIFT)
+
+## Exterior pass (15 Dec 2026, one base / one roof edge for the civic buildings;
+## docs/guides/BUILDING_DESIGN_BLUEPRINT.md "Exterior pass", docs/evidence/exterior-civic-20261215/).
+## The dark plinths (on three sides of the hall and the reception) become the shared stone plinth on
+## all four sides (stopping at the loading doors and the entrance; the cladding ribs now reach it),
+## and the reception's dark coping becomes the trim coping; the hall's parapet gets the same trim
+## coping on its fascia. The dark fascia with its yellow line stays (the warehouse's look); its sign
+## sits on the hall wall, not over a door, and stays. Rectangles were measured before `moved_east`.
+func exterior_pass(town: Node3D, game) -> void:
+	var parts := preload("res://scripts/buildings/exterior_parts.gd")
+	var trim := preload("res://scripts/buildings/exterior_trim.gd")
+	var ext := "Warehouse/Exterior/"
+	var odd := [ext + "Warehouse plinth", ext + "Reception plinth", ext + "Reception coping"]
+	for n in [3178, 3180, 3182, 3184, 3313, 3315, 3317, 3320, 3322]:
+		odd.append(ext + "@Node3D@%d" % n)
+	var gone: int = parts.remove(town, game, odd)
+	var root := town.get_node("Warehouse/Exterior") as Node3D
+	var ribs: int = parts.stretch_down(town, root, 0.70, trim.PLINTH_TOP)
+	trim.plinth(game, root, parts.moved([
+		[-50.01, 220.73, -48.40, 220.79], [-46.00, 220.73, -42.35, 220.79], # front: reception, bays
+		[-38.25, 220.73, -37.35, 220.79], [-33.25, 220.73, -19.99, 220.79],
+		[-50.01, 235.31, -19.99, 235.37],                                   # back
+		[-19.99, 220.73, -19.93, 235.37], [-50.07, 220.73, -50.01, 235.37]], SHIFT.x))  # ends
+	trim.coping(game, root, parts.moved([
+		[-43.47, 220.63, -19.83, 221.05], [-43.47, 235.05, -19.83, 235.47], # hall front, back
+		[-20.25, 221.05, -19.83, 235.05], [-43.47, 221.05, -43.05, 235.05]], SHIFT.x), 8.80)
+	trim.coping(game, root, parts.moved([
+		[-50.10, 220.70, -43.47, 221.00], [-50.10, 235.10, -43.47, 235.40], # reception front, back
+		[-50.10, 221.00, -49.80, 235.10]], SHIFT.x), 4.45)
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "warehouse", 8)
+	print("WAREHOUSE exterior_pass: removed %d, %d ribs reach the plinth, plinth and copings added" % [gone, ribs])
