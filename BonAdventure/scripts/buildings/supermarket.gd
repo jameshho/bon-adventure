@@ -4,7 +4,7 @@ extends RefCounted
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- supermarket
 ## Never rename or remove a baked step (add a new one that undoes it).
 ## Record: docs/guides/TOWN_DESIGN_BRIEF.md "Supermarket product art — 8 November 2026".
-const STEPS := ["product_models", "fixture_finish", "checkout_props", "seafood_ice", "surface_gaps", "coplanar_gaps", "coplanar_gaps_2", "coplanar_envelope", "glass_windows", "tutorial_fruit", "world_signs", "clear_sections", "compact_layout", "clay_products", "real_windows", "price_sign", "storage_room", "palette_snap", "clerk_inside"]
+const STEPS := ["product_models", "fixture_finish", "checkout_props", "seafood_ice", "surface_gaps", "coplanar_gaps", "coplanar_gaps_2", "coplanar_envelope", "glass_windows", "tutorial_fruit", "world_signs", "clear_sections", "compact_layout", "clay_products", "real_windows", "price_sign", "storage_room", "palette_snap", "clerk_inside", "exterior_pass"]
 const Products = preload("res://scripts/buildings/supermarket_products.gd")
 const WorldSign = preload("res://scripts/world/world_sign.gd")
 const INTERIOR := "RelocatedSites/Supermarket/MarketInterior"
@@ -1066,3 +1066,30 @@ func clerk_inside(town: Node3D, _game) -> void:
 	var forward := Vector3(CLERK_FACING.x, 0, CLERK_FACING.y).normalized()
 	var town_basis := Basis.looking_at(forward, Vector3.UP)
 	clerk.global_transform = town.global_transform * Transform3D(town_basis.scaled(clerk.global_basis.get_scale() / town.global_basis.get_scale()), CLERK_AT)
+
+## One base and one roof edge (exterior pass, 15 Dec 2026; BUILDING_DESIGN_BLUEPRINT.md
+## "Exterior pass", docs/evidence/exterior-shops-20261215). The wooden base bands (front, under the
+## windows, and rear) become the shared stone plinth colour (Palette.STONE; they are already
+## PLINTH_TOP high), the plinth runs on along the two side walls, and the flat roof's edge gets the
+## shared trim coping. The hidden, unused old sign lettering goes (the world sign stays).
+func exterior_pass(town: Node3D, game) -> void:
+	var trim := preload("res://scripts/buildings/exterior_trim.gd")
+	var site: Node3D = town.get_node("RelocatedSites/Supermarket")
+	var parts := [site, town.get_node("Map facades/SUPERMARKET")]
+	var wood := Color("b97e4a")
+	var front := trim.edit_shell(town, parts, wood, AABB(Vector3(-132.8, -0.05, 113.2), Vector3(0.4, 0.75, 25.6)), "recolour", trim.Palette.STONE)
+	var rear := trim.edit_shell(town, parts, wood, AABB(Vector3(-159.2, -0.05, 112.8), Vector3(0.3, 0.75, 26.4)), "recolour", trim.Palette.STONE)
+	trim.plinth(game, site, [
+		[-159.09, 112.87, -133.0, 112.93],   # south wall
+		[-159.09, 139.07, -133.0, 139.13],   # north wall
+	])
+	trim.coping(game, site, [
+		[-132.95, 112.70, -132.70, 139.30],   # front
+		[-159.30, 112.70, -159.05, 139.30],   # rear
+		[-159.05, 112.70, -132.95, 112.95],   # south
+		[-159.05, 139.05, -132.95, 139.30],   # north
+	], 6.01)
+	var old := site.get_node_or_null("SUPERMARKET sign lettering")
+	if old != null and not old.visible:
+		old.free()
+	print("supermarket exterior_pass: wood base recoloured %d front, %d rear triangles; plinth 2, coping 4 pieces; hidden old lettering removed: %s" % [front, rear, old != null])

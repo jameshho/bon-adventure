@@ -3,7 +3,7 @@ extends RefCounted
 ## electronics unit (scenes/town/electronics.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- electronics
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "clay_makeover", "bigger_products", "palette_snap"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "clay_makeover", "bigger_products", "palette_snap", "exterior_pass"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -49,3 +49,28 @@ func bigger_products(town: Node3D, _game) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "electronics")
+
+## One base and one roof edge (exterior pass, 15 Dec 2026; BUILDING_DESIGN_BLUEPRINT.md
+## "Exterior pass", docs/evidence/exterior-shops-20261215). The storefront keeps its stone base;
+## the shared stone plinth (Palette.STONE, top PLINTH_TOP) now runs on along the side and rear
+## walls, and the flat roof's edge gets the shared trim coping, open where the sign panel stands.
+## The hidden, unused old facade label goes.
+func exterior_pass(town: Node3D, game) -> void:
+	var trim := preload("res://scripts/buildings/exterior_trim.gd")
+	var store: Node3D = town.get_node("Buildings/ElectronicsStore")
+	trim.plinth(game, store, [
+		[125.22, 131.10, 140.84, 131.16],   # south wall
+		[125.22, 142.84, 140.84, 142.90],   # north wall
+		[140.78, 131.16, 140.84, 142.84],   # rear wall
+	])
+	trim.coping(game, store, [
+		[124.97, 130.95, 125.22, 133.44],   # front, beside the sign panel
+		[124.97, 140.56, 125.22, 143.05],
+		[140.77, 130.95, 141.02, 143.05],   # rear
+		[125.22, 130.95, 140.77, 131.20],   # south
+		[125.22, 142.80, 140.77, 143.05],   # north
+	], 5.50)
+	var old := store.get_node_or_null("Sign_ELECTRONICS_STORE")
+	if old != null and not old.visible:
+		old.free()
+	print("electronics exterior_pass: plinth 3, coping 5 pieces; hidden old label removed: %s" % (old != null))

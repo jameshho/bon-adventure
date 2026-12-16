@@ -9,7 +9,7 @@ extends RefCounted
 ## with its own pick area; repeated items reuse the vocabulary prefabs (scenes/props/vocabulary,
 ## models in sports_props.gd); shelving and table blockers are on FIGURE_LAYER (they stop the
 ## player but not the pointer), so goods on and in fixtures can all be clicked.
-const STEPS := ["interior_refit", "second_pass", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap"]
+const STEPS := ["interior_refit", "second_pass", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass"]
 
 const Art := preload("res://scripts/buildings/supermarket_products.gd")
 const Props := preload("res://scripts/buildings/sports_props.gd")
@@ -896,3 +896,31 @@ func shop_row_style(town: Node3D, game) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "sports")
+
+## One base and one roof edge (exterior pass, 15 Dec 2026; BUILDING_DESIGN_BLUEPRINT.md
+## "Exterior pass", docs/evidence/exterior-shops-20261215). The storefront keeps its stone base;
+## the shared stone plinth (Palette.STONE, top PLINTH_TOP) now runs on along the side and rear
+## walls, and the flat roof's edge gets the shared trim coping. The roof slab stops behind the
+## facade, so the front coping pieces beside the green crown reach down to the facade top (4.60)
+## instead of floating over the gap. The hidden, unused old facade label goes.
+func exterior_pass(town: Node3D, game) -> void:
+	var trim := preload("res://scripts/buildings/exterior_trim.gd")
+	var store: Node3D = town.get_node("Buildings/SportsStore")
+	trim.plinth(game, store, [
+		[88.85, 230.0, 88.91, 254.15],    # west wall
+		[103.09, 230.0, 103.15, 254.15],  # east wall
+		[88.91, 254.09, 103.09, 254.15],  # rear wall
+	])
+	trim.coping(game, store, [
+		[88.81, 229.76, 89.06, 254.19],    # west
+		[102.94, 229.76, 103.19, 254.19],  # east
+		[89.06, 253.94, 102.94, 254.19],   # rear
+	], 4.79)
+	trim._pieces(game, store, [
+		[88.81, 229.51, 90.99, 229.76],    # front, beside the crown
+		[101.0, 229.51, 103.19, 229.76],
+	], 4.60, 4.79 + trim.COPING_HEIGHT, trim.Palette.TRIM, "Roof coping")
+	var old := store.get_node_or_null("Section88")
+	if old != null and not old.visible:
+		old.free()
+	print("sports exterior_pass: plinth 3, coping 5 pieces; hidden old label removed: %s" % (old != null))

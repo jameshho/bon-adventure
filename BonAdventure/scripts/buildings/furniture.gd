@@ -7,7 +7,7 @@ extends RefCounted
 ## islands and the salesperson.
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- furniture
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["showroom_tidy", "coplanar_gaps", "coplanar_gaps_2", "shop_row_style", "palette_snap"]
+const STEPS := ["showroom_tidy", "coplanar_gaps", "coplanar_gaps_2", "shop_row_style", "palette_snap", "exterior_pass"]
 
 const Y0 := .03
 const FIGURE_LAYER: int = preload("res://scripts/characters/house_characters.gd").FIGURE_LAYER
@@ -149,3 +149,45 @@ func shop_row_style(town: Node3D, game) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "furniture")
+
+## One base, one roof edge, one sign (exterior pass, 15 Dec 2026; BUILDING_DESIGN_BLUEPRINT.md
+## "Exterior pass", docs/evidence/exterior-shops-20261215). The shared stone plinth (Palette.STONE,
+## top PLINTH_TOP) runs along the side and rear walls; the four parapets get the shared trim coping
+## and one colour (the right one was iron grey). The one-off framed plaque over the door (border,
+## plaque and sofa logo) goes; the shop name now reads on the accent-deep parapet band in trim
+## letters, like the rest of the shop row.
+func exterior_pass(town: Node3D, game) -> void:
+	var trim := preload("res://scripts/buildings/exterior_trim.gd")
+	var store: Node3D = town.get_node("Buildings/FurnitureStore")
+	var deep := Color("16536a")
+	trim.plinth(game, store, [
+		[113.85, 227.41, 113.91, 253.65],   # west wall
+		[138.09, 227.41, 138.15, 253.65],   # east wall
+		[113.91, 253.59, 138.09, 253.65],   # rear wall
+	])
+	trim.coping(game, store, [
+		[113.52, 227.08, 138.48, 227.33],   # front parapet
+		[113.52, 253.67, 138.48, 253.92],   # rear parapet
+		[113.52, 227.33, 113.77, 253.67],   # west parapet
+		[138.23, 227.33, 138.48, 253.67],   # east parapet
+	], 5.45)
+	var painted := 0
+	var parapet := AABB(Vector3(137.8, 4.5, 227.1), Vector3(0.6, 1.0, 26.8))
+	for node in store.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		var box: AABB = town.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+		if parapet.encloses(box) and box.size.z > 20.0:
+			mesh.material_override = game.material_for(deep)
+			painted += 1
+	var removed := 0
+	for title in ["Interior/Sign border", "Interior/Sign plaque"]:
+		var old := store.get_node_or_null(title)
+		if old != null:
+			old.free()
+			removed += 1
+	var logo := AABB(Vector3(122.8, 3.3, 226.7), Vector3(1.3, 0.55, 0.2))
+	var sofa := trim.edit_shell(town, [store], Color("e88a2e"), logo, "remove") + trim.edit_shell(town, [store], Color("f0a050"), logo, "remove")
+	var name_label := store.get_node("Section88") as Label3D
+	name_label.global_position = town.global_transform * Vector3(126.0, 5.0, 227.07)
+	preload("res://scripts/world/world_sign.gd").restyle(name_label, {"read": 15.0, "colour": trim.Palette.TRIM, "board": deep, "fit_width": 20.0})
+	print("furniture exterior_pass: parapet painted %d, plaque nodes %d, logo %d triangles removed; plinth 3, coping 4 pieces" % [painted, removed, sofa])
