@@ -14,7 +14,7 @@ each section.
 [saved players](../evidence/character-cutouts-20261123/profiles.png),
 [languages](../evidence/ui-style-20261118/languages.png),
 [loading](../evidence/ui-style-20261118/loading.png) and
-[dialogue box](../evidence/ui-style-20261118/dialogue.png).*
+[dialogue box](../evidence/ui-views-20261215/conversation-1280x800.jpg) (15 Dec; [phone](../evidence/ui-views-20261215/conversation-844x390.jpg)).*
 
 A title screen with the **Bon Adventure: Little Town of Words** logo (16 Nov; it replaced
 the text title) and Play, then a character screen with up to three profiles, each
@@ -107,14 +107,26 @@ Chinese shows pinyin under the text.
   own for this (21 Nov).
 - Holding the same badge also shows every dialogue box and minigame card in the native language
   (one language button for the whole game since 23 Nov; no panel has its own EN bubble).
+- **Dialogue box** (15 Dec): a character's line is large enough to read on a phone (20 px there;
+  it was under 16), and while the badge is held its translation appears under it in the **same
+  size**, after a small EN / ES / 中 tag
+  ([laptop](../evidence/ui-views-20261215/conversation-en-1280x800.jpg),
+  [phone](../evidence/ui-views-20261215/conversation-en-844x390.jpg)). The box grows with the
+  text; a line too long to show with its translation shows the translation alone while the
+  badge is held, and a very long line turns pages (◀ ▶). A line that closes by itself waits
+  while the badge is held. [Sizes](../guides/UI_STYLE.md#dialogue-box-sizes)
 
 [Languages and words](../guides/ARCHITECTURE_REVIEW_PART1.md#vocabulary-data-procedure)
 
 ## Studying words and the journal
 
-<img src="../evidence/journal-sticker-book-20261125/chapter-flipped.png" width="480" alt="Journal sticker album, the Supermarket chapter">
+<img src="../evidence/ui-views-20261215/journal-chapter-1280x800.jpg" width="480" alt="Journal sticker album, the Supermarket chapter">
 
-*Screenshot 25 Nov.*
+*Screenshot 15 Dec; also [contents](../evidence/ui-views-20261215/journal-contents-1280x800.jpg),
+[word page](../evidence/ui-views-20261215/journal-word-page-1280x800.jpg),
+[search](../evidence/ui-views-20261215/journal-search-1280x800.jpg),
+[word card](../evidence/ui-views-20261215/word-card-1280x800.jpg) and the same on a
+[phone](../evidence/ui-views-20261215/README.md).*
 
 Click or tap almost any object to see a **word card** with the word in both languages; that
 counts as studying it (also while walking or jumping, since 23 Nov). A word on a **poster**
@@ -129,7 +141,7 @@ the speaker, ★, the places it is in and Details with the right and wrong answe
 minigames); a word not found yet is a grey silhouette with "?". A word counts as found when
 its card is opened or when you first answer it in a minigame. ← → turn the pages. The header counts
 "N of 758 words found" (words no player can find are left out) and has a search that never gives
-away a word not found ([views](../evidence/journal-sticker-book-20261125/)). Since 23 Nov each
+away a word not found ([views](../evidence/ui-views-20261215/README.md); 25 Nov set: [first views](../evidence/journal-sticker-book-20261125/)). Since 23 Nov each
 noun has a picture of its object (also on the results card after a game,
 [results](../evidence/word-pictures-20261123/results.png)); the word card in town stays text only.
 Since 24 Nov a **speaker** on the word card and the journal's word page says the word in the
@@ -171,7 +183,9 @@ Topics tab ([design](../guides/JOURNAL.md)).
 
 <img src="../evidence/touch-controls-20261112/touch.png" width="480" alt="Touch controls">
 
-*Screenshot 12 Nov; button layout changed 14 Nov.*
+*Screenshot 12 Nov; button layout changed 14 Nov. Current phone views (15 Dec):
+[in the town](../evidence/ui-views-20261215/hud-town-844x390.jpg),
+[inside the library](../evidence/ui-views-20261215/hud-indoors-844x390.jpg).*
 
 The game also runs as an installable web app in landscape on phones and tablets. A floating
 joystick appears where the left thumb touches; buttons on the right jump, use (E) and run; drag
@@ -204,7 +218,10 @@ first two felt better on the user's phone, the others are not yet tried there).
 <img src="../evidence/wayfinding-20261118/map_picked.png" width="480" alt="Town map with the library picked">
 
 *Screenshot 18 Nov; also [guide arrow](../evidence/wayfinding-20261118/guide.png),
-[picker](../evidence/wayfinding-20261118/picker_go.png) and [phone](../evidence/wayfinding-20261118/map_phone.png).*
+[picker](../evidence/wayfinding-20261118/picker_go.png) and [phone](../evidence/wayfinding-20261118/map_phone.png).
+Current (15 Dec): [map](../evidence/ui-views-20261215/map-1280x800.jpg),
+[map on a phone](../evidence/ui-views-20261215/map-844x390.jpg),
+[game picker](../evidence/ui-views-20261215/game-picker-1280x800.jpg).*
 
 **M** or the map button (top right, left of ▶) opens a picture of the whole town, north up, with
 every building's name and a coral "you are here" dot showing where you look. Tap a place: its
@@ -221,7 +238,9 @@ while closed (18 Nov; [how it works](../guides/MINIGAMES.md#town-map-and-guide-a
 *Screenshot 21 Nov; also [stamps](../evidence/stamps-page-20261122/stamps-1280x800.png) (22 Nov),
 [exploration](../evidence/passport-missions-20261121/exploration.png),
 [diary](../evidence/passport-missions-20261121/exploration-diary.png) and
-[map stars](../evidence/passport-missions-20261121/map-mission-stars.png).*
+[map stars](../evidence/passport-missions-20261121/map-mission-stars.png).
+Current (15 Dec): [missions](../evidence/ui-views-20261215/passport-1280x800.jpg),
+[on a phone](../evidence/ui-views-20261215/passport-844x390.jpg).*
 
 The Passport button (top right, left of the map) opens three pages. **Missions**: three small jobs,
 each a minigame asked for by its character ("Help Rosa return the missing books!") with its XP and

@@ -53,8 +53,45 @@ static var _theme: Theme
 ## clamped to [low, high] (UI_STYLE.md#window-scale). The one copy of the formula; each caller
 ## keeps its own floor: 0.5 for the HUD and in-game panels, 0.6 for the start screens, the
 ## loading screen and the tutorial's cues.
+## The floors are in CSS pixels (15 Dec 2026): the web build draws at the screen's device pixels,
+## so a phone that is 844 x 390 CSS px gives a 2532 x 1170 viewport and the plain formula never
+## reached a floor there (everything came out at 0.49 x, smaller than the 844 x 390 test window
+## showed). `low` and `high` are multiplied by density(), so a phone gets what a window of its
+## CSS size gets.
 static func factor(view: Vector2, low := 0.5, high := 3.0) -> float:
-	return clampf(minf(view.y / 800.0, view.x / 1100.0), low, high)
+	var d := density()
+	return clampf(minf(view.y / 800.0, view.x / 1100.0), low * d, high * d)
+
+## Device pixels per CSS pixel: the browser's devicePixelRatio in the web build (3 on most
+## phones, 2 on a Retina laptop), 1 everywhere else (a desktop window is sized in pixels).
+## `VT_UI_DENSITY` sets it for captures that draw a phone's real pixel size.
+static func density() -> float:
+	var frame := Engine.get_process_frames()
+	if frame != _density_frame:
+		_density_frame = frame
+		var forced := OS.get_environment("VT_UI_DENSITY")
+		if forced != "":
+			_density = maxf(forced.to_float(), 1.0)
+		elif OS.has_feature("web"):
+			_density = maxf(DisplayServer.screen_get_scale(), 1.0)
+		else:
+			_density = 1.0
+	return _density
+
+static var _density := 1.0
+static var _density_frame := -1
+
+## The factor for text that must be read, not just recognised (a dialogue line and its
+## translation, 15 Dec 2026): `f` (factor()'s result), but never under TEXT_FLOOR per CSS pixel,
+## so a 32 px design line is at least 20 CSS px on any phone.
+const TEXT_FLOOR := 0.64
+static func text_factor(f: float) -> float:
+	return maxf(f, TEXT_FLOOR * density())
+
+## `px` CSS pixels in viewport pixels (a finger-sized target is about TOUCH_PX wide and tall).
+const TOUCH_PX := 44.0
+static func css(px: float) -> float:
+	return px * density()
 
 # --- Type ------------------------------------------------------------------------------------
 
