@@ -699,7 +699,8 @@ func _ready_hall(looks: Array) -> void:
 ## then opens instead, and the endless hall goes on from there.
 func _swap_into_hall() -> void:
 	_room_round = false
-	# A door is used from at most INTERACT_DISTANCE away, well inside the first room; the clamp
+	# A mystery door is used from within its click reach (prompt_distance 2.6 m + CLICK_SLACK,
+	# mystery_door.gd; it sets no longer click_distance), well inside the first room; the clamp
 	# only keeps the player inside the hall should that ever change.
 	var p: Vector3 = house.to_local(player.global_position)
 	var to_z := maxf(p.z + float(Mystery.HALL_WALLS[1]) - Mystery.DOOR_WALL, float(Mystery.HALL_WALLS[0]) + Mystery.WALL + 0.6)

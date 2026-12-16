@@ -1,12 +1,14 @@
 extends RefCounted
 ## Shop front clean-up (user, 16 Dec 2026; docs/evidence/cleanup-shops-20261216/NOTES.md). Used by
-## the `facade_cleanup` steps of the clothing store, the taquería and the electronics store:
+## the `facade_cleanup` steps of the clothing store, the taquería and the electronics store, and
+## (second round, docs/evidence/cleanup-shops-2-20261216/NOTES.md) the sports store and the bakery:
 ##   var fix := preload("res://scripts/buildings/facade_cleanup.gd")
 ##   fix.match_glazing(town, "Map facades/CLOTHING", "Shop window glazing")
 ##   fix.door_transom(town, game, parent, header, [z0, z1] or [x0, x1], bottom, top, facing, accent)
 ## match_glazing(): a map facade had one shop window as the shared window component (opaque glass)
 ## and the other only as a teal quad (3a8f9e) merged into its Baked shell, so the two windows
-## differed in colour. The teal quad goes and a copy of the window takes its place.
+## differed in colour. The teal quad goes and a copy of the window takes its place. `colour`: the
+## quad's colour where palette_snap moved it off teal (the bakery's 779fa2).
 ## door_transom(): above a closed building's loading door (its `height` in data/buildings.json) the
 ## wall opening ran on up to the door header, an open strip into the shop (into the sky in the
 ## closed building's outside copy). It is filled with wall in the header's colour (a plain box the
@@ -19,14 +21,14 @@ const Trim := preload("res://scripts/buildings/exterior_trim.gd")
 const TEAL := Color("3a8f9e")
 
 
-static func match_glazing(town: Node3D, facade_path: String, glazing: String) -> String:
+static func match_glazing(town: Node3D, facade_path: String, glazing: String, colour := TEAL) -> String:
 	var facade := town.get_node(facade_path) as Node3D
 	var window := facade.get_node(glazing) as Node3D
-	var teal := _colour_box(town, facade, TEAL)
+	var teal := _colour_box(town, facade, colour)
 	if teal.size == Vector3.ZERO:
-		push_error("facade_cleanup: no teal glazing in %s" % facade_path)
+		push_error("facade_cleanup: no %s glazing in %s" % [colour.to_html(false), facade_path])
 		return "nothing"
-	var removed := Trim.edit_shell(town, [facade], TEAL, teal, "remove")
+	var removed := Trim.edit_shell(town, [facade], colour, teal, "remove")
 	var copy: Node3D = WINDOW.instantiate()
 	for property in window.get_property_list():
 		if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and property.usage & PROPERTY_USAGE_STORAGE:

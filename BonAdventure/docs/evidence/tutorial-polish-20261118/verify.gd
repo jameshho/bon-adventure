@@ -674,8 +674,21 @@ func act_market() -> void:
 	# The trip has ended (its node is freed once the shop step returns).
 	check(not is_instance_valid(trip) or trip.where() == "", "no 'walk out of the store' once out")
 	check(await wait_line("tutorial.picnic_time"), "the friend: picnic time")
+	# Since 15 Dec 2026 (bdc7ec8f, closed store doors) the act places the cast outside the store
+	# after shopping: each stands at its after-shop spot from data/tutorial.json, not where it began.
+	var market_steps: Array = []
+	for act in JSON.parse_string(FileAccess.get_file_as_string("res://data/tutorial.json")).get("acts", []):
+		if act.get("id", "") == "market": market_steps = act.get("steps", [])
+	var after_shop := {}
+	var shopped := false
+	for step in market_steps:
+		if step.get("do", "") == "shop": shopped = true
+		elif shopped and step.get("do", "") == "place": after_shop = step.get("cast", {})
+	check(after_shop.size() == spots.size(), "the market act re-places the whole cast after shopping (%d)" % after_shop.size())
 	for role in spots:
-		check(tutorial.actors[role].global_position.distance_to(spots[role]) < 0.05, "%s never moved during the market act" % role)
+		var pos: Vector3 = tutorial.actors[role].global_position
+		var want: Array = after_shop.get(role, {}).get("at", [0.0, 0.0, 0.0])
+		check(Vector2(pos.x, pos.z).distance_to(Vector2(want[0], want[2])) < 0.05, "%s waits at its after-shop spot outside the store (%s)" % [role, pos])
 
 # --- Act 3 -----------------------------------------------------------------------------------
 

@@ -12,7 +12,11 @@ extends Node3D
 #     interactable clicked; a plain vocabulary object (no Interactable) shows its word card.
 signal word_studied(key: String)
 
-const INTERACT_DISTANCE := 8.0
+## Metres from the player to the hit point within which a click or tap on a plain word opens its
+## card (12 m since 16 Dec 2026, user: "make stuff clickable at a further distance"; was 8 m).
+## The aim ray stops at the first collider, so walls still block words behind them. The E badge
+## and the focus pass do not use it (they keep each interactable's prompt_distance).
+const INTERACT_DISTANCE := 12.0
 const FIGURE_LAYER: int = preload("res://scripts/characters/house_characters.gd").FIGURE_LAYER
 const EXTERIOR_DISTANCE := 40.0
 const Board := preload("res://scripts/learning/activity_board.gd")
@@ -439,21 +443,24 @@ func click() -> void:
 func _clickable(item: Node) -> bool:
     if not can_focus() or not _shown(item.get_parent()):
         return false
-    var at: Vector3 = item.point(player.global_position)
-    if at.distance_to(player.global_position) > item.prompt_distance + CLICK_SLACK + MAX_RISE:
-        return false
-    if Vector2(at.x - player.global_position.x, at.z - player.global_position.z).length() > item.prompt_distance + CLICK_SLACK:
+    if _too_far(item):
         return false
     var state: Variant = item.check()
     return not (state is bool and not state)
+
+## Horizontal click reach of an interactable: its click_distance (opt-in, e.g. room doors) or
+## prompt_distance + CLICK_SLACK.
+static func click_reach(item: Node) -> float:
+    return maxf(float(item.get("click_distance")), item.prompt_distance + CLICK_SLACK)
 
 ## Out of reach (P3-06, 25 Nov 2026): a tap or click on an interactable beyond its click range,
 ## or on a word between INTERACT_DISTANCE and EXTERIOR_DISTANCE, says "Walk closer" instead of
 ## doing nothing (a touch player cannot see why).
 func _too_far(item: Node) -> bool:
     var at: Vector3 = item.point(player.global_position)
-    return at.distance_to(player.global_position) > item.prompt_distance + CLICK_SLACK + MAX_RISE \
-            or Vector2(at.x - player.global_position.x, at.z - player.global_position.z).length() > item.prompt_distance + CLICK_SLACK
+    var reach := click_reach(item)
+    return at.distance_to(player.global_position) > reach + MAX_RISE \
+            or Vector2(at.x - player.global_position.x, at.z - player.global_position.z).length() > reach
 
 func _far_word() -> bool:
     var hit: Dictionary = aimed_hit()

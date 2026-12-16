@@ -8,7 +8,8 @@ extends VBoxContainer
 ##             (words in AROUND_TOWN_PLACES or more places) and ★ Pocket (the saved words);
 ##   chapter:  a two-page spread of PER_PAGE stickers a page, big page arrows and a swipe; a found
 ##             word shows its picture and foreign word (a tap flips it to the native word, a second
-##             tap opens the word page), a word not found yet a soft silhouette with "?";
+##             tap opens the word page), a word not found yet an empty slot with "?" (16 Dec 2026:
+##             the silhouettes were removed: docs/evidence/journal-silhouettes-20261216/NOTES.md);
 ##   word page: big picture, word, translation, speaker, ★, the places it is found in, and
 ##             Details (today's right / wrong / translated tiles and per-game table).
 ## Chapters come from the baked place index data/journal_places.json (tools/vocabulary_report.gd
@@ -67,8 +68,6 @@ const STICKER := BonStyle.RIM
 const SLOT := BonStyle.CREAM_DEEP
 ## The known daisy on a found sticker's picture (square, at scale 1; decision D9, LEARN-04).
 const KNOWN_BADGE := 24.0
-## A word not found yet: its picture as a flat soft shape (colour removed).
-const SILHOUETTE_SHADER := "shader_type canvas_item;\nuniform vec4 tint : source_color = vec4(0.48, 0.60, 0.64, 0.5);\nvoid fragment() {\n\tCOLOR = vec4(tint.rgb, texture(TEXTURE, UV).a * tint.a);\n}\n"
 
 ## A star was pressed (word page): the HUD toggles and saves the bookmark, then calls refresh_rows().
 signal bookmark_toggled(word_key: String)
@@ -135,7 +134,6 @@ var page_label: Label
 var hint: Label
 var stickers: Array = []
 var cards: Array = []
-var silhouette: ShaderMaterial
 ## [button, kind] of the buttons styled with style_button(), restyled at each window scale.
 var styled_buttons: Array = []
 # Word page.
@@ -168,9 +166,6 @@ func _init() -> void:
 	theme = BonStyle.theme()
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	silhouette = ShaderMaterial.new()
-	silhouette.shader = Shader.new()
-	silhouette.shader.code = SILHOUETTE_SHADER
 	# Header tools the HUD places in its header row.
 	search = LineEdit.new()
 	search.name = "Search"
@@ -1034,9 +1029,14 @@ func _draw_sticker(sticker: Button, key: String) -> void:
 	var tag: Label = sticker.get_node("Tag")
 	var label: Label = sticker.get_node("Word")
 	var pin: TextureRect = sticker.get_node("Pin")
-	var has_picture := _show_picture(art, key)
+	# A word not found yet shows no picture at all (16 Dec 2026, user: its silhouette was often
+	# missing): only words whose object is loaded could be drawn (on the web most buildings are not)
+	# and about 4 in 10 have no picture by design, so every unfound slot is the same plain "?".
+	var has_picture := found and _show_picture(art, key)
+	if not found:
+		art.texture = null
+		art.set_meta("picture_key", "")
 	art.visible = has_picture
-	art.material = null if found else silhouette
 	show_known(art, found and bool(word.get("known", false)), factor)
 	var native: bool = (flipped_key == key or GameSettings.shared().peeking) and found
 	pin.visible = bookmarks.has(key)

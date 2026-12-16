@@ -8870,3 +8870,50 @@ the pizza place's far dining copy and the hospital windows ([cleanup-pizza-hospi
   it is not in `run_checks.py` (stale, **P3**).
 - Not run: the full suite, a baseline comparison, a phone/web build. The shader catalogue was
   not rebuilt for the new glass and palette materials.
+
+## Clicks from farther, journal without silhouettes, solid rails, school and shop polish — 16 December 2026, later
+
+Not committed when this was written. Work and notes:
+- clicks reach 12 m (was 8), room doors 6 m ([click-distance-20261216](../evidence/click-distance-20261216/NOTES.md));
+- the journal's unfound words show a plain "?" with no silhouette ([journal-silhouettes-20261216](../evidence/journal-silhouettes-20261216/NOTES.md));
+- solid rails and queue tapes in the bank, hospital, school, police, airport and home ([rails-collision-20261216](../evidence/rails-collision-20261216/NOTES.md));
+- library poufs and floor cushions you can sit on, and the bus stop merged into one mesh ([school-polish-20261216](../evidence/school-polish-20261216/NOTES.md));
+- sports and bakery window glass ([cleanup-shops-2-20261216](../evidence/cleanup-shops-2-20261216/NOTES.md));
+- five drives that ran 3 cm proud across their pads ([grey-ground-2-20261216](../evidence/grey-ground-2-20261216/NOTES.md));
+- the hospital from far, with no change ([hospital-far-20261216](../evidence/hospital-far-20261216/NOTES.md)).
+
+The shader catalogue was rebuilt: 117 variants, 112 saved, 0 errors.
+
+Final run: `tools/run_checks.py` (isolated `HOME`, `dev_focus.txt` = `all`, each run once):
+- **PASS (11):** `runtime_resources`, `interaction`, `bath_fixtures`, `journal_sticker_book`, `building_access`,
+  `rooftops`, `library_shelves`, `library_sorting`, `game_exits`, `seats_swan_boats` (with one known label) and
+  `tutorial` (rerun after its check fix).
+- **Check fixes:**
+  - `bath_fixtures`: wait 1 s after the teleport back from the airport. The focus pass now skips
+    hidden interactables, and the home's inside shows only after the indoor visibility pass.
+  - `tutorial`: since bdc7ec8f (15 Dec, closed store doors) the act re-places the cast outside the store after
+    shopping, so the check now reads those spots from `data/tutorial.json` (it said "never moved").
+- **Expected failures:**
+  - `rooftops`: the barn roof entry is removed; that roof went with the 15 Dec barn interior.
+  - `seats_swan_boats`: `airport seats sat on intended seat: 40/41` is new and known. The terminal's "Gate desk" body
+    pushes every walk-up start in front of one gate seat sideways toward its neighbour, and the
+    new rail bodies changed which way. Layout issue, **P3**.
+- **Not from this work:**
+  - `part2` `fourteen marked front parking areas`;
+  - `map_facades` `street ray picks new facade LIBRARY`;
+  - `world_signs` `supermarket sign labels: 36`;
+  - `hospital_remodel` 114 `Walk blocked`.
+
+  All four are recorded in the section above.
+- **Held for the user:**
+  - the supermarket queue rope (solid would block the cross aisle);
+  - the swan-boat rails (solid would change getting off a boat).
+- **Not run:**
+  - the full suite and a baseline comparison;
+  - a phone/web build;
+  - a rendered check of aiming at a word 12 m away.
+- **P3:**
+  - the computer-lab stools (0.69 m) are too high for `add_seats`;
+  - the burger pad has no collision;
+  - the MERCADO plaque stands off the wall;
+  - the Chapel journal chapter showed 0 stickers (not investigated).

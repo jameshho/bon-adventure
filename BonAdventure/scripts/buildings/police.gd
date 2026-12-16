@@ -13,7 +13,7 @@ extends RefCounted
 ## the checks in docs/police-*/ use them.
 const STEPS := ["solid_roofs", "evidence_poster_words", "evidence_shelf_objects", "lobby_layout", "reception_officer_chairs",
 	"interiors_polish",
-	"coplanar_gaps", "coplanar_gaps_2", "glass_windows", "real_windows", "two_lockers", "door_sounds", "palette_snap", "exterior_pass", "shared_doors", "exterior_sides"]
+	"coplanar_gaps", "coplanar_gaps_2", "glass_windows", "real_windows", "two_lockers", "door_sounds", "palette_snap", "exterior_pass", "shared_doors", "exterior_sides", "rail_solids"]
 
 const LEFT := 33.12
 const RIGHT := 52.88
@@ -761,3 +761,13 @@ func exterior_sides(town: Node3D, game) -> void:
 		for x in [-156.0, -150.0, -144.0]:
 			sides.window(x, 4.0, 1.2, 0.7, "sky")
 	print("police exterior_sides: ", sides.commit())
+
+## The interior viewing rail and its post get thin collision (16 Dec 2026, user: the player
+## walked through rails; docs/evidence/rails-collision-20261216/NOTES.md). World metres as the
+## rails scan measured them.
+func rail_solids(town: Node3D, _game) -> void:
+	var Solids := preload("res://scripts/buildings/roof_solids.gd")
+	var inside: Node3D = town.get_node("RelocatedSites/Police/Interior")
+	Solids.add_box(inside.get_node("Viewing rail"), "Viewing rail", AABB(Vector3(-202.45, 1.26, 94.12), Vector3(.08, .08, 6.08)))
+	Solids.add_box(inside.get_node("Rail post"), "Viewing rail post", AABB(Vector3(-202.45, 0.0, 100.03), Vector3(.08, 1.30, .08)))
+	print("police rail_solids: 2 boxes")

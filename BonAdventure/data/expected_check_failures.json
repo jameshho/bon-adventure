@@ -11,9 +11,9 @@
     "facade_word (scripts/buildings/hospital.gd): the glass front's bodies carry the exterior word; the runner reported FIXED."
   ],
   "checks": {
-    "rooftops": {
+    "seats_swan_boats": {
       "known": [
-        {"regex": "^Walkable normal above (Barn roof lining Barn interior|MainRoof Barn)$", "count": 2, "since": "2026-11-07", "reason": "The barn's taller gambrel roof (user, 1 Nov 2026, approved) is steeper than the walkable normal 0.7, by design (Barn roof lining, MainRoof)"}
+        {"label": "airport seats sat on intended seat: 40/41", "flaky": true, "since": "2026-12-16", "reason": "The terminal's 'Gate desk' body stands about 1.8 m in front of the gate seat at (-109.72, 0.75, 326.07); every walk-up start in front of it is pushed 0.8 m sideways in front of the neighbouring seat, which then takes the focus. Which way the push goes changed with unrelated new bodies (rails, 16 Dec). Layout issue, P3: move the desk or the seat; a player can still aim at the seat (docs/evidence/rails-collision-20261216/NOTES.md)"}
       ]
     },
     "voice_backbone": {

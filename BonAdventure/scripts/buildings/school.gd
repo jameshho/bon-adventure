@@ -14,7 +14,7 @@ extends RefCounted
 ## plan (docs/guides/TOWN_DESIGN_BRIEF.md, "School"): outer walls x -27.5..27.5, z -12.08..60.3;
 ## the hall runs x -1.8..1.8 between the classrooms, a corridor z 5.68..9.0 crosses the building,
 ## and the library's interior is the room x 15.57..27.5, z 9..24.3 (its outside is gone).
-const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2", "interior_finish", "ser_estar_poster", "library_turn", "family_board_glass", "bus_stop_seat"]
+const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2", "interior_finish", "ser_estar_poster", "library_turn", "family_board_glass", "bus_stop_seat", "reading_seats", "bus_stop_merge", "rail_solids"]
 
 ## Lana, the sheep teacher, under Buildings/School.
 const LANA := "TeacherLana"
@@ -2762,3 +2762,124 @@ func bus_stop_seat(town: Node3D, game) -> void:
 	_part(game, stop, "Timetable", Vector3(-.9, 1.5, .56), Vector3(.6, .8, .03), C_TRIM)
 	_part(game, stop, "Timetable header", Vector3(-.9, 1.84, .545), Vector3(.6, .12, .01), C_BLUE)
 	print("bus_stop_seat: bench at %s" % town.to_local(bench.global_position))
+
+## The library's reading spots to sit on (16 Dec 2026, docs/evidence/school-polish-20261216): the
+## two story-corner poufs on the carpet and the reading room's four floor cushions have the word
+## "cushion", not a seat word, so they get sit_enabled and seating_controller.gd offers them (no
+## new pieces; the reading chairs are seats already by their word "chair"). A stool (word "stool")
+## is offered only when one of its meshes is a seat top (at most 0.55 high, 0.3 across:
+## seating_controller.gd add_seats()); the others are listed.
+func reading_seats(town: Node3D, _game) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var made: Array = []
+	for node in town.get_node("RelocatedSites/Library").find_children("*", "Node3D", true, false):
+		var title := String(node.name)
+		if String(node.get_meta("word_key", "")) == "cushion" and (title.begins_with("Story seat cushion") or title.begins_with("Floor cushion")):
+			node.set_meta("sit_enabled", true)
+			made.append(title)
+	var stools: Array = []
+	for node in school.find_children("Stool*", "Node3D", true, false):
+		if String(node.get_meta("word_key", "")) != "stool":
+			continue
+		var tops := 0
+		var sizes: Array = []
+		for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			if mesh.mesh == null:
+				continue
+			var size: Vector3 = (mesh.global_transform * mesh.get_aabb()).size
+			sizes.append(size.snappedf(.01))
+			tops += int(size.y <= .55 and minf(size.x, size.z) >= .3)
+		if tops > 0:
+			node.set_meta("sit_enabled", true)
+			made.append(String(node.name))
+		else:
+			stools.append("%s %s" % [node.name, sizes])
+	print("reading_seats: sit_enabled on %s; stools with no seat top: %s" % [made, stools])
+
+## The bus stop (a word object, "bus stop", so the shell bake leaves its whole subtree) drew its
+## roof, back rail and fascia on their own and its posts, sign, pole and timetable in runtime
+## batches (16 Dec 2026, docs/evidence/school-polish-20261216): its plain opaque boxes become one
+## vertex-coloured mesh under the word root. The part nodes and their collision stay; the glass
+## panes and the bench (word "bench", a seat) are left as they are.
+func bus_stop_merge(town: Node3D, _game) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var stops := school.find_children("Bus stop", "Node3D", true, false)
+	assert(stops.size() == 1, "bus_stop_merge: %d bus stops" % stops.size())
+	var stop: Node3D = stops[0]
+	var to_stop := stop.global_transform.affine_inverse()
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colours := PackedColorArray()
+	var indices := PackedInt32Array()
+	var finish: StandardMaterial3D = null
+	var sources: Array = []
+	for part in stop.get_children():
+		if not part is Node3D or part is CollisionObject3D or part.has_meta("word_key") or not (part as Node3D).visible:
+			continue
+		for shape in part.get_children():
+			var mesh := shape as MeshInstance3D
+			if mesh == null or mesh.mesh == null or mesh.mesh.get_surface_count() != 1 or mesh.get_child_count() > 0 or not mesh.get_meta_list().is_empty():
+				continue
+			var material := mesh.material_override as StandardMaterial3D
+			if material == null or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or material.albedo_texture != null \
+					or material.vertex_color_use_as_albedo or material.metallic != 0.0 or material.emission_enabled:
+				continue
+			if finish == null:
+				finish = StandardMaterial3D.new()
+				finish.roughness = material.roughness
+				finish.vertex_color_use_as_albedo = true
+				finish.vertex_color_is_srgb = true
+			elif not is_equal_approx(material.roughness, finish.roughness):
+				continue
+			var arrays: Array = mesh.mesh.surface_get_arrays(0)
+			var place: Transform3D = to_stop * mesh.global_transform
+			var start := vertices.size()
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var faces: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			for i in points.size():
+				vertices.append(place * points[i])
+				normals.append((place.basis * faces[i]).normalized())
+				colours.append(material.albedo_color)
+			var order = arrays[Mesh.ARRAY_INDEX]
+			if order == null or (order as PackedInt32Array).is_empty():
+				for i in points.size():
+					indices.append(start + i)
+			else:
+				for i in order:
+					indices.append(start + i)
+			sources.append(mesh)
+	assert(sources.size() >= 2, "bus_stop_merge: %d pieces" % sources.size())
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colours
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var merged := ArrayMesh.new()
+	merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	merged.surface_set_material(0, finish)
+	var shell := MeshInstance3D.new()
+	shell.name = "Bus stop merged boxes"
+	shell.mesh = merged
+	stop.add_child(shell)
+	shell.owner = town
+	var titles: Array = []
+	for mesh: MeshInstance3D in sources:
+		titles.append(String(mesh.get_parent().name))
+		mesh.free()
+	print("bus_stop_merge: %d boxes, %d triangles in one mesh: %s" % [sources.size(), indices.size() / 3, titles])
+
+## Collision for the low rails the player walked through (16 Dec 2026, user;
+## docs/evidence/rails-collision-20261216/NOTES.md): the bus stop's "Shelter back rail" (merged
+## into "Bus stop merged boxes" by bus_stop_merge; its empty root keeps the box, under the
+## "bus stop" word root) and the front lot's bike rack (rail and five hoops, one box under its
+## rail). Boxes in world metres as the rails scan measured them.
+func rail_solids(town: Node3D, _game) -> void:
+	var Solids := preload("res://scripts/buildings/roof_solids.gd")
+	var school: Node3D = town.get_node("Buildings/School")
+	var rail := school.find_children("Shelter back rail", "Node3D", true, false)
+	var rack := school.find_children("Bike rack rail", "Node3D", true, false)
+	assert(rail.size() == 1 and rack.size() == 1, "rail_solids: %d shelter rails, %d bike racks" % [rail.size(), rack.size()])
+	Solids.add_box(rail[0], "Shelter back rail", AABB(Vector3(-14.9, .22, 268.80), Vector3(3.80, .08, .08)))
+	Solids.add_box(rack[0], "Bike rack", AABB(Vector3(43.65, 0.0, 283.27), Vector3(3.70, 1.07, .78)))
+	print("SCHOOL rail_solids: 2 boxes")

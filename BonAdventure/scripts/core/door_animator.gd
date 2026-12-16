@@ -7,6 +7,10 @@ const InteractIcons := preload("res://scripts/ui/interact_badge.gd")
 
 ## How far below its middle a curtain's "E" badge sits (the curtain's own units).
 const CURTAIN_BADGE_DROP := 0.9
+## Horizontal metres within which a click or tap on a door leaf opens or closes it (16 Dec 2026,
+## user: clickable from farther). E and the badge keep prompt_distance 2.4 m. Under PLAYER_NEAR
+## + a leaf's width, so the closing-on-the-player test (P3-07) still covers every far click.
+const DOOR_CLICK_DISTANCE := 6.0
 
 ## Every registered door is an interactable (12 Nov 2026; interaction_controller.gd): E, a click
 ## or a tap opens or closes it. The "E" badge sits on the middle of the leaf.
@@ -24,6 +28,8 @@ static func make_interactable(main, node: Node3D) -> void:
 	Interactable.attach(node, {
 		"kind": Interactable.Kind.OPEN,
 		"prompt_distance": 2.4,
+		# A click or tap on the leaf works from across a room (16 Dec 2026, user); E stays 2.4 m.
+		"click_distance": DOOR_CLICK_DISTANCE,
 		"priority": -0.5,
 		"badge_offset": badge,
 		"on_use": func() -> void: toggle(main, node),

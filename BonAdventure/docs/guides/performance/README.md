@@ -1498,6 +1498,19 @@ Numbers and before/after views:
 
 Not yet measured on a phone; the bare frame never appeared natively.
 
+**16 Dec 2026 (hospital far view, [notes](../../evidence/hospital-far-20261216/NOTES.md)):** from 15
+to 160 m, desktop and phone settings, the hospital's windows neither flicker nor differ. Two shared
+P3 findings, hidden by fog today: the stand-in swap (145 world units on desktop, 100 on phones) lies
+beyond the camera's far plane (130 / 80), so a stand-in shows only as a thin sliver; and
+`shell_bake.gd` `_far_stand_in` averages colour per 2 m column, which stripes and greys the walls
+(the hospital canopy becomes a dark slab).
+
+**16 Dec 2026 (school additions, [notes](../../evidence/school-polish-20261216/NOTES.md)):** the
+turned library, glass and bus shelter cost about 3 draws per view; they were already in the shared
+meshes except the glass (transparent) and the bus stop, a word object the shell bake leaves whole.
+`school.gd` `bus_stop_merge` merges its 9 plain boxes into one mesh under the word root (4 own
+draws + 12 batched → 2 + 6).
+
 ## Baked room light and smaller meshes — 14 December 2026
 
 User request: "do 5,8" (shrink the building files, bake the lighting in). Views, numbers and checks:

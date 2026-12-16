@@ -152,6 +152,9 @@ func run():
 	# E near the toilet (aiming at the bowl) sits on it; E again stands up.
 	game.player.global_position = house_toilet.to_global(Vector3(0, .05, 1.4))
 	game.player.look_at(house_toilet.global_position, Vector3.UP)
+	# Back from the airport, the home's inside shows again only after the indoor visibility pass
+	# runs (16 Dec 2026: the focus pass skips hidden interactables, so E found nothing).
+	await wait(1.0)
 	await aim(game, house_toilet, Vector3(-.2, 1.5, 1.2), Vector3(0, .55, .75))
 	game.use_pressed()
 	check(game.player.seated and game.seating.current.get("node") == house_toilet and not house_toilet.flushing, "E at the bowl sits on the toilet without flushing")

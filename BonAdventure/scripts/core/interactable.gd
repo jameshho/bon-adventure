@@ -31,6 +31,10 @@ enum Indicator { NONE, CALL, STATION }
 @export var kind: Kind = Kind.USE
 ## Horizontal metres from the player to point() within which E works.
 @export var prompt_distance := 2.2
+## Horizontal metres within which a click or tap ON it (not E, not the focus badge) activates it;
+## 0 = prompt_distance + the controller's CLICK_SLACK. Opt-in for harmless far uses such as room
+## doors (door_animator.gd, 16 Dec 2026); seats, vehicles, NPCs and game pieces keep their reach.
+@export var click_distance := 0.0
 ## Metres within which the discovery icon shows (Indicator STATION; CALL follows `calling`).
 @export var discover_distance := 15.0
 ## Only when roughly in front of the player (not needed when aimed at).

@@ -3,7 +3,7 @@ extends RefCounted
 ## airport unit (scenes/town/airport.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- airport
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign", "exterior_pass", "shared_doors", "terminal_finish", "remove_travel_hub"]
+const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign", "exterior_pass", "shared_doors", "terminal_finish", "remove_travel_hub", "rail_solids"]
 const BathFixtures := preload("res://scripts/world/bath_fixtures.gd")
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -1119,3 +1119,38 @@ func remove_travel_hub(town: Node3D, _game) -> void:
 	hub.free()
 	print("AIRPORT remove_travel_hub: removed the hub and its %d descendants" % count)
 
+## Collision for the rails the player walked through (16 Dec 2026, user;
+## docs/evidence/rails-collision-20261216/NOTES.md): the terminal's queue tape and its stanchion
+## (world metres as the rails scan measured them), and the control tower's stair balustrades
+## (tower_stair_rails: decoration only until now). Each balustrade run gets one tilted bar from
+## the nosing line to the handrail top, built in the tower interior's frame from the same
+## constants; the empty level's guard already has its invisible "Opening guard".
+func rail_solids(town: Node3D, _game) -> void:
+	var Solids := preload("res://scripts/buildings/roof_solids.gd")
+	var hall: Node3D = town.get_node("Airport/Terminal/Interior")
+	Solids.add_box(hall.get_node("Queue tape"), "Queue tape", AABB(Vector3(-144.30, 1.30, 324.20), Vector3(2.86, .08, .04)))
+	Solids.add_box(hall.get_node("Stanchion post"), "Stanchion post", AABB(Vector3(-144.345, .10, 324.175), Vector3(.09, 1.24, .09)))
+	var room: Node3D = town.get_node("Airport/ControlTower/Interior")
+	var holder: Node3D = room.get_node("Stair balustrades")
+	var scale := room.global_basis.get_scale().x
+	var bars := [0]
+	# One run of the nosing line from a to b (room-local): the band from it to the handrail top.
+	var run := func(p: Vector3, q: Vector3) -> void:
+		var middle := Vector3(0, STAIR_RAIL_H * .5, 0)
+		var slope := atan2(absf(q.y - p.y), Vector2(q.x - p.x, q.z - p.z).length())
+		Solids.add_bar(holder, "Stair balustrade", room.global_transform * (p + middle), room.global_transform * (q + middle), .075 * scale, STAIR_RAIL_H * cos(slope) * scale)
+		bars[0] += 1
+	for y0 in STAIR_LEVELS:
+		run.call(Vector3(STAIR_A_X, y0 + .135, -2.6), Vector3(STAIR_A_X, y0 + 2.75, 1.394))
+		run.call(Vector3(STAIR_A_X, y0 + 2.75, 1.394), Vector3(STAIR_A_X, y0 + 2.75, 1.6))
+		run.call(Vector3(STAIR_A_X, y0 + 2.75, 1.6), Vector3(STAIR_B_X, y0 + 2.75, 1.6))
+		var b0 := Vector2(1.6, y0 + 2.885)
+		var b1 := Vector2(-2.394, y0 + 5.5)
+		if y0 < STAIR_LEVELS[-1]:
+			run.call(Vector3(STAIR_B_X, b0.y, b0.x), Vector3(STAIR_B_X, b1.y, b1.x))
+			run.call(Vector3(STAIR_B_X, y0 + 5.5, -2.394), Vector3(STAIR_B_X, y0 + 5.5, -2.6))
+		else:
+			var slope := (b1.y - b0.y) / (b0.x - b1.x)
+			var z_end := b0.x - (TOP_SLAB_UNDERSIDE - .02 - STAIR_RAIL_H - b0.y) / slope
+			run.call(Vector3(STAIR_B_X, b0.y, b0.x), Vector3(STAIR_B_X, b0.y + (b0.x - z_end) * slope, z_end))
+	print("airport rail_solids: queue tape, stanchion and %d stair balustrade bars" % bars[0])

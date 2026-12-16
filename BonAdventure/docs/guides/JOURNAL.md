@@ -1,7 +1,7 @@
 # Vocabulary journal: the sticker book
 
 **Approved design (25 Nov 2026); partly built.** **Built 25 Nov 2026:** the baked place index
-and the Places tab (contents, chapters, silhouettes, word page, search, ★ Pocket, the total):
+and the Places tab (contents, chapters, "?" slots, word page, search, ★ Pocket, the total):
 see [Built so far](#built-so-far-25-nov-2026). Everything else on this page is not built yet. The
 user approved this to replace the spreadsheet-style journal (the table of 8 Nov 2026,
 `scripts/ui/vocabulary_book.gd` inside `vocabulary_hud.gd`, now in git history; its record:
@@ -32,8 +32,8 @@ section says so.
 | 2 | Audience | Children and adult beginners equally: a cute look that is still quick for adults |
 | 3 | Organisation | Two tabs over the same words: **Places** and **Topics** |
 | 4 | Opening tab | The tab used last (Places the very first time) |
-| 5 | Words not found yet | A **silhouette with "?"** instead of the word |
-| 6 | Searching a word not found yet | Not revealed: the silhouette, the place it is in, and **Find it** (the guide arrow) |
+| 5 | Words not found yet | A plain **"?" slot** instead of the word (16 Dec 2026, user: the silhouettes often did not load; was a silhouette with "?") |
+| 6 | Searching a word not found yet | Not revealed: the "?" slot, the place it is in, and **Find it** (the guide arrow) |
 | 7 | Words in many places | Their own **Around town** chapter (rule: 4 or more places) |
 | 8 | Look | A **sticker album**: cream pages with a centre fold, white-edged stickers |
 | 9 | Stickers per view | **8** (4 per page) at a laptop size; pages turn, no scroll bar |
@@ -131,8 +131,11 @@ here if the user disagrees.
   (the airport has 92 words) are split into sections by room where the building names its rooms
   (`scripts/world/room_names.gd`); to confirm when built.
 - **Sticker:** *(built 25 Nov 2026, without drawn icons and plant stages)* found = picture (3D word picture or drawn icon) and the foreign word, a plant stage
-  in a corner, a ★ pin when saved. Not found = the same picture as a soft silhouette (colour
-  removed) with "?"; a word with no picture is a plain "?" slot. Tap flips to the native word,
+  in a corner, a ★ pin when saved. Not found = a plain "?" slot, the same for every word. *(Until
+  16 Dec 2026 it showed the picture as a soft silhouette; removed because the user saw it missing:
+  a picture is drawn only from a loaded building, which on the web most are not, and about
+  4 in 10 words have no picture by design;
+  [evidence](../evidence/journal-silhouettes-20261216/NOTES.md).)* Tap flips to the native word,
   a second tap opens the word page; flipping another sticker turns the first back.
 - **Word page:** *(built 25 Nov 2026, without the plant stage, Find one and the example
   sentence)* big picture, word (with pinyin when Chinese is learned), translation, speaker,
@@ -140,7 +143,7 @@ here if the user disagrees.
   the example sentence; **Details** opens today's right / wrong / translated tiles and per-game
   table. Page arrows step through the chapter.
 - **Search:** *(built 25 Nov 2026, without Find it)* one field on every screen, both languages, accents ignored (today's `fold()`).
-  Found words open as stickers; unfound words show the silhouette, its place and **Find it**.
+  Found words open as stickers; unfound words show the "?" slot, its place and **Find it**.
 
 ### Plant stages
 
@@ -264,7 +267,7 @@ Steps 1 and 2 of the suggested order. Check and views:
   W A S D still close the journal. The footer names these keys and Hold L only with keyboard play
   (the HUD's key-hint switch: a touch hides them, a key press shows them again).
 - **Search:** the header field, both languages, accents ignored. Results are a chapter
-  ("Search: “bread”"); a word not found shows the silhouette, "?" and its first place's name,
+  ("Search: “bread”"); a word not found shows the "?" slot and its first place's name,
   never its word. Clearing the field returns to where the player was.
 - **★ Pocket:** the header button or the last contents card: the saved words as stickers
   (found or not), "Words: 2"; empty: how to save a word.

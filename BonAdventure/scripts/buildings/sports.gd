@@ -9,7 +9,7 @@ extends RefCounted
 ## with its own pick area; repeated items reuse the vocabulary prefabs (scenes/props/vocabulary,
 ## models in sports_props.gd); shelving and table blockers are on FIGURE_LAYER (they stop the
 ## player but not the pointer), so goods on and in fixtures can all be clicked.
-const STEPS := ["interior_refit", "second_pass", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides"]
+const STEPS := ["interior_refit", "second_pass", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup"]
 
 const Art := preload("res://scripts/buildings/supermarket_products.gd")
 const Props := preload("res://scripts/buildings/sports_props.gd")
@@ -950,3 +950,10 @@ func exterior_sides(town: Node3D, game) -> void:
 		for z in [236.0, 242.0, 248.0]:
 			sides.window(z, 3.3, 1.6, 0.7, "meadow")
 	print("sports exterior_sides: ", sides.commit())
+
+
+## Shop front clean-up (16 Dec 2026, second round; docs/evidence/cleanup-shops-2-20261216/NOTES.md): the
+## left shop window was a teal quad in the facade's shell; it becomes a copy of the right window component.
+func facade_cleanup(town: Node3D, _game) -> void:
+	var fix := preload("res://scripts/buildings/facade_cleanup.gd")
+	print("sports facade_cleanup: ", fix.match_glazing(town, "Map facades/SPORTS", "Shop window glazing/Glass"))

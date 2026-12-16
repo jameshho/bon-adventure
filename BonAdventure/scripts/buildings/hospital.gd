@@ -3,7 +3,7 @@ extends RefCounted
 ## hospital unit (scenes/town/hospital.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- hospital
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rename_doctor_plush", "palette_snap", "doctor_li_outside", "bed_meshes_once", "moved_west", "exterior_pass", "shared_doors", "facade_word", "side_windows"]
+const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rename_doctor_plush", "palette_snap", "doctor_li_outside", "bed_meshes_once", "moved_west", "exterior_pass", "shared_doors", "facade_word", "side_windows", "therapy_bar_solids"]
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
 func solid_roofs(town: Node3D, _game) -> void:
@@ -223,3 +223,17 @@ func side_windows(town: Node3D, game) -> void:
 	var counts: Dictionary = sides.commit()
 	print("HOSPITAL side_windows: %d windows framed (%d boxes), %d sill triangles and %d own sills in wall colour" % [windows, counts.boxes, recoloured, own_sills])
 
+## The third-floor therapy room's parallel bars (two rails on four posts) get thin collision
+## (16 Dec 2026, user: the player walked through rails;
+## docs/evidence/rails-collision-20261216/NOTES.md). Boxes in world metres as the rails scan
+## measured them (floor 14.56); the 2.6 m walk between the bars stays open.
+func therapy_bar_solids(town: Node3D, _game) -> void:
+	var Solids := preload("res://scripts/buildings/roof_solids.gd")
+	var room: Node3D = town.get_node("Buildings/Hospital/Floor3/Room3")
+	var count := 0
+	for x in [[76.05, "TherapyRail1", "TherapyPost3", "TherapyPost4"], [78.65, "TherapyRail-1", "TherapyPost", "TherapyPost2"]]:
+		Solids.add_box(room.get_node(x[1]), "Therapy bar", AABB(Vector3(x[0] - .05, 15.925, 322.08), Vector3(.10, .13, 3.90)))
+		for post in [[x[2], 325.85], [x[3], 322.20]]:
+			Solids.add_box(room.get_node(post[0]), "Therapy bar post", AABB(Vector3(x[0] - .05, 14.56, post[1] - .05), Vector3(.10, 1.43, .10)))
+		count += 3
+	print("HOSPITAL therapy_bar_solids: %d boxes" % count)

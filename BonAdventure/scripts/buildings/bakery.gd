@@ -4,7 +4,7 @@ extends RefCounted
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bakery
 ## Never rename or remove a baked step (add a new one that undoes it).
 ## Record: docs/guides/TOWN_DESIGN_BRIEF.md "Supermarket product art — 8 November 2026" (reuse).
-const STEPS := ["shop_products", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "table_meals", "palette_snap", "exterior_pass", "exterior_sides"]
+const STEPS := ["shop_products", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "table_meals", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup"]
 const Products = preload("res://scripts/buildings/supermarket_products.gd")
 const INTERIOR := "Buildings/BakeryCafe/Interior"
 ## Plain bottles in the drinks fridge by colour, and the three drink words, as product models.
@@ -163,3 +163,11 @@ func exterior_sides(town: Node3D, game) -> void:
 		for x in [132.5, 138.5, 144.5]:
 			sides.window(x, 3.3, 1.6, 0.7, "coral")
 	print("bakery exterior_sides: ", sides.commit())
+
+
+## Shop front clean-up (16 Dec 2026, second round; docs/evidence/cleanup-shops-2-20261216/NOTES.md): the
+## south display window was a grey-teal (779fa2) quad in the facade's shell; it becomes a copy of the
+## north display window component.
+func facade_cleanup(town: Node3D, _game) -> void:
+	var fix := preload("res://scripts/buildings/facade_cleanup.gd")
+	print("bakery facade_cleanup: ", fix.match_glazing(town, "Map facades/BAKERY _ CAFE", "Cafe display glazing/Glass", Color("779fa2")))

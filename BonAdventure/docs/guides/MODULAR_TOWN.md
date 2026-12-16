@@ -301,7 +301,18 @@ Shop fronts (16 Dec 2026): `scripts/buildings/facade_cleanup.gd` is shared by th
 steps of the clothing store, taquería and electronics store. `match_glazing()` swaps a shop
 window that was only a teal quad in the Baked shell for a copy of the window component;
 `door_transom()` fills the open strip above a closed building's loading door with wall and a
-framed transom ([notes](../evidence/cleanup-shops-20261216/NOTES.md)).
+framed transom ([notes](../evidence/cleanup-shops-20261216/NOTES.md)). The sports store and the bakery
+use it too (second round; `match_glazing()` takes the quad's colour where palette_snap moved it,
+the bakery's 779fa2; [notes](../evidence/cleanup-shops-2-20261216/NOTES.md)).
+
+A word object's plain pieces are left out of the shell merge (see *Left as they are*); a step may
+merge them under the word root itself, as `school.gd` `bus_stop_merge` does (16 Dec 2026). Rails,
+ropes and posts the player walked through get thin collision boxes from `roof_solids.gd`
+`add_box()` / `add_bar()` (a tilted bar) under the rail's own root, in each unit's `rail_solids`
+or `queue_solids` / `therapy_bar_solids` step ([notes](../evidence/rails-collision-20261216/NOTES.md)).
+Lot drives that ran 3 cm proud across a 0.055 pad stop at the pad's edge (`base.gd` `drive_stems`;
+the burger pad has no collision, so that drive keeps its collision as the lot's floor;
+[notes](../evidence/grey-ground-2-20261216/NOTES.md)).
 
 ### Finding a building at runtime
 

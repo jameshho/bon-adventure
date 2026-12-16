@@ -3,7 +3,7 @@ extends RefCounted
 ## home unit (scenes/town/home.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- home
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "bath_fixtures", "mahjong_table", "mahjong_chair_back", "toilet_flush_control", "electrical_box", "coplanar_gaps", "coplanar_gaps_2", "interaction_metas", "house_expansion", "house_furnishing", "door_heights", "family_bath_layout", "family_bath_window", "family_bath_door_inward", "clear_walkway_plants", "garage_bicycle_removed", "record_player", "palette_snap", "shared_doors"]
+const STEPS := ["solid_roofs", "bath_fixtures", "mahjong_table", "mahjong_chair_back", "toilet_flush_control", "electrical_box", "coplanar_gaps", "coplanar_gaps_2", "interaction_metas", "house_expansion", "house_furnishing", "door_heights", "family_bath_layout", "family_bath_window", "family_bath_door_inward", "clear_walkway_plants", "garage_bicycle_removed", "record_player", "palette_snap", "shared_doors", "rail_solids"]
 ## The mahjong table in the front yard (user request, 9 Nov 2026; docs/guides/MAHJONG.md): its centre in
 ## town coordinates (west of the entry path, north of the front door, near the spawn point),
 ## sizes in town units. Seat 0 (the player's, Mei's until a game starts) is on the north side;
@@ -434,3 +434,14 @@ func shared_doors(town: Node3D, game) -> void:
 		print("home shared_doors: %s door, hinge %s, swings to %s, angle %.2f" % [title, "left" if runs > 0.0 else "right", "front" if to_front else "back", absf(angle)])
 		done += 1
 	print("HOME shared_doors: %d of %d doors replaced" % [done, HOME_DOORS.size()])
+
+## The pool's sloped handrail and its post get thin collision (16 Dec 2026, user: the player
+## walked through rails; docs/evidence/rails-collision-20261216/NOTES.md). World metres from the
+## rails scan: the rail runs 2.6 m from its post top (24.57, 1.23) down to (22.35, -0.13) at
+## z 21.38, 0.09 thick (its node's basis is tilted 31.5 degrees about z).
+func rail_solids(town: Node3D, _game) -> void:
+	var Solids := preload("res://scripts/buildings/roof_solids.gd")
+	var home: Node3D = town.get_node("RelocatedSites/Home")
+	Solids.add_bar(home.get_node("Pool handrail"), "Pool handrail", Vector3(22.35, -.13, 21.38), Vector3(24.57, 1.23, 21.38), .09, .09)
+	Solids.add_box(home.get_node("Pool handrail post"), "Pool handrail post", AABB(Vector3(24.525, 0.0, 21.335), Vector3(.09, 1.22, .09)))
+	print("home rail_solids: 2 boxes")

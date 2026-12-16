@@ -3,7 +3,7 @@ extends SceneTree
 ## design and rules: docs/guides/JOURNAL.md). Seeds a test save (studied words, bookmarks and
 ## practice counts in es) BEFORE Main loads, then checks: the index (findable words, Around town),
 ## the full total, the contents cards, a chapter's stickers (found = foreign word, not found =
-## silhouette with "?" and never its word), page turns, tap-to-flip and the second tap, the word
+## "?" (no silhouette since 16 Dec 2026) and never its word), page turns, tap-to-flip and the second tap, the word
 ## page (Found in, Details = practice_log sums), search (never reveals a word not found), the
 ## ★ Pocket, Esc order and that nothing is saved. Since the review fixes (25 Nov 2026): a word
 ## answered in a game (practice log) counts as found in that language only, a game-only word's
@@ -169,6 +169,9 @@ func run():
 			check(word.visible and word.text == book.words[key].foreign and not s.get_node("Mark").visible, "found sticker %s shows its foreign word" % key)
 		else:
 			check(s.get_node("Mark").visible, "unfound sticker %s shows ?" % key)
+			# 16 Dec 2026 (docs/evidence/journal-silhouettes-20261216): no silhouette, no picture.
+			var art: TextureRect = s.get_node("Picture")
+			check(not art.visible and art.texture == null and art.material == null, "unfound sticker %s shows no picture or silhouette" % key)
 			for text in [word.text if word.visible else "", tag.text if tag.visible else ""]:
 				if text != "" and (text == book.words[key].foreign or text == book.words[key].native):
 					revealed = true

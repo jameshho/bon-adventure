@@ -48,3 +48,37 @@ static func body_for(mesh: Mesh, filled := false) -> StaticBody3D:
 		collision.shape = shape
 	body.add_child(collision)
 	return body
+
+## Collision for a rail, rope or post the player walked through (16 Dec 2026, user decision;
+## docs/evidence/rails-collision-20261216/NOTES.md): a StaticBody3D "<title> solid" (layer 1) under
+## `parent` (the rail's own root, so mesh and collision stay under one word root) filling
+## `world_box`, an axis-aligned box in world metres as the rails scan measured it. The box is
+## converted explicitly into the parent's frame (town scale 1.3, quarter-turn rotations); nothing
+## visible changes. The parent must be in the tree (bake_unit.gd loads the whole town).
+static func add_box(parent: Node3D, title: String, world_box: AABB) -> StaticBody3D:
+	var to_local := parent.global_transform.affine_inverse()
+	var size := (to_local.basis * world_box.size).abs()
+	var body := body_for(BoxMesh.new())
+	(body.get_child(0) as CollisionShape3D).shape.size = size
+	body.name = title + " solid"
+	body.position = to_local * world_box.get_center()
+	parent.add_child(body, true)
+	return body
+
+## Like add_box(), for a sloped bar (a stair handrail): a StaticBody3D "<title> solid" under
+## `parent` whose box runs along the centre line `from` -> `to` (world metres), `width` across it
+## horizontally and `thickness` across it in its vertical plane (a box tilted by angle a covers
+## thickness / cos(a) vertically). Converted explicitly into the parent's frame.
+static func add_bar(parent: Node3D, title: String, from: Vector3, to: Vector3, width: float, thickness: float) -> StaticBody3D:
+	var to_local := parent.global_transform.affine_inverse()
+	var scale := to_local.basis.get_scale().x
+	var a := to_local * from
+	var b := to_local * to
+	var along := (b - a).normalized()
+	var across := along.cross((to_local.basis * Vector3.UP).normalized()).normalized()
+	var body := body_for(BoxMesh.new())
+	(body.get_child(0) as CollisionShape3D).shape.size = Vector3(a.distance_to(b), thickness * scale, width * scale)
+	body.name = title + " solid"
+	body.transform = Transform3D(Basis(along, across.cross(along), across), (a + b) * .5)
+	parent.add_child(body, true)
+	return body

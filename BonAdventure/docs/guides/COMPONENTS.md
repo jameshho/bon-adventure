@@ -70,6 +70,8 @@ func can_interact() -> Variant:      # optional: true, false (no badge) or a rea
 - An object that holds E for a while registers an input claim instead of reading the key.
 - `kind` (USE, TALK, DRIVE, ...) is set by every interactable but read by nothing yet. Keep
   setting it: it is the hook for the planned sounds. It does not change behaviour.
+- `click_distance` (16 Dec 2026) lets a click or tap on the object work from farther than E
+  (`prompt_distance`); leave it 0 unless a far use is harmless. Only room doors set it (6 m).
 - To allow only some interactables for a while (the welcome tutorial: doors and BonBon, 17 Nov
   2026), set `interaction_controller.gd` `interact_filter` (item -> bool); the others are not
   focused and a click on them does nothing. Clear it (`Callable()`) afterwards. A rejected item's
@@ -194,7 +196,7 @@ card, the translation lines while EN is held) everything inside shrinks to fit (
 
 | Who | Owner | How |
 | --- | --- | --- |
-| Player | `seating_controller.gd` finds and offers seats; `player_controller.gd` `begin_sitting()` / `end_sitting()` blends the pose | Seats are found by word or meta; nothing to write per chair |
+| Player | `seating_controller.gd` finds and offers seats; `player_controller.gd` `begin_sitting()` / `end_sitting()` blends the pose | Seats are found by word or meta; nothing to write per chair. A thing whose word is not a seat word sits with the meta `sit_enabled` (the library's poufs and floor cushions, `school.gd` `reading_seats`, 16 Dec 2026). A stool is offered only with a seat-top mesh at most 0.55 m high (`add_seats()`), so the computer-lab stools (one 0.69 m mesh) are not seats yet: P3 |
 | Player on a playground swing (meta `playground_swing`, `scripts/world/playground_swing.gd`) | `seating_controller.gd` `_physics_process()` feeds one kick per press | W / S (`climb_up` / `climb_down`), or on a touch screen the joystick pushed more than halfway up / down (`move_forward` / `move_back`; 25 Nov 2026, it did nothing on mobile). A seat's `sit_message` with a `<id>_touch` phrase shows that on a touch screen (`seats.swing_message_touch`). Check: [swing-touch-20261125](../evidence/swing-touch-20261125/verify.gd). Used at the playground and, since 6 Dec 2026, the school courtyard (`school.gd` `campus_swings`; check [school-campus-20261206](../evidence/school-campus-20261206/verify.gd)) |
 | Player, from a script | `seating.sit_at(node, stand_back)` | Minigame tables (`minigame_table.gd`) |
 | Player, no clear spot to stand up or leave a vehicle (GAME-05, 25 Nov 2026) | `seating.unstuck()` / `VehicleControls.unstuck()` through `PlayerPlace.rescue_spot()`; a far move goes through `Main.respawn()` | Never a dead E: the nearest clear spot on the same floor in sight, else outside the building's entrance, else the spawn. `Main.respawn()` (also the fall below `FALL_RESPAWN_Y`) ends a running game through its `end_activity()` |

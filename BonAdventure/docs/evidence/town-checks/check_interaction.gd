@@ -206,7 +206,7 @@ func run() -> void:
     interaction._physics_process(1.0 / 120.0)
     check(not hud.is_card_visible(), "First movement after standing still closes the card")
     interaction.click()
-    player.position.z = 10
+    player.position.z = InteractionController.INTERACT_DISTANCE + 2.0
     interaction._physics_process(0.23)
     check(not hud.is_card_visible(), "Moving out of range dismisses card")
     check(interaction.aimed_object() == null, "Objects beyond interaction distance cannot be picked")

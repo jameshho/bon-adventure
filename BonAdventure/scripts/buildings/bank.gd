@@ -3,7 +3,7 @@ extends RefCounted
 ## bank unit (scenes/town/bank.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bank
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "queue_solids"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -843,3 +843,19 @@ func facade_cleanup(town: Node3D, game) -> void:
 		node.free()
 		gone += 1
 	print("bank facade_cleanup: removed %d nodes" % gone)
+
+## The queue ropes and their posts get thin collision (16 Dec 2026, user: the player walked
+## through rails; docs/evidence/rails-collision-20261216/NOTES.md). Each box fills its piece as
+## the rails scan measured it (world metres); the lane between the two ropes stays open.
+func queue_solids(town: Node3D, _game) -> void:
+	var Solids := preload("res://scripts/buildings/roof_solids.gd")
+	var bank: Node3D = town.get_node("RelocatedSites/Bank")
+	var boxes := {
+		"Queue rope": AABB(Vector3(172.19, 1.25, 142.30), Vector3(2.85, .10, .10)),
+		"Queue rope2": AABB(Vector3(172.19, 1.25, 137.75), Vector3(2.85, .10, .10)),
+	}
+	for post in [["Queue post", 172.25, 142.35], ["Queue post2", 174.98, 142.35], ["Queue post3", 172.25, 137.80], ["Queue post4", 174.98, 137.80]]:
+		boxes[post[0]] = AABB(Vector3(post[1] - .085, -.05, post[2] - .085), Vector3(.17, 1.43, .17))
+	for title in boxes:
+		Solids.add_box(bank.get_node(title), "Queue rail" if title.begins_with("Queue rope") else "Queue post", boxes[title])
+	print("bank queue_solids: %d boxes" % boxes.size())

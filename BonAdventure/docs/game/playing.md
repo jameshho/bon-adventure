@@ -129,7 +129,8 @@ Chinese shows pinyin under the text.
 [phone](../evidence/ui-views-20261215/README.md).*
 
 Click or tap almost any object to see a **word card** with the word in both languages; that
-counts as studying it (also while walking or jumping, since 23 Nov). A word on a **poster**
+counts as studying it (also while walking or jumping, since 23 Nov). A word answers from up to
+12 m away (since 16 Dec; was 8 m), a room door from 6 m; walls still block the click. A word on a **poster**
 (school, airport, restaurants, warehouse, police, Mystery House) or a menu board opens a
 **close-up of the whole poster** instead (24 Nov): tap a word on it for its card, tap beside it,
 the ✕, Esc or E to go back ([view](../evidence/poster-closeup-20261124/restaurant-menu-board-closeup.png)). Some objects can be **picked up** (books, baskets) and inspected in
@@ -138,7 +139,7 @@ BonBon's hand. The **journal** (J, or the book button top right) is a **sticker 
 words found everywhere and the ★ Pocket of saved words) and, per place, spreads of 8 stickers.
 A found word shows its picture and foreign word (tap: the native word; tap again: its page with
 the speaker, ★, the places it is in and Details with the right and wrong answers from the
-minigames); a word not found yet is a grey silhouette with "?". A word counts as found when
+minigames); a word not found yet is a plain "?" slot (silhouettes removed 16 Dec 2026). A word counts as found when
 its card is opened or when you first answer it in a minigame. ← → turn the pages. The header counts
 "N of 758 words found" (words no player can find are left out) and has a search that never gives
 away a word not found ([views](../evidence/ui-views-20261215/README.md); 25 Nov set: [first views](../evidence/journal-sticker-book-20261125/)). Since 23 Nov each
