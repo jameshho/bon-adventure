@@ -35,6 +35,16 @@ extends Control
 ## the speaker), the speaker's name sits in a blue pill INSIDE the box's top left, lines are dark
 ## teal Fredoka, and every button is a BonStyle pill (first choice green, others cream, Leave
 ## coral, ✕ a cream circle). The cart card keeps its dark glass until phase 2 of the restyle.
+##
+## Readable on a phone (user, 15 Dec 2026; docs/evidence/dialogue-readability-20261215/): every
+## size here is a design size times BonStyle.text_factor(), which never drops under 0.64 per CSS
+## pixel, so the line is at least 20 CSS px on a phone (it was 15.7, the translation 12.7). The
+## translation under a line (EN held) is the SAME size and colour as the line, marked by the
+## language badge and a thin rule. The box grows upward with its text up to MAX_SHARE of the
+## screen. When the line and its translation do not fit together, holding EN shows the
+## translation alone; when one language alone does not fit, the line is split into pages
+## (◀ / ▶ "1/2", the answer buttons on the last page). Text is never shrunk or clipped. Buttons
+## are never under BonStyle.TOUCH_PX CSS px tall. A timed line waits while EN is held.
 const GameSettings := preload("res://scripts/core/game_settings.gd")
 const PinyinText := preload("res://scripts/ui/pinyin_text.gd")
 const UiIcons := preload("res://scripts/ui/ui_icons.gd")
@@ -105,7 +115,14 @@ var level_label: Label
 var level_stars: HBoxContainer
 ## The line itself (rich text: coloured terms, see the top comment).
 var foreign_label: RichTextLabel
-var native_label: Label
+## Rich text like the line, so both wrap with the same line height (plain text, no BBCode).
+var native_label: RichTextLabel
+## The translation's row: the native language's badge (EN, ES, 中) and native_label, under a
+## thin rule (15 Dec 2026).
+var native_row: HBoxContainer
+var native_badge: PanelContainer
+var native_badge_label: Label
+var native_rule: HSeparator
 ## Pinyin under the foreign line when Chinese is the foreign language (GameSettings.reading()).
 var reading_label: Label
 ## The answer buttons; they wrap onto a second row when they do not fit the card (21 Nov 2026:
@@ -138,6 +155,15 @@ var _speaker: Dictionary = {}
 var _cart: Dictionary = {}
 var _quit: Dictionary = {}
 var _auto_close := 0.0
+## A timed line's seconds as asked (each page of a paged line gets them).
+var _auto_seconds := 0.0
+## The line on screen as pages of {"main", "other"} text (one page unless it is too long for
+## the box), the page shown, and whether the pages hold the translation alone (see _plan()).
+var _pages: Array = [{"main": "", "other": ""}]
+var _page := 0
+var _swap := false
+## How many steps tighter than its estimate the plan must be (_check_fit()).
+var _tight := 0
 ## Term indexes of the current line whose meaning a tap opened.
 var _open_terms: Dictionary = {}
 ## A line without choices closes itself once the player walks WALK_OFF metres from where it was
@@ -158,8 +184,18 @@ var compact := false
 ## clear; see npc_presence.gd.)
 const DIALOGUE_RECT := [0.16, 0.76, 0.84, 0.975]
 const COMPACT_RECT := [0.25, 0.83, 0.75, 0.985]
-## Text size of the compact box's lines relative to the normal box (buttons keep their size).
+## Text size of the compact box's lines relative to the normal box (buttons keep their size);
+## never under BonStyle.TEXT_FLOOR (on a phone the compact box has the normal text size).
 const COMPACT_TEXT := 0.72
+## The tallest the dialogue box grows, as a share of the screen height (15 Dec 2026). More text
+## than that: the translation alone while EN is held, then pages (see the top comment).
+const MAX_SHARE := 0.84
+## No fitting on a screen lower than this (headless checks have a 64 x 64 viewport).
+const FIT_MIN_SCREEN := 240.0
+const MAX_PAGES := 8
+## Where a long line may be split, best first: after a sentence, after a clause, at a space.
+const SENTENCE_ENDS := ".!?…。！？"
+const CLAUSE_ENDS := ",;:，、；："
 
 ## The layout was designed at this window height; fonts, buttons and the quit card
 ## scale with the window so the text stays in proportion to the (proportional) boxes.
@@ -185,7 +221,9 @@ func _init() -> void:
 	resized.connect(_rescale)
 
 func _ready() -> void:
-	get_viewport().size_changed.connect(_rescale)
+	get_viewport().size_changed.connect(func() -> void:
+		_rescale()
+		_replan())
 	GameSettings.shared().peek_changed.connect(_on_peek)
 	_rescale()
 
@@ -193,23 +231,37 @@ func _ready() -> void:
 ## shown line counts as its translation seen (practice_log.gd), as the bubble's press did.
 func _on_peek() -> void:
 	show_native = GameSettings.shared().peeking
+	_tight = 0
 	refresh_display()
 	if show_native and (dialogue_card.visible or cart_card.visible):
 		PracticeLog.shared().translation_shown.emit("")
 	if _auto_close > 0.0:
 		_auto_close = maxf(_auto_close, 6.0)
 
+## The box or the screen changed size: the line on screen is fitted again.
+func _replan() -> void:
+	_tight = 0
+	if dialogue_card.visible:
+		_refresh_dialogue()
+
 ## Sets every font size and minimum size from the sizes recorded at design height.
 func _rescale() -> void:
-	var factor := clampf(get_viewport_rect().size.y / DESIGN_HEIGHT, 0.6, 3.0)
+	# The floors are per CSS pixel (BonStyle.factor()); text_factor() keeps the lines readable.
+	var density: float = BonStyle.density()
+	var factor: float = BonStyle.text_factor(clampf(get_viewport_rect().size.y / DESIGN_HEIGHT, 0.6 * density, 3.0 * density))
 	_factor = factor
 	_scale_node(self, factor)
 	if compact:
-		for label in [speaker_label, foreign_label, reading_label, native_label]:
-			_size_font(label, roundi(int(label.get_meta("base_font")) * factor * COMPACT_TEXT))
-	var margin := 18.0 * factor * (0.6 if compact else 1.0)
+		var small: float = BonStyle.text_factor(factor * COMPACT_TEXT)
+		for label in [speaker_label, foreign_label, reading_label, native_label, native_badge_label]:
+			_size_font(label, roundi(int(label.get_meta("base_font")) * small))
+	var margin := 20.0 * factor * (0.6 if compact else 1.0)
 	dialogue_card.add_theme_stylebox_override("panel", _cream_box(factor, margin, tail))
 	quit_card.add_theme_stylebox_override("panel", _cream_box(factor, 22.0 * factor, false))
+	var glass: StyleBoxFlat = BonStyle.lift(BonStyle.flat(CART_FILL, roundi(26 * factor), roundi(5 * factor), false, CART_EDGE), 16.0 * factor, 4.0 * factor, 0.25)
+	glass.set_content_margin_all(14.0 * factor)
+	cart_card.add_theme_stylebox_override("panel", glass)
+	native_badge.add_theme_stylebox_override("panel", _level_box(factor))
 	speaker_tag.add_theme_stylebox_override("panel", _tag_box(factor))
 	level_badge.add_theme_stylebox_override("panel", _level_box(factor))
 	for button in [translate_button, cart_translate_button]:
@@ -229,13 +281,14 @@ func _refit_next_frame() -> void:
 		return
 	await get_tree().process_frame
 	_fit_cards()
+	_check_fit()
 
 ## The dialogue and cart cards are placed by hand (their anchors are all 0): anchored
 ## rectangles plus hand-set sizes fought each other when the window settled at start-up and
 ## stretched the dialogue box over most of the screen (fixed 4 Nov 2026).
 func _fit_cards() -> void:
 	var screen := get_viewport_rect().size
-	var box: Array = COMPACT_RECT if compact else DIALOGUE_RECT
+	var box: Array = _box_rect()
 	# The cart is as tall as its rows (no scroll bar since 14 Nov 2026): it hangs from
 	# CART_RECT's top and only moves up when it would run off the bottom of the screen.
 	var cart_width := screen.x * (float(CART_RECT[2]) - float(CART_RECT[0]))
@@ -253,17 +306,65 @@ func _fit_cards() -> void:
 		card.position = Vector2(screen.x * float(spec[1]), screen.y * float(spec[4]) - height)
 		card.size = Vector2(width, height)
 
+## The dialogue box's rectangle now. Where the text floor makes the compact box's text as large
+## as the normal box's (a phone), the compact box is as wide as the normal one, so it stays low.
+func _box_rect() -> Array:
+	if not compact:
+		return DIALOGUE_RECT
+	if BonStyle.text_factor(_factor * COMPACT_TEXT) > _factor * COMPACT_TEXT + 0.001:
+		return [DIALOGUE_RECT[0], COMPACT_RECT[1], DIALOGUE_RECT[2], COMPACT_RECT[3]]
+	return COMPACT_RECT
+
+## After the layout settled: when the box is still taller than its share of the screen (the
+## plan's estimate was short), plan again one step tighter. Wrapped text reports a stale, taller
+## height for a few frames after its width changes, so the box must be too tall on SETTLE_CHECKS
+## frames in a row before the plan is tightened.
+const SETTLE_CHECKS := 4
+var _fit_run := 0
+func _check_fit(seen := 0, run := -1) -> void:
+	# Only the newest check goes on (every rescale starts one).
+	if seen == 0:
+		_fit_run += 1
+		run = _fit_run
+	elif run != _fit_run:
+		return
+	var screen := get_viewport_rect().size
+	if not dialogue_card.visible or screen.y < FIT_MIN_SCREEN or _tight >= MAX_PAGES + 1:
+		return
+	if dialogue_card.get_combined_minimum_size().y <= screen.y * MAX_SHARE + 1.0:
+		return
+	if seen >= SETTLE_CHECKS:
+		_tight += 1
+		_refresh_dialogue()
+		return
+	var line := _line
+	var page := _page
+	await get_tree().process_frame
+	if is_inside_tree() and is_same(line, _line) and page == _page:
+		_fit_cards()
+		_check_fit(seen + 1, run)
+
 func _scale_node(node: Node, factor: float) -> void:
 	if node.has_meta("button_kind") and node is Button:
 		_style_button(node as Button, str(node.get_meta("button_kind")), factor)
 	if node.has_meta("base_font"):
 		_size_font(node, roundi(int(node.get_meta("base_font")) * factor))
 	if node.has_meta("base_min") and node is Control:
-		(node as Control).custom_minimum_size = (node.get_meta("base_min") as Vector2) * factor
+		var least: Vector2 = (node.get_meta("base_min") as Vector2) * factor
+		# A finger-sized target on any screen: no button is lower than TOUCH_PX CSS px, and an
+		# icon-only button (✕) is not narrower either.
+		if node is Button:
+			var touch: float = BonStyle.css(BonStyle.TOUCH_PX)
+			least.y = maxf(least.y, touch)
+			if (node as Button).text == "":
+				least.x = maxf(least.x, touch)
+		(node as Control).custom_minimum_size = least
 	if node.has_meta("base_icon") and node is Button:
 		(node as Button).add_theme_constant_override("icon_max_width", roundi(float(node.get_meta("base_icon")) * factor))
-	if node.has_meta("base_margin") and node is PanelContainer:
-		(node as PanelContainer).get_theme_stylebox("panel").set_content_margin_all(float(node.get_meta("base_margin")) * factor)
+	if node.has_meta("base_seps"):
+		var seps: Dictionary = node.get_meta("base_seps")
+		for key in seps:
+			(node as Control).add_theme_constant_override(key, roundi(float(seps[key]) * factor))
 	for child in node.get_children():
 		_scale_node(child, factor)
 
@@ -271,13 +372,26 @@ func _font(node: Control, size: int) -> void:
 	node.set_meta("base_font", size)
 	_size_font(node, size)
 
-## A label's or rich text's font size.
+## A label's or rich text's font size, with a little air between wrapped lines.
 func _size_font(node: Node, size: int) -> void:
 	if node is RichTextLabel:
 		for key in ["normal_font_size", "bold_font_size"]:
 			node.add_theme_font_size_override(key, size)
+		node.add_theme_constant_override("line_separation", roundi(size * LINE_AIR))
 	else:
 		node.add_theme_font_size_override("font_size", size)
+		if node is Label:
+			node.add_theme_constant_override("line_spacing", roundi(size * LINE_AIR))
+
+## Extra space between wrapped lines, as a share of the font size.
+const LINE_AIR := 0.12
+
+## A container's spacing (theme constant `key`) at design size; it scales with the window.
+func _sep(node: Control, key: String, value: float) -> void:
+	var seps: Dictionary = node.get_meta("base_seps", {})
+	seps[key] = value
+	node.set_meta("base_seps", seps)
+	node.add_theme_constant_override(key, roundi(value * _factor))
 
 func _min(node: Control, size: Vector2) -> void:
 	node.set_meta("base_min", size)
@@ -286,18 +400,8 @@ func _min(node: Control, size: Vector2) -> void:
 func _card(width: float) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	var style := StyleBoxFlat.new()
-	style.bg_color = FILL
-	style.border_color = EDGE
-	style.set_border_width_all(5)
-	style.set_corner_radius_all(24)
-	style.set_content_margin_all(14)
-	style.shadow_color = Color(0.1, 0.27, 0.32, 0.25)
-	style.shadow_size = 10
-	style.shadow_offset = Vector2(0, 4)
-	style.anti_aliasing = true
-	card.add_theme_stylebox_override("panel", style)
-	card.set_meta("base_margin", 14)
+	# Its box comes from BonStyle in _rescale() (cream for the dialogue box and the quit card, the
+	# soft blue glass for the cart), sized with the window.
 	if width > 0.0:
 		_min(card, Vector2(width, 0))
 	card.visible = false
@@ -379,7 +483,7 @@ func _style_button(button: Button, kind: String, factor: float) -> void:
 			text_width = maxf(text_width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 		var group := text_width
 		if button.icon != null:
-			group += float(button.get_meta("base_icon", 28)) * factor + 10.0   # h_separation (_set_icon)
+			group += float(button.get_meta("base_icon", 28)) * factor + roundf(10.0 * factor)   # h_separation (_set_icon)
 		pad = maxf(pad, ((button.get_meta("base_min") as Vector2).x * factor - group) * 0.5)
 	button.set_meta("bon_pad", pad)   # BonStyle.center_contents() keeps this padding
 	for state in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
@@ -388,15 +492,16 @@ func _style_button(button: Button, kind: String, factor: float) -> void:
 		look.content_margin_right = pad
 		look.content_margin_top = 6.0 * factor
 		look.content_margin_bottom = 8.0 * factor
-	button.add_theme_constant_override("h_separation", 10)
+	button.add_theme_constant_override("h_separation", roundi(10.0 * factor))
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func _build_dialogue() -> void:
 	dialogue_card = _card(0)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 10)
+	_sep(stack, "separation", 10)
 	dialogue_card.add_child(stack)
 	var top := HBoxContainer.new()
+	_sep(top, "separation", 8)
 	stack.add_child(top)
 	# The speaker's name on a small tag at the top left.
 	var tag := PanelContainer.new()
@@ -419,7 +524,7 @@ func _build_dialogue() -> void:
 	top.add_child(level_badge)
 	var level_line := HBoxContainer.new()
 	level_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	level_line.add_theme_constant_override("separation", 8)
+	_sep(level_line, "separation", 8)
 	level_badge.add_child(level_line)
 	level_label = _label(20, BonStyle.INK)
 	BonStyle.use_font(level_label, 700)
@@ -454,15 +559,51 @@ func _build_dialogue() -> void:
 	foreign_label.meta_clicked.connect(_on_term_tapped)
 	_font(foreign_label, 32)
 	stack.add_child(foreign_label)
-	reading_label = PinyinText.style(_label(22, LINE_SOFT))
+	reading_label = PinyinText.style(_label(24, LINE_SOFT))
 	stack.add_child(reading_label)
-	native_label = _label(26, LINE_SOFT)
-	stack.add_child(native_label)
+	# The translation (EN held): the same size and colour as the line (user, 15 Dec 2026; it
+	# was a smaller, paler line), told apart by the rule above it and the language badge.
+	native_rule = _rule()
+	stack.add_child(native_rule)
+	native_row = HBoxContainer.new()
+	native_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sep(native_row, "separation", 12)
+	stack.add_child(native_row)
+	native_badge = PanelContainer.new()
+	native_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	native_badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	native_badge.add_theme_stylebox_override("panel", _level_box(1.0))
+	native_row.add_child(native_badge)
+	native_badge_label = _label(22, BonStyle.BLUE_BOTTOM)
+	BonStyle.use_font(native_badge_label, 700)
+	native_badge_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	native_badge.add_child(native_badge_label)
+	native_label = RichTextLabel.new()
+	native_label.bbcode_enabled = false
+	native_label.fit_content = true
+	native_label.scroll_active = false
+	native_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	native_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	native_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	native_label.add_theme_color_override("default_color", LINE)
+	BonStyle.use_font(native_label, 600)
+	_font(native_label, 32)
+	native_row.add_child(native_label)
 	choice_row = HFlowContainer.new()
 	choice_row.alignment = FlowContainer.ALIGNMENT_CENTER
-	choice_row.add_theme_constant_override("h_separation", 18)
-	choice_row.add_theme_constant_override("v_separation", 12)
+	_sep(choice_row, "h_separation", 18)
+	_sep(choice_row, "v_separation", 12)
 	stack.add_child(choice_row)
+
+## A thin rule between two parts of a card.
+func _rule() -> HSeparator:
+	var rule := HSeparator.new()
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var line_style := StyleBoxLine.new()
+	line_style.color = Color(BonStyle.INK_SOFT, 0.3)
+	line_style.thickness = 1
+	rule.add_theme_stylebox_override("separator", line_style)
+	return rule
 
 ## The ✕ of every card: the shared close icon.
 func _icon_button(icon: String) -> Button:
@@ -476,15 +617,8 @@ func _icon_button(icon: String) -> Button:
 
 func _build_cart() -> void:
 	cart_card = _card(0)
-	var glass := cart_card.get_theme_stylebox("panel") as StyleBoxFlat
-	glass.bg_color = CART_FILL
-	glass.border_color = CART_EDGE
-	glass.set_border_width_all(5)
-	glass.set_corner_radius_all(26)
-	glass.shadow_color = Color(0.1, 0.27, 0.32, 0.25)
-	glass.shadow_size = 16
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 10)
+	_sep(stack, "separation", 10)
 	cart_card.add_child(stack)
 	var head := HBoxContainer.new()
 	stack.add_child(head)
@@ -506,13 +640,9 @@ func _build_cart() -> void:
 	head.add_child(quit)
 	cart_quit_button = quit
 	needed_box = VBoxContainer.new()
-	needed_box.add_theme_constant_override("separation", 4)
+	_sep(needed_box, "separation", 4)
 	stack.add_child(needed_box)
-	var rule := HSeparator.new()
-	var line_style := StyleBoxLine.new()
-	line_style.color = Color(BonStyle.INK_SOFT, 0.3)
-	line_style.thickness = 1
-	rule.add_theme_stylebox_override("separator", line_style)
+	var rule := _rule()
 	stack.add_child(rule)
 	_list_rule = rule
 	cart_title = _label(24, GOLD)
@@ -521,7 +651,7 @@ func _build_cart() -> void:
 	# as tall as its content (_fit_cards()).
 	cart_box = VBoxContainer.new()
 	cart_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cart_box.add_theme_constant_override("separation", 6)
+	_sep(cart_box, "separation", 6)
 	stack.add_child(cart_box)
 	toast_label = _label(22, TOAST)
 	toast_label.visible = false
@@ -543,18 +673,18 @@ func _build_quit() -> void:
 	quit_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	quit_card.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 10)
 	quit_card.add_child(stack)
-	stack.add_theme_constant_override("separation", 14)
+	_sep(stack, "separation", 14)
 	quit_label = _label(30, LINE)
 	quit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(quit_label)
-	quit_native = _label(24, LINE_SOFT)
+	# The translation (EN held): the same size as the question (15 Dec 2026; it was 24, paler).
+	quit_native = _label(30, LINE)
 	quit_native.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(quit_native)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 18)
+	_sep(row, "separation", 18)
 	stack.add_child(row)
 	# Stay (a play sign, "keep playing", green) on the left and Leave (a door with an arrow,
 	# coral) on the right (user, 18 Nov 2026; two icons and colours since 8 Nov 2026).
@@ -579,6 +709,9 @@ func show_dialogue(speaker: Variant, line: Dictionary, choices: Array = [], auto
 	_line = line
 	_choices = choices
 	_auto_close = auto_close if choices.is_empty() else 0.0
+	_auto_seconds = _auto_close
+	_page = 0
+	_tight = 0
 	_open_terms = {}
 	# A new line is in the language being learned unless EN is held right now.
 	show_native = GameSettings.shared().peeking
@@ -595,6 +728,7 @@ func set_compact(on: bool) -> void:
 	compact = on
 	if is_inside_tree():
 		_rescale()
+		_replan()
 
 func hide_dialogue() -> void:
 	dialogue_card.visible = false
@@ -613,29 +747,166 @@ func has_choices() -> bool:
 
 func _refresh_dialogue() -> void:
 	speaker_label.text = GameSettings.shared().view(_speaker, false)[0]
+	native_badge_label.text = GameSettings.shared().native_badge()
 	var shown: Array = GameSettings.shared().view(_line, show_native)
-	foreign_label.text = _term_markup(shown[0])
 	# A "narration" line (the welcome tutorial, tutorial.gd) is already in the native language:
 	# no reading under it and no translation.
 	var narration: bool = _line.get("narration", false)
-	PinyinText.show(reading_label, {} if narration else _line)
-	native_label.text = shown[1]
-	native_label.visible = shown[1] != "" and not narration
+	_plan(str(shown[0]), "" if narration else str(shown[1]))
+	_page = clampi(_page, 0, _pages.size() - 1)
+	_show_page()
+	_rescale()
+
+## Puts the current page's text and buttons in the box.
+func _show_page() -> void:
+	var page: Dictionary = _pages[_page]
+	var narration: bool = _line.get("narration", false)
+	_set_parts(not _swap, str(page.other) != "")
+	if not _swap:
+		foreign_label.text = _term_markup(str(page.main))
+		PinyinText.show(reading_label, {} if narration else {"foreign": str(page.main)})
+	native_label.text = str(page.other)
 	for child in choice_row.get_children():
 		choice_row.remove_child(child)
 		child.queue_free()
-	for choice in _choices:
-		# Larger than other buttons; the first choice (the "yes" of every question) is teal.
-		var button := _button(GameSettings.shared().stacked(choice.label, show_native), "primary" if choice_row.get_child_count() == 0 else "secondary")
-		_min(button, Vector2(220, 64))
-		_font(button, 30)
-		_set_icon(button, str(choice.get("icon", "")))
-		if str(choice.get("icon", "")) == "no":
-			button.set_meta("sound", "ui.decline")   # "No" / "Not now" (sound.gd button_cue())
-		var id: String = choice.id
-		button.pressed.connect(func() -> void: choice_pressed.emit(id))
-		choice_row.add_child(button)
+	var last := _page == _pages.size() - 1
+	if _pages.size() > 1:
+		# Pages: ◀ back (after the first), ▶ with "1/3" on (before the last).
+		if _page > 0:
+			_add_page_button("back", "", "secondary", -1)
+		if not last:
+			_add_page_button("next", "%d/%d" % [_page + 1, _pages.size()], "primary", 1)
+	if last:
+		for choice in _choices:
+			# Larger than other buttons; the first choice (the "yes" of every question) is green.
+			var button := _button(GameSettings.shared().stacked(choice.label, show_native), "primary" if choice_row.get_child_count() == 0 or _pages.size() > 1 and choice == _choices[0] else "secondary")
+			_min(button, Vector2(220, 64))
+			_font(button, 30)
+			_set_icon(button, str(choice.get("icon", "")))
+			if str(choice.get("icon", "")) == "no":
+				button.set_meta("sound", "ui.decline")   # "No" / "Not now" (sound.gd button_cue())
+			var id: String = choice.id
+			button.pressed.connect(func() -> void: choice_pressed.emit(id))
+			choice_row.add_child(button)
+	choice_row.visible = choice_row.get_child_count() > 0
+
+func _add_page_button(icon: String, text: String, kind: String, step: int) -> void:
+	var button := _button(text, kind)
+	button.name = "Page " + icon
+	_min(button, Vector2(120 if text != "" else 64, 64))
+	_font(button, 26)
+	_set_icon(button, icon)
+	button.pressed.connect(_turn_page.bind(step))
+	choice_row.add_child(button)
+
+func _turn_page(step: int) -> void:
+	_page = clampi(_page + step, 0, _pages.size() - 1)
+	_auto_close = _auto_seconds
+	_show_page()
 	_rescale()
+
+## Which text parts show: the line (with its reading) and / or the translation's row.
+func _set_parts(line_on: bool, translation_on: bool) -> void:
+	foreign_label.visible = line_on
+	if not line_on:
+		reading_label.visible = false
+	native_label.visible = translation_on
+	native_row.visible = translation_on
+	native_rule.visible = translation_on and line_on
+
+## Decides how `main` (the line as shown) and `other` (its translation, "" when hidden) go into
+## the box, which is never taller than MAX_SHARE of the screen: both together when they fit;
+## else the translation alone while EN is held (`_swap`); else that one text in as few pages as
+## fit. Sizes are estimated from the fonts; _check_fit() tightens the plan if the real layout
+## comes out taller.
+func _plan(main: String, other: String) -> void:
+	_swap = false
+	_pages = [{"main": main, "other": other}]
+	var screen := get_viewport_rect().size
+	if screen.y < FIT_MIN_SCREEN or not is_inside_tree():
+		return
+	var room := screen.y * MAX_SHARE
+	var step := 0
+	if other != "":
+		if step >= _tight and _estimate(main, other, false) <= room:
+			return
+		step += 1
+		_swap = true
+	var text := other if _swap else main
+	for count in range(1, MAX_PAGES + 1):
+		var parts := _split(text, count)
+		if count == MAX_PAGES or (step >= _tight and parts.all(func(part: String) -> bool: return _estimate("" if _swap else part, part if _swap else "", parts.size() > 1) <= room)):
+			_pages = parts.map(func(part: String) -> Dictionary: return {"main": "" if _swap else part, "other": part if _swap else ""})
+			return
+		step += 1
+
+## The box's height (px) with `main` and / or `other` in it: everything that is not text as the
+## layout reports it now, plus the wrapped text measured with its font.
+func _estimate(main: String, other: String, paged: bool) -> float:
+	var screen := get_viewport_rect().size
+	var box: Array = _box_rect()
+	var look := dialogue_card.get_theme_stylebox("panel")
+	var width := screen.x * (float(box[2]) - float(box[0])) - look.get_minimum_size().x
+	var stack := foreign_label.get_parent() as VBoxContainer
+	var gap := float(stack.get_theme_constant("separation"))
+	var height := look.get_minimum_size().y + (speaker_label.get_parent().get_parent() as Control).get_combined_minimum_size().y
+	if main != "":
+		var plain := _strip_tags(_term_markup(main))
+		height += gap + _text_height(plain, foreign_label.get_theme_font("normal_font"), foreign_label.get_theme_font_size("normal_font_size"), width)
+		var reading: String = "" if _line.get("narration", false) else GameSettings.shared().reading({"foreign": main})
+		if reading != "":
+			height += gap + _text_height(reading, reading_label.get_theme_font("font"), reading_label.get_theme_font_size("font_size"), width)
+	if other != "":
+		var badge := native_badge.get_combined_minimum_size().x + float(native_row.get_theme_constant("separation"))
+		height += gap + _text_height(other, native_label.get_theme_font("normal_font"), native_label.get_theme_font_size("normal_font_size"), width - badge)
+		if main != "":
+			height += gap + native_rule.get_combined_minimum_size().y
+	if paged or not _choices.is_empty():
+		# One row of buttons (two rows of words in each while EN is held).
+		var button_font := roundf(30.0 * _factor)
+		var rows := 2.0 if show_native and not _choices.is_empty() else 1.0
+		height += gap + maxf(maxf(64.0 * _factor, BonStyle.css(BonStyle.TOUCH_PX)), rows * button_font * 1.25 + 14.0 * _factor)
+	return height
+
+func _text_height(text: String, font: Font, font_size: int, width: float) -> float:
+	var paragraph := TextParagraph.new()
+	paragraph.width = maxf(width, 1.0)
+	paragraph.add_string(text, font, font_size)
+	return paragraph.get_size().y + maxf(0.0, paragraph.get_line_count() - 1.0) * roundf(font_size * LINE_AIR)
+
+static func _strip_tags(markup: String) -> String:
+	var tags := RegEx.create_from_string("\\[(?!lb\\])[^\\]]*\\]")
+	return tags.sub(markup, "", true).replace("[lb]", "[")
+
+## `text` in `count` parts of about the same length, cut after a sentence where one ends near
+## the ideal place, else after a clause, else at a space (Chinese: between two characters).
+static func _split(text: String, count: int) -> Array:
+	var parts: Array = []
+	var rest := text.strip_edges()
+	for left in range(count, 1, -1):
+		var ideal := rest.length() / left
+		var reach := maxi(4, int(ideal * 0.45))
+		var cut := -1
+		for marks in [SENTENCE_ENDS, CLAUSE_ENDS, " "]:
+			for offset in reach:
+				for at in [ideal + offset, ideal - offset]:
+					if at > 0 and at < rest.length() and marks.contains(rest[at - 1]) and not SENTENCE_ENDS.contains(rest[at]) and not CLAUSE_ENDS.contains(rest[at]):
+						cut = at
+						break
+				if cut >= 0:
+					break
+			if cut >= 0:
+				break
+		if cut < 0:
+			# No place to break nearby: at the ideal place between two wide characters, else whole.
+			if ideal > 0 and rest.unicode_at(ideal) > 0x2E7F and rest.unicode_at(ideal - 1) > 0x2E7F:
+				cut = ideal
+			else:
+				continue
+		parts.append(rest.substr(0, cut).strip_edges())
+		rest = rest.substr(cut).strip_edges()
+	parts.append(rest)
+	return parts.filter(func(part: String) -> bool: return part != "")
 
 ## BBCode of `text` with the line's terms coloured and tappable, each followed by its meaning
 ## when opened (see the top comment). Longer terms win where two overlap.
@@ -686,7 +957,7 @@ func _on_term_tapped(meta: Variant) -> void:
 		_open_terms.erase(index)
 	else:
 		_open_terms[index] = true
-	foreign_label.text = _term_markup(GameSettings.shared().view(_line, show_native)[0])
+	foreign_label.text = _term_markup(str(_pages[_page].main))
 	if _auto_close > 0.0:
 		_auto_close = maxf(_auto_close, 6.0)
 	_refit_next_frame()
@@ -697,10 +968,11 @@ func _set_icon(button: Button, icon: String) -> void:
 	button.icon = BonStyle.icon_texture(icon, 96)
 	button.set_meta("base_icon", 36)
 	button.add_theme_constant_override("icon_max_width", roundi(36 * _factor))
-	button.add_theme_constant_override("h_separation", 10)
+	button.add_theme_constant_override("h_separation", roundi(10.0 * _factor))
 
 func toggle_translation() -> void:
 	show_native = not show_native
+	_tight = 0
 	refresh_display()
 	if _auto_close > 0.0:
 		_auto_close = maxf(_auto_close, 6.0)
@@ -853,11 +1125,16 @@ func _process(delta: float) -> void:
 	if dialogue_card.visible and _choices.is_empty() and is_instance_valid(walker) and walker.global_position.distance_to(_shown_at) > WALK_OFF and Board.shared().blocker("") == "":
 		hide_dialogue()
 		dialogue_closed.emit()
-	if _auto_close > 0.0:
+	# A timed line waits while EN is held (15 Dec 2026: there is time to read the translation;
+	# letting go leaves at least 6 s, _on_peek()). A paged line turns its pages by the same timer.
+	if _auto_close > 0.0 and not GameSettings.shared().peeking:
 		_auto_close -= delta
 		if _auto_close <= 0.0:
-			hide_dialogue()
-			dialogue_closed.emit()
+			if _page < _pages.size() - 1:
+				_turn_page(1)
+			else:
+				hide_dialogue()
+				dialogue_closed.emit()
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		if _toast_time <= 0.0:

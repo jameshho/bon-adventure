@@ -61,8 +61,8 @@ All colours live in `scripts/ui/bon_style.gd` (`BonStyle`); use the names, never
   `fonts/NotoSansTC-SemiBold-subset.ttf` (as everywhere, `cjk_font.gd`); the pinyin line keeps
   Noto Sans (`pinyin_text.gd`).
 - Sizes at design scale (1100 × 800, multiplied by the window factor `min(h/800, w/1100)`):
-  page title 52, button 34 (big Play 48), tile name 26, heading 30, hint 20, dialogue line 30,
-  speaker 24.
+  page title 52, button 34 (big Play 48), tile name 26, heading 30, hint 20, dialogue line 32
+  and its translation 32 (see [dialogue box sizes](#dialogue-box-sizes)), speaker 24.
 - Titles sit on a cloud banner; button text is white with a soft darker shadow; nothing has a
   thick outline except text over a photo.
 
@@ -76,7 +76,20 @@ tutorial's strip, cues and Skip button. `interact_badge.gd` passes `0.0, INF` (u
 radius has its own 22 px minimum). At 844 × 390 (a landscape phone) `f` is 0.5, so 0.5-floored
 parts are half their laptop size; measured sizes and renders are in
 [ui-scale-20261125](../evidence/ui-scale-20261125/). A touch-size floor (UI-02) waits for the
-user's phone check (decision D5). The HUD's status texts (FPS, flight, sprint, noclip, quest
+user's phone check (decision D5); the dialogue box has one since 15 Dec 2026 (below).
+
+**Floors are per CSS pixel (15 Dec 2026).** The web build draws at the screen's device pixels: a
+phone that is 844 × 390 CSS px gives a 2532 × 1170 viewport, so the plain formula gave 1.46 there
+and no floor ever applied (everything was 0.49 × per CSS pixel, smaller than an 844 × 390 test
+window shows). `BonStyle.factor()` now multiplies `low` and `high` by `BonStyle.density()` (the
+browser's devicePixelRatio on the web, 1 in a desktop window; `VT_UI_DENSITY` sets it for
+captures), so a phone gets what a window of its CSS size gets. Sizes that must hold on any screen
+are written in CSS pixels with `BonStyle.css(px)`: a finger-sized target is `BonStyle.TOUCH_PX`
+(44). Text that must be read, not just recognised, uses `BonStyle.text_factor(f)`: never under
+`TEXT_FLOOR` (0.64) per CSS pixel. Panels that still carry their own copy of the formula
+(`money_panel`, `flight_panel`, `family_panel`, `restaurant_panel`, the grammar, warehouse,
+detective and mystery cards, `guide_arrow`) and the HUD's `maxf(f, 0.75)` status texts are not
+density-aware yet ([list](../evidence/dialogue-readability-20261215/NOTES.md#callers-checked)). The HUD's status texts (FPS, flight, sprint, noclip, quest
 toast) scale with `maxf(f, 0.75)` so they stay readable on a phone (UI-06), and so does the F1
 controls guide (UI-04), which pages its cards instead of shrinking them further.
 
@@ -103,7 +116,7 @@ shadow, edge)`; `BonStyle.lift(look, size, drop, alpha)` sets its soft teal shad
 | **Choice pill** | Cream pill with a round flag; selected = green with white text and a check | `BonStyle.choice(...)` |
 | **Section band** | `BAND` rounded strip with heading (`INK`, 30) and hint (`INK_SOFT`, 20) | `BonStyle.band(...)` |
 | **Progress bar** | Cream track with a dark `INK` outline; green fill with lighter diagonal stripes that drift slowly; on the loading screen it sits low with the line above it in light Fredoka with an `INK` edge, no panel behind | `BonStyle.StripedBar` |
-| **Dialogue box** | Cream, white rim, radius 28, no tail (user, 24 Nov 2026: "remove the triangle in dialogue boxes, all"; the Mahjong lesson bubble lost its point too); the speaker's name in a blue pill *inside* the top-left; line in `INK` 600; replies are primary pills | `shop_order_panel.gd` |
+| **Dialogue box** | Cream, white rim, radius 28, no tail (user, 24 Nov 2026: "remove the triangle in dialogue boxes, all"; the Mahjong lesson bubble lost its point too); the speaker's name in a blue pill *inside* the top-left; line in `INK` 600; its translation (EN held) the same size and colour under a thin rule, after the language badge in a pale pill; replies are primary pills. [Sizes](#dialogue-box-sizes) | `shop_order_panel.gd` |
 | **Pastel icon** | The mockups' icon look (user, 24 Nov 2026): a thick `INK` outline (4.5 of 64) with pastel fills (sky blue `bfe6fa`, cream, a gold accent), never tinted by the button. The journal (a book with a gold star and ribbon; HUD button and the journal's title) and the speaker (the word card) | `BonStyle.icon_texture("journal" / "speaker")` |
 | **Key hint** | A small `INK` circle (a pill for "Esc", "F9") with a white rim and a white key letter on a HUD button's bottom-left corner. Only while playing with a keyboard (user, 24 Nov 2026): hidden after a touch, back after a key press; the key is read from the input map | `vocabulary_hud.gd` `add_key_hint()` |
 | **Name tag** | A small cream pill with a white rim and the button's short name in `INK` 600 (`hud.name_*`, `passport.title`) over the bottom edge of an icon-only HUD button (gear, journal, map, ▶ picker, Passport). The opposite of the key hint: shown for touch players (no tooltips), hidden after a key press (P3-16, 25 Nov 2026; [view](../evidence/touch-fixes-20261125/README.md)) | `vocabulary_hud.gd` `add_name_tag()` |
@@ -111,6 +124,33 @@ shadow, edge)`; `BonStyle.lift(look, size, drop, alpha)` sets its soft teal shad
 | **Key cap** | A keyboard key in the F1 guide: white cap, thin `SKY_EDGE` rim, thicker bottom edge | `BonStyle.keycap(scale, pad)` |
 | **Scroll bar** | Finger-sized (24 × `f`, never under 14 px) in the theme's soft blue; the list also scrolls by dragging | `BonStyle.style_scrollbar(scroll, f)` |
 | **Slider** | Thick cream track that fills green up to a big white knob with a green rim; finger-sized | `BonStyle.style_slider(slider, f)` |
+
+### Dialogue box sizes
+
+The shared box (`shop_order_panel.gd`; user, 15 Dec 2026: the words, and most of all the
+translation, were too small on a phone). Design sizes × `BonStyle.text_factor()`; measured
+before and after in [dialogue-readability-20261215](../evidence/dialogue-readability-20261215/NOTES.md).
+
+| Part | Design size | On an 844 × 390 phone (CSS px) | Before, on the phone |
+| --- | --- | --- | --- |
+| Line (the language being learned) | 32 | 20 | 15.7 |
+| Translation (EN held) | 32, same colour (`INK`) | 20 | 12.7 (26, `INK_SOFT`) |
+| Pinyin under a Chinese line | 24 | 15 | 10.7 (22) |
+| Speaker's name, level badge | 24, 20 | 15, 13 | 11.7, 9.8 |
+| Answer buttons | 30 text, 64 high | 19 text, 44 high | 14.6 text, 31 high |
+| ✕ | 52 | 44 | 25 |
+| Compact box (Grammar Classroom, Mystery Doors) | line 23 (0.72 ×) | 20 (the floor), as wide as the normal box | 11.3, translation 9 |
+
+- The box is 68 % of the screen wide, at least 21.5 % high, and grows upward with its text, to at
+  most 84 % of the screen height (`MAX_SHARE`). Text is never shrunk or clipped.
+- EN held shows the line and its translation together when both fit. When they do not, it shows
+  the translation alone (same size, with the badge) until EN is let go. When one language alone
+  does not fit, the line is split into pages at sentence ends: ◀ and ▶ "1/2" in the button row,
+  answer buttons on the last page. No line in the data needs pages today.
+- The translation is not a smaller caption any more (it was 26 in `INK_SOFT`; this changes the
+  18 Nov look on purpose). `INK_SOFT` stays for pinyin and a tapped word's meaning.
+- No button is under 44 CSS px high; gaps and rims scale with the window.
+- A timed line waits while EN is held.
 
 Decorations (sprout, daisy, check badge, flags, gamepad, plus, journal, speaker, knob) are SVG text in
 `bon_style.gd`, rasterised at the needed size like `ui_icons.gd`: no image files, crisp at every
