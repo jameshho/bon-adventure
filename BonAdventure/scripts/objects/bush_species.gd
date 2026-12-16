@@ -30,6 +30,14 @@ const TreeSpecies = preload("res://scripts/objects/tree_species.gd")
 ## False for decorative planting that is not a study target (e.g. the facade planters the old world_refinements.gd pass placed; now saved in the town).
 @export var study_area := true
 
+## Above 0: the plant's foliage is drawn to this distance (m) instead of the size-based ranges
+## render_culling.gd gives each lobe, so a bed's lobes share one range and batch. A hedge's body
+## box keeps its own. Outdoor dressing, 15 Dec 2026.
+@export var draw_range := 0.0:
+    set(value):
+        draw_range = value
+        _rebuild()
+
 var _rng := RandomNumberGenerator.new()
 var _bounds := AABB()
 
@@ -54,6 +62,10 @@ func _rebuild() -> void:
         "hedge": _hedge(body)
         "rose bush": _rose_bush(body)
         "fern": _fern(body)
+    if draw_range > 0.0:
+        for part in body.find_children("*", "GeometryInstance3D", true, false):
+            if part.name != "Hedge body":
+                (part as GeometryInstance3D).visibility_range_end = draw_range
     if not study_area:
         set_meta("nominal_size", _bounds.size)
         return

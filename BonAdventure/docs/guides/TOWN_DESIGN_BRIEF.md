@@ -766,7 +766,7 @@ Confirmed decisions above resolve restaurant mapping, school/hospital design pre
 6. **P1 — restaurant exterior concepts.** Fine dining/burger now have approved site identities; the taquería is built (28 October 2026). Approve the two remaining elevations before construction; their interiors remain a later task.
 7. **P2 — hospital and airport.** Hospital exterior must fit the new floor program while protecting bed/heli systems; clarify which additional complex features need preservation during its future brief. Airport approach/glazing work must protect airfield/vehicle operations. The elevator was subsequently authorized and implemented in the 26 October hospital remodel.
 8. **P2 — barn and chapel.** (Barn roof, doors and interior done 1 November 2026, [record](#farm-barn-gambrel-roof-hayloft-and-supplies-interior--1-november-2026).) Establish actual pitched-roof/door proposals, preserve farm/gates/sanctuary, and resolve chapel sign obstruction. Furnishing farm/terminal/restaurant shells waits for interior stages.
-9. **P3 — landscape and remaining elevations.** Review hardstanding edges, blank sides/rears, gazebo roof, home finishes and walking-camera scale. No landmark-circle or attraction redesign.
+9. **P3 — landscape and remaining elevations.** Review hardstanding edges, blank sides/rears, gazebo roof, home finishes and walking-camera scale. No landmark-circle or attraction redesign. (15 Dec 2026: hardstanding edges and blank sides got kerbs, beds and trees, [record](#outdoor-dressing-between-the-buildings--15-december-2026), and the gazebo roof edge was repaired, awaiting review; home finishes are still open.)
 10. **Separate decision — police.** Retain unchanged for now. User must explicitly authorize deletion after reviewing asset/lesson/interaction retention plan.
 
 Each accepted task must name owners, exact surfaces, preserved routes/keys, measured clearances, before/after views and targeted tests. A future interior redesign is not authorization to remove vocabulary or player progress. See [verification record](FINAL_VERIFICATION.md#exterior-audit--25-october-2026) for exact checks, limitations and the original facade failure.
@@ -4740,3 +4740,69 @@ the chapel" and "close the mexican restaurant" (closed-door buildings like the o
 Closed-door buildings are now twelve ([how](MODULAR_TOWN.md#closed-door-buildings--14-december-2026)).
 Checks: [phone lag cuts evidence](../evidence/fewer-cars-20261215/NOTES.md).
 
+## Outdoor dressing between the buildings — 15 December 2026
+
+**Request (15 Dec 2026):** dress the outdoor town between the buildings, town-wide, in the same
+clay-toy style: kerbs round the car parks, street trees and small tree groups on the empty lawns,
+planting beds and hedges at building bases and lot edges, benches, lamps and similar small
+details. Clear improvement from the walking camera and 3/4 views, not maximum density; nothing in
+a walking route or vehicle corridor; phone cost measured.
+
+**Built 15 Dec 2026 (not yet reviewed by the user).** Base step `outdoor_dressing`
+(`scripts/buildings/outdoor_dressing.gd`), all under the base node `OutdoorDressing`, outside the
+loop road only. No building unit, door, road, lot, vehicle, NPC or word data changed; the only
+words are the ones the reused prefabs already teach (tree species, "tree", hedge, shrub, rose
+bush, bench).
+
+| Part | Built |
+| --- | --- |
+| Car parks | A low stone kerb (the loop road's kerb material) round all 13 lots, open at drives, walks and the building side; a hedge on short side edges; a post lamp at one outer corner |
+| Forecourts | Walk paving between lot and front at the bank, electronics, furniture, sports, hospital, school, clothing, supermarket and police buildings and a paved yard at Pizza and Burger; bollard rows (36) on six of them |
+| Building bases | 22 planting beds (soil strip, shrubs, rose bushes at some ends) along blank side walls |
+| Lawns and streets | 70 trees (oak, maple, birch, pine, cypress, cherry) at 0.6–0.9 of nominal height, as street rows and groups of two to four; 11 benches, 9 litter bins, 15 post lamps |
+
+Keep-clear rule: each piece is tested against the loaded town (loop road and its inside, drives,
+lots, entrance walks, airfield, unit bounds, doors, vehicles, minigame hosts, home spawn, stamp
+coins) and left out when it fails; the bake log lists them. Counts by district, the left-out
+list, views and cost: [evidence](../evidence/outdoor-dressing-20261215/NOTES.md). Cost at phone
+settings: +25 draw calls and +7% triangles on average over 23 street and aerial views.
+
+To change it: steps are applied once, so add a new step in `base.gd` that edits `OutdoorDressing`
+(or removes and rebuilds it) and bake `base`.
+
+**To confirm (user):** benches, lamps, bins and bollards as street furniture (the 1 Nov storefront
+pass excluded street lamps and benches); the paved forecourts; whether the home lawn should get
+planting too. The inside of the loop road, the airfield lawn and the burger's front yard were
+left alone.
+
+**Gazebo roof (same day, base step `gazebo_roof`).** Open since the audit above ("dark slivers
+visible around roof edge"). Cause, from a close render: the eave under the eight-sided terracotta
+cap was a round disc (64 sides, radius 3.9) that bulged past the cap's flat sides, hung below it
+as a second round roof and stood 0.1 above the cap's base. It is now an eight-sided cream eave
+board with the cap's outline, its top at the cap's base
+([before](../evidence/outdoor-dressing-20261215/before-gazebo-eave.jpg) /
+[after](../evidence/outdoor-dressing-20261215/after-gazebo-eave.jpg)). Sizes, posts, bench, the
+"roof" word and both roof collisions are unchanged. **To confirm (user):** the cream underside
+(it was terracotta), and whether the roof should also get a steeper pitch or a smaller overhang
+(it is 8.3 wide and 1.5 high over a 5.2 deck); not changed, as that is a redesign.
+
+**Checks (15 Dec, `tools/run_checks.py`, isolated HOME, `dev_focus.txt` = `all`, each once).**
+PASS: `runtime_resources` (606 checked), `public_garden` (1815 path samples), `building_access`
+(501), `aircraft` (36), `easy_flying`, `helicopter` (34), `vehicle_boarding` (131), `rooftops`
+(297), `unstuck` (20); `runtime_resources`, `public_garden`, `rooftops` and `unstuck` were run
+again after the gazebo step, PASS. Failing, none from this change (labels are about the car
+count after `fewer_cars` and the school rebuild, whose records did not run these checks; no
+baseline was run on the scene before this change):
+
+| Check | Failing labels |
+| --- | --- |
+| `map_facades` | `street ray picks new facade HOSPITAL` (known); `street ray picks new facade LIBRARY` (school rebuild, [noted](../evidence/exterior-shops-20261215/NOTES.md)) |
+| `compact_layout` | `separate building footprints School / Library`; `all twenty-nine road/air vehicles registered (13 + 16 parked cars)` |
+| `vehicle_arcade` | `Furniture/Electronics/Bank parking has a car []`, `Warehouse parking has a car ["truck"]`, `16 parked cars (7)` |
+| `zoo_vehicles` | `helicopter and all twenty-seven road vehicles (…16 parked cars) registered` |
+| `road_physics` | Stopped by a script error in the check (`'Bus'` is no longer in its vehicle table: the second bus went with `fewer_cars`) |
+
+`rooftops` reports its two known barn labels as no longer failing. These stale checks and the
+expected-failures file were not edited here (P2: update the four vehicle checks to eight parked
+cars and one bus). Appearance: 24 street and aerial views and five gazebo views rendered before
+and after and looked at; not checked on a phone or in the browser.

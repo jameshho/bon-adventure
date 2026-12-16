@@ -20,6 +20,22 @@ northwest, the chapel to the northeast, the zoo to the southeast and the farm to
 Beyond the shore is a small island. The in-game map
 and minimap are hidden for now.
 
+## Streets and lawns
+
+<img src="../evidence/outdoor-dressing-20261215/after-air-bakery.jpg" width="560" alt="Kerbs, hedges, beds and trees round the west shops">
+
+*West shop row, 15 Dec ([before](../evidence/outdoor-dressing-20261215/before-air-bakery.jpg)).*
+
+Outside the loop road the car parks have stone kerbs and hedges, the shop and civic fronts have
+paved forecourts with bollards, blank side walls have planting beds, and the lawns have street
+trees, small tree groups, benches with litter bins and post lamps (they glow at night). You can
+sit on the benches; trees, hedges, shrubs, rose bushes and benches are words, as elsewhere. Built
+15 Dec, not yet reviewed. The gazebo's round under-roof became an eight-sided cream eave
+([before](../evidence/outdoor-dressing-20261215/before-gazebo-eave.jpg) /
+[after](../evidence/outdoor-dressing-20261215/after-gazebo-eave.jpg)).
+[Record](../guides/TOWN_DESIGN_BRIEF.md#outdoor-dressing-between-the-buildings--15-december-2026) ·
+[views and cost](../evidence/outdoor-dressing-20261215/NOTES.md)
+
 ## Home
 
 <img src="../evidence/home-expansion-20261112/aerial-front-east.png" width="480" alt="The home from above">

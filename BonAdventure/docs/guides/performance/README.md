@@ -1522,3 +1522,22 @@ User request: "do 5,8" (shrink the building files, bake the lighting in). Views,
   by light must convert back to sRGB.
 
 Not yet measured on a phone.
+
+## Outdoor dressing: one draw distance per kind — 15 December 2026
+
+`render_culling.gd` batches only pieces with the same draw distance, and `_trim()` sets that from
+each piece's size. Scattered pieces of varying size (kerb runs, tree limbs, crown lobes) therefore
+never batch: the first build of the [outdoor dressing](../TOWN_DESIGN_BRIEF.md#outdoor-dressing-between-the-buildings--15-december-2026)
+drew 620 of its pieces one by one (+56 draw calls per view at phone settings). A piece that
+already has a range keeps it, so:
+
+- a base step that scatters many pieces should give each kind one `visibility_range_end`
+  (`outdoor_dressing.gd::_share_ranges()`: 120 m; up to 80 m the culling shortens a range to 45%
+  and uses batch cells of a fifth of it, so short ranges also split batches);
+- `tree_species.gd` and `bush_species.gd` take `draw_range` (default 0 = size rule, as every
+  older plant). With it all parts of a plant share the range, a tree's limbs share one unit mesh
+  per taper, and the plant disappears as a whole instead of crown first.
+
+Result: 80 pieces drawn singly, +25 draw calls per view on average.
+[Numbers](../../evidence/outdoor-dressing-20261215/NOTES.md#cost). Not done: `draw_range` on the
+older garden and zoo trees (their limbs still draw one by one).
