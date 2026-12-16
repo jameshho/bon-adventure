@@ -473,3 +473,14 @@ Existing visual references are snapshots from particular iterations. Before usin
 ### Version history
 
 - **2.0 (21 October 2026):** Retains the original design and functional-preservation rules; adds document hierarchy, distinctiveness and scale controls, scoped AI editing steps, component-catalog integration, pilot review gates, repeatable screenshots, and measured performance governance. No game source assets were changed by this documentation revision.
+
+## Exterior pass: shops (15 December 2026)
+
+One base, one roof edge and one sign style on every outside (the user's exterior pass, shared by
+three groups). Town units, before the 1.3 scale: a **plinth** of Palette.STONE `c9b79c` from the
+ground to 0.62, 0.06 proud of the wall, open at doors; a **coping** of Palette.TRIM `fbf5ea`,
+0.18 high, on flat-roof edges (pitched roofs keep their eaves); **signs** as world signs, a deep
+board in the shop's colour with cream lettering. Helper: `scripts/buildings/exterior_trim.gd`.
+Shops group (supermarket, electronics, sports, clothing, furniture, bakery): one
+`exterior_pass` step each. The furniture plaque and the bakery's cream board were replaced by
+fascia signs. [Notes, triangle counts and before/after pictures](../evidence/exterior-shops-20261215/NOTES.md).

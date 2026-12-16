@@ -4,7 +4,7 @@ extends RefCounted
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bakery
 ## Never rename or remove a baked step (add a new one that undoes it).
 ## Record: docs/guides/TOWN_DESIGN_BRIEF.md "Supermarket product art — 8 November 2026" (reuse).
-const STEPS := ["shop_products", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "table_meals", "palette_snap"]
+const STEPS := ["shop_products", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "table_meals", "palette_snap", "exterior_pass"]
 const Products = preload("res://scripts/buildings/supermarket_products.gd")
 const INTERIOR := "Buildings/BakeryCafe/Interior"
 ## Plain bottles in the drinks fridge by colour, and the three drink words, as product models.
@@ -105,3 +105,34 @@ func table_meals(town: Node3D, _game) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "bakery")
+
+## One base, one roof edge, one sign (exterior pass, 15 Dec 2026; BUILDING_DESIGN_BLUEPRINT.md
+## "Exterior pass", docs/evidence/exterior-shops-20261215). The stone base (0.60 high) is raised to
+## the shared plinth top (PLINTH_TOP) and gets its missing run along the rear wall; the flat roof's
+## edge gets the shared trim coping (the front pieces beside the crown reach down to the wall top,
+## as the slab stops behind the facade). The facade sign board becomes the accent-deep band with
+## trim letters, like the rest of the shop row. The hidden, unused old facade label goes.
+func exterior_pass(town: Node3D, game) -> void:
+	var trim := preload("res://scripts/buildings/exterior_trim.gd")
+	var cafe: Node3D = town.get_node("Buildings/BakeryCafe")
+	var facade: Node3D = town.get_node("Map facades/BAKERY _ CAFE")
+	var parts := [cafe, facade, town.get_node("RelocatedSites/Bakery")]
+	var deep := Color("b8463a")
+	var base := trim.edit_shell(town, parts, trim.Palette.STONE, AABB(Vector3(125.5, -0.05, 158.8), Vector3(22.7, 0.7, 14.4)), "set_y", [0.55, 0.61, trim.PLINTH_TOP])
+	trim.plinth(game, cafe, [[148.09, 158.85, 148.15, 173.15]])   # rear wall
+	trim.coping(game, cafe, [
+		[126.00, 158.81, 148.19, 159.06],   # south
+		[126.00, 172.94, 148.19, 173.19],   # north
+		[147.94, 159.06, 148.19, 172.94],   # rear
+	], 4.79)
+	trim._pieces(game, cafe, [
+		[125.75, 158.81, 126.00, 162.46],   # front, beside the crown
+		[125.75, 169.53, 126.00, 173.19],
+	], 4.60, 4.79 + trim.COPING_HEIGHT, trim.Palette.TRIM, "Roof coping")
+	var board := trim.edit_shell(town, parts, trim.Palette.TRIM, AABB(Vector3(125.4, 3.8, 160.5), Vector3(0.15, 0.65, 11.0)), "recolour", deep)
+	var lettering := facade.get_node("Facade lettering") as Label3D
+	preload("res://scripts/world/world_sign.gd").restyle(lettering, {"read": 15.0, "colour": trim.Palette.TRIM, "board": deep})
+	var old := cafe.get_node_or_null("Section88")
+	if old != null and not old.visible:
+		old.free()
+	print("bakery exterior_pass: base %d, board %d triangles; plinth 1, coping 5 pieces; hidden old label removed: %s" % [base, board, old != null])
