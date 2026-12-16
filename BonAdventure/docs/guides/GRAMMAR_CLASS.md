@@ -22,7 +22,8 @@ fill-in-the-blank questions by **sitting at the desk** that shows the right answ
    the walk back and reshuffled desks separate the two). The launcher's rounds work the same
    way (n questions, at most 2n). The sentence is on the board, with pinyin under it when Chinese is learned. Its four answers,
    shuffled each time, lie on the four front desks (A B in the front row, C D behind).
-3. **10 seconds** per question. The player sits at a desk with E (stepping in from the aisle
+3. **10 seconds** per question (the game before levels; since 25 Nov 2026 the level sets 15, 10,
+   10 or 7, and since 15 Dec 2026 its own questions, [learning card](../game/minigames.md#desk-dash)). The player sits at a desk with E (stepping in from the aisle
    beside the chair, or from behind it while facing it: since 7 Nov 2026 the seating controller
    prefers the chair the player faces, so E behind an answer chair no longer picks the chair in
    the row behind) and may stand up and switch freely. The seconds left are a **large number at
@@ -85,7 +86,7 @@ activity board entry is `grammar_lana` (`data/activities.json`); its bar shows t
 | Card (title, points bar, countdown, feedback, Confirm, leave) | `scripts/ui/grammar_card.gd` |
 | Lana's lines and the card's text | `data/phrases.json` group `grammar` |
 | Wiring | `scripts/core/minigame_wiring.gd` (called from `main.gd` `make_shops()`, `make_popups()`, `_on_settings_changed()`) |
-| Check, renders | `docs/evidence/grammar-class-20261106/verify.gd` (runner id `grammar_class`); bank rules in `tools/language_check.gd`; `capture.gd -- room` / `-- game [code]` / `-- dialogue <suffix>` / `-- board` (14 Nov 2026, into `docs/evidence/grammar-class-20261114/`) (results in [FINAL_VERIFICATION.md](FINAL_VERIFICATION.md#grammar-classroom--7-november-2026)) |
+| Check, renders | `docs/evidence/grammar-class-20261106/verify.gd` (runner id `grammar_class`); levels and tracking: `docs/evidence/minigame-tracking-20261215/verify.gd` (`minigame_tracking`) and its `capture.gd`; bank rules in `tools/language_check.gd`; `capture.gd -- room` / `-- game [code]` / `-- dialogue <suffix>` / `-- board` (14 Nov 2026, into `docs/evidence/grammar-class-20261114/`) (results in [FINAL_VERIFICATION.md](FINAL_VERIFICATION.md#grammar-classroom--7-november-2026)) |
 | Deferred shared component | [future_minigame_zone.md](future_minigame_zone.md) |
 
 The board and desk text are `Label3D`s built at runtime (not saved). **Board text (14 Nov
@@ -110,6 +111,21 @@ Lana says so. Format and rules are in each file's `about`. In short:
   (the word itself, so shuffling can never change it).
 - `explain` and the optional `meaning` exist in every other playable language (the player's
   native language). Chinese questions add `noun`, the `words.json` key of their noun.
+- `level` is 1 to 4 and every level has at least 5 questions (a class). **Levels (15 Dec 2026):**
+  a class at game level n (`data/activities.json` `grammar_lana` `levels`, `bank_level`) draws
+  only the questions of level n (`grammar_questions.gd` `pick()`); only a class longer than the
+  level (the picker's rounds) fills up from the easier levels, nearest first. What each level
+  adds is on the [learning card](../game/minigames.md#desk-dash).
+- **Tracking (15 Dec 2026):** a question is one practice question on its `noun` or its `word`
+  (`tracked_key()`): `word` is the `words.json` key the answer is a form of (`to be`: Spanish
+  estar, English am / is / are) or the listed word or expression the answer completes (`on`,
+  `next to`, `at night`). The bank check refuses a `word` that is not a listed word. A question
+  on a rule with no listed word (the -s ending, do / does, in / on / at before dates) has
+  neither and is not tracked. Spanish ser has its own word since later on 15 Dec 2026 (user):
+  `to be (identity)` (ser · to be · 是), so every Spanish question is tracked; an English
+  am / is / are question uses `to be (identity)` when it says who or what something is and
+  `to be` (estar · 在) when it says where or how. The word memory moves only the first question of each word up, so
+  a class still mixes ser and estar.
 - **Every wrong choice must be impossible in that sentence**, not merely less usual. Sentences
   where two answers work are left out (for example *feliz* with ser/estar; *the cat is ___ the bed*).
 - `tools/language_check.gd` checks the rules and that every Chinese character has pinyin.
@@ -120,8 +136,16 @@ Lana says so. Format and rules are in each file's `about`. In short:
   and Hong Kong writing; no Simplified Chinese.
 - **English:** subject–verb agreement and prepositions only, in the first version.
 - **Starter set:** 16 questions per language; the long-term target is about 100 per language.
+  **15 Dec 2026:** 46 per language: the 16 are level 1, plus 10 each at levels 2, 3 and 4, inside
+  the same content decisions (no new topics). Wording limits found while writing: a Chinese
+  sentence of more than five characters plus 。 wraps on the board in the middle of a word, so
+  level 4 sentences stay that short; new Chinese text uses only characters already in the game
+  font subset and the pinyin table (no font rebuild); 棵 (trees) is not in either, so no tree
+  question yet.
 - **Review:** the Chinese text and the Chinese and Spanish explanations are Claude's draft,
-  awaiting review by a speaker.
+  awaiting review by a speaker; so are the 30 new questions per language of 15 Dec 2026
+  (Spanish and Chinese sentences, and every explanation and meaning). For the reviewer: es-040
+  (*La fiesta ___ en mi casa.*) relies on the rule that an event's place takes ser.
 
 ## The classroom (approved remodel, 6 Nov 2026)
 

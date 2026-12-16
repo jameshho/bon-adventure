@@ -8801,3 +8801,47 @@ taquería behind closed doors, and Skip dims before the player gets up. Details 
 - `tutorial-skip-20261215/verify.gd` 10 checks, 1 failure (the check counted the first loading
   screen fading out); check corrected and re-run: 0 failures.
 - **Not checked:** any phone or web build, the full suite.
+
+## Desk Dash levels and minigame tracking — 15 December 2026
+
+Desk Dash has its own questions at each of its four levels (46 per language) and tracks the
+tested word in Spanish, English and Chinese where the word list has one; Spot the Suspect tracks
+each clue's describing word; Next, Please! stays untracked. Not committed when this was written.
+Notes, the exact results and the views: [`minigame-tracking-20261215/NOTES.md`](../evidence/minigame-tracking-20261215/NOTES.md).
+
+- One run of 14 checks (`run_checks.py --only`, `dev_focus.txt` = `all`): **PASS 13, NEW 1**. New
+  check `minigame_tracking` (135 checks) passes; `practice_log`, `word_memory` and
+  `minigame_progression` were updated for the new behaviour.
+- **NEW, not from this work (P2, not traced):** `practice_log` fails
+  `flight: all first-tap rows tested` (it finds no tracked Flight Finder question); the same label
+  fails on an untouched copy of `00685575`. It is not in `data/expected_check_failures.json`.
+- Not run: the full suite.
+- Open: the new Spanish and Chinese text is unreviewed; the lineup tracking replaces a user
+  decision of 7 Nov 2026 and waits for confirmation; the game font subset lacks 儲 槌 淋, which
+  were in the data before this work (`tools/build_cjk_font.py --check`).
+
+## Next, Please! levels, Flight Finder check, the ser word — 15 December 2026
+
+Next, Please! has four levels and stars on the shared progression (ladder to confirm, on its
+[learning card](../game/minigames.md#next-please)); the `practice_log` check's Flight Finder rows
+run again; the word `to be (identity)` (ser) makes every Spanish Desk Dash question tracked. Not
+committed when this was written. Views: [`bank-teller-levels-20261215/`](../evidence/bank-teller-levels-20261215/)
+(level 1 customer, results card with the star card, level 4 customer; rendered with the bank only).
+
+- One run of 16 checks (`run_checks.py --only`, `dev_focus.txt` = `all`): **PASS 15, NEW 1**.
+  PASS: `runtime_resources`, `language`, `bank_teller` (85 checks), `bank_teller_levels` (new, 27),
+  `bank_rework`, `minigame_progression` (73), `results_screen`, `game_exits`, `practice_log`
+  (80, was 69 with 1 failure), `minigame_tracking` (137), `grammar_class`, `word_memory`,
+  `vocabulary_report`, `minigame_launcher`, `journal_sticker_book`.
+- **NEW (P2, not traced, not compared with a baseline):** `bank_teller_polish` 33 checks, 2
+  failures: `teller chair 1 is a seat`, `teller chair 3 is a seat`. This work did not touch the
+  bank's scenes or seats; window 2's chair, the one the game uses, passes.
+- **Flight Finder:** the game tracks its answers; the check was stale. Since the 25 Nov levels a
+  new profile plays level 1, where no question has exactly a time word and a country, so the
+  check's three rows never ran. The check now unlocks level 3 first.
+- **`to be (identity)`:** the vocabulary report lists it as unplaced (and as the same English
+  text as `to be`) until its classroom poster, built in other work, is merged. No check fails on that.
+- The older bank checks and the three bank checks above unlock level 4 first; `minigame_progression`
+  now uses Mahjong Club as its game without levels.
+- A windowed run stalled after its first picture while the display slept; `--disable-vsync` let it finish.
+- Not run: the full suite.

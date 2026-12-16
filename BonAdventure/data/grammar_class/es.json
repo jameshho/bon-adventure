@@ -1,5 +1,5 @@
 {
-  "about": "Grammar Classroom questions taught in Spanish (Lana's class in the school; scripts/learning/grammar_questions.gd reads them, scripts/learning/grammar_session.gd plays them; guide: docs/guides/GRAMMAR_CLASS.md). One file per taught language, named by its code in data/languages.json; a language without a file has no class. Each question: 'id' (unique, never reused), 'topic' (a key of 'topics'), 'level' (1 = beginner), 'text' (the sentence in this language with exactly one ___ blank), 'choices' (four different answers in this language; the order here does not matter, desks are shuffled), 'answer' (one of the choices: the answer is the word itself, so shuffling can never change it), 'explain' (one short reason per OTHER language: the player's native language), 'meaning' (optional: the sentence in each other language) and, for Chinese, 'noun' (the words.json key of the noun, so the class uses the game's own word). Every wrong choice must be impossible in that sentence, not just less usual; sentences where two answers work are left out (user decisions 6 Nov 2026: Chinese uses only measure words that are the same in Mandarin and Hong Kong writing; no Simplified Chinese; no made-up answers at runtime). Checked by tools/language_check.gd. Chinese and the Chinese explanations are Claude's draft, awaiting review by a speaker.",
+  "about": "Grammar Classroom questions taught in Spanish (Lana's class in the school; scripts/learning/grammar_questions.gd reads them, scripts/learning/grammar_session.gd plays them; guide: docs/guides/GRAMMAR_CLASS.md). One file per taught language, named by its code in data/languages.json; a language without a file has no class. Each question: 'id' (unique, never reused), 'topic' (a key of 'topics'), 'level' (1 = beginner), 'text' (the sentence in this language with exactly one ___ blank), 'choices' (four different answers in this language; the order here does not matter, desks are shuffled), 'answer' (one of the choices: the answer is the word itself, so shuffling can never change it), 'explain' (one short reason per OTHER language: the player's native language), 'meaning' (optional: the sentence in each other language) and, for Chinese, 'noun' (the words.json key of the noun, so the class uses the game's own word). Every wrong choice must be impossible in that sentence, not just less usual; sentences where two answers work are left out (user decisions 6 Nov 2026: Chinese uses only measure words that are the same in Mandarin and Hong Kong writing; no Simplified Chinese; no made-up answers at runtime). Checked by tools/language_check.gd. Chinese and the Chinese explanations are Claude's draft, awaiting review by a speaker. Levels (15 Dec 2026): 'level' is 1 to 4 and a class at game level n (data/activities.json grammar_lana 'levels', 'bank_level') draws only the questions of that level, so every level needs at least 5; what each level adds is on the game's learning card (docs/game/minigames.md#desk-dash). Tracking (15 Dec 2026): a question with 'noun' (Chinese) or 'word' (the words.json key the answer is a form of, or the listed expression the answer completes: Spanish estar is 'to be' and ser is 'to be (identity)', English am/is/are is one of those two by its meaning, a place preposition or 'at night') is one practice question on that key (practice_log.gd); a question without either is not tracked.",
   "language": "es",
   "topics": {
     "ser_estar": {
@@ -29,7 +29,8 @@
       "meaning": {
         "en": "I am tired now.",
         "zh": "我現在很累。"
-      }
+      },
+      "word": "to be"
     },
     {
       "id": "es-002",
@@ -50,7 +51,8 @@
       "meaning": {
         "en": "She is a doctor.",
         "zh": "她是醫生。"
-      }
+      },
+      "word": "to be (identity)"
     },
     {
       "id": "es-003",
@@ -71,7 +73,8 @@
       "meaning": {
         "en": "We are at home.",
         "zh": "我們在家。"
-      }
+      },
+      "word": "to be"
     },
     {
       "id": "es-004",
@@ -92,7 +95,8 @@
       "meaning": {
         "en": "My mother is in the kitchen.",
         "zh": "我媽媽在廚房。"
-      }
+      },
+      "word": "to be"
     },
     {
       "id": "es-005",
@@ -113,7 +117,8 @@
       "meaning": {
         "en": "You are from Mexico.",
         "zh": "你來自墨西哥。"
-      }
+      },
+      "word": "to be (identity)"
     },
     {
       "id": "es-006",
@@ -134,7 +139,8 @@
       "meaning": {
         "en": "They are students.",
         "zh": "他們是學生。"
-      }
+      },
+      "word": "to be (identity)"
     },
     {
       "id": "es-007",
@@ -155,7 +161,8 @@
       "meaning": {
         "en": "Today is Monday.",
         "zh": "今天是星期一。"
-      }
+      },
+      "word": "to be (identity)"
     },
     {
       "id": "es-008",
@@ -176,7 +183,8 @@
       "meaning": {
         "en": "Where is the bathroom?",
         "zh": "洗手間在哪裡？"
-      }
+      },
+      "word": "to be"
     },
     {
       "id": "es-009",
@@ -197,7 +205,8 @@
       "meaning": {
         "en": "I am sad today.",
         "zh": "我今天很傷心。"
-      }
+      },
+      "word": "to be"
     },
     {
       "id": "es-010",
@@ -218,7 +227,8 @@
       "meaning": {
         "en": "Ana is Spanish.",
         "zh": "安娜是西班牙人。"
-      }
+      },
+      "word": "to be (identity)"
     },
     {
       "id": "es-011",
@@ -239,7 +249,8 @@
       "meaning": {
         "en": "You are all happy.",
         "zh": "你們很開心。"
-      }
+      },
+      "word": "to be"
     },
     {
       "id": "es-012",
@@ -260,7 +271,8 @@
       "meaning": {
         "en": "My father is a teacher.",
         "zh": "我爸爸是老師。"
-      }
+      },
+      "word": "to be (identity)"
     },
     {
       "id": "es-013",
@@ -281,7 +293,8 @@
       "meaning": {
         "en": "The books are on the table.",
         "zh": "書在桌子上。"
-      }
+      },
+      "word": "to be"
     },
     {
       "id": "es-014",
@@ -302,7 +315,8 @@
       "meaning": {
         "en": "I am BonBon.",
         "zh": "我是邦邦。"
-      }
+      },
+      "word": "to be (identity)"
     },
     {
       "id": "es-015",
@@ -323,7 +337,8 @@
       "meaning": {
         "en": "The dog is under the table.",
         "zh": "狗在桌子下面。"
-      }
+      },
+      "word": "to be"
     },
     {
       "id": "es-016",
@@ -344,7 +359,668 @@
       "meaning": {
         "en": "We are friends.",
         "zh": "我們是朋友。"
-      }
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-017",
+      "topic": "ser_estar",
+      "level": 2,
+      "text": "Esto ___ un libro.",
+      "choices": [
+        "es",
+        "está",
+        "son",
+        "estoy"
+      ],
+      "answer": "es",
+      "explain": {
+        "en": "Ser says what a thing is.",
+        "zh": "說明東西是甚麼用 ser。"
+      },
+      "meaning": {
+        "en": "This is a book.",
+        "zh": "這是一本書。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-018",
+      "topic": "ser_estar",
+      "level": 2,
+      "text": "El lápiz ___ de Ana.",
+      "choices": [
+        "es",
+        "está",
+        "soy",
+        "son"
+      ],
+      "answer": "es",
+      "explain": {
+        "en": "Ser with de tells who owns something.",
+        "zh": "ser 加 de 表示東西是誰的。"
+      },
+      "meaning": {
+        "en": "The pencil is Ana's.",
+        "zh": "鉛筆是安娜的。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-019",
+      "topic": "ser_estar",
+      "level": 2,
+      "text": "___ la una.",
+      "choices": [
+        "Es",
+        "Está",
+        "Soy",
+        "Estoy"
+      ],
+      "answer": "Es",
+      "explain": {
+        "en": "Ser tells the time; one o'clock uses es.",
+        "zh": "說時間用 ser；一點用 es。"
+      },
+      "meaning": {
+        "en": "It is one o'clock.",
+        "zh": "現在是一點。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-020",
+      "topic": "ser_estar",
+      "level": 2,
+      "text": "___ las tres.",
+      "choices": [
+        "Son",
+        "Están",
+        "Somos",
+        "Estamos"
+      ],
+      "answer": "Son",
+      "explain": {
+        "en": "Ser tells the time; from two o'clock on it is son.",
+        "zh": "說時間用 ser；兩點或之後用 son。"
+      },
+      "meaning": {
+        "en": "It is three o'clock.",
+        "zh": "現在是三點。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-021",
+      "topic": "ser_estar",
+      "level": 2,
+      "text": "Yo ___ bien, gracias.",
+      "choices": [
+        "estoy",
+        "soy",
+        "está",
+        "están"
+      ],
+      "answer": "estoy",
+      "explain": {
+        "en": "Estar says how you are; estoy goes with yo.",
+        "zh": "說自己好不好用 estar；yo 要配 estoy。"
+      },
+      "meaning": {
+        "en": "I am fine, thank you.",
+        "zh": "我很好，謝謝。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-022",
+      "topic": "ser_estar",
+      "level": 2,
+      "text": "Las llaves ___ en la mochila.",
+      "choices": [
+        "están",
+        "son",
+        "está",
+        "estamos"
+      ],
+      "answer": "están",
+      "explain": {
+        "en": "Estar tells where things are; están goes with the plural llaves.",
+        "zh": "位置用 estar；複數的 llaves 要配 están。"
+      },
+      "meaning": {
+        "en": "The keys are in the backpack.",
+        "zh": "鎖匙在背囊裡。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-023",
+      "topic": "ser_estar",
+      "level": 2,
+      "text": "El gato ___ en el jardín.",
+      "choices": [
+        "está",
+        "es",
+        "están",
+        "estoy"
+      ],
+      "answer": "está",
+      "explain": {
+        "en": "Estar tells where an animal or a thing is.",
+        "zh": "動物或東西在哪裡用 estar。"
+      },
+      "meaning": {
+        "en": "The cat is in the garden.",
+        "zh": "貓在花園裡。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-024",
+      "topic": "ser_estar",
+      "level": 2,
+      "text": "Mi cumpleaños ___ en mayo.",
+      "choices": [
+        "es",
+        "está",
+        "son",
+        "eres"
+      ],
+      "answer": "es",
+      "explain": {
+        "en": "Ser is used for dates and for when something is.",
+        "zh": "日期和甚麼時候用 ser。"
+      },
+      "meaning": {
+        "en": "My birthday is in May.",
+        "zh": "我的生日在五月。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-025",
+      "topic": "ser_estar",
+      "level": 2,
+      "text": "Ellas ___ mis hermanas.",
+      "choices": [
+        "son",
+        "están",
+        "somos",
+        "es"
+      ],
+      "answer": "son",
+      "explain": {
+        "en": "Ser tells who people are; son goes with ellas.",
+        "zh": "說明人是誰用 ser；ellas 要配 son。"
+      },
+      "meaning": {
+        "en": "They are my sisters.",
+        "zh": "她們是我的姐妹。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-026",
+      "topic": "ser_estar",
+      "level": 2,
+      "text": "Mis amigos ___ aquí.",
+      "choices": [
+        "están",
+        "son",
+        "estamos",
+        "está"
+      ],
+      "answer": "están",
+      "explain": {
+        "en": "Estar tells where people are; aquí is a place.",
+        "zh": "人在哪裡用 estar；aquí 是地方。"
+      },
+      "meaning": {
+        "en": "My friends are here.",
+        "zh": "我的朋友在這裡。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-027",
+      "topic": "ser_estar",
+      "level": 3,
+      "text": "Ella ___ leyendo un libro.",
+      "choices": [
+        "está",
+        "es",
+        "están",
+        "estoy"
+      ],
+      "answer": "está",
+      "explain": {
+        "en": "Estar plus a verb ending in -ndo says what is happening now.",
+        "zh": "estar 加動詞的 -ndo 形式，表示正在做的事。"
+      },
+      "meaning": {
+        "en": "She is reading a book.",
+        "zh": "她正在看書。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-028",
+      "topic": "ser_estar",
+      "level": 3,
+      "text": "Nosotros ___ comiendo pizza.",
+      "choices": [
+        "estamos",
+        "somos",
+        "están",
+        "estoy"
+      ],
+      "answer": "estamos",
+      "explain": {
+        "en": "Estar plus -ndo says what is happening now; estamos goes with nosotros.",
+        "zh": "正在做的事用 estar 加 -ndo；nosotros 要配 estamos。"
+      },
+      "meaning": {
+        "en": "We are eating pizza.",
+        "zh": "我們正在吃薄餅。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-029",
+      "topic": "ser_estar",
+      "level": 3,
+      "text": "Yo ___ estudiando español.",
+      "choices": [
+        "estoy",
+        "soy",
+        "está",
+        "estamos"
+      ],
+      "answer": "estoy",
+      "explain": {
+        "en": "Estar plus -ndo says what is happening now; estoy goes with yo.",
+        "zh": "正在做的事用 estar 加 -ndo；yo 要配 estoy。"
+      },
+      "meaning": {
+        "en": "I am studying Spanish.",
+        "zh": "我正在學西班牙文。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-030",
+      "topic": "ser_estar",
+      "level": 3,
+      "text": "¿Dónde ___ ustedes?",
+      "choices": [
+        "están",
+        "son",
+        "estamos",
+        "está"
+      ],
+      "answer": "están",
+      "explain": {
+        "en": "Dónde asks for a place, so it takes estar.",
+        "zh": "dónde 問地方，所以用 estar。"
+      },
+      "meaning": {
+        "en": "Where are you all?",
+        "zh": "你們在哪裡？"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-031",
+      "topic": "ser_estar",
+      "level": 3,
+      "text": "¿De dónde ___ ustedes?",
+      "choices": [
+        "son",
+        "están",
+        "somos",
+        "es"
+      ],
+      "answer": "son",
+      "explain": {
+        "en": "De dónde asks where someone is from, so it takes ser.",
+        "zh": "de dónde 問來自哪裡，所以用 ser。"
+      },
+      "meaning": {
+        "en": "Where are you all from?",
+        "zh": "你們來自哪裡？"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-032",
+      "topic": "ser_estar",
+      "level": 3,
+      "text": "¿Qué hora ___?",
+      "choices": [
+        "es",
+        "está",
+        "eres",
+        "estoy"
+      ],
+      "answer": "es",
+      "explain": {
+        "en": "Ser is used to ask and to tell the time.",
+        "zh": "問時間和說時間都用 ser。"
+      },
+      "meaning": {
+        "en": "What time is it?",
+        "zh": "現在幾點？"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-033",
+      "topic": "ser_estar",
+      "level": 3,
+      "text": "La mesa ___ de madera.",
+      "choices": [
+        "es",
+        "está",
+        "son",
+        "estoy"
+      ],
+      "answer": "es",
+      "explain": {
+        "en": "Ser with de tells what something is made of.",
+        "zh": "ser 加 de 表示東西用甚麼做。"
+      },
+      "meaning": {
+        "en": "The table is made of wood.",
+        "zh": "桌子是木做的。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-034",
+      "topic": "ser_estar",
+      "level": 3,
+      "text": "El vaso ___ lleno de agua.",
+      "choices": [
+        "está",
+        "es",
+        "están",
+        "estás"
+      ],
+      "answer": "está",
+      "explain": {
+        "en": "Estar describes the state a thing is in now: full or empty.",
+        "zh": "東西現在的狀態用 estar。"
+      },
+      "meaning": {
+        "en": "The glass is full of water.",
+        "zh": "杯子裡滿是水。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-035",
+      "topic": "ser_estar",
+      "level": 3,
+      "text": "Mi abuela ___ enferma hoy.",
+      "choices": [
+        "está",
+        "es",
+        "están",
+        "estoy"
+      ],
+      "answer": "está",
+      "explain": {
+        "en": "Estar describes how someone is today.",
+        "zh": "今天身體好不好用 estar。"
+      },
+      "meaning": {
+        "en": "My grandmother is sick today.",
+        "zh": "我婆婆今天生病了。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-036",
+      "topic": "ser_estar",
+      "level": 3,
+      "text": "¿De quién ___ estos zapatos?",
+      "choices": [
+        "son",
+        "están",
+        "somos",
+        "estamos"
+      ],
+      "answer": "son",
+      "explain": {
+        "en": "Ser with de tells who owns something; zapatos is plural, so son.",
+        "zh": "ser 加 de 表示東西是誰的；zapatos 是複數，所以用 son。"
+      },
+      "meaning": {
+        "en": "Whose shoes are these?",
+        "zh": "這些鞋是誰的？"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-037",
+      "topic": "ser_estar",
+      "level": 4,
+      "text": "Ana es de España, pero ahora ___ en México.",
+      "choices": [
+        "está",
+        "es",
+        "están",
+        "estoy"
+      ],
+      "answer": "está",
+      "explain": {
+        "en": "Where she is from is ser; where she is now is estar.",
+        "zh": "來自哪裡用 ser；現在在哪裡用 estar。"
+      },
+      "meaning": {
+        "en": "Ana is from Spain, but now she is in Mexico.",
+        "zh": "安娜來自西班牙，但是現在在墨西哥。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-038",
+      "topic": "ser_estar",
+      "level": 4,
+      "text": "Mi padre es médico y hoy ___ en el hospital.",
+      "choices": [
+        "está",
+        "es",
+        "estoy",
+        "están"
+      ],
+      "answer": "está",
+      "explain": {
+        "en": "His job is ser; where he is today is estar.",
+        "zh": "職業用 ser；今天在哪裡用 estar。"
+      },
+      "meaning": {
+        "en": "My father is a doctor and today he is at the hospital.",
+        "zh": "我爸爸是醫生，今天在醫院。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-039",
+      "topic": "ser_estar",
+      "level": 4,
+      "text": "Somos amigos y siempre ___ juntos.",
+      "choices": [
+        "estamos",
+        "somos",
+        "están",
+        "estoy"
+      ],
+      "answer": "estamos",
+      "explain": {
+        "en": "Being together is a situation, so it takes estar.",
+        "zh": "在一起是一種狀態，所以用 estar。"
+      },
+      "meaning": {
+        "en": "We are friends and we are always together.",
+        "zh": "我們是朋友，常常在一起。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-040",
+      "topic": "ser_estar",
+      "level": 4,
+      "text": "La fiesta ___ en mi casa.",
+      "choices": [
+        "es",
+        "está",
+        "son",
+        "estoy"
+      ],
+      "answer": "es",
+      "explain": {
+        "en": "For where an event takes place, Spanish uses ser, not estar.",
+        "zh": "派對在哪裡舉行用 ser，不用 estar。"
+      },
+      "meaning": {
+        "en": "The party is at my house.",
+        "zh": "派對在我家舉行。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-041",
+      "topic": "ser_estar",
+      "level": 4,
+      "text": "Mis padres ___ de viaje.",
+      "choices": [
+        "están",
+        "son",
+        "estamos",
+        "está"
+      ],
+      "answer": "están",
+      "explain": {
+        "en": "Estar de viaje is a set phrase: to be away on a trip.",
+        "zh": "estar de viaje 是固定說法：正在旅行。"
+      },
+      "meaning": {
+        "en": "My parents are away on a trip.",
+        "zh": "我父母正在旅行。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-042",
+      "topic": "ser_estar",
+      "level": 4,
+      "text": "Yo no ___ de acuerdo.",
+      "choices": [
+        "estoy",
+        "soy",
+        "está",
+        "estás"
+      ],
+      "answer": "estoy",
+      "explain": {
+        "en": "Estar de acuerdo is a set phrase: to agree.",
+        "zh": "estar de acuerdo 是固定說法：同意。"
+      },
+      "meaning": {
+        "en": "I do not agree.",
+        "zh": "我不同意。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-043",
+      "topic": "ser_estar",
+      "level": 4,
+      "text": "El niño ___ contento porque hoy es su cumpleaños.",
+      "choices": [
+        "está",
+        "es",
+        "están",
+        "estoy"
+      ],
+      "answer": "está",
+      "explain": {
+        "en": "A feeling takes estar; the date takes ser.",
+        "zh": "感受用 estar；日期用 ser。"
+      },
+      "meaning": {
+        "en": "The boy is happy because today is his birthday.",
+        "zh": "今天是男仔的生日，所以他很開心。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-044",
+      "topic": "ser_estar",
+      "level": 4,
+      "text": "Hoy es sábado y nosotros ___ en el parque.",
+      "choices": [
+        "estamos",
+        "somos",
+        "están",
+        "estoy"
+      ],
+      "answer": "estamos",
+      "explain": {
+        "en": "The day takes ser; where we are takes estar.",
+        "zh": "星期用 ser；我們在哪裡用 estar。"
+      },
+      "meaning": {
+        "en": "Today is Saturday and we are in the park.",
+        "zh": "今天是星期六，我們在公園。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "es-045",
+      "topic": "ser_estar",
+      "level": 4,
+      "text": "Ella está cansada porque ___ enfermera y trabaja mucho.",
+      "choices": [
+        "es",
+        "está",
+        "son",
+        "soy"
+      ],
+      "answer": "es",
+      "explain": {
+        "en": "Being tired is estar; her job is ser.",
+        "zh": "累是狀態，用 estar；職業用 ser。"
+      },
+      "meaning": {
+        "en": "She is tired because she is a nurse and works a lot.",
+        "zh": "她是護士，工作很多，所以很累。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "es-046",
+      "topic": "ser_estar",
+      "level": 4,
+      "text": "Estos libros ___ de la biblioteca, pero están en mi mochila.",
+      "choices": [
+        "son",
+        "están",
+        "somos",
+        "estamos"
+      ],
+      "answer": "son",
+      "explain": {
+        "en": "Who they belong to is ser; where they are is estar.",
+        "zh": "東西是誰的用 ser；東西在哪裡用 estar。"
+      },
+      "meaning": {
+        "en": "These books are the library's, but they are in my backpack.",
+        "zh": "這些書是圖書館的，但是在我的背囊裡。"
+      },
+      "word": "to be (identity)"
     }
   ]
 }

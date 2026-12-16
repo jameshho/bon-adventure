@@ -23,8 +23,8 @@ const SaveStore := preload("res://scripts/core/save_store.gd")
 const Lexicon := preload("res://scripts/language/lexicon.gd")
 const HERE := "res://docs/evidence/minigame-progression-20261118/"
 const SHOP := "shop_supermarket"
-## The learning game that still has no levels (Next, Please! progresses within a session).
-const PLAIN := "teller_bank"
+## A game without levels (a pastime; Next, Please! was the last learning game without, until 15 Dec 2026).
+const PLAIN := "mahjong_mei"
 const FamilyTree := preload("res://scripts/learning/family_tree.gd")
 const FamilyQuestions := preload("res://scripts/learning/family_questions.gd")
 const FlightSchedule := preload("res://scripts/learning/flight_schedule.gd")
@@ -121,7 +121,7 @@ func designed_levels() -> void:
 		if board.kind(id) == "learning" or p.has_levels(id):
 			counts[id] = p.count(id)
 	check(counts == {"shop_supermarket": 4, "family_dr_li": 4, "warehouse_ramon": 4, "flight_bruno": 4, "restaurant_twinkle": 4,
-			"lineup_rocco": 4, "evidence_mimi": 4, "grammar_lana": 4, "mystery_luna": 4, "library_rosa": 4, "teller_bank": 0,
+			"lineup_rocco": 4, "evidence_mimi": 4, "grammar_lana": 4, "mystery_luna": 4, "library_rosa": 4, "teller_bank": 4,
 			"feeding_nico": 4, "electrical_box": 3}, "every designed game has its levels: %s" % [counts])
 	check(not p.has_levels("mahjong_mei") and not p.has_levels("radar_patrol"), "the pastimes Mahjong Club and Radar Patrol have none")
 	# The board: a level's round count, unless the picker chose another number.
@@ -243,11 +243,17 @@ func designed_levels() -> void:
 			if (n == 1 and type != "find") or (type == "find" and round.get("candidates", []).size() != want) or Clues.validate(round) != "":
 				ev_bad.append("%s %d" % [type, round.get("candidates", []).size()])
 		check(ev_bad.is_empty(), "Feel the Clues L%d: %s rounds, %d objects to find among: %s" % [n, "find" if n == 1 else "find and report", want, ev_bad.slice(0, 3)])
-	# Desk Dash: seconds per level; harder questions first, the bank fills the rest.
+	# Desk Dash: seconds per level.
 	check(level_of("grammar_lana", 1).seconds == 15 and level_of("grammar_lana", 2).seconds == 10 and level_of("grammar_lana", 4).seconds == 7, "Desk Dash: 15, 10, 10 and 7 seconds")
 	var bank = Grammar.new()
 	bank.load_bank("es")
-	check(bank.pick(5, rng, 2).size() == 5, "Desk Dash L3: a full class while the bank has no harder questions")
+	# Since 15 Dec 2026 each game level draws its own bank level ("bank_level" 1 to 4).
+	var own_level := true
+	for n in [1, 2, 3, 4]:
+		var bank_level := int(level_of("grammar_lana", n).get("bank_level", 0))
+		var picked: Array = bank.pick(5, rng, bank_level)
+		own_level = own_level and bank_level == n and picked.size() == 5 and picked.all(func(q): return int(q.level) == n)
+	check(own_level, "Desk Dash: a class of 5 at each level draws only that level's questions")
 	# Mystery Doors: L1 4 colour doors in the basic colours, L4 8 doors of combined clues.
 	var basic: Array = level_of("mystery_luna", 1).colors
 	var rounds: Array = Mystery.make_rounds(4, rng, [], level_of("mystery_luna", 1).kinds, basic)
@@ -388,6 +394,7 @@ func picker() -> void:
 		launcher._step_level(SHOP, 1)
 	check(Progress.shared().level(SHOP) == 4 and launcher.level_count.text == "4" and launcher.level_plus.disabled, "+ stops at the unlocked level 4")
 	await shot("picker.png")
+	launcher._show_tab("pastime")
 	launcher._select(PLAIN)
 	check(not launcher._d_level.visible, "no level stepper for a game without levels")
 	launcher.close()

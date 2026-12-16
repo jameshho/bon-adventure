@@ -1,5 +1,5 @@
 {
-  "about": "Grammar Classroom questions taught in English (Lana's class in the school; scripts/learning/grammar_questions.gd reads them, scripts/learning/grammar_session.gd plays them; guide: docs/guides/GRAMMAR_CLASS.md). One file per taught language, named by its code in data/languages.json; a language without a file has no class. Each question: 'id' (unique, never reused), 'topic' (a key of 'topics'), 'level' (1 = beginner), 'text' (the sentence in this language with exactly one ___ blank), 'choices' (four different answers in this language; the order here does not matter, desks are shuffled), 'answer' (one of the choices: the answer is the word itself, so shuffling can never change it), 'explain' (one short reason per OTHER language: the player's native language), 'meaning' (optional: the sentence in each other language) and, for Chinese, 'noun' (the words.json key of the noun, so the class uses the game's own word). Every wrong choice must be impossible in that sentence, not just less usual; sentences where two answers work are left out (user decisions 6 Nov 2026: Chinese uses only measure words that are the same in Mandarin and Hong Kong writing; no Simplified Chinese; no made-up answers at runtime). Checked by tools/language_check.gd. Chinese and the Chinese explanations are Claude's draft, awaiting review by a speaker.",
+  "about": "Grammar Classroom questions taught in English (Lana's class in the school; scripts/learning/grammar_questions.gd reads them, scripts/learning/grammar_session.gd plays them; guide: docs/guides/GRAMMAR_CLASS.md). One file per taught language, named by its code in data/languages.json; a language without a file has no class. Each question: 'id' (unique, never reused), 'topic' (a key of 'topics'), 'level' (1 = beginner), 'text' (the sentence in this language with exactly one ___ blank), 'choices' (four different answers in this language; the order here does not matter, desks are shuffled), 'answer' (one of the choices: the answer is the word itself, so shuffling can never change it), 'explain' (one short reason per OTHER language: the player's native language), 'meaning' (optional: the sentence in each other language) and, for Chinese, 'noun' (the words.json key of the noun, so the class uses the game's own word). Every wrong choice must be impossible in that sentence, not just less usual; sentences where two answers work are left out (user decisions 6 Nov 2026: Chinese uses only measure words that are the same in Mandarin and Hong Kong writing; no Simplified Chinese; no made-up answers at runtime). Checked by tools/language_check.gd. Chinese and the Chinese explanations are Claude's draft, awaiting review by a speaker. Levels (15 Dec 2026): 'level' is 1 to 4 and a class at game level n (data/activities.json grammar_lana 'levels', 'bank_level') draws only the questions of that level, so every level needs at least 5; what each level adds is on the game's learning card (docs/game/minigames.md#desk-dash). Tracking (15 Dec 2026): a question with 'noun' (Chinese) or 'word' (the words.json key the answer is a form of, or the listed expression the answer completes: Spanish estar is 'to be' and ser is 'to be (identity)', English am/is/are is one of those two by its meaning, a place preposition or 'at night') is one practice question on that key (practice_log.gd); a question without either is not tracked.",
   "language": "en",
   "topics": {
     "agreement": {
@@ -56,7 +56,8 @@
       "meaning": {
         "es": "Ellos están contentos.",
         "zh": "他們很開心。"
-      }
+      },
+      "word": "to be"
     },
     {
       "id": "en-003",
@@ -119,7 +120,8 @@
       "meaning": {
         "es": "Tengo hambre.",
         "zh": "我餓了。"
-      }
+      },
+      "word": "to be"
     },
     {
       "id": "en-006",
@@ -140,7 +142,8 @@
       "meaning": {
         "es": "Los perros son ruidosos.",
         "zh": "那些狗很吵。"
-      }
+      },
+      "word": "to be (identity)"
     },
     {
       "id": "en-007",
@@ -161,7 +164,8 @@
       "meaning": {
         "es": "Tom y Ana son amigos.",
         "zh": "Tom 和 Ana 是朋友。"
-      }
+      },
+      "word": "to be (identity)"
     },
     {
       "id": "en-008",
@@ -182,7 +186,8 @@
       "meaning": {
         "es": "Hoy hace mucho frío.",
         "zh": "今天很冷。"
-      }
+      },
+      "word": "to be"
     },
     {
       "id": "en-009",
@@ -308,7 +313,8 @@
       "meaning": {
         "es": "El cuadro cuelga en la pared.",
         "zh": "畫掛在牆上。"
-      }
+      },
+      "word": "on"
     },
     {
       "id": "en-015",
@@ -329,7 +335,8 @@
       "meaning": {
         "es": "Está lloviendo, así que estamos debajo del paraguas.",
         "zh": "下雨了，所以我們站在雨傘下面。"
-      }
+      },
+      "word": "under"
     },
     {
       "id": "en-016",
@@ -350,7 +357,659 @@
       "meaning": {
         "es": "Me escondo detrás de la puerta para que nadie me vea.",
         "zh": "我躲在門後面，這樣就沒有人看到我。"
+      },
+      "word": "behind"
+    },
+    {
+      "id": "en-017",
+      "topic": "agreement",
+      "level": 2,
+      "text": "We ___ students.",
+      "choices": [
+        "are",
+        "is",
+        "am",
+        "be"
+      ],
+      "answer": "are",
+      "explain": {
+        "es": "Con we, el verbo to be es are.",
+        "zh": "主語是 we 時，be 動詞用 are。"
+      },
+      "meaning": {
+        "es": "Somos estudiantes.",
+        "zh": "我們是學生。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "en-018",
+      "topic": "agreement",
+      "level": 2,
+      "text": "My sister ___ tea every morning.",
+      "choices": [
+        "drinks",
+        "drink",
+        "drinking",
+        "to drink"
+      ],
+      "answer": "drinks",
+      "explain": {
+        "es": "My sister es como she: el verbo lleva -s.",
+        "zh": "my sister 等於 she，動詞要加 -s。"
+      },
+      "meaning": {
+        "es": "Mi hermana toma té todas las mañanas.",
+        "zh": "我姐姐每天早上喝茶。"
       }
+    },
+    {
+      "id": "en-019",
+      "topic": "agreement",
+      "level": 2,
+      "text": "The children ___ football after school.",
+      "choices": [
+        "play",
+        "plays",
+        "playing",
+        "to play"
+      ],
+      "answer": "play",
+      "explain": {
+        "es": "The children es plural, como they: el verbo no lleva -s.",
+        "zh": "the children 是複數，等於 they，動詞不加 -s。"
+      },
+      "meaning": {
+        "es": "Los niños juegan al fútbol después de la escuela.",
+        "zh": "小朋友放學後踢足球。"
+      }
+    },
+    {
+      "id": "en-020",
+      "topic": "agreement",
+      "level": 2,
+      "text": "My parents ___ two cats.",
+      "choices": [
+        "have",
+        "has",
+        "having",
+        "to have"
+      ],
+      "answer": "have",
+      "explain": {
+        "es": "My parents es plural, como they: se usa have, no has.",
+        "zh": "my parents 是複數，等於 they，用 have，不用 has。"
+      },
+      "meaning": {
+        "es": "Mis padres tienen dos gatos.",
+        "zh": "我父母有兩隻貓。"
+      }
+    },
+    {
+      "id": "en-021",
+      "topic": "agreement",
+      "level": 2,
+      "text": "This apple ___ red.",
+      "choices": [
+        "is",
+        "are",
+        "am",
+        "be"
+      ],
+      "answer": "is",
+      "explain": {
+        "es": "This apple es una sola cosa, como it: se usa is.",
+        "zh": "this apple 是單數，等於 it，用 is。"
+      },
+      "meaning": {
+        "es": "Esta manzana es roja.",
+        "zh": "這個蘋果是紅色的。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "en-022",
+      "topic": "prepositions",
+      "level": 2,
+      "text": "I go to bed ___ night.",
+      "choices": [
+        "at",
+        "in",
+        "on",
+        "under"
+      ],
+      "answer": "at",
+      "explain": {
+        "es": "Se dice at night (por la noche).",
+        "zh": "「在晚上」說 at night。"
+      },
+      "meaning": {
+        "es": "Me voy a la cama por la noche.",
+        "zh": "我晚上上床睡覺。"
+      },
+      "word": "at night"
+    },
+    {
+      "id": "en-023",
+      "topic": "prepositions",
+      "level": 2,
+      "text": "It is cold ___ winter.",
+      "choices": [
+        "in",
+        "on",
+        "at",
+        "between"
+      ],
+      "answer": "in",
+      "explain": {
+        "es": "Con las estaciones del año se usa in.",
+        "zh": "季節前面用 in。"
+      },
+      "meaning": {
+        "es": "Hace frío en invierno.",
+        "zh": "冬天很冷。"
+      }
+    },
+    {
+      "id": "en-024",
+      "topic": "prepositions",
+      "level": 2,
+      "text": "A hat goes ___ your head.",
+      "choices": [
+        "on",
+        "under",
+        "behind",
+        "between"
+      ],
+      "answer": "on",
+      "explain": {
+        "es": "On significa sobre: el sombrero va sobre la cabeza.",
+        "zh": "on 是「在…上」：帽在頭上。"
+      },
+      "meaning": {
+        "es": "El sombrero va sobre la cabeza.",
+        "zh": "帽是放在頭上的。"
+      },
+      "word": "on"
+    },
+    {
+      "id": "en-025",
+      "topic": "prepositions",
+      "level": 2,
+      "text": "The floor is ___ your feet.",
+      "choices": [
+        "under",
+        "on top of",
+        "behind",
+        "next to"
+      ],
+      "answer": "under",
+      "explain": {
+        "es": "Under significa debajo de: el piso está debajo de tus pies.",
+        "zh": "under 是「在…下面」：地板在你的腳下面。"
+      },
+      "meaning": {
+        "es": "El piso está debajo de tus pies.",
+        "zh": "地板在你的腳下面。"
+      },
+      "word": "under"
+    },
+    {
+      "id": "en-026",
+      "topic": "prepositions",
+      "level": 2,
+      "text": "It is very cold, so we stay ___ the house.",
+      "choices": [
+        "inside",
+        "under",
+        "on top of",
+        "between"
+      ],
+      "answer": "inside",
+      "explain": {
+        "es": "Inside significa dentro de.",
+        "zh": "inside 是「在…裡面」。"
+      },
+      "meaning": {
+        "es": "Hace mucho frío, así que nos quedamos dentro de la casa.",
+        "zh": "天氣很冷，所以我們留在屋裡面。"
+      },
+      "word": "inside"
+    },
+    {
+      "id": "en-027",
+      "topic": "agreement",
+      "level": 3,
+      "text": "___ she play the piano?",
+      "choices": [
+        "Does",
+        "Do",
+        "Is",
+        "Are"
+      ],
+      "answer": "Does",
+      "explain": {
+        "es": "En preguntas con he, she o it se usa does.",
+        "zh": "主語是 he、she 或 it，發問時用 does。"
+      },
+      "meaning": {
+        "es": "¿Ella toca el piano?",
+        "zh": "她彈鋼琴嗎？"
+      }
+    },
+    {
+      "id": "en-028",
+      "topic": "agreement",
+      "level": 3,
+      "text": "They ___ not eat meat.",
+      "choices": [
+        "do",
+        "does",
+        "is",
+        "are"
+      ],
+      "answer": "do",
+      "explain": {
+        "es": "Con they, la negación lleva do not.",
+        "zh": "主語是 they，說「不」的時候用 do not。"
+      },
+      "meaning": {
+        "es": "Ellos no comen carne.",
+        "zh": "他們不吃肉。"
+      }
+    },
+    {
+      "id": "en-029",
+      "topic": "agreement",
+      "level": 3,
+      "text": "There ___ three books on the desk.",
+      "choices": [
+        "are",
+        "is",
+        "am",
+        "be"
+      ],
+      "answer": "are",
+      "explain": {
+        "es": "Three books es plural: there are.",
+        "zh": "three books 是複數，用 there are。"
+      },
+      "meaning": {
+        "es": "Hay tres libros en el escritorio.",
+        "zh": "書枱上有三本書。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "en-030",
+      "topic": "agreement",
+      "level": 3,
+      "text": "There ___ a cat under the table.",
+      "choices": [
+        "is",
+        "are",
+        "am",
+        "be"
+      ],
+      "answer": "is",
+      "explain": {
+        "es": "A cat es uno solo: there is.",
+        "zh": "a cat 是單數，用 there is。"
+      },
+      "meaning": {
+        "es": "Hay un gato debajo de la mesa.",
+        "zh": "桌子下面有一隻貓。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "en-031",
+      "topic": "agreement",
+      "level": 3,
+      "text": "My shoes ___ new.",
+      "choices": [
+        "are",
+        "is",
+        "am",
+        "be"
+      ],
+      "answer": "are",
+      "explain": {
+        "es": "Shoes es plural: se usa are.",
+        "zh": "shoes 是複數，用 are。"
+      },
+      "meaning": {
+        "es": "Mis zapatos son nuevos.",
+        "zh": "我的鞋是新的。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "en-032",
+      "topic": "prepositions",
+      "level": 3,
+      "text": "In a line, the first person stands ___ everyone.",
+      "choices": [
+        "in front of",
+        "under",
+        "on top of",
+        "inside"
+      ],
+      "answer": "in front of",
+      "explain": {
+        "es": "In front of significa delante de.",
+        "zh": "in front of 是「在…前面」。"
+      },
+      "meaning": {
+        "es": "En una fila, la primera persona está delante de todos.",
+        "zh": "排隊時，第一個人站在所有人前面。"
+      },
+      "word": "in front of"
+    },
+    {
+      "id": "en-033",
+      "topic": "prepositions",
+      "level": 3,
+      "text": "In a line, the last person stands ___ everyone.",
+      "choices": [
+        "behind",
+        "under",
+        "on top of",
+        "inside"
+      ],
+      "answer": "behind",
+      "explain": {
+        "es": "Behind significa detrás de.",
+        "zh": "behind 是「在…後面」。"
+      },
+      "meaning": {
+        "es": "En una fila, la última persona está detrás de todos.",
+        "zh": "排隊時，最後一個人站在所有人後面。"
+      },
+      "word": "behind"
+    },
+    {
+      "id": "en-034",
+      "topic": "prepositions",
+      "level": 3,
+      "text": "The roof is ___ the house.",
+      "choices": [
+        "on top of",
+        "under",
+        "inside",
+        "behind"
+      ],
+      "answer": "on top of",
+      "explain": {
+        "es": "On top of significa encima de.",
+        "zh": "on top of 是「在…上面」。"
+      },
+      "meaning": {
+        "es": "El techo está encima de la casa.",
+        "zh": "屋頂在房子上面。"
+      },
+      "word": "on top of"
+    },
+    {
+      "id": "en-035",
+      "topic": "prepositions",
+      "level": 3,
+      "text": "The dog cannot come into the house, so it sleeps ___.",
+      "choices": [
+        "outside",
+        "inside",
+        "between",
+        "at"
+      ],
+      "answer": "outside",
+      "explain": {
+        "es": "Outside significa afuera: el perro no puede entrar.",
+        "zh": "outside 是「在外面」：狗不能進屋。"
+      },
+      "meaning": {
+        "es": "El perro no puede entrar en la casa, así que duerme afuera.",
+        "zh": "狗不能進屋，所以在外面睡覺。"
+      },
+      "word": "outside"
+    },
+    {
+      "id": "en-036",
+      "topic": "prepositions",
+      "level": 3,
+      "text": "My two best friends sit ___ me, one on each side.",
+      "choices": [
+        "next to",
+        "between",
+        "under",
+        "on top of"
+      ],
+      "answer": "next to",
+      "explain": {
+        "es": "Next to significa al lado de.",
+        "zh": "next to 是「在…旁邊」。"
+      },
+      "meaning": {
+        "es": "Mis dos mejores amigos se sientan a mi lado, uno de cada lado.",
+        "zh": "我兩個最好的朋友坐在我旁邊，一邊一個。"
+      },
+      "word": "next to"
+    },
+    {
+      "id": "en-037",
+      "topic": "agreement",
+      "level": 4,
+      "text": "Everyone ___ here today.",
+      "choices": [
+        "is",
+        "are",
+        "am",
+        "be"
+      ],
+      "answer": "is",
+      "explain": {
+        "es": "Everyone lleva el verbo en singular: is.",
+        "zh": "everyone 後面的動詞用單數：is。"
+      },
+      "meaning": {
+        "es": "Todos están aquí hoy.",
+        "zh": "今天所有人都在這裡。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "en-038",
+      "topic": "agreement",
+      "level": 4,
+      "text": "The boy with the two dogs ___ my brother.",
+      "choices": [
+        "is",
+        "are",
+        "am",
+        "be"
+      ],
+      "answer": "is",
+      "explain": {
+        "es": "El sujeto es the boy (uno solo), no the dogs: is.",
+        "zh": "主語是 the boy（單數），不是 the dogs，所以用 is。"
+      },
+      "meaning": {
+        "es": "El niño de los dos perros es mi hermano.",
+        "zh": "帶着兩隻狗的男仔是我的弟弟。"
+      },
+      "word": "to be (identity)"
+    },
+    {
+      "id": "en-039",
+      "topic": "agreement",
+      "level": 4,
+      "text": "My friends and I ___ in the same class.",
+      "choices": [
+        "are",
+        "is",
+        "am",
+        "be"
+      ],
+      "answer": "are",
+      "explain": {
+        "es": "My friends and I es como we: are.",
+        "zh": "my friends and I 等於 we，用 are。"
+      },
+      "meaning": {
+        "es": "Mis amigos y yo estamos en la misma clase.",
+        "zh": "我和我的朋友在同一班。"
+      },
+      "word": "to be"
+    },
+    {
+      "id": "en-040",
+      "topic": "agreement",
+      "level": 4,
+      "text": "One of my friends ___ in Mexico.",
+      "choices": [
+        "lives",
+        "live",
+        "living",
+        "to live"
+      ],
+      "answer": "lives",
+      "explain": {
+        "es": "El sujeto es one (uno solo): el verbo lleva -s.",
+        "zh": "主語是 one（單數），動詞要加 -s。"
+      },
+      "meaning": {
+        "es": "Uno de mis amigos vive en México.",
+        "zh": "我的一個朋友住在墨西哥。"
+      }
+    },
+    {
+      "id": "en-041",
+      "topic": "agreement",
+      "level": 4,
+      "text": "My mother ___ not work on Sunday.",
+      "choices": [
+        "does",
+        "do",
+        "is",
+        "are"
+      ],
+      "answer": "does",
+      "explain": {
+        "es": "My mother es como she: la negación lleva does not.",
+        "zh": "my mother 等於 she，說「不」的時候用 does not。"
+      },
+      "meaning": {
+        "es": "Mi madre no trabaja los domingos.",
+        "zh": "我媽媽星期日不上班。"
+      }
+    },
+    {
+      "id": "en-042",
+      "topic": "prepositions",
+      "level": 4,
+      "text": "We eat lunch ___ noon.",
+      "choices": [
+        "at",
+        "in",
+        "on",
+        "between"
+      ],
+      "answer": "at",
+      "explain": {
+        "es": "Se dice at noon (al mediodía).",
+        "zh": "「在中午」說 at noon。"
+      },
+      "meaning": {
+        "es": "Almorzamos al mediodía.",
+        "zh": "我們中午吃午餐。"
+      },
+      "word": "at noon"
+    },
+    {
+      "id": "en-043",
+      "topic": "prepositions",
+      "level": 4,
+      "text": "School starts ___ the morning.",
+      "choices": [
+        "in",
+        "at",
+        "on",
+        "under"
+      ],
+      "answer": "in",
+      "explain": {
+        "es": "Se dice in the morning (por la mañana).",
+        "zh": "「在早上」說 in the morning。"
+      },
+      "meaning": {
+        "es": "La escuela empieza por la mañana.",
+        "zh": "學校早上開始上課。"
+      },
+      "word": "in the morning"
+    },
+    {
+      "id": "en-044",
+      "topic": "prepositions",
+      "level": 4,
+      "text": "My birthday is ___ the 5th of May.",
+      "choices": [
+        "on",
+        "in",
+        "at",
+        "under"
+      ],
+      "answer": "on",
+      "explain": {
+        "es": "Con un día exacto se usa on.",
+        "zh": "確實的日子前面用 on。"
+      },
+      "meaning": {
+        "es": "Mi cumpleaños es el 5 de mayo.",
+        "zh": "我的生日是五月五日。"
+      }
+    },
+    {
+      "id": "en-045",
+      "topic": "prepositions",
+      "level": 4,
+      "text": "I cannot see the ball because it is ___ the closed box.",
+      "choices": [
+        "inside",
+        "on top of",
+        "in front of",
+        "next to"
+      ],
+      "answer": "inside",
+      "explain": {
+        "es": "Inside significa dentro de: por eso no se ve.",
+        "zh": "inside 是「在…裡面」，所以看不見。"
+      },
+      "meaning": {
+        "es": "No puedo ver la pelota porque está dentro de la caja cerrada.",
+        "zh": "球在關上的箱子裡面，所以我看不見。"
+      },
+      "word": "inside"
+    },
+    {
+      "id": "en-046",
+      "topic": "prepositions",
+      "level": 4,
+      "text": "The bus stop is ___ the school, so we walk for only one minute.",
+      "choices": [
+        "near",
+        "far",
+        "between",
+        "under"
+      ],
+      "answer": "near",
+      "explain": {
+        "es": "Near significa cerca de.",
+        "zh": "near 是「近」。"
+      },
+      "meaning": {
+        "es": "La parada de autobús está cerca de la escuela, así que caminamos solo un minuto.",
+        "zh": "巴士站離學校很近，所以我們只走一分鐘。"
+      },
+      "word": "near"
     }
   ]
 }

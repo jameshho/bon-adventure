@@ -4,12 +4,17 @@ extends RefCounted
 ## a session's questions without repeats and shuffles each question's four answers over the
 ## four answer desks. Knows nothing about the classroom: a new language needs only a new file.
 ##
-## A question: {"id", "topic", "level", "text" (one ___ blank), "choices" (4), "answer",
-## "explain" {code: text}, "meaning"? {code: text}, "noun"? (words.json key, Chinese)}.
+## A question: {"id", "topic", "level" (1-4), "text" (one ___ blank), "choices" (4), "answer",
+## "explain" {code: text}, "meaning"? {code: text}, "noun"? (words.json key, Chinese),
+## "word"? (words.json key the answer is a form of or completes: estar, to be, a preposition)}.
 ## The answer is the word itself, so a shuffle can never change which desk is right.
+## A question with a "noun" or a "word" is tracked on that key (tracked_key(); practice_log.gd).
 const DIR := "res://data/grammar_class/"
 const BLANK := "___"
 const CHOICES := 4
+## Bank levels (one per game level) and the fewest questions each needs (a class is 5).
+const LEVELS := 4
+const MIN_PER_LEVEL := 5
 
 var language := ""
 var topics: Dictionary = {}
@@ -34,24 +39,66 @@ func load_bank(code: String) -> bool:
 static func has_bank(code: String) -> bool:
 	return FileAccess.file_exists(DIR + code + ".json")
 
-## `count` different questions (all of them when the bank is smaller): those on a noun the word
-## memory wants first (word_memory.gd, 24 Nov 2026: due, then allowed new), the rest in random order.
-## `min_level` > 1 (Desk Dash levels 3 and 4, LEARN-06, 25 Nov 2026): questions of that
-## "level" or higher come first; the rest of the bank fills the class while it has too few.
-func pick(count: int, rng: RandomNumberGenerator, min_level := 1) -> Array:
-	var order: Array = questions.duplicate()
+## The words.json key a question is tracked on ("" = not tracked): its "noun" (Chinese measure
+## words: the noun decides the measure word) or its "word" (15 Dec 2026: the word the answer is a
+## form of, estar / to be, or the listed word or expression the answer completes, a place
+## preposition or "at night"). Questions on a rule with no listed word (ser, the -s of "she
+## plays", do / does, in / on / at before times) have neither and are not tracked.
+static func tracked_key(question: Dictionary) -> String:
+	var key := str(question.get("noun", ""))
+	return key if key != "" else str(question.get("word", ""))
+
+## The questions of bank level `level`.
+func of_level(level: int) -> Array:
+	return questions.filter(func(q): return int(q.get("level", 1)) == level)
+
+## `count` different questions for a class at game level `level` (Desk Dash levels, 15 Dec 2026):
+## only that level's own questions (each level has at least MIN_PER_LEVEL, so a class of 5 never
+## leaves its level). Only when `count` is larger than the level (the picker's rounds stepper) do
+## the easier levels fill the class, nearest first, then the harder ones.
+## Within a level: the questions on a word the word memory wants first (word_memory.gd, 24 Nov
+## 2026: due, then allowed new), the rest in random order. Only the first question of each word
+## is moved up, so a word many questions share (estar, to be) cannot fill the class with one
+## answer.
+func pick(count: int, rng: RandomNumberGenerator, level := 1) -> Array:
+	var levels: Array = [level]
+	for lower in range(level - 1, 0, -1):
+		levels.append(lower)
+	for higher in range(level + 1, LEVELS + 1):
+		levels.append(higher)
+	var picked: Array = []
+	for n in levels:
+		if picked.size() >= count:
+			break
+		picked.append_array(_ordered(of_level(n), rng))
+	return picked.slice(0, mini(count, picked.size()))
+
+func _ordered(list: Array, rng: RandomNumberGenerator) -> Array:
+	var order: Array = list.duplicate()
 	shuffle(order, rng)
-	var nouns: Array = order.map(func(q): return str(q.get("noun", ""))).filter(func(n): return n != "")
-	if not nouns.is_empty():
-		var ranked: Array = preload("res://scripts/learning/word_memory.gd").shared().order(nouns, rng)
-		var rank := func(q) -> int:
-			var i := ranked.find(str(q.get("noun", "")))
-			return i if i >= 0 else ranked.size()
-		order.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
-	if min_level > 1:
-		var hard: Array = order.filter(func(q): return int(q.get("level", 1)) >= min_level)
-		order = hard + order.filter(func(q): return int(q.get("level", 1)) < min_level)
-	return order.slice(0, mini(count, order.size()))
+	var keys: Array = []
+	var first := {}
+	for question in order:
+		var key := tracked_key(question)
+		if key != "" and not first.has(key):
+			first[key] = str(question.get("id", ""))
+			keys.append(key)
+	if keys.is_empty():
+		return order
+	var ranked: Array = preload("res://scripts/learning/word_memory.gd").shared().order(keys, rng)
+	var rank := func(q) -> int:
+		var key := tracked_key(q)
+		if key == "" or str(first.get(key, "")) != str(q.get("id", "")):
+			return ranked.size()
+		var i := ranked.find(key)
+		return i if i >= 0 else ranked.size()
+	# Stable: questions of equal rank keep their shuffled order.
+	var sorted: Array = []
+	for r in range(ranked.size() + 1):
+		for question in order:
+			if rank.call(question) == r:
+				sorted.append(question)
+	return sorted
 
 ## The question's four answers in random desk order.
 static func desk_answers(question: Dictionary, rng: RandomNumberGenerator) -> Array:
@@ -83,6 +130,7 @@ static func problems(bank: Dictionary, code: String, others: Array, words: Dicti
 		found.append("%s.json: 'language' is not '%s'" % [code, code])
 	var topics_in: Dictionary = bank.get("topics", {})
 	var ids := {}
+	var per_level := {}
 	var list: Array = bank.get("questions", [])
 	if list.size() < 10:
 		found.append("%s.json: %d questions; a session needs 10" % [code, list.size()])
@@ -115,6 +163,18 @@ static func problems(bank: Dictionary, code: String, others: Array, words: Dicti
 			var shown := str(noun.get("text", {}).get(code, ""))
 			if shown == "" or not text.contains(shown):
 				found.append(where + ": noun '%s' is not the game's word in the sentence" % question.noun)
+		if question.has("word"):
+			if question.has("noun"):
+				found.append(where + ": has both a noun and a word")
+			if str(words.get(str(question.word), {}).get("text", {}).get(code, "")) == "":
+				found.append(where + ": word '%s' is not a listed word" % question.word)
+		var level := int(question.get("level", 0))
+		if level < 1 or level > LEVELS:
+			found.append(where + ": level %s is not 1 to %d" % [question.get("level", "-"), LEVELS])
+		per_level[level] = int(per_level.get(level, 0)) + 1
+	for level in range(1, LEVELS + 1):
+		if int(per_level.get(level, 0)) < MIN_PER_LEVEL:
+			found.append("%s.json: level %d has %d questions; a class needs %d" % [code, level, int(per_level.get(level, 0)), MIN_PER_LEVEL])
 	for topic in topics_in:
 		for other in others:
 			if str(topics_in[topic].get("name", {}).get(other, "")) == "":

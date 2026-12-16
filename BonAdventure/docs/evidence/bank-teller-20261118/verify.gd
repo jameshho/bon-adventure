@@ -37,6 +37,7 @@ func run() -> void:
 	_logic()
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
+	preload("res://scripts/learning/game_progress.gd").shared().unlock("teller_bank", 4)  # the level this check tests: the whole game (a new profile starts at level 1; 15 Dec 2026)
 	for i in 4: await process_frame
 	if game.day_night:
 		game.day_night.pause()

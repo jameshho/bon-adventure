@@ -2811,6 +2811,15 @@ Checks: `docs/evidence/police-detective-20261106/verify.gd` (station and both ga
 `verify_clues.gd` (8,000 generated rounds), the updated `police-interior-20261028` and
 `police-officer-20261101` checks; views: `docs/evidence/police-detective-20261106/capture.gd` and `*.png`.
 
+**Lineup tracking (15 Dec 2026, to be confirmed by the user; purpose and rule on the
+[learning card](../game/minigames.md#spot-the-suspect)).** The lineup plays as before, and each
+round is now one practice question on the describing word of each clue (the last of the clue's
+`words` in `data/detective_game.json`: red, long, beard). The first suspect chosen marks each
+word by whether that suspect fits its clue (`detective_clues.gd` `tested_word()`,
+`clue_marks()`; `police_detective_session.gd` `accuse()`), and `generate_lineup()` lets the word
+memory choose among a few sound rounds. It replaces the 7 Nov 2026 decision that the lineup stays
+untracked. Check: `docs/evidence/minigame-tracking-20261215/verify.gd`.
+
 | Decision | Choice |
 | --- | --- |
 | Shell | **20 × 22** (was 12 × 15), walls 5.8. **Front fixed:** facade, door, walk, parking and police car unchanged; grows rearward to z 59.5 and evenly to both sides (x 33–53, station frame). New gable roof; the facade follows the roof |
@@ -4367,9 +4376,23 @@ the other games. Purpose and progression: [learning card](../game/minigames.md#n
   customer no longer counts toward the session.
 - The shared money screen with `only` = the four bills; its Coins section now hides when no coin
   is offered ([money panel options](COMPONENTS.md#money-panel-options)).
-- Not tracked in the journal (amounts are generated language, like Pay Up!); no rewards.
+- Not tracked in the journal (amounts are generated language, like Pay Up!); no rewards. Looked at
+  again 15 Dec 2026 and left untracked; the reason is on the
+  [learning card](../game/minigames.md#next-please).
 - Check: `docs/evidence/bank-teller-20261118/verify.gd` (`bank_teller` in `tools/run_checks.py`);
   screenshots in the same folder.
+- **Levels and stars (15 Dec 2026; the ladder is a proposal to confirm, owned by the
+  [learning card](../game/minigames.md#next-please)).** The game uses the shared progression
+  ([MINIGAMES.md → Progression](MINIGAMES.md#progression)): four levels in `data/activities.json`
+  `teller_bank` (`stages`, `max_dollars`, `short`, `change`, `impostor`), read by
+  `teller_session.gd` `_plan()` each time a session starts; the last level is `{}`, the game as
+  described in this section and the next two. A level only removes customers and amount stages
+  from the plan; the seat, the monitor, the alarm button, the manager and every line are
+  unchanged (the alarm button is on the counter at every level, as a hidden surprise). Stars come
+  from the miss the game already reported per customer (`_miss()`); being let go ends the session
+  unfinished, so it gives no stars. Saves: no entry for this game means level 1. The older bank
+  checks unlock level 4 first. Check: `docs/evidence/bank-teller-levels-20261215/verify.gd`
+  (`bank_teller_levels`).
 
 ### Impostors and the police escort — 21 November 2026
 

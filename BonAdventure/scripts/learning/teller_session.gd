@@ -34,8 +34,14 @@ extends Node
 ## The customer reacts in character (data/phrases.json group "teller", personas in
 ## data/bank_teller.json). A customer counts when served right the first time; at the
 ## progress target the window closes, the screen fades back to the lobby and the banker thanks
-## the player. Nothing is saved and no word is tracked (amounts are generated language, like
-## the supermarket till).
+## the player. No word is tracked (amounts are generated language, like the supermarket till);
+## since 15 Dec 2026 a finished session saves its stars and level (below).
+## Levels (15 Dec 2026, a proposal to confirm; docs/game/minigames.md#next-please): the shared
+## levels and stars (game_progress.gd) with four levels in data/activities.json "teller_bank":
+## "stages" (the amount stages of the in-session ramp, in order), "max_dollars", "short" (one
+## customer short of money), "change" (the change customer) and "impostor" (false: never one).
+## Level 4 is `{}`, the game as described above. A customer with a mistake is the session's miss
+## (_miss()), so stars need nothing more; being let go ends the session unfinished (no stars).
 ##
 ## Shared parts (docs/guides/MINIGAMES.md#building-a-minigame): minigame_host.gd (the banker, the
 ## "!", talking, the leave question), minigame_zone.gd (the fade and placing the player), the
@@ -45,6 +51,7 @@ const Host := preload("res://scripts/learning/minigame_host.gd")
 const Zone := preload("res://scripts/learning/minigame_zone.gd")
 const Presence := preload("res://scripts/learning/npc_presence.gd")
 const Board := preload("res://scripts/learning/activity_board.gd")
+const Progress := preload("res://scripts/learning/game_progress.gd")
 const Currency := preload("res://scripts/learning/currency.gd")
 const HouseCharacters := preload("res://scripts/characters/house_characters.gd")
 const PlushLife := preload("res://scripts/characters/plush_life.gd")
@@ -217,6 +224,10 @@ var _previous_camera: Camera3D
 var _alarm: Node3D
 var _self_view := false
 var _rng := RandomNumberGenerator.new()
+## The current level's settings (data/activities.json "levels"; {} = the whole game), read by
+## _plan() when a session starts.
+var level: Dictionary = {}
+const STAGES := ["hundreds", "fifties", "mixed"]
 
 func setup(shop_dialogue, shop_panel, money_panel, interaction_controller, explorer: Node3D, world: Node3D, game) -> void:
 	name = "TellerSession"
@@ -320,29 +331,36 @@ func start_game() -> void:
 ## and fifty, 3 change, 4 any multiple of 5; the short one is 1, 2 or 4, and the impostor (when
 ## the impostor_chance roll allows one) another of those. Extra customers (after a mistake)
 ## bring mixed amounts.
+## The level (15 Dec 2026) may leave out the change customer, the short one and the impostor.
 func _plan() -> void:
+	level = Progress.shared().params(ACTIVITY)
 	var target := maxi(1, Board.shared().target(ACTIVITY))
 	_spawned = 0
-	_change_at = target - 2 if target >= 3 else -1
+	_change_at = target - 2 if target >= 3 and bool(level.get("change", true)) else -1
 	var short: Array = []
 	for i in range(1, maxi(target, 2)):
 		if i != _change_at:
 			short.append(i)
-	_short_at = -1 if short.is_empty() else int(short[_rng.randi_range(0, short.size() - 1)])
-	short.erase(_short_at)
+	_short_at = -1
+	if not short.is_empty() and bool(level.get("short", true)):
+		_short_at = int(short[_rng.randi_range(0, short.size() - 1)])
+		short.erase(_short_at)
 	_impostor_at = -1
-	if not short.is_empty() and _rng.randf() < float(data.get("impostor_chance", 0.75)):
+	if bool(level.get("impostor", true)) and not short.is_empty() and _rng.randf() < float(data.get("impostor_chance", 0.75)):
 		_impostor_at = int(short[_rng.randi_range(0, short.size() - 1)])
 	_personas = []
 
 ## The amount stage of customer `number` in a session of `target`: "hundreds", "fifties" or
 ## "mixed" (docs/game/minigames.md, Next, Please! progression).
-static func stage_of(number: int, target: int) -> String:
+## `stages` (a level's "stages", 15 Dec 2026): the stages this level has, easiest first; the ramp
+## stops at the last one (["hundreds"]: whole hundreds all session; two: no "mixed").
+static func stage_of(number: int, target: int, stages: Array = STAGES) -> String:
+	var at := 2
 	if number < maxi(1, roundi(target * 0.4)):
-		return "hundreds"
-	if number < maxi(2, roundi(target * 0.6)):
-		return "fifties"
-	return "mixed"
+		at = 0
+	elif number < maxi(2, roundi(target * 0.6)):
+		at = 1
+	return str(stages[mini(at, stages.size() - 1)]) if not stages.is_empty() else str(STAGES[at])
 
 ## A request in dollars for `stage`, between `low` and `high` (multiples of 100).
 static func amount_for(stage: String, rng: RandomNumberGenerator, low := 100, high := 500) -> int:
@@ -384,7 +402,8 @@ func _new_customer(spot: Vector3) -> Dictionary:
 		var options: Array = data.get("change_dollars", [100, 200])
 		dollars = int(options[_rng.randi_range(0, options.size() - 1)])
 	else:
-		dollars = amount_for(stage_of(number, _target()), _rng, int(data.get("min_dollars", 100)), int(data.get("max_dollars", 500)))
+		dollars = amount_for(stage_of(number, _target(), level.get("stages", STAGES)), _rng, int(data.get("min_dollars", 100)),
+				int(level.get("max_dollars", data.get("max_dollars", 500))))
 	var short := kind == "withdraw" and number == _short_at
 	var impostor := kind == "withdraw" and number == _impostor_at
 	var balance := balance_for(dollars, short, _rng, int(data.get("balance_extra_max", 600)), int(data.get("short_max", 100)))
