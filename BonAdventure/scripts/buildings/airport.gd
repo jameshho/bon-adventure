@@ -3,7 +3,7 @@ extends RefCounted
 ## airport unit (scenes/town/airport.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- airport
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign"]
+const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign", "exterior_pass"]
 const BathFixtures := preload("res://scripts/world/bath_fixtures.gd")
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -968,3 +968,23 @@ func one_front_sign(town: Node3D, _game) -> void:
 		print("one_front_sign: removed ", town.get_path_to(sign))
 		sign.get_parent().remove_child(sign)
 		sign.free()
+
+## Exterior pass (15 Dec 2026, one base / one roof edge for the civic buildings;
+## docs/guides/BUILDING_DESIGN_BLUEPRINT.md "Exterior pass", docs/evidence/exterior-civic-20261215/).
+## The terminal's dark front cornice goes; the shared trim coping runs round the flat roof's edge
+## and the stone plinth round the terminal's walls (stopping at the door and at the control tower,
+## which is not touched). The AIRPORT sign stays on the header above the 5.6 m doors: 0.4 above the
+## canopy would cover the door glass.
+func exterior_pass(town: Node3D, game) -> void:
+	var parts := preload("res://scripts/buildings/exterior_parts.gd")
+	var trim := preload("res://scripts/buildings/exterior_trim.gd")
+	var gone: int = parts.remove(town, game, ["Map facades/AIRPORT/Facade cornice"])
+	var root := town.get_node("Airport/Terminal") as Node3D
+	trim.coping(game, root, [[-113.40, 235.32, -78.60, 235.90], [-113.40, 254.00, -78.60, 254.40],
+			[-113.40, 235.90, -113.00, 254.00], [-79.00, 235.90, -78.60, 254.00]], 7.24)
+	trim.plinth(game, root, [
+		[-112.38, 235.82, -97.70, 235.88], [-94.30, 235.82, -79.62, 235.88], # front, either side of the door
+		[-113.18, 235.74, -113.12, 254.18], [-113.12, 254.12, -78.88, 254.18], # west, back
+		[-78.88, 235.74, -78.82, 241.40]])                                   # east, up to the tower
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "airport", 9)
+	print("AIRPORT exterior_pass: removed %d, coping and plinth added" % gone)
