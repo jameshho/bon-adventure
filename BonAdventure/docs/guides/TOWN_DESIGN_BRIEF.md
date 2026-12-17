@@ -4989,12 +4989,12 @@ lined", clean edges and some planting, without slowing the game. Base steps `roa
 | Breaks | All lines stop at the 11 crossings; edge lines stop at the 15 sidewalk openings (drive mouths) |
 | Planting beds | The 22 wall beds' brown soil slabs became low clipped ground cover (0.3 high, shrub green `4f7a40`), so they read as planted from the air, where their shrubs are hidden |
 | Road edges | Checked: the sidewalk runs along every lot frontage except at drives, so no kerb pieces were added |
+| Sidewalk planting | Step `sidewalk_planting`: 19 low groups on the lawn just past the outer sidewalk, at most one per 16 units of road (2 hedges between domed shrubs, 4 yews between loose shrubs, the rest pairs of domed shrubs), each slid to a spot clear of drives, lots, walks, doors and the earlier dressing; no collision, the beds' greens; +0.7 draw calls per view ([evidence](../evidence/sidewalk-planting-20261216/NOTES.md)) |
 
 Drives and car parks share the road material but are not lined. Lines and breaks come from the
 geometry when the step runs (how: [evidence](../evidence/road-lines-20261216/NOTES.md)); to
 change colours or sizes, change the uniforms of the road's marked material in a new step. Cost:
 4–6 fewer draw calls per view (the dash boxes went), triangles unchanged.
 
-**To confirm (user):** colours and sizes of the lines; the green bed covers. **Later, only if
-wanted:** hedges and bush groups along the sidewalks (planned item 4, not built; would add draw
-calls).
+**To confirm (user):** colours and sizes of the lines; the green bed covers; how many sidewalk
+plant groups (more would fit only as shrub pairs; the park side of the road has none).

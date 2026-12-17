@@ -8959,3 +8959,16 @@ Checks (`tools/run_checks.py`, isolated `HOME`, `dev_focus.txt` = `all`, run onc
 **PASS (3):** `runtime_resources`, `building_access` (Godot crashed on exit after the summary,
 judged by it), `interaction`. **Not run:** `part2` and the vehicle checks (road shape, collisions,
 drives and lots unchanged), the full suite, a baseline comparison, a phone/web build.
+
+## Sidewalk planting — 16 December 2026, night
+
+Not committed when this was written. Base step `sidewalk_planting`
+([sidewalk-planting-20261216](../evidence/sidewalk-planting-20261216/NOTES.md)): 19 shrub, yew and
+hedge groups past the loop road's outer sidewalk. 29 views rendered and looked at; cost measured on
+desktop and at phone settings (+0.7 / +0.5 draw calls per view). Positions listed from the baked
+scene: none inside the loop.
+
+Checks (`tools/run_checks.py`, isolated `HOME`, `dev_focus.txt` = `all`, run once):
+**PASS (3):** `runtime_resources`, `building_access` (Godot crashed on exit after the summary,
+judged by it), `interaction`. **Not run:** the full suite, a baseline comparison, a phone/web build.
+

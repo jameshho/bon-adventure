@@ -42,7 +42,8 @@ sit on the benches; trees, hedges, shrubs, rose bushes and benches are words, as
 
 The loop road has an even dashed yellow centre line and white edge lines that stop at crossings
 and drives, and the planting beds by the shops are low green ground cover with shrubs, not bare
-soil. Built 16 Dec, not yet reviewed.
+soil. Small groups of shrubs, yews and hedges stand on the lawn just past the outer sidewalk
+([views](../evidence/sidewalk-planting-20261216/NOTES.md)). Built 16 Dec, not yet reviewed.
 [Record](../guides/TOWN_DESIGN_BRIEF.md#road-lines-and-planted-beds--16-december-2026) ·
 [views and cost](../evidence/road-lines-20261216/NOTES.md)
 

@@ -1574,3 +1574,7 @@ became ground-cover boxes of the same count and range (no change).
 [Numbers](../../evidence/road-lines-20261216/NOTES.md#cost). Pattern for other painted lines
 (car-park bays, runway): paint them in the surface's shader rather than adding boxes.
 
+Sidewalk planting (same day, step `sidewalk_planting`): 19 shrub, yew and hedge groups in the
+beds' two greens with the plant draw distance, so they join the existing plant batches: **+0.7
+draw calls per view** (phone settings +0.5), at most +3.
+[Numbers](../../evidence/sidewalk-planting-20261216/NOTES.md#cost).

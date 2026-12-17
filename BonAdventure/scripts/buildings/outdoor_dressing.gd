@@ -631,3 +631,126 @@ func _lamp(at: Vector2) -> void:
 	_round("Streetlight lamp", "sphere", Vector3(at.x, 2.82, at.y), Vector3(0.34, 0.38, 0.34), LAMP_GLASS)
 	_solid("Post lamp solid", Vector3(at.x, 1.4, at.y), 0.1, 2.8)
 	_count("lamps")
+
+# --- Sidewalk planting (16 Dec 2026) -----------------------------------------------------------
+
+## Base step `sidewalk_planting` (user, 16 Dec 2026: "maybe some bushes", without slowing the
+## game). Low planting groups on the lawn just past the loop road's outer sidewalk, one group per
+## STREET_GROUP of road at most, two of every three a clipped hedge between two domed shrubs, the
+## third a yew between two loose shrubs. A scan in half-unit steps slides each group to the next
+## spot where it passes the same keep-clear test as the rest of the dressing (drives, lots, walks,
+## doors, buildings, vehicles, the earlier dressing), trying the other kind and then a pair of
+## shrubs before moving on. No collision (as every
+## hedge and shrub here), only the existing words hedge and shrub, and the two greens and the
+## plant draw distance of the beds and car park hedges, so the groups batch with them.
+const STREET_GROUP := 16.0
+const STREET_OFFSET := 9.4   # from the road's centre line: 0.95 past the sidewalk's outer edge
+const STREET_HEDGE := 4.2
+
+static func plant_sidewalks(town_root: Node3D, main) -> void:
+	var dressing = new()
+	dressing.street(town_root, main)
+
+func street(town_root: Node3D, main) -> void:
+	town = town_root
+	game = main
+	holder = town.get_node(HOLDER)
+	_collect()
+	for rect in FORECOURTS:
+		forecourts.append(Rect2(rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]))
+	# The earlier dressing stands in the way too (_collect() skips its holder); kerbs are ground.
+	for node in holder.get_children():
+		if node is Node3D and not str(node.name).begins_with("Car park kerb"):
+			var box := _bounds(node)
+			if box.size != Vector3.ZERO:
+				rects.append([_rect(box).grow(0.3), "dressing " + str(node.name)])
+	var along := PackedFloat32Array([0.0])
+	for i in range(loop.size()):
+		along.append(along[i] + loop[i].distance_to(loop[(i + 1) % loop.size()]))
+	var total := along[along.size() - 1]
+	var reasons := {}
+	var segment := 0
+	var placed := 0
+	var s := 0.0
+	var since := STREET_GROUP  # road since the last group
+	var kind := 0
+	while s < total - 0.5:
+		while along[segment + 1] < s:
+			segment += 1
+		var a := loop[segment]
+		var b := loop[(segment + 1) % loop.size()]
+		var tangent := (b - a).normalized()
+		var point := a.lerp(b, (s - along[segment]) / maxf(along[segment + 1] - along[segment], 0.001))
+		var out := Vector2(tangent.y, -tangent.x)
+		if Geometry2D.is_point_in_polygon(point + out * STREET_OFFSET, loop):
+			out = -out
+		var centre := point + out * STREET_OFFSET
+		if since < STREET_GROUP:
+			s += 0.5
+			since += 0.5
+			continue
+		# Slide along the road to the next spot where a group fits: hedge, yew cluster, pair.
+		var reason := _street_group(centre, tangent, out, kind % 3 == 2)
+		if reason != "":
+			reason = _street_group(centre, tangent, out, kind % 3 != 2)
+		if reason != "":
+			reason = _street_pair(centre, tangent)
+		if reason == "":
+			placed += 1
+			kind += 1
+			since = 0.0
+		elif fmod(s, 4.0) < 0.25:
+			reasons[reason] = reasons.get(reason, 0) + 1
+		s += 0.5
+		since += 0.5
+	var keys := counts.keys()
+	keys.sort()
+	print("BASE sidewalk_planting: %d groups along %.0f units of road; " % [placed, total],
+		", ".join(keys.map(func(key): return "%s %d" % [key, counts[key]])))
+	print("  blocked (samples every 4 units): ", reasons)
+
+## Hedge between two domes, or (cluster) a yew between two loose shrubs. "" when placed.
+func _street_group(centre: Vector2, tangent: Vector2, out: Vector2, cluster: bool) -> String:
+	var reach := 2.3 if cluster else STREET_HEDGE * .5 + 0.55
+	# A hedge is 0.6 deep: its middle samples test that; the shrubs at the ends test their width.
+	for i in range(7):
+		var reason := _blocked(centre + tangent * reach * (i - 3) / 3.0, 0.7 if cluster or i == 0 or i == 6 else 0.45)
+		if reason != "":
+			return reason
+	if cluster:
+		_street_plant("shrub", centre + out * 0.35, 3, 0.0)
+		for side in [-1.0, 1.0]:
+			_street_plant("shrub", centre + tangent * side * 1.25 - out * 0.1, 0, side)
+		return ""
+	var hedge: Node3D = load(SPECIES % "hedge").instantiate()
+	hedge.name = "Street hedge"
+	hedge.set("length", STREET_HEDGE)
+	hedge.set("profile", 0)
+	hedge.set("draw_range", PLANT_RANGE)
+	hedge.position = Vector3(centre.x, 0, centre.y)
+	hedge.rotation.y = atan2(-tangent.y, tangent.x)
+	holder.add_child(hedge, true)
+	_count("hedges")
+	for side in [-1.0, 1.0]:
+		_street_plant("shrub", centre + tangent * side * (STREET_HEDGE * .5 + 0.6), 1, side)
+	return ""
+
+## The fallback: two domed shrubs either side of the group's middle.
+func _street_pair(centre: Vector2, tangent: Vector2) -> String:
+	for side in [-1.0, 1.0]:
+		var reason := _blocked(centre + tangent * side * 0.75, 0.7)
+		if reason != "":
+			return reason
+	for side in [-1.0, 1.0]:
+		_street_plant("shrub", centre + tangent * side * 0.75, 1, side)
+	return ""
+
+func _street_plant(species: String, at: Vector2, profile: int, turn: float) -> void:
+	var plant: Node3D = load(SPECIES % species).instantiate()
+	plant.name = "Street yew" if profile == 3 else "Street shrub"
+	plant.set("profile", profile)
+	plant.set("draw_range", PLANT_RANGE)
+	plant.position = Vector3(at.x, 0, at.y)
+	plant.rotation.y = 1.2 + turn * 0.9
+	holder.add_child(plant, true)
+	_count("yews" if profile == 3 else "shrubs")
