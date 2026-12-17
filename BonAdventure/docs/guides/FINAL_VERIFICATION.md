@@ -8946,3 +8946,16 @@ Final run: `tools/run_checks.py` (isolated `HOME`, `dev_focus.txt` = `all`, each
   - the burger pad has no collision;
   - the MERCADO plaque stands off the wall;
   - the Chapel journal chapter showed 0 stickers (not investigated).
+
+## Road lines and planted beds — 16 December 2026, night
+
+Not committed when this was written. Base steps `road_lines` and `planting_bed_cover`
+([road-lines-20261216](../evidence/road-lines-20261216/NOTES.md)): painted centre and edge lines
+on the loop road, green ground cover on the 22 planting beds. 29 views rendered before and after
+and looked at; cost measured on desktop and at phone settings (4–6 fewer draw calls per view).
+The shader catalogue was rebuilt: 117 variants, 112 saved, 0 errors.
+
+Checks (`tools/run_checks.py`, isolated `HOME`, `dev_focus.txt` = `all`, run once):
+**PASS (3):** `runtime_resources`, `building_access` (Godot crashed on exit after the summary,
+judged by it), `interaction`. **Not run:** `part2` and the vehicle checks (road shape, collisions,
+drives and lots unchanged), the full suite, a baseline comparison, a phone/web build.

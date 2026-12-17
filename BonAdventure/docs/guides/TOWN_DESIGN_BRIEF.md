@@ -4975,3 +4975,26 @@ baseline was run on the scene before this change):
 expected-failures file were not edited here (P2: update the four vehicle checks to eight parked
 cars and one bus). Appearance: 24 street and aerial views and five gazebo views rendered before
 and after and looked at; not checked on a phone or in the browser.
+
+## Road lines and planted beds — 16 December 2026
+
+**Built 16 Dec 2026 (not yet reviewed by the user).** User request: "make sure all the roads are
+lined", clean edges and some planting, without slowing the game. Base steps `road_lines`
+(`scripts/buildings/road_markings.gd`, `shaders/road.gdshader`) and `planting_bed_cover`.
+
+| Part | Built |
+| --- | --- |
+| Centre line | Even dashed yellow line along the whole loop road (2.4 dash, 5.6 period, 0.2 wide, town units), painted by the road's own material; replaces the 58 sparse yellow dash boxes |
+| Edge lines | Solid white line 0.45 in from each road edge (0.15 wide) |
+| Breaks | All lines stop at the 11 crossings; edge lines stop at the 15 sidewalk openings (drive mouths) |
+| Planting beds | The 22 wall beds' brown soil slabs became low clipped ground cover (0.3 high, shrub green `4f7a40`), so they read as planted from the air, where their shrubs are hidden |
+| Road edges | Checked: the sidewalk runs along every lot frontage except at drives, so no kerb pieces were added |
+
+Drives and car parks share the road material but are not lined. Lines and breaks come from the
+geometry when the step runs (how: [evidence](../evidence/road-lines-20261216/NOTES.md)); to
+change colours or sizes, change the uniforms of the road's marked material in a new step. Cost:
+4–6 fewer draw calls per view (the dash boxes went), triangles unchanged.
+
+**To confirm (user):** colours and sizes of the lines; the green bed covers. **Later, only if
+wanted:** hedges and bush groups along the sidewalks (planned item 4, not built; would add draw
+calls).

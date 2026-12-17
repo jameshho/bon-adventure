@@ -36,6 +36,16 @@ sit on the benches; trees, hedges, shrubs, rose bushes and benches are words, as
 [Record](../guides/TOWN_DESIGN_BRIEF.md#outdoor-dressing-between-the-buildings--15-december-2026) ·
 [views and cost](../evidence/outdoor-dressing-20261215/NOTES.md)
 
+<img src="../evidence/road-lines-20261216/after-road-air-east.jpg" width="560" alt="Lined road by the electronics store">
+
+*East road, 16 Dec ([before](../evidence/road-lines-20261216/before-road-air-east.jpg)).*
+
+The loop road has an even dashed yellow centre line and white edge lines that stop at crossings
+and drives, and the planting beds by the shops are low green ground cover with shrubs, not bare
+soil. Built 16 Dec, not yet reviewed.
+[Record](../guides/TOWN_DESIGN_BRIEF.md#road-lines-and-planted-beds--16-december-2026) ·
+[views and cost](../evidence/road-lines-20261216/NOTES.md)
+
 ## Home
 
 <img src="../evidence/home-expansion-20261112/aerial-front-east.png" width="480" alt="The home from above">

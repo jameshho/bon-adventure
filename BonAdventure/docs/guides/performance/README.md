@@ -1563,3 +1563,14 @@ them (`BurgerSite/Burger/Far dining`, 110 pieces, 14,720 triangles): **+1 draw**
 drawn from 31.5 m, where the real ones stop, out to the stand-in swap. The options weighed (opaque
 windows, longer ranges for the real pieces) are in the
 [notes](../../evidence/cleanup-pizza-hospital-20261216/NOTES.md). Not measured on a phone.
+
+## Road lines in the road shader — 16 December 2026
+
+The loop road's centre dashes were 58 separate boxes. The base step `road_lines` paints the
+centre and edge lines in `road.gdshader` instead (`markings` on the road's own material copy; UVs
+plus a one-pixel mask texture for the breaks): the boxes went, **4–6 fewer draw calls per view**,
+triangles unchanged, one extra texture read per road pixel. The 22 planting beds' soil boxes
+became ground-cover boxes of the same count and range (no change).
+[Numbers](../../evidence/road-lines-20261216/NOTES.md#cost). Pattern for other painted lines
+(car-park bays, runway): paint them in the surface's shader rather than adding boxes.
+

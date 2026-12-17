@@ -7,7 +7,7 @@ extends RefCounted
 ##   const STEPS := ["add_bench", ...]          # applied in this order, each exactly once
 ##   func add_bench(town: Node3D, game) -> void # town = Main's Apartment, scale 1.3, town coords
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "remove_bird", "tulip_beds", "plaza_fountains", "bronze_statue", "statue_blueprint", "statue_traced", "statue_traced_refit", "statue_reference", "statue_reference_finish", "statue_angular_portrait", "statue_temple_hair", "statue_hair_relief_fit", "statue_single_bronze", "bench_placement", "statue_patina", "statue_patina_warm", "toy_scooter", "toy_scooter_full_size", "statue_town_bronze", "mystery_house_site", "coplanar_gaps", "coplanar_gaps_2", "lion_blueprint_display", "lion_clay_display", "lion_clay_face_rework", "lion_clay_ears_fit", "lion_clay_eyes_mane", "lion_clay_ears_mane_two_layers", "giraffe_clay_display", "giraffe_clay_colours", "giraffe_clay_refine", "elephant_clay_display", "red_panda_clay_display", "elephant_clay_colours", "panda_clay_display", "cow_clay_display", "gorilla_clay_display", "panda_clay_face", "gorilla_clay_refine", "cow_clay_colours_eyes", "deer_clay_display", "cow_clay_muzzle", "gorilla_clay_eyelids", "deer_clay_eyes_ears", "cow_clay_lower_lip", "cow_clay_muzzle_reverted", "kangaroo_clay_display", "lion_clay_second_pass", "lion_crawl_display", "lion_crawl_colours", "lion_mix_display", "lion_temp_marks", "lion_temp_marks_lower", "rhino_clay_display", "zebra_clay_display", "lion_clay_roams", "lion_designs_removed", "black_bear_clay_display", "black_bear_clay_front_row", "black_bear_clay_soles", "flamingo_clay_display", "flamingo_clay_colours", "black_bear_cub_beside_bear", "black_bear_cub_clear_of_zebra", "flamingo_clay_back_feathers", "black_bear_cub_body", "golden_retriever_clay_display", "black_bear_cub_body_reverted", "black_bear_adult_clay_display", "black_bears_front_row_pair", "black_bear_cub_baby", "black_bear_cub_young_face", "golden_retriever_clay_coat", "duck_clay_display", "black_bear_cub_lighter_fur", "pig_clay_display", "clay_animals_roam", "clay_animals_spacing", "animals_bigger", "zoo_zones", "chapel_old_outline", "home_expansion_ground", "home_side_pad_trim", "statue_word", "clay_animals_unpacked", "parked_vehicles", "warehouse_entrance_walk", "spawn_clear_car", "clay_meshes_external", "pig_clay_walks", "clay_animals_walk", "rooster_clay_display", "capybara_clay_display", "tiger_clay_walks", "monkey_clay_display", "horse_clay_walks", "capybara_clay_walks", "chick_clay_display", "tutorial_lot_clear", "fish_under_water", "zoo_plaza_benches_removed", "zoo_welcome_sign_removed", "zoo_food_booth", "hen_clay_display", "zoo_food_booth_sign_fit", "hen_clay_roams", "monkey_sheep_clay_roam", "pastel_ground", "school_campus_site", "hospital_warehouse_lots", "school_library_lots", "school_library_room", "fewer_cars", "outdoor_dressing", "gazebo_roof", "outdoor_cleanup", "park_sign_label", "drive_stems", "flower_bed_off_walk", "garden_bench3_off_walk", "gazebo_roof_word", "garden_bench_backs_word"]
+const STEPS := ["solid_roofs", "remove_bird", "tulip_beds", "plaza_fountains", "bronze_statue", "statue_blueprint", "statue_traced", "statue_traced_refit", "statue_reference", "statue_reference_finish", "statue_angular_portrait", "statue_temple_hair", "statue_hair_relief_fit", "statue_single_bronze", "bench_placement", "statue_patina", "statue_patina_warm", "toy_scooter", "toy_scooter_full_size", "statue_town_bronze", "mystery_house_site", "coplanar_gaps", "coplanar_gaps_2", "lion_blueprint_display", "lion_clay_display", "lion_clay_face_rework", "lion_clay_ears_fit", "lion_clay_eyes_mane", "lion_clay_ears_mane_two_layers", "giraffe_clay_display", "giraffe_clay_colours", "giraffe_clay_refine", "elephant_clay_display", "red_panda_clay_display", "elephant_clay_colours", "panda_clay_display", "cow_clay_display", "gorilla_clay_display", "panda_clay_face", "gorilla_clay_refine", "cow_clay_colours_eyes", "deer_clay_display", "cow_clay_muzzle", "gorilla_clay_eyelids", "deer_clay_eyes_ears", "cow_clay_lower_lip", "cow_clay_muzzle_reverted", "kangaroo_clay_display", "lion_clay_second_pass", "lion_crawl_display", "lion_crawl_colours", "lion_mix_display", "lion_temp_marks", "lion_temp_marks_lower", "rhino_clay_display", "zebra_clay_display", "lion_clay_roams", "lion_designs_removed", "black_bear_clay_display", "black_bear_clay_front_row", "black_bear_clay_soles", "flamingo_clay_display", "flamingo_clay_colours", "black_bear_cub_beside_bear", "black_bear_cub_clear_of_zebra", "flamingo_clay_back_feathers", "black_bear_cub_body", "golden_retriever_clay_display", "black_bear_cub_body_reverted", "black_bear_adult_clay_display", "black_bears_front_row_pair", "black_bear_cub_baby", "black_bear_cub_young_face", "golden_retriever_clay_coat", "duck_clay_display", "black_bear_cub_lighter_fur", "pig_clay_display", "clay_animals_roam", "clay_animals_spacing", "animals_bigger", "zoo_zones", "chapel_old_outline", "home_expansion_ground", "home_side_pad_trim", "statue_word", "clay_animals_unpacked", "parked_vehicles", "warehouse_entrance_walk", "spawn_clear_car", "clay_meshes_external", "pig_clay_walks", "clay_animals_walk", "rooster_clay_display", "capybara_clay_display", "tiger_clay_walks", "monkey_clay_display", "horse_clay_walks", "capybara_clay_walks", "chick_clay_display", "tutorial_lot_clear", "fish_under_water", "zoo_plaza_benches_removed", "zoo_welcome_sign_removed", "zoo_food_booth", "hen_clay_display", "zoo_food_booth_sign_fit", "hen_clay_roams", "monkey_sheep_clay_roam", "pastel_ground", "school_campus_site", "hospital_warehouse_lots", "school_library_lots", "school_library_room", "fewer_cars", "outdoor_dressing", "gazebo_roof", "outdoor_cleanup", "park_sign_label", "drive_stems", "flower_bed_off_walk", "garden_bench3_off_walk", "gazebo_roof_word", "garden_bench_backs_word", "road_lines", "planting_bed_cover"]
 const Plaza = preload("res://scripts/buildings/monument_plaza.gd")
 
 ## Collision for the decorative gazebo roof cap (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -2501,3 +2501,41 @@ func garden_bench_backs_word(town: Node3D, _game) -> void:
 		assert(bodies.size() == 1, "garden_bench_backs_word: expected one body under back" + suffix)
 		bodies[0].set_meta("vocabulary_root_path", bodies[0].get_path_to(seat))
 	print("BASE garden_bench_backs_word: 5 bench backs name their seats")
+
+## Painted road lines (user, 16 Dec 2026: "make sure all the roads are lined"). The loop road's
+## own copy of road.gdshader paints an even dashed yellow centre line and a white line along each
+## edge, stopped at every crossing and drive mouth (scripts/buildings/road_markings.gd). The 58
+## separate yellow dash boxes it replaces go, so the road costs no extra draw calls.
+func road_lines(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/road_markings.gd").build(town)
+
+## The 22 planting beds of outdoor_dressing.gd read as bare brown slabs from farther than about
+## 27 m, where render_culling hides their shrubs (plants draw nearer than pieces). Each soil slab
+## becomes a low clipped ground cover in the shrubs' darker green, still one box and one range
+## (PIECE_RANGE 120, as before), so the bed looks planted from the air and costs no extra draw.
+## Up close the shrubs and roses rise out of it, lifted to stand on it.
+func planting_bed_cover(town: Node3D, game) -> void:
+	const COVER := Color("4f7a40")  # bush_species.gd's shrub green
+	const HEIGHT := 0.3
+	var beds := 0
+	var plants := 0
+	for root in town.get_node("OutdoorDressing").get_children():
+		if not str(root.name).begins_with("Planting bed soil"):
+			continue
+		var mesh_node := root.get_child(0) as MeshInstance3D
+		var size: Vector3 = (mesh_node.mesh as BoxMesh).size
+		var inset := Vector3(0.2 if size.x > size.z else 0.3, 0.0, 0.3 if size.x > size.z else 0.2)
+		var cover := Vector3(size.x - inset.x, HEIGHT, size.z - inset.z)
+		mesh_node.mesh = game.shared_box_mesh(cover)
+		mesh_node.material_override = game.material_for(COVER)
+		root.position.y = HEIGHT * 0.5 - 0.02
+		root.name = "Planting bed cover"
+		beds += 1
+		var area := AABB(root.position - size * 0.5 - Vector3(0, 1, 0), size + Vector3(0, 2, 0))
+		for plant in town.get_node("OutdoorDressing").get_children():
+			var title := str(plant.name)
+			if (title.begins_with("Bed shrub") or title.begins_with("Bed rose bush")) and area.has_point(plant.position) and plant.position.y < 0.1:
+				plant.position.y = HEIGHT - 0.12
+				plants += 1
+	assert(beds == 22, "planting_bed_cover: expected 22 planting beds, found %d" % beds)
+	print("BASE planting_bed_cover: %d beds covered, %d shrubs lifted onto them" % [beds, plants])
