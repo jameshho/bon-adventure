@@ -13,7 +13,7 @@ extends RefCounted
 ## the checks in docs/police-*/ use them.
 const STEPS := ["solid_roofs", "evidence_poster_words", "evidence_shelf_objects", "lobby_layout", "reception_officer_chairs",
 	"interiors_polish",
-	"coplanar_gaps", "coplanar_gaps_2", "glass_windows", "real_windows", "two_lockers", "door_sounds", "palette_snap", "exterior_pass", "shared_doors", "exterior_sides", "rail_solids"]
+	"coplanar_gaps", "coplanar_gaps_2", "glass_windows", "real_windows", "two_lockers", "door_sounds", "palette_snap", "exterior_pass", "shared_doors", "exterior_sides", "rail_solids", "station_seats", "offices_sign_back", "entrance_mat_pick", "cell_pillow_drop"]
 
 const LEFT := 33.12
 const RIGHT := 52.88
@@ -376,15 +376,20 @@ func reception_officer_chairs(town: Node3D, _game) -> void:
 		body.add_child(high)
 
 ## A chair in the product art style, origin at the seat centre (0.46 above the floor), front -z.
-static func _chair_mesh(art, style: String) -> ArrayMesh:
+## `part` "seat" builds only the seat (shell, cushion, front roll), "frame" everything else
+## (station_seats: the seat is its own flat mesh, so the seating controller finds the top).
+static func _chair_mesh(art, style: String, part := "all") -> ArrayMesh:
 	var cloth: String = CHAIR_STYLES[style][0]
 	var steel: String = CHAIR_STYLES[style][1]
 	var floor := -.46
 	art.begin()
-	# Seat: a shell under a plump cushion with a rounded front edge.
-	art.bx(Vector3(0, -.05, -.01), Vector3(.5, .03, .48), steel, Art.SATIN)
-	art.bx(Vector3(0, .0, .0), Vector3(.48, .08, .44), cloth, Art.MATTE)
-	art.cyl(Vector3(0, .0, -.22), Vector3(.08, .48, .08), cloth, Art.MATTE, Vector3(0, 0, PI / 2), 10)
+	if part != "frame":
+		# Seat: a shell under a plump cushion with a rounded front edge.
+		art.bx(Vector3(0, -.05, -.01), Vector3(.5, .03, .48), steel, Art.SATIN)
+		art.bx(Vector3(0, .0, .0), Vector3(.48, .08, .44), cloth, Art.MATTE)
+		art.cyl(Vector3(0, .0, -.22), Vector3(.08, .48, .08), cloth, Art.MATTE, Vector3(0, 0, PI / 2), 10)
+		if part == "seat":
+			return art.finish("Police chair %s seat" % style)
 	# Backrest: a cushion tilted back on two posts.
 	art.bx(Vector3(0, .33, .24), Vector3(.46, .34, .07), cloth, Art.MATTE, Vector3(.12, 0, 0))
 	art.bx(Vector3(0, .33, .275), Vector3(.48, .36, .02), steel, Art.SATIN, Vector3(.12, 0, 0))
@@ -414,7 +419,7 @@ static func _chair_mesh(art, style: String) -> ArrayMesh:
 			for side in [-1.0, 1.0]:
 				art.bx(Vector3(side * .26, .12, -.04), Vector3(.03, .2, .03), steel, Art.METAL)
 				art.bx(Vector3(side * .26, .22, .03), Vector3(.05, .03, .36), steel, Art.SATIN)
-	return art.finish("Police chair " + style)
+	return art.finish("Police chair " + style + ("" if part == "all" else " " + part))
 
 
 ## Interiors polish, 9 Nov 2026 (docs/guides/TOWN_DESIGN_BRIEF.md "Interiors polish"; light pass):
@@ -771,3 +776,154 @@ func rail_solids(town: Node3D, _game) -> void:
 	Solids.add_box(inside.get_node("Viewing rail"), "Viewing rail", AABB(Vector3(-202.45, 1.26, 94.12), Vector3(.08, .08, 6.08)))
 	Solids.add_box(inside.get_node("Rail post"), "Viewing rail post", AABB(Vector3(-202.45, 0.0, 100.03), Vector3(.08, 1.30, .08)))
 	print("police rail_solids: 2 boxes")
+
+## Seats that could not be sat on (16 Dec 2026, town pass; docs/evidence/town-pass-c-20261216/NOTES.md):
+## 1. the six station chairs (reception_officer_chairs) were one 1.27 m mesh each, so the
+##    seating controller found no flat seat top: the seat (shell, cushion, front roll) becomes its
+##    own "Seat cushion" mesh and the rest stays the chair's frame; look, words and collision stay;
+## 2. the cell's concrete bench was a 0.9 block (1.17 m in the world, chest high): it becomes a
+##    0.4 bench (0.52 m) with its blanket lying on it, seated facing away from the cell wall.
+const CELL_BENCH_HEIGHT := .4
+
+func station_seats(town: Node3D, _game) -> void:
+	var site: Node3D = town.get_node("RelocatedSites/Police")
+	var art = Art.new()
+	var split := 0
+	for title in STATION_CHAIRS:
+		var chair := site.find_child(title, true, false) as Node3D
+		if chair == null:
+			push_error("police station_seats: %s not found" % title)
+			continue
+		var mesh: MeshInstance3D = null
+		for child in chair.get_children():
+			if child is MeshInstance3D:
+				mesh = child
+		var style: String = STATION_CHAIRS[title][1]
+		var seat := MeshInstance3D.new()
+		seat.name = "Seat cushion"
+		seat.mesh = _chair_mesh(art, style, "seat")
+		seat.transform = mesh.transform
+		chair.add_child(seat)
+		mesh.mesh = _chair_mesh(art, style, "frame")
+		split += 1
+	var bench := site.find_child("Cell bench", true, false) as Node3D
+	var blanket := site.find_child("Bench blanket", true, false) as Node3D
+	if bench == null or blanket == null:
+		push_error("police station_seats: cell bench or blanket not found")
+		return
+	var slab: MeshInstance3D = null
+	for child in bench.get_children():
+		if child is MeshInstance3D and child.mesh != null:
+			slab = child
+	if slab == null:
+		push_error("police station_seats: cell bench mesh not found")
+		return
+	var to_town := town.global_transform.affine_inverse()
+	var before: AABB = to_town * slab.global_transform * slab.get_aabb()
+	var ratio := CELL_BENCH_HEIGHT / before.size.y
+	if slab.mesh is BoxMesh:
+		var box := (slab.mesh as BoxMesh).duplicate() as BoxMesh
+		box.size.y *= ratio
+		slab.mesh = box
+	else:
+		slab.scale.y *= ratio
+	for shape_node in bench.find_children("*", "CollisionShape3D", true, false):
+		if shape_node.shape is BoxShape3D:
+			var shape := (shape_node.shape as BoxShape3D).duplicate() as BoxShape3D
+			shape.size.y *= ratio
+			shape_node.shape = shape
+	var after: AABB = to_town * slab.global_transform * slab.get_aabb()
+	bench.global_position += town.global_basis * Vector3(0, before.position.y - after.position.y, 0)
+	blanket.global_position -= town.global_basis * Vector3(0, before.end.y - (before.position.y + after.size.y), 0)
+	# The bench stands against the cell's south wall (town -z): the sitter faces north (+z).
+	bench.set_meta("sit_forward", (bench.global_basis.inverse() * (town.global_basis * Vector3(0, 0, 1))).normalized())
+	print("police station_seats: %d chairs split, cell bench %.2f -> %.2f high" % [split, before.size.y, after.size.y])
+
+## The "OFICINAS" lettering (OFFICES sign lettering) stands above the 3.0 evidence partition,
+## above the rear rooms' ceiling, so only its back showed, mirrored, over the wall from the lobby.
+## It now shows one side only (the side no one can see), so the lobby no longer sees it mirrored
+## (16 Dec 2026, town pass; where an offices sign should go is a design question in the NOTES).
+func offices_sign_back(town: Node3D, _game) -> void:
+	var label := town.get_node_or_null("RelocatedSites/Police/OFFICES sign lettering") as Label3D
+	if label == null:
+		push_error("police offices_sign_back: label not found")
+		return
+	label.double_sided = false
+	print("police offices_sign_back: one-sided")
+
+## The entrance mat's pick box had the same height as the front path's (both 0.02 .. 0.07), so a
+## click hit the path and the word "entrance" could not be clicked here; the mat's box now
+## reaches 0.04 higher (16 Dec 2026, town pass).
+func entrance_mat_pick(town: Node3D, _game) -> void:
+	var mat := town.get_node_or_null("RelocatedSites/Police/Police Station entrance mat")
+	if mat == null:
+		push_error("police entrance_mat_pick: mat not found")
+		return
+	for shape_node in mat.find_children("*", "CollisionShape3D", true, false):
+		if shape_node.shape is BoxShape3D:
+			var shape := (shape_node.shape as BoxShape3D).duplicate() as BoxShape3D
+			shape.size.y += .04
+			shape_node.shape = shape
+			shape_node.position.y += .02
+	print("police entrance_mat_pick: done")
+
+
+## town-pass-c (16 Dec 2026): station_seats lowered the cell bench 0.5 (0.9 -> 0.4), but the bench's
+## pillow had already been merged into the light-baked room mesh (tools/light_bake.gd), so it stayed at
+## the old height and floated above the bench. Lower the triangles that lie wholly in the pillow's box.
+const PILLOW_BOX := AABB(Vector3(-159.3, .8, 76.9), Vector3(3.2, .45, 1.4))
+const PILLOW_DROP := .5
+
+
+func cell_pillow_drop(town: Node3D, _game) -> void:
+	var to_town := town.global_transform.affine_inverse()
+	var moved := 0
+	for m in town.get_node("RelocatedSites/Police").find_children("*", "MeshInstance3D", true, false):
+		var source := (m as MeshInstance3D).mesh as ArrayMesh
+		if source == null:
+			continue
+		var xf: Transform3D = to_town * m.global_transform
+		if not PILLOW_BOX.intersects(xf * m.get_aabb()):
+			continue
+		var delta: Vector3 = xf.basis.inverse() * Vector3(0, -PILLOW_DROP, 0)
+		var out := ArrayMesh.new()
+		var changed := false
+		for si in source.get_surface_count():
+			var arrays: Array = source.surface_get_arrays(si)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var count := idx.size() if idx.size() > 0 else verts.size()
+			var inside := {}
+			var outside := {}
+			for t in range(0, count, 3):
+				var tri: Array[int] = []
+				var all_in := true
+				for k in 3:
+					var v := idx[t + k] if idx.size() > 0 else t + k
+					tri.append(v)
+					if not PILLOW_BOX.has_point(xf * verts[v]):
+						all_in = false
+				for v in tri:
+					if all_in:
+						inside[v] = true
+					else:
+						outside[v] = true
+			var shift: Array = inside.keys().filter(func(v): return not outside.has(v))
+			if not shift.is_empty():
+				for v in shift:
+					verts[v] += delta
+				arrays[Mesh.ARRAY_VERTEX] = verts
+				moved += shift.size()
+				changed = true
+			var flags := source.surface_get_format(si) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES
+			out.add_surface_from_arrays(source.surface_get_primitive_type(si), arrays, [], {}, flags)
+			out.surface_set_material(si, source.surface_get_material(si))
+			out.surface_set_name(si, source.surface_get_name(si))
+		if changed:
+			out.custom_aabb = source.custom_aabb
+			for key in source.get_meta_list():
+				out.set_meta(key, source.get_meta(key))
+			m.mesh = out
+	if moved == 0:
+		push_error("police cell_pillow_drop: no pillow triangles found")
+	print("police cell_pillow_drop: %d vertices lowered %.2f" % [moved, PILLOW_DROP])

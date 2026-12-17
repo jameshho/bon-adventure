@@ -7,7 +7,7 @@ extends RefCounted
 ##   const STEPS := ["add_bench", ...]          # applied in this order, each exactly once
 ##   func add_bench(town: Node3D, game) -> void # town = Main's Apartment, scale 1.3, town coords
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "remove_bird", "tulip_beds", "plaza_fountains", "bronze_statue", "statue_blueprint", "statue_traced", "statue_traced_refit", "statue_reference", "statue_reference_finish", "statue_angular_portrait", "statue_temple_hair", "statue_hair_relief_fit", "statue_single_bronze", "bench_placement", "statue_patina", "statue_patina_warm", "toy_scooter", "toy_scooter_full_size", "statue_town_bronze", "mystery_house_site", "coplanar_gaps", "coplanar_gaps_2", "lion_blueprint_display", "lion_clay_display", "lion_clay_face_rework", "lion_clay_ears_fit", "lion_clay_eyes_mane", "lion_clay_ears_mane_two_layers", "giraffe_clay_display", "giraffe_clay_colours", "giraffe_clay_refine", "elephant_clay_display", "red_panda_clay_display", "elephant_clay_colours", "panda_clay_display", "cow_clay_display", "gorilla_clay_display", "panda_clay_face", "gorilla_clay_refine", "cow_clay_colours_eyes", "deer_clay_display", "cow_clay_muzzle", "gorilla_clay_eyelids", "deer_clay_eyes_ears", "cow_clay_lower_lip", "cow_clay_muzzle_reverted", "kangaroo_clay_display", "lion_clay_second_pass", "lion_crawl_display", "lion_crawl_colours", "lion_mix_display", "lion_temp_marks", "lion_temp_marks_lower", "rhino_clay_display", "zebra_clay_display", "lion_clay_roams", "lion_designs_removed", "black_bear_clay_display", "black_bear_clay_front_row", "black_bear_clay_soles", "flamingo_clay_display", "flamingo_clay_colours", "black_bear_cub_beside_bear", "black_bear_cub_clear_of_zebra", "flamingo_clay_back_feathers", "black_bear_cub_body", "golden_retriever_clay_display", "black_bear_cub_body_reverted", "black_bear_adult_clay_display", "black_bears_front_row_pair", "black_bear_cub_baby", "black_bear_cub_young_face", "golden_retriever_clay_coat", "duck_clay_display", "black_bear_cub_lighter_fur", "pig_clay_display", "clay_animals_roam", "clay_animals_spacing", "animals_bigger", "zoo_zones", "chapel_old_outline", "home_expansion_ground", "home_side_pad_trim", "statue_word", "clay_animals_unpacked", "parked_vehicles", "warehouse_entrance_walk", "spawn_clear_car", "clay_meshes_external", "pig_clay_walks", "clay_animals_walk", "rooster_clay_display", "capybara_clay_display", "tiger_clay_walks", "monkey_clay_display", "horse_clay_walks", "capybara_clay_walks", "chick_clay_display", "tutorial_lot_clear", "fish_under_water", "zoo_plaza_benches_removed", "zoo_welcome_sign_removed", "zoo_food_booth", "hen_clay_display", "zoo_food_booth_sign_fit", "hen_clay_roams", "monkey_sheep_clay_roam", "pastel_ground", "school_campus_site", "hospital_warehouse_lots", "school_library_lots", "school_library_room", "fewer_cars", "outdoor_dressing", "gazebo_roof", "outdoor_cleanup", "park_sign_label", "drive_stems"]
+const STEPS := ["solid_roofs", "remove_bird", "tulip_beds", "plaza_fountains", "bronze_statue", "statue_blueprint", "statue_traced", "statue_traced_refit", "statue_reference", "statue_reference_finish", "statue_angular_portrait", "statue_temple_hair", "statue_hair_relief_fit", "statue_single_bronze", "bench_placement", "statue_patina", "statue_patina_warm", "toy_scooter", "toy_scooter_full_size", "statue_town_bronze", "mystery_house_site", "coplanar_gaps", "coplanar_gaps_2", "lion_blueprint_display", "lion_clay_display", "lion_clay_face_rework", "lion_clay_ears_fit", "lion_clay_eyes_mane", "lion_clay_ears_mane_two_layers", "giraffe_clay_display", "giraffe_clay_colours", "giraffe_clay_refine", "elephant_clay_display", "red_panda_clay_display", "elephant_clay_colours", "panda_clay_display", "cow_clay_display", "gorilla_clay_display", "panda_clay_face", "gorilla_clay_refine", "cow_clay_colours_eyes", "deer_clay_display", "cow_clay_muzzle", "gorilla_clay_eyelids", "deer_clay_eyes_ears", "cow_clay_lower_lip", "cow_clay_muzzle_reverted", "kangaroo_clay_display", "lion_clay_second_pass", "lion_crawl_display", "lion_crawl_colours", "lion_mix_display", "lion_temp_marks", "lion_temp_marks_lower", "rhino_clay_display", "zebra_clay_display", "lion_clay_roams", "lion_designs_removed", "black_bear_clay_display", "black_bear_clay_front_row", "black_bear_clay_soles", "flamingo_clay_display", "flamingo_clay_colours", "black_bear_cub_beside_bear", "black_bear_cub_clear_of_zebra", "flamingo_clay_back_feathers", "black_bear_cub_body", "golden_retriever_clay_display", "black_bear_cub_body_reverted", "black_bear_adult_clay_display", "black_bears_front_row_pair", "black_bear_cub_baby", "black_bear_cub_young_face", "golden_retriever_clay_coat", "duck_clay_display", "black_bear_cub_lighter_fur", "pig_clay_display", "clay_animals_roam", "clay_animals_spacing", "animals_bigger", "zoo_zones", "chapel_old_outline", "home_expansion_ground", "home_side_pad_trim", "statue_word", "clay_animals_unpacked", "parked_vehicles", "warehouse_entrance_walk", "spawn_clear_car", "clay_meshes_external", "pig_clay_walks", "clay_animals_walk", "rooster_clay_display", "capybara_clay_display", "tiger_clay_walks", "monkey_clay_display", "horse_clay_walks", "capybara_clay_walks", "chick_clay_display", "tutorial_lot_clear", "fish_under_water", "zoo_plaza_benches_removed", "zoo_welcome_sign_removed", "zoo_food_booth", "hen_clay_display", "zoo_food_booth_sign_fit", "hen_clay_roams", "monkey_sheep_clay_roam", "pastel_ground", "school_campus_site", "hospital_warehouse_lots", "school_library_lots", "school_library_room", "fewer_cars", "outdoor_dressing", "gazebo_roof", "outdoor_cleanup", "park_sign_label", "drive_stems", "flower_bed_off_walk", "garden_bench3_off_walk", "gazebo_roof_word", "garden_bench_backs_word"]
 const Plaza = preload("res://scripts/buildings/monument_plaza.gd")
 
 ## Collision for the decorative gazebo roof cap (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -2430,3 +2430,74 @@ func _clamp_stem(points: PackedVector3Array, axis: int, edge: float, side: float
 			moved += 1
 	return moved
 
+
+## Town pass d (16 Dec 2026; docs/evidence/town-pass-d-20261216/NOTES.md). The lagoon's flower
+## bed (Flower bed4 and its five blossoms 16-20, the only "flower" words in the park) lay under
+## the Garden Charles walk and the rolling park ground that were laid over it later: the bed was
+## buried and only the blossom tops poked through the walk, mostly unclickable. Bed and blossoms
+## move 1.4 m south onto the lawn beside the walk and stand on the rolling ground, measured from
+## its collision faces under each piece. Their words, sizes and spacing stay.
+const FLOWER_BED_SHIFT := -1.4
+func flower_bed_off_walk(town: Node3D, _game) -> void:
+	var ground := _faces_in_town(town, "PublicGarden/Rolling park ground")
+	var walk := _faces_in_town(town, "PublicGarden/Garden Charles walk")
+	for name in ["Flower bed4", "Flower blossom16", "Flower blossom17", "Flower blossom18", "Flower blossom19", "Flower blossom20"]:
+		var node := town.get_node(name) as Node3D
+		var at := node.position + Vector3(0, 0, FLOWER_BED_SHIFT)
+		var lift: float = _height_at(ground, at.x, at.z)
+		assert(not is_nan(lift), "flower_bed_off_walk: no park ground under " + name)
+		assert(is_nan(_height_at(walk, at.x, at.z)), "flower_bed_off_walk: still on the walk: " + name)
+		# The originals stood on the old ground at y 0: keep their height above it.
+		node.position = Vector3(at.x, at.y + lift, at.z)
+		print("BASE flower_bed_off_walk: %s to %s (ground %.2f)" % [name, node.position.snappedf(0.01), lift])
+
+## Garden bench 3 (north lawn of the lagoon) stood with its east leg on the edge of the Lagoon
+## walk: the whole bench moves 0.8 m west onto the lawn; it keeps its facing and height.
+func garden_bench3_off_walk(town: Node3D, _game) -> void:
+	for name in ["Garden bench seat3", "Garden bench back3", "Garden bench leg5", "Garden bench leg6"]:
+		(town.get_node("PublicGarden/" + name) as Node3D).position.x -= 0.8
+	print("BASE garden_bench3_off_walk: seat at %s" % town.get_node("PublicGarden/Garden bench seat3").position)
+
+## The gazebo's terracotta roof cap (Map facades/GAZEBO, made solid by solid_roofs) covers the
+## "roof" word's eave board, so a click on the roof found the cap's RoofSolid, which has no word,
+## and showed nothing: the gazebo journal chapter's "roof" could only be found from below. The
+## cap's body now names the roof word root (vocabulary_root_path, read by
+## interaction_controller.gd vocabulary_target); no mesh, collision or word changes.
+func gazebo_roof_word(town: Node3D, _game) -> void:
+	var roof := town.get_node("RelocatedSites/Gazebo/Gazebo roof")
+	var bodies := town.get_node("Map facades/GAZEBO/Faceted roof cap").find_children("RoofSolid", "StaticBody3D", true, false)
+	assert(bodies.size() == 1, "gazebo_roof_word: expected one RoofSolid under the cap")
+	bodies[0].set_meta("vocabulary_root_path", bodies[0].get_path_to(roof))
+	print("BASE gazebo_roof_word: %s -> %s" % [town.get_path_to(bodies[0]), bodies[0].get_meta("vocabulary_root_path")])
+
+## Collision triangles (town coordinates) of every concave shape under `path`.
+func _faces_in_town(town: Node3D, path: String) -> PackedVector3Array:
+	var faces := PackedVector3Array()
+	var to_town := town.global_transform.affine_inverse()
+	for shape_node in town.get_node(path).find_children("*", "CollisionShape3D", true, false):
+		if shape_node.shape is ConcavePolygonShape3D:
+			var into: Transform3D = to_town * shape_node.global_transform
+			for point in (shape_node.shape as ConcavePolygonShape3D).get_faces():
+				faces.append(into * point)
+	return faces
+
+## Highest triangle top at town (x, z), or NAN where none lies above or below it.
+func _height_at(faces: PackedVector3Array, x: float, z: float) -> float:
+	var best := NAN
+	for i in range(0, faces.size(), 3):
+		var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(x, 50, z), Vector3.DOWN, faces[i], faces[i + 1], faces[i + 2])
+		if hit != null and (is_nan(best) or hit.y > best):
+			best = hit.y
+	return best
+
+## The public garden's five benches carry the word "bench" on the seat plank only; the back
+## board (the part seen first from behind) has a collider but no word, so a click on it showed
+## nothing. Each back's body now names its own seat as the word root, as gazebo_roof_word does.
+func garden_bench_backs_word(town: Node3D, _game) -> void:
+	for suffix in ["", "3", "4", "5", "6"]:
+		var seat := town.get_node("PublicGarden/Garden bench seat" + suffix)
+		assert(str(seat.get_meta("word_key", "")) == "bench", "garden_bench_backs_word: seat%s has no bench word" % suffix)
+		var bodies := town.get_node("PublicGarden/Garden bench back" + suffix).find_children("*", "StaticBody3D", true, false)
+		assert(bodies.size() == 1, "garden_bench_backs_word: expected one body under back" + suffix)
+		bodies[0].set_meta("vocabulary_root_path", bodies[0].get_path_to(seat))
+	print("BASE garden_bench_backs_word: 5 bench backs name their seats")

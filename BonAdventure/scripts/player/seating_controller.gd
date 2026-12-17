@@ -1,6 +1,8 @@
 extends Node
 ## Chair/bench interaction and clearance checks; no learning/save ownership.
 ## Seats keep node-local points, so seats on moving roots (swan boats) stay valid.
+## Seat tops: the broadest mesh at most 0.55 m thick; a sit_enabled node drawn as one tall mesh
+## (a high stool or bar stool) sits on top of the whole node (high_seat_top(), 16 Dec 2026).
 ## Optional seat metadata: sit_root, sit_label, sit_reach (world Vector2 horizontal/vertical),
 ## sit_priority (world distance subtracted when choosing), stand_position (node-local),
 ## sit_message. A seat with meta playground_swing (its swing pivot,
@@ -36,6 +38,11 @@ const SEAT_WORDS := ["chair","bench","armchair","sofa","wheelchair"]
 ## A figure within this horizontal distance of a seat point (and the seat nearest to it)
 ## occupies that seat.
 const OCCUPY_RADIUS := 0.6
+## A sit_enabled node with no flat seat-top mesh (at most 0.55 m thick) is a high stool when all
+## its meshes together are at most this high and this long (metres, world; a bench drawn as one
+## mesh is up to 3.4 m long): high_seat_top().
+const HIGH_SEAT_HEIGHT := 1.1
+const HIGH_SEAT_WIDTH := 3.6
 const FIGURE_LAYER: int = preload("res://scripts/characters/house_characters.gd").FIGURE_LAYER
 
 func setup(scene) -> void:
@@ -78,12 +85,21 @@ func add_seats(under: Node) -> void:
             if mesh.mesh == null: continue
             var box := mesh_bounds(mesh)
             if box.size.y > 0.55 or minf(box.size.x,box.size.z) < 0.3: continue
-            if key == "sofa" and "cushion" in str(mesh.name).to_lower(): cushions.append(box)
+            # A cushion drawn as "SeatCushion/Visual" counts by its parent's name (16 Dec 2026).
+            if key == "sofa" and "cushion" in (str(mesh.name)+" "+str(mesh.get_parent().name)).to_lower(): cushions.append(box)
             var area := box.size.x*box.size.z
             if area > score:
                 score = area
                 best = box
-        if score < 0: continue
+        # A high stool or bar stool drawn as one mesh (legs and top together) has no flat top:
+        # a node that opted in with sit_enabled sits on the top of all its meshes instead, when
+        # they are stool-sized (16 Dec 2026, the school computer lab's 0.69 m stools).
+        if score < 0 and node.get_meta("sit_enabled",false): best = high_seat_top(meshes)
+        # A sit_enabled node drawn only by its room's baked mesh (no mesh of its own left) sits at
+        # its sit_position (16 Dec 2026, the school's interior-finish wall benches).
+        if score < 0 and best.size == Vector3.ZERO and node.get_meta("sit_enabled",false) and node.has_meta("sit_position"):
+            best = AABB(node.to_global(node.get_meta("sit_position")),Vector3(0.01,0,0.01))
+        if score < 0 and best.size == Vector3.ZERO: continue
         var tops: Array[AABB] = [best]
         if cushions.size() > 1: tops = cushions
         # Exclude only the furniture itself for approach/exit sight lines.
@@ -118,6 +134,20 @@ func add_seats(under: Node) -> void:
         var bed := bed_seat(node)
         if not bed.is_empty(): seats.append(bed)
     make_interactables()
+
+## The whole stool as its seat top (add_seats()): the merged bounds of `meshes` when they are
+## at most HIGH_SEAT_HEIGHT high and HIGH_SEAT_WIDTH long (at least 0.3 m deep), else an empty AABB.
+func high_seat_top(meshes: Array) -> AABB:
+    var merged := AABB()
+    var first := true
+    for mesh in meshes:
+        if mesh.mesh == null: continue
+        var box := mesh_bounds(mesh)
+        merged = box if first else merged.merge(box)
+        first = false
+    if first or merged.size.y > HIGH_SEAT_HEIGHT: return AABB()
+    if minf(merged.size.x,merged.size.z) < 0.3 or maxf(merged.size.x,merged.size.z) > HIGH_SEAT_WIDTH: return AABB()
+    return merged
 
 ## The seats under `parts` (a building unit about to be freed, Main.remove_unit(), 26 Nov 2026)
 ## and any already freed leave the lists; add_seats() finds them again when the unit returns.

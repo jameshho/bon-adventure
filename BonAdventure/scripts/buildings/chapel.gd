@@ -17,7 +17,7 @@ extends RefCounted
 ## the exterior word "church" and carry no collision except the tower's RoofSolid
 ## (docs/evidence/town-checks/check_map_facades.gd); the front wall's collision is a thin body in the site, behind
 ## the glass, so a street ray still picks the facade.
-const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rebuild", "grand_chapel", "inner_ladder", "palette_snap", "closed_entrance", "closed_entrance_2"]
+const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rebuild", "grand_chapel", "inner_ladder", "palette_snap", "closed_entrance", "closed_entrance_2", "pew_seats"]
 
 const Geo := preload("res://scripts/buildings/mystery.gd")
 const SITE := "RelocatedSites/Chapel"
@@ -1109,3 +1109,19 @@ func closed_entrance_2(town: Node3D, _game) -> void:
 			gone += 1
 	if gone != 1:
 		push_error("chapel closed_entrance_2: removed %d door leaves, expected 1" % gone)
+
+## The organ bench is a seat (16 Dec 2026, docs/evidence/town-pass-a-20261216): one 0.62 m block
+## with no word, so it gets sit_enabled and faces the organ (sit_forward), seated by
+## seating_controller.gd high_seat_top(). The pews (word "pew") are left alone: a seat is an
+## Interactable and loses its word, and "pew" is a Church journal word found only here (a design
+## question in the evidence notes).
+func pew_seats(town: Node3D, _game) -> void:
+	var site: Node3D = town.get_node("RelocatedSites/Chapel")
+	var bench: Node3D = site.get_node("Organ bench")
+	var organ: Node3D = site.get_node("Chapel pipe organ")
+	var toward: Vector3 = bench.global_basis.inverse() * (organ.global_position - bench.global_position)
+	toward.y = 0
+	toward = Vector3(signf(toward.x), 0, 0) if absf(toward.x) > absf(toward.z) else Vector3(0, 0, signf(toward.z))
+	bench.set_meta("sit_enabled", true)
+	bench.set_meta("sit_forward", toward)
+	print("CHAPEL pew_seats: organ bench faces %s" % toward)

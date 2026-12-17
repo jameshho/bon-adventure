@@ -7,7 +7,7 @@ extends RefCounted
 ## islands and the salesperson.
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- furniture
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["showroom_tidy", "coplanar_gaps", "coplanar_gaps_2", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides"]
+const STEPS := ["showroom_tidy", "coplanar_gaps", "coplanar_gaps_2", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "showroom_seats", "showroom_seat_words", "sofa_pick_box"]
 
 const Y0 := .03
 const FIGURE_LAYER: int = preload("res://scripts/characters/house_characters.gd").FIGURE_LAYER
@@ -217,3 +217,47 @@ func exterior_sides(town: Node3D, game) -> void:
 		for z in [234.0, 240.5, 247.0]:
 			sides.window(z, 3.4, 2.0, 0.7, "teal")
 	print("furniture exterior_sides: ", sides.commit())
+
+## Town pass (16 Dec 2026, docs/evidence/town-pass-b-20261216/NOTES.md): the showroom's ottomans
+## and stool are seats too (seating_controller.gd: words other than chair, bench, armchair, sofa
+## and wheelchair opt in with sit_enabled; the stool is one mesh and sits on its top).
+func showroom_seats(town: Node3D, _game) -> void:
+	var store: Node3D = town.get_node("Buildings/FurnitureStore")
+	var count := 0
+	for node in store.find_children("*", "Node3D", true, false):
+		if str(node.get_meta("word_key", "")) in ["ottoman", "stool"]:
+			node.set_meta("sit_enabled", true)
+			count += 1
+	print("furniture showroom_seats: ", count)
+
+## Undoes showroom_seats (same day): a seat is an interactable, and interactables are not words
+## (area_vocabulary.gd _drop_interactables()), so the furniture store's only ottomans and stool
+## dropped out of its word list. They are words again until the user decides (NOTES.md).
+func showroom_seat_words(town: Node3D, _game) -> void:
+	var store: Node3D = town.get_node("Buildings/FurnitureStore")
+	var count := 0
+	for node in store.find_children("*", "Node3D", true, false):
+		if str(node.get_meta("word_key", "")) in ["ottoman", "stool"] and node.has_meta("sit_enabled"):
+			node.remove_meta("sit_enabled")
+			count += 1
+	print("furniture showroom_seat_words: ", count)
+
+## The showroom sofa's main pick box stood 1.5 tall around the whole sofa, so the two throw
+## cushions on it (the chapter's only "cushion") sat inside it and every click went to the sofa
+## (town pass, 16 Dec 2026). The box now ends at the seat cushions' top; the back and arm boxes
+## (Shape2..4) are unchanged, so the sofa is still picked and sat on as before.
+func sofa_pick_box(town: Node3D, _game) -> void:
+	var sofa: Node3D = town.get_node("Buildings/FurnitureStore/Sofa")
+	var shape: CollisionShape3D = sofa.get_node("Interaction/Shape")
+	var top := -INF
+	for name in ["Cushion left", "Cushion middle", "Cushion right"]:
+		var mesh: MeshInstance3D = sofa.get_node(name)
+		top = maxf(top, (mesh.global_transform * mesh.get_aabb()).end.y)
+	var box: BoxShape3D = shape.shape.duplicate()
+	var bottom: float = -box.size.y * 0.5
+	var local_top: float = shape.to_local(Vector3(shape.global_position.x, top, shape.global_position.z)).y
+	var centre: Vector3 = shape.to_global(Vector3(0, (bottom + local_top) * 0.5, 0))
+	box.size.y = local_top - bottom
+	shape.shape = box
+	shape.global_position = centre
+	print("furniture sofa_pick_box: top now %.2f (town)" % town.to_local(shape.to_global(Vector3(0, box.size.y * 0.5, 0))).y)

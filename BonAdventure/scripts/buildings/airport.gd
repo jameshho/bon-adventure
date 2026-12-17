@@ -3,7 +3,7 @@ extends RefCounted
 ## airport unit (scenes/town/airport.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- airport
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign", "exterior_pass", "shared_doors", "terminal_finish", "remove_travel_hub", "rail_solids"]
+const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign", "exterior_pass", "shared_doors", "terminal_finish", "remove_travel_hub", "rail_solids", "gate_desk_clear", "claim_belt_picks"]
 const BathFixtures := preload("res://scripts/world/bath_fixtures.gd")
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -1154,3 +1154,55 @@ func rail_solids(town: Node3D, _game) -> void:
 			var z_end := b0.x - (TOP_SLAB_UNDERSIDE - .02 - STAIR_RAIL_H - b0.y) / slope
 			run.call(Vector3(STAIR_B_X, b0.y, b0.x), Vector3(STAIR_B_X, b0.y + (b0.x - z_end) * slope, z_end))
 	print("airport rail_solids: queue tape, stanchion and %d stair balustrade bars" % bars[0])
+
+## The gate desk stood 0.75 in front of the last waiting row's seats (terminal-local z 6.83, the
+## seats' fronts at 6.08), so a player walking up to the seat in front of it was pushed sideways
+## to the next seat (check_seats_and_swan_boats "airport seats sat on intended seat", 40/41;
+## FINAL_VERIFICATION.md). The desk, its monitor and the boarding pass on it move 0.6 toward the
+## rear wall (desk z 7.43 .. 8.18; the wall is at 8.88), keeping their x and the boarding door
+## and gate screen clear (16 Dec 2026, town pass; docs/evidence/town-pass-c-20261216/NOTES.md).
+const GATE_DESK_SHIFT := .6
+
+func gate_desk_clear(town: Node3D, _game) -> void:
+	var terminal: Node3D = town.get_node("Airport/Terminal")
+	var interior: Node3D = terminal.get_node("Interior")
+	var desk := interior.get_node_or_null("Gate desk") as Node3D
+	if desk == null:
+		push_error("gate_desk_clear: Gate desk not found")
+		return
+	var top := _local_box(terminal, desk)
+	var moving: Array[Node3D] = [desk]
+	for child in interior.get_children():
+		if not child is Node3D or child == desk: continue
+		var box := _local_box(terminal, child)
+		if box.size == Vector3.ZERO: continue
+		var centre := box.get_center()
+		if centre.x > top.position.x and centre.x < top.end.x and centre.z > top.position.z and centre.z < top.end.z \
+				and box.position.y > top.end.y - .05 and box.position.y < top.end.y + .6:
+			moving.append(child)
+	var shift: Vector3 = terminal.global_basis * Vector3(0, 0, GATE_DESK_SHIFT)
+	var names := []
+	for node in moving:
+		node.global_position += shift
+		names.append(str(node.name))
+	print("airport gate_desk_clear: moved %s by %.2f toward the rear wall" % [names, GATE_DESK_SHIFT])
+
+## The baggage carousel's and the bag belt's invisible blockers covered their belts, so the words
+## "baggage claim" (Carousel belt, the only one in the town) and "conveyor belt" (Bag belt) could
+## not be clicked. The blockers now stop the player only (FIGURE_LAYER), like the police station's
+## shelving (16 Dec 2026, town pass; docs/evidence/town-pass-c-20261216/NOTES.md).
+func claim_belt_picks(town: Node3D, _game) -> void:
+	var figure_layer: int = preload("res://scripts/characters/house_characters.gd").FIGURE_LAYER
+	var interior: Node3D = town.get_node("Airport/Terminal/Interior")
+	var count := 0
+	for title in ["Carousel collision", "Bag belt collision"]:
+		var node := interior.get_node_or_null(title)
+		if node == null:
+			push_error("claim_belt_picks: %s not found" % title)
+			continue
+		for body in [node] + node.find_children("*", "CollisionObject3D", true, false):
+			if body is CollisionObject3D:
+				body.collision_layer = figure_layer
+				body.collision_mask = 0
+				count += 1
+	print("airport claim_belt_picks: %d blockers moved to the figure layer" % count)

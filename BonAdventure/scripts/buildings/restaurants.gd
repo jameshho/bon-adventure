@@ -4,7 +4,7 @@ extends RefCounted
 ## Alta Cocina alone; Pizza and Burger and the taquería are the units `burger` and `taqueria`.
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- restaurants
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "dining_room_refresh", "pizza_burger_refit", "coplanar_gaps", "coplanar_gaps_2", "dining_game_tables", "glass_windows", "glass_windows_2", "fine_dining_dark_glass", "fine_dining_dark_glass_2", "fine_dining_real_windows", "fine_dining_real_windows_2", "fine_dining_real_windows_3", "fine_dining_single_glass", "fine_dining_single_glass_2", "facade_sign_padding", "pizza_burger_door", "taqueria_tray", "door_sounds", "palette_snap", "own_buildings", "exterior_base", "kitchen_and_outside_finish"]
+const STEPS := ["solid_roofs", "dining_room_refresh", "pizza_burger_refit", "coplanar_gaps", "coplanar_gaps_2", "dining_game_tables", "glass_windows", "glass_windows_2", "fine_dining_dark_glass", "fine_dining_dark_glass_2", "fine_dining_real_windows", "fine_dining_real_windows_2", "fine_dining_real_windows_3", "fine_dining_single_glass", "fine_dining_single_glass_2", "facade_sign_padding", "pizza_burger_door", "taqueria_tray", "door_sounds", "palette_snap", "own_buildings", "exterior_base", "kitchen_and_outside_finish", "dining_chair_seats", "customer_chair"]
 
 ## Alta Cocina dining room (Restaurants/Pizza, local frame): inside faces of the walls at
 ## x = ±14.70 and z = ±7.70, floor y .09, ceiling y 6.44. Front wall (entrance, z < 0) has the
@@ -1200,3 +1200,42 @@ func kitchen_and_outside_finish(town: Node3D, game) -> void:
 	out.service_door("Kitchen service door", Vector3(-49.05, .08, 18.0), s, Vector2(1.1, 2.4), Palette.WOOD_DARK)
 	out.service_door("Kitchen service door inside", Vector3(-49.05, .08, 18.25), n, Vector2(1.1, 2.4), Palette.WOOD_DARK)
 	print("ALTA COCINA %s; old back door triangles removed: %d" % [out.report(), gone])
+
+## Town pass (16 Dec 2026, docs/evidence/town-pass-b-20261216/NOTES.md): Alta Cocina's dining
+## chairs and the bistro chairs outside are sit_enabled, but the shell bake merged their seat
+## meshes into the room, so only the first chair ("Chair seat") still had a top to sit on. Each
+## meshless chair now carries sit_position: the first chair's seat top, the same height above
+## its node.
+func dining_chair_seats(town: Node3D, _game) -> void:
+	var room: Node3D = town.get_node(ROOM)
+	var first: Node3D = room.get_node("Chair seat")
+	var models: Array = first.find_children("*", "MeshInstance3D", true, false)
+	var model: MeshInstance3D = models[0] if models.size() > 0 else first as MeshInstance3D
+	var box: AABB = model.global_transform * model.get_aabb()
+	var rise := box.end.y - first.global_position.y
+	var count := 0
+	for part in [room, town.get_node("Map facades/FINE DINING")]:
+		for node in part.find_children("*", "Node3D", true, false):
+			if not node.get_meta("sit_enabled", false) or node.has_meta("sit_position") or node == first:
+				continue
+			if node is MeshInstance3D or not node.find_children("*", "MeshInstance3D", true, false).is_empty():
+				continue
+			node.set_meta("sit_position", node.to_local(node.global_position + Vector3.UP * rise))
+			count += 1
+	print("restaurants dining_chair_seats: ", count, " seat top ", snappedf(rise, .01), " above the node")
+
+## Town pass (16 Dec 2026): the chair under RestaurantCustomerSeat2 (the restaurant game's second
+## customer, restaurant_session.gd) is that customer's, so dining_chair_seats' seat comes off it
+## again (the player could not sit there: it stood up at once).
+func customer_chair(town: Node3D, _game) -> void:
+	var room: Node3D = town.get_node(ROOM)
+	var marker: Node3D = room.get_node("RestaurantCustomerSeat2")
+	var count := 0
+	for node in room.find_children("*", "Node3D", true, false):
+		if not node.has_meta("sit_position") or not node.get_meta("sit_enabled", false):
+			continue
+		var at: Vector3 = node.global_position - marker.global_position
+		if Vector2(at.x, at.z).length() < .3 and node.find_children("*", "MeshInstance3D", true, false).is_empty():
+			node.remove_meta("sit_position")
+			count += 1
+	print("restaurants customer_chair: ", count)

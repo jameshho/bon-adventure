@@ -14,7 +14,7 @@ extends RefCounted
 ## plan (docs/guides/TOWN_DESIGN_BRIEF.md, "School"): outer walls x -27.5..27.5, z -12.08..60.3;
 ## the hall runs x -1.8..1.8 between the classrooms, a corridor z 5.68..9.0 crosses the building,
 ## and the library's interior is the room x 15.57..27.5, z 9..24.3 (its outside is gone).
-const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2", "interior_finish", "ser_estar_poster", "library_turn", "family_board_glass", "bus_stop_seat", "reading_seats", "bus_stop_merge", "rail_solids"]
+const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2", "interior_finish", "ser_estar_poster", "library_turn", "family_board_glass", "bus_stop_seat", "reading_seats", "bus_stop_merge", "rail_solids", "high_seats"]
 
 ## Lana, the sheep teacher, under Buildings/School.
 const LANA := "TeacherLana"
@@ -2883,3 +2883,40 @@ func rail_solids(town: Node3D, _game) -> void:
 	Solids.add_box(rail[0], "Shelter back rail", AABB(Vector3(-14.9, .22, 268.80), Vector3(3.80, .08, .08)))
 	Solids.add_box(rack[0], "Bike rack", AABB(Vector3(43.65, 0.0, 283.27), Vector3(3.70, 1.07, .78)))
 	print("SCHOOL rail_solids: 2 boxes")
+
+## The school seats with no word sit (16 Dec 2026, docs/evidence/town-pass-a-20261216): the
+## canteen's eight bench seats (0.6 m blocks) and the three wall benches of the interior finish (one
+## mesh, later baked into the room) get sit_enabled; seating_controller.gd high_seat_top() seats them on top. A canteen bench
+## faces its table and a wall bench faces away from its wall (sit_forward: the bench's own +z, as
+## school_interior.gd _bench() places it). The lab and art stools (word "stool") are left alone: a
+## seat is an Interactable and loses its word (area_vocabulary.gd drop_interactables), and these are
+## the school's only stools (a design question in the evidence notes).
+func high_seats(town: Node3D, _game) -> void:
+	var school: Node3D = town.get_node("Buildings/School")
+	var made := {"canteen bench": 0, "wall bench": 0}
+	for node in school.find_children("*", "Node3D", true, false):
+		if String(node.name).begins_with("Wall bench") and node.get_parent().name == &"Interior finish":
+			node.set_meta("sit_enabled", true)
+			node.set_meta("sit_forward", Vector3(0, 0, 1))
+			# Its mesh goes into the room's baked mesh, so the seat is placed by hand: the top of
+			# _bench()'s .08 plank at .43 (seating_controller.gd uses sit_position then).
+			node.set_meta("sit_position", Vector3(0, .47, 0))
+			made["wall bench"] += 1
+	var canteen: Node3D = school.get_node(CAMPUS + "/Canteen")
+	var tables: Array = canteen.get_children().filter(func(n: Node) -> bool: return String(n.get_meta("word_key", "")) == "table")
+	for node in canteen.get_children():
+		if node.has_meta("word_key") or node.get_child_count() == 0 or not node.get_child(0) is MeshInstance3D:
+			continue
+		var box: Mesh = node.get_child(0).mesh
+		if not box is BoxMesh or not (box as BoxMesh).size.is_equal_approx(Vector3(2.4, .46, .35)):
+			continue
+		var nearest: Node3D = null
+		for table: Node3D in tables:
+			if nearest == null or table.global_position.distance_to(node.global_position) < nearest.global_position.distance_to(node.global_position):
+				nearest = table
+		var toward: Vector3 = node.global_basis.inverse() * (nearest.global_position - node.global_position)
+		node.set_meta("sit_enabled", true)
+		node.set_meta("sit_forward", Vector3(0, 0, signf(toward.z)))
+		made["canteen bench"] += 1
+	assert(made["canteen bench"] == 8 and made["wall bench"] == 3, "high_seats: %s" % made)
+	print("SCHOOL high_seats: sit_enabled on %s" % made)

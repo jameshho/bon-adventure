@@ -8871,6 +8871,35 @@ the pizza place's far dining copy and the hospital windows ([cleanup-pizza-hospi
 - Not run: the full suite, a baseline comparison, a phone/web build. The shader catalogue was
   not rebuilt for the new glass and palette materials.
 
+## Town pass: walkthrough, seats and clickable words — 16 December 2026, evening
+
+Four helpers, one per group of building units, walked through the town, made seats sittable and
+checked that each journal chapter's words can be clicked. Notes, checks and views:
+[a: home, school, hospital, chapel, playground](../evidence/town-pass-a-20261216/NOTES.md),
+[b: shops and restaurants](../evidence/town-pass-b-20261216/NOTES.md),
+[c: bank, police, airport, warehouse, mystery, barn](../evidence/town-pass-c-20261216/NOTES.md),
+[d: outdoors](../evidence/town-pass-d-20261216/NOTES.md). Each `verify.gd` ran on its own units only
+(`VT_FOCUS`), not the full town.
+- Seat sit tests: a 132 of 139 (7 taken by figures), b 173 of 174 (the furniture showroom bed lies
+  1.12 m off, P3), c 67 of 67 and the airport gate row 9 of 9 (the gate desk moved), d 22 of 22.
+- `seating_controller.gd`: opt-in high stools (`high_seat_top()`), seats baked into the room
+  (`sit_position`), `SeatCushion/Visual` sofa cushions ([components](COMPONENTS.md#sitting-and-lying)).
+- **Open, P2:** a seat is an Interactable, so its word leaves the journal. Stools, pews, the home bed
+  benches, hospital beds and the furniture ottomans and stool stay unsittable to keep their words;
+  the sports benches became seats and no longer give "bench" there (taught in 12 other places).
+- Words newly clickable: bakery counter goods, the showroom cushions, baggage claim, conveyor belt,
+  the bank and police entrance mats, the gazebo roof, garden bench backs. Still not: the bakery
+  baguette (its chapter's only one), and the words listed in each group's NOTES.
+
+The shader catalogue was rebuilt: 117 variants, 112 saved, 0 errors.
+
+Final run: `tools/run_checks.py` (isolated `HOME`, `dev_focus.txt` = `all`, run once):
+- **PASS (11), 0 failures, 0 known:** `runtime_resources`, `interaction`, `building_access`,
+  `seats_swan_boats`, `journal_sticker_book`, `library_shelves`, `library_sorting`, `tutorial`,
+  `game_exits`, `rooftops`, `bath_fixtures`. Nine crashed on exit after their summary (exit -6), as before.
+- **Expected failures:** the `seats_swan_boats` airport 40/41 entry is removed (now 41/41).
+- Not run: `part2`, `map_facades`, `world_signs`, `hospital_remodel` (their known failures predate this work).
+
 ## Clicks from farther, journal without silhouettes, solid rails, school and shop polish — 16 December 2026, later
 
 Not committed when this was written. Work and notes:

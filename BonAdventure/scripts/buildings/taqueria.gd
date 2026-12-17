@@ -4,7 +4,7 @@ extends RefCounted
 ## steps are in scripts/buildings/restaurants.gd).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- taqueria
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["outside_walls", "facade_cleanup"]
+const STEPS := ["outside_walls", "facade_cleanup", "chair_seats"]
 const Trim := preload("res://scripts/buildings/exterior_trim.gd")
 
 ## The side and rear walls take the town's single outside style (15 Dec 2026;
@@ -58,3 +58,35 @@ func facade_cleanup(town: Node3D, game) -> void:
 	print("taqueria facade_cleanup: ", fix.match_glazing(town, "Map facades/TAQUERÍA", "Blue glazing/Glass"))
 	print("taqueria facade_cleanup: ", fix.door_transom(town, game, cafe, cafe.get_node("DoorHeader"),
 			[-62.7, -59.3], [41.88, 42.13], 2.9, 3.6, Vector2(0, 1), ""))
+
+## Town pass (16 Dec 2026, docs/evidence/town-pass-b-20261216/NOTES.md): the taquería's painted chairs are
+## sit_enabled, but the shell bake merged most of their seat meshes into the room, so only one
+## seat per table still had a top to sit on (seating_controller.gd add_seats()). Each meshless
+## seat now carries sit_position: the seat top of the remaining seat nearest its height, the
+## same height above its node.
+func chair_seats(town: Node3D, _game) -> void:
+	var part: Node3D = town.get_node("TaqueriaSite")
+	var tops: Array = []   # [node y, seat top above the node]
+	var empty: Array[Node3D] = []
+	for node in part.find_children("*", "Node3D", true, false):
+		if not node.get_meta("sit_enabled", false) or node.has_meta("sit_position"):
+			continue
+		var meshes: Array = node.find_children("*", "MeshInstance3D", true, false)
+		if node is MeshInstance3D: meshes.append(node)
+		meshes = meshes.filter(func(mesh): return mesh.mesh != null)
+		if meshes.is_empty():
+			empty.append(node)
+			continue
+		var top := -INF
+		for mesh in meshes:
+			top = maxf(top, (mesh.global_transform * mesh.get_aabb()).end.y)
+		tops.append([node.global_position.y, top - node.global_position.y])
+	if tops.is_empty():
+		push_error("taqueria chair_seats: no seat with a top")
+		return
+	for node in empty:
+		var best: Array = tops[0]
+		for entry in tops:
+			if absf(entry[0] - node.global_position.y) < absf(best[0] - node.global_position.y): best = entry
+		node.set_meta("sit_position", node.to_local(node.global_position + Vector3.UP * float(best[1])))
+	print("taqueria chair_seats: ", empty.size(), " seats from ", tops.size(), " with a top")

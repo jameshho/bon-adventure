@@ -9,7 +9,7 @@ extends RefCounted
 ## with its own pick area; repeated items reuse the vocabulary prefabs (scenes/props/vocabulary,
 ## models in sports_props.gd); shelving and table blockers are on FIGURE_LAYER (they stop the
 ## player but not the pointer), so goods on and in fixtures can all be clicked.
-const STEPS := ["interior_refit", "second_pass", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup"]
+const STEPS := ["interior_refit", "second_pass", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "bench_seats"]
 
 const Art := preload("res://scripts/buildings/supermarket_products.gd")
 const Props := preload("res://scripts/buildings/sports_props.gd")
@@ -957,3 +957,14 @@ func exterior_sides(town: Node3D, game) -> void:
 func facade_cleanup(town: Node3D, _game) -> void:
 	var fix := preload("res://scripts/buildings/facade_cleanup.gd")
 	print("sports facade_cleanup: ", fix.match_glazing(town, "Map facades/SPORTS", "Shop window glazing/Glass"))
+
+## Town pass (16 Dec 2026, docs/evidence/town-pass-b-20261216/NOTES.md): the fitting bench and
+## the weight bench are drawn as one mesh each, legs and top together, so the seating controller
+## found no flat top; sit_enabled lets it sit on top of the whole bench (high_seat_top()).
+func bench_seats(town: Node3D, _game) -> void:
+	var count := 0
+	for title in ["Bench", "Weight bench"]:
+		var bench: Node3D = town.get_node("Buildings/SportsStore/Interior/" + title)
+		bench.set_meta("sit_enabled", true)
+		count += 1
+	print("sports bench_seats: ", count)

@@ -177,6 +177,10 @@ Topics tab ([design](../guides/JOURNAL.md)).
   (25 Nov). If something blocks the space beside a seat or vehicle, you still get out: at the
   nearest clear spot, or (with no room at all) back outside the building, which ends a game
   in progress (25 Nov).
+  Since 16 Dec almost every chair and bench in town can be sat on (restaurant, taquería and bakery chairs,
+  school canteen and wall benches, police chairs and cell bench, the organ bench, sports benches;
+  [town pass](../evidence/town-pass-a-20261216/NOTES.md)). Stools, pews, beds and the furniture
+  showroom's ottomans are not, yet: a seat loses its word in the journal.
 
 [All controls](../../README.md#controls-and-learning)
 

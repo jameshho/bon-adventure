@@ -4,7 +4,7 @@ extends RefCounted
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- supermarket
 ## Never rename or remove a baked step (add a new one that undoes it).
 ## Record: docs/guides/TOWN_DESIGN_BRIEF.md "Supermarket product art — 8 November 2026".
-const STEPS := ["product_models", "fixture_finish", "checkout_props", "seafood_ice", "surface_gaps", "coplanar_gaps", "coplanar_gaps_2", "coplanar_envelope", "glass_windows", "tutorial_fruit", "world_signs", "clear_sections", "compact_layout", "clay_products", "real_windows", "price_sign", "storage_room", "palette_snap", "clerk_inside", "exterior_pass", "exterior_sides"]
+const STEPS := ["product_models", "fixture_finish", "checkout_props", "seafood_ice", "surface_gaps", "coplanar_gaps", "coplanar_gaps_2", "coplanar_envelope", "glass_windows", "tutorial_fruit", "world_signs", "clear_sections", "compact_layout", "clay_products", "real_windows", "price_sign", "storage_room", "palette_snap", "clerk_inside", "exterior_pass", "exterior_sides", "market_plaque", "market_plaque_2", "market_plaque_3"]
 const Products = preload("res://scripts/buildings/supermarket_products.gd")
 const WorldSign = preload("res://scripts/world/world_sign.gd")
 const INTERIOR := "RelocatedSites/Supermarket/MarketInterior"
@@ -1121,3 +1121,45 @@ func exterior_sides(town: Node3D, game) -> void:
 		for x in [-153.5, -146.0, -138.5]:
 			sides.window(x, 4.3, 1.8, 0.8, "meadow")
 	print("supermarket exterior_sides: ", sides.commit())
+
+## Town pass (16 Dec 2026, docs/evidence/town-pass-b-20261216/NOTES.md): the MERCADO word plaque
+## (word `market`) stood 1.1 m in front of the entrance, on the old facade line, with nothing
+## behind it. It moves back flat onto the fixed panel above the sliding door leaves (the
+## loading entrance's leaves end 2.75 above the floor; the panel up to 4.75 does not move),
+## keeping its z, size, label and pick area. Town coordinates.
+const PLAQUE_AT := Vector3(-133.05, 3.15, 124.0)
+
+func market_plaque(town: Node3D, _game) -> void:
+	var plaque: Node3D = town.get_node("RelocatedSites/Supermarket/Market plaque")
+	var was := town.to_local(plaque.global_position)
+	plaque.global_position = town.to_global(Vector3(PLAQUE_AT.x, PLAQUE_AT.y, was.z))
+	print("supermarket market_plaque: ", was.snappedf(.01), " -> ", town.to_local(plaque.global_position).snappedf(.01))
+
+## market_plaque left the plate's face level with the entrance panel's face (z-fighting, the
+## plate hid behind the panel) and left its MERCADO lettering ("MARKET upgrade sign", a separate
+## Label3D) floating 1.1 m out at the old height. The plate now rests on the panel (back face on
+## it) and the lettering sits 1.5 cm in front of the plate, as it did before (town pass, 16 Dec 2026).
+const PANEL_FACE_X := -133.02
+func market_plaque_2(town: Node3D, _game) -> void:
+	var plaque: Node3D = town.get_node("RelocatedSites/Supermarket/Market plaque")
+	var label: Node3D = town.get_node("RelocatedSites/Supermarket/MARKET upgrade sign")
+	var mesh: MeshInstance3D = plaque.find_children("*", "MeshInstance3D", true, false)[0]
+	var box: AABB = town.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+	var at := town.to_local(plaque.global_position)
+	at.x += PANEL_FACE_X - box.position.x
+	plaque.global_position = town.to_global(at)
+	var label_was := town.to_local(label.global_position)
+	label.global_position = town.to_global(Vector3(at.x + box.size.x * 0.5 + 0.015, at.y, label_was.z))
+	print("supermarket market_plaque_2: plate ", at.snappedf(.01), " label ", label_was.snappedf(.01), " -> ", town.to_local(label.global_position).snappedf(.001))
+
+## Undoes market_plaque and market_plaque_2 (same day). Seen from BonBon's height the panel above
+## the sliding leaves is almost all covered by the storefront's colour band, mullion and header,
+## so the plate hid behind them. The plate and its lettering go back exactly where they were;
+## where to hang the MERCADO plate is a design question (NOTES.md).
+const PLAQUE_WAS := Vector3(-132.0, 2.4, 124.0)
+func market_plaque_3(town: Node3D, _game) -> void:
+	var plaque: Node3D = town.get_node("RelocatedSites/Supermarket/Market plaque")
+	var label: Node3D = town.get_node("RelocatedSites/Supermarket/MARKET upgrade sign")
+	plaque.global_position = town.to_global(PLAQUE_WAS)
+	label.global_position = town.to_global(PLAQUE_WAS + Vector3(0.05, 0, 0))
+	print("supermarket market_plaque_3: plate ", town.to_local(plaque.global_position).snappedf(.01), " label ", town.to_local(label.global_position).snappedf(.01))

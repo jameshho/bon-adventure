@@ -3,7 +3,7 @@ extends RefCounted
 ## bank unit (scenes/town/bank.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bank
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "queue_solids"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "queue_solids", "sofa_facing", "entrance_mat_pick", "sofa_collision_root", "sofa_collision_root_2"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -859,3 +859,98 @@ func queue_solids(town: Node3D, _game) -> void:
 	for title in boxes:
 		Solids.add_box(bank.get_node(title), "Queue rail" if title.begins_with("Queue rope") else "Queue post", boxes[title])
 	print("bank queue_solids: %d boxes" % boxes.size())
+
+## The two lobby sofas sat the player facing along the sofa (sit_forward +z, toward the arm),
+## not away from the backrest, so walking up from the front found no seat. Each sofa now faces
+## from its backrest (its tallest part) toward the seat, snapped to the nearest town axis
+## (16 Dec 2026, town pass; docs/evidence/town-pass-c-20261216/NOTES.md).
+func sofa_facing(town: Node3D, _game) -> void:
+	var bank: Node3D = town.get_node("RelocatedSites/Bank")
+	var to_town := town.global_transform.affine_inverse()
+	var fixed := 0
+	for node in bank.find_children("*", "Node3D", true, false):
+		if str(node.get_meta("word_key", "")) != "sofa": continue
+		var back := AABB()
+		var whole := AABB()
+		var first := true
+		for mesh in node.find_children("*", "MeshInstance3D", true, false):
+			if mesh.mesh == null: continue
+			var box: AABB = to_town * mesh.global_transform * mesh.get_aabb()
+			whole = box if first else whole.merge(box)
+			if first or box.end.y > back.end.y: back = box
+			first = false
+		if first: continue
+		var away := whole.get_center() - back.get_center()
+		var facing := Vector3(signf(away.x), 0, 0) if absf(away.x) > absf(away.z) else Vector3(0, 0, signf(away.z))
+		node.set_meta("sit_forward", (node.global_basis.inverse() * (town.global_basis * facing)).normalized())
+		fixed += 1
+		print("bank sofa_facing: %s faces %s" % [node.name, facing])
+	if fixed != 2:
+		push_error("bank sofa_facing: %d sofas (expected 2)" % fixed)
+
+## The entrance mat's pick box had the same height as the front path's (both 0.02 .. 0.07), so a
+## click hit the path and the word "entrance" could not be clicked here; the mat's box now
+## reaches 0.04 higher (16 Dec 2026, town pass).
+func entrance_mat_pick(town: Node3D, _game) -> void:
+	var mat := town.get_node_or_null("RelocatedSites/Bank/Bank entrance mat")
+	if mat == null:
+		push_error("bank entrance_mat_pick: mat not found")
+		return
+	for shape_node in mat.find_children("*", "CollisionShape3D", true, false):
+		if shape_node.shape is BoxShape3D:
+			var shape := (shape_node.shape as BoxShape3D).duplicate() as BoxShape3D
+			shape.size.y += .04
+			shape_node.shape = shape
+			shape_node.position.y += .02
+	print("bank entrance_mat_pick: done")
+
+
+## Each lobby sofa's solid body was a sibling under Interior, not inside the sofa's word root, so the
+## seat's sight line (seating_controller.clear_line, which ignores only the seat's own bodies) hit the
+## sofa itself and neither sofa could be sat on. Move each body under its sofa, keeping its place
+## (16 Dec 2026, town pass; docs/evidence/town-pass-c-20261216).
+## Its first bake (an earlier version of this code) moved nothing, so sofa_collision_root_2 runs it
+## again; both are no-ops once each sofa holds its body.
+func sofa_collision_root(town: Node3D, _game) -> void:
+	_sofa_bodies(town)
+
+
+func sofa_collision_root_2(town: Node3D, _game) -> void:
+	_sofa_bodies(town)
+
+
+func _sofa_bodies(town: Node3D) -> void:
+	var bank: Node3D = town.get_node("RelocatedSites/Bank")
+	var sofas: Array[Node3D] = []
+	for node in bank.find_children("*", "Node3D", true, false):
+		if str(node.get_meta("word_key", "")) == "sofa": sofas.append(node)
+	var moved := 0
+	for sofa in sofas:
+		var whole := AABB()
+		var first := true
+		for mesh in sofa.find_children("*", "MeshInstance3D", true, false):
+			if mesh.mesh == null: continue
+			var box: AABB = mesh.global_transform * mesh.get_aabb()
+			whole = box if first else whole.merge(box)
+			first = false
+		if first or not sofa.find_children("*", "StaticBody3D", true, false).is_empty(): continue
+		for body in sofa.get_parent().get_children():
+			if not body is StaticBody3D: continue
+			var shapes: Array = body.find_children("*", "CollisionShape3D", true, false)
+			if shapes.is_empty(): continue
+			var inside := true
+			for shape_node in shapes:
+				var centre: Vector3 = shape_node.global_position
+				if not whole.grow(.1).has_point(centre): inside = false
+			if not inside:
+				continue
+			body.reparent(sofa, true)
+			moved += 1
+			print("bank sofa_collision_root: %s -> %s" % [body.name, sofa.name])
+			break
+	var held := 0
+	for sofa in sofas:
+		if not sofa.find_children("*", "StaticBody3D", true, false).is_empty(): held += 1
+	print("bank sofa_collision_root: %d moved, %d of %d sofas hold their body" % [moved, held, sofas.size()])
+	if held != 2:
+		push_error("bank sofa_collision_root: %d sofas hold their body (expected 2)" % held)

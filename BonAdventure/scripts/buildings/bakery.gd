@@ -4,7 +4,7 @@ extends RefCounted
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bakery
 ## Never rename or remove a baked step (add a new one that undoes it).
 ## Record: docs/guides/TOWN_DESIGN_BRIEF.md "Supermarket product art — 8 November 2026" (reuse).
-const STEPS := ["shop_products", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "table_meals", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup"]
+const STEPS := ["shop_products", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "table_meals", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "chair_seats", "counter_collision", "counter_collision_2"]
 const Products = preload("res://scripts/buildings/supermarket_products.gd")
 const INTERIOR := "Buildings/BakeryCafe/Interior"
 ## Plain bottles in the drinks fridge by colour, and the three drink words, as product models.
@@ -171,3 +171,69 @@ func exterior_sides(town: Node3D, game) -> void:
 func facade_cleanup(town: Node3D, _game) -> void:
 	var fix := preload("res://scripts/buildings/facade_cleanup.gd")
 	print("bakery facade_cleanup: ", fix.match_glazing(town, "Map facades/BAKERY _ CAFE", "Cafe display glazing/Glass", Color("779fa2")))
+
+## Town pass (16 Dec 2026, docs/evidence/town-pass-b-20261216/NOTES.md): the café chairs and the booth bench are
+## sit_enabled, but the shell bake merged most of their seat meshes into the room, so only one
+## seat per table still had a top to sit on (seating_controller.gd add_seats()). Each meshless
+## seat now carries sit_position: the seat top of the remaining seat nearest its height, the
+## same height above its node.
+func chair_seats(town: Node3D, _game) -> void:
+	var part: Node3D = town.get_node("Buildings/BakeryCafe")
+	var tops: Array = []   # [node y, seat top above the node]
+	var empty: Array[Node3D] = []
+	for node in part.find_children("*", "Node3D", true, false):
+		if not node.get_meta("sit_enabled", false) or node.has_meta("sit_position"):
+			continue
+		var meshes: Array = node.find_children("*", "MeshInstance3D", true, false)
+		if node is MeshInstance3D: meshes.append(node)
+		meshes = meshes.filter(func(mesh): return mesh.mesh != null)
+		if meshes.is_empty():
+			empty.append(node)
+			continue
+		var top := -INF
+		for mesh in meshes:
+			top = maxf(top, (mesh.global_transform * mesh.get_aabb()).end.y)
+		tops.append([node.global_position.y, top - node.global_position.y])
+	if tops.is_empty():
+		push_error("bakery chair_seats: no seat with a top")
+		return
+	for node in empty:
+		var best: Array = tops[0]
+		for entry in tops:
+			if absf(entry[0] - node.global_position.y) < absf(best[0] - node.global_position.y): best = entry
+		node.set_meta("sit_position", node.to_local(node.global_position + Vector3.UP * float(best[1])))
+	print("bakery chair_seats: ", empty.size(), " seats from ", tops.size(), " with a top")
+
+## The front counter's collision box stood 1.2 tall, 0.38 above the counter top, so the cookies,
+## cupcake, cash register and napkin holder on the counter sat inside it and no click reached
+## them (town pass, 16 Dec 2026). The box now ends at the counter top; its bottom is unchanged.
+func counter_collision(town: Node3D, _game) -> void:
+	var body: StaticBody3D = town.get_node(INTERIOR + "/Front counter collision")
+	var counter: Node3D = town.get_node(INTERIOR + "/Counter body")
+	var top := -INF
+	for mesh in counter.find_children("*", "MeshInstance3D", true, false) + ([counter] if counter is MeshInstance3D else []):
+		top = maxf(top, (mesh.global_transform * mesh.get_aabb()).end.y)
+	for shape in body.get_children():
+		if not (shape is CollisionShape3D and shape.shape is BoxShape3D): continue
+		var box: BoxShape3D = shape.shape.duplicate()
+		var bottom: float = -box.size.y * 0.5
+		var local_top: float = shape.to_local(Vector3(shape.global_position.x, top, shape.global_position.z)).y
+		var centre: Vector3 = shape.to_global(Vector3(0, (bottom + local_top) * 0.5, 0))
+		box.size.y = local_top - bottom
+		shape.shape = box
+		shape.global_position = centre
+		print("bakery counter_collision: top %.2f -> %.2f" % [town.to_local(shape.to_global(Vector3(0, box.size.y * 0.5, 0))).y + 0.0, town.to_local(Vector3(0, top, 0)).y])
+
+## The same collision box was also 4 cm deeper on each side than the counter's own word pick box
+## (Counter body), so it hid that pick box: "counter" could not be clicked on this counter. The
+## collision now sits 2 cm inside the pick box on every side, keeping its height.
+func counter_collision_2(town: Node3D, _game) -> void:
+	var shape: CollisionShape3D = town.get_node(INTERIOR + "/Front counter collision").get_child(0)
+	var pick: CollisionShape3D = town.get_node(INTERIOR + "/Counter body").find_children("*", "CollisionShape3D", true, false)[0]
+	var box: BoxShape3D = shape.shape.duplicate()
+	var area_size: Vector3 = (pick.shape as BoxShape3D).size * pick.global_basis.get_scale() / shape.global_basis.get_scale()
+	var inset: float = 0.02 * town.global_basis.get_scale().x / shape.global_basis.get_scale().x
+	box.size.x = area_size.x - 2.0 * inset
+	box.size.z = area_size.z - 2.0 * inset
+	shape.shape = box
+	print("bakery counter_collision_2: size ", box.size, " pick ", area_size)
