@@ -150,7 +150,8 @@ func _checker(x: float, z: float, cols: int, rows: int, size: Vector2, colour: C
 
 ## Colour bands, room by room: [along x, wall face, which way the room lies (+1 / -1), from, to,
 ## cap rail, door gaps [centre, width]].
-func _dados() -> void:
+## Every room's wall runs: title -> [band colour, [[along x, face, side it faces, from, to, cap rail, door gaps]]].
+func _wall_plans() -> Dictionary:
 	var teal := Palette.INK_SOFT.lerp(Palette.CREAM, .45)
 	var sky := Palette.accent("sky", 0).lerp(Palette.CREAM, .2)
 	var sage := Palette.accent("meadow", 0).lerp(Palette.STONE, .35)
@@ -159,7 +160,7 @@ func _dados() -> void:
 	var aqua := Palette.INK_SOFT.lerp(Palette.MINT, .6)
 	var panel := Palette.WOOD.lerp(Palette.CREAM, .3)
 	var door := 2.52
-	var plans := {
+	return {
 		"Hall": [teal, [[false, -1.775, 1, FRONT, -7.27, false], [false, -1.8, 1, -5.14, 5.555, true],
 			[false, 1.8, -1, FRONT, 5.555, true, [[-6.2, 2.12]]],
 			[true, 5.805, 1, -X, -11.88, false, [[-20.0, door]]], [true, 5.805, 1, -11.88, 2.6, true, [[0.0, 3.72]]],
@@ -184,6 +185,9 @@ func _dados() -> void:
 		"Pool hall": [aqua, [[true, 44.05, 1, -13.4, X, true, [[-7.9, 9.92], [6.5, 11.12]]], [false, -13.4, 1, 44.05, NORTH, true, [[52.0, 3.12]]],
 			[false, X, -1, 44.05, NORTH, false], [true, NORTH, -1, -13.4, X, false]]],
 	}
+
+func _dados() -> void:
+	var plans := _wall_plans()
 	for title in plans:
 		for w in plans[title][1]:
 			var start: float = w[3]

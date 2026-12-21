@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clay sheep turntable</title>
+<meta name="claude:search" content="A 3D viewer showing one stylized clay sheep with puffy cream wool, floppy ears and brown hooves on a warm peach ground. Drag to turn it, pinch or scroll to zoom, or jump to the front, side, back and three-quarter views. A character turnaround or model viewer.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap');
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#fdf1e7;color:#6e0f12;font:500 16px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+h1{position:fixed;left:24px;top:18px;margin:0;font-size:32px;line-height:1.05;font-weight:600;pointer-events:none}
+#msg{position:fixed;left:24px;top:58px;margin:0;pointer-events:none}
+nav{position:fixed;left:0;right:0;bottom:20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 16px}
+button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#ffdcc4;color:#6e0f12;font:inherit;cursor:pointer}
+button:hover{background:#ffcfae}button[aria-pressed=true]{background:#6e0f12;color:#fff4ea}button:focus-visible{outline:3px solid #f58a2c;outline-offset:2px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+</head><body>
+<h1>Clay sheep</h1><p id="msg">Loading the model…</p>
+<nav id="views"></nav>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const msg = document.getElementById('msg'), nav = document.getElementById('views');
+const r = new T.WebGLRenderer({antialias: true}); r.setPixelRatio(Math.min(devicePixelRatio, 2));
+r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; document.body.prepend(r.domElement);
+const s = new T.Scene(); s.background = new T.Color('#fdf1e7');
+const cam = new T.PerspectiveCamera(24, 1, .1, 100), c = new OrbitControls(cam, r.domElement);
+c.target.set(0, 1.62, 0); c.enableDamping = true; c.enablePan = false; c.maxPolarAngle = 1.62; c.autoRotateSpeed = 1.6;
+// soft warm light from the upper front, attached to the camera side like the blueprint
+s.add(new T.HemisphereLight('#fffaf4', '#fbdcc0', 2.45));
+const rig = new T.Group(); s.add(rig);
+const key = new T.DirectionalLight('#fffaf5', 1.35); key.position.set(-2.2, 7.5, 6); rig.add(key, key.target);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 9; key.shadow.blurSamples = 20; key.shadow.normalBias = .02; key.shadow.bias = -.002;
+Object.assign(key.shadow.camera, {left: -3, right: 3, top: 4, bottom: -3, near: 1, far: 16});
+const floor = new T.Mesh(new T.CircleGeometry(12, 64), new T.ShadowMaterial({color: '#d98a50', opacity: .38})); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; s.add(floor);
+const VIEWS = {'Front 3/4': 30, Front: 0, Side: 84, Back: 180, 'Rear 3/4': -128};
+let goal = null, dist = 11;
+const go = deg => { c.autoRotate = false; goal = deg * Math.PI / 180; mark(deg); };
+function mark(d) { for (const b of nav.children) b.setAttribute('aria-pressed', b.dataset.d === String(d)); }
+for (const [n, d] of Object.entries(VIEWS)) { const b = document.createElement('button'); b.textContent = n; b.dataset.d = d; b.onclick = () => go(d); nav.append(b); }
+const spin = document.createElement('button'); spin.textContent = 'Spin'; spin.dataset.d = 'spin'; spin.onclick = () => { goal = null; c.autoRotate = !c.autoRotate; mark(c.autoRotate ? 'spin' : ''); }; nav.append(spin);
+c.addEventListener('start', () => { goal = null; c.autoRotate = false; mark(''); });
+function size() { const w = innerWidth, h = innerHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dist = Math.max(11.5, 11.5 / Math.min(1, cam.aspect)); c.minDistance = 5; c.maxDistance = dist * 1.6; const a = c.getAzimuthalAngle(); place(a); }
+function place(a, p = 1.49) { cam.position.set(c.target.x + dist * Math.sin(p) * Math.sin(a), c.target.y + dist * Math.cos(p), dist * Math.sin(p) * Math.cos(a)); }
+cam.position.set(0, 2, 11); addEventListener('resize', size); size(); place(30 * Math.PI / 180); mark(30);
+new GLTFLoader().load('sheep.glb', g => {
+  g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.side = T.FrontSide; o.material.shadowSide = T.BackSide; if (/eyes|lash|mouth|nostril|brow/i.test(o.name)) o.castShadow = false; } });
+  s.add(g.scene); msg.textContent = 'Drag to turn, scroll or pinch to zoom';
+}, undefined, () => { msg.textContent = 'The model could not be loaded. Reload the page to try again.'; });
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+r.setAnimationLoop(() => {
+  if (goal !== null) { const a = c.getAzimuthalAngle(), d = Math.atan2(Math.sin(goal - a), Math.cos(goal - a)); if (Math.abs(d) < .002) goal = null; else place(a + d * (still ? 1 : .1)); }
+  c.update(); rig.rotation.y = c.getAzimuthalAngle(); r.render(s, cam);
+});
+</script></body></html>

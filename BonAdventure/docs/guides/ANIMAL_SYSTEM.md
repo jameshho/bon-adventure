@@ -1228,7 +1228,11 @@ house, have them move naturally".
   were, stored as plain nodes. The still `MonkeyClayDisplay` inside the zoo gate went. The old
   `monkey.tscn` and `sheep.tscn` are no longer in the town but were not deleted (the user did not
   ask). The sheep is the clay sheep as it stands in the working tree on 25 Nov (Blender head
-  pass, `docs/evidence/sheep-blender-20261125/`), not yet committed.
+  pass, `docs/evidence/sheep-blender-20261125/`). **Replaced on 21 Dec 2026** (user: "add it to the
+  game"): the sheep sculpted from distance fields, on the shared clay rig (base step
+  `sheep_sculpted_walks`, built by `tools/build_sheep_clay.gd`,
+  [notes](../evidence/sheep-in-game-20261221/NOTES.md)), so the unrigged gait below no longer
+  applies to it and it no longer grazes on its own.
 - **Flock.** Barn step `hen_house_flock`: two more hens, a rooster and five chicks in the hen
   yard ([record](TOWN_DESIGN_BRIEF.md#hen-house-flock--25-november-2026)). Animals without a word
   name their profile with the `wander_profile` meta (`park_animals.gd` `species()`; profiles

@@ -61,7 +61,11 @@ func run() -> void:
 		var h: float = (animal.call("_visible_bounds") as AABB).size.y * animal.scale.y
 		var want: float = Animals.display_height(spec[0], zoo.global_basis.get_scale().y)
 		check(absf(h - want) < .02, "%s %.3f tall (display height %.3f)" % [spec[0], h, want])
-		check(animal.get("_body") != null, "%s has the unrigged gait" % spec[0])
+		# The sheep walks on a rig since 21 Dec 2026 (base step sheep_sculpted_walks).
+		if spec[0] == "Sheep":
+			check(animal.has_node("ClaySheep/ClayAnimator") and animal.get("_body") == null, "Sheep walks on its rig")
+		else:
+			check(animal.get("_body") != null, "%s has the unrigged gait" % spec[0])
 	check(zoo.get_node_or_null("MonkeyClayDisplay") == null, "the still monkey display is gone")
 	var house: Node3D = ap.get_node("Barn/Hen house")
 	var birds: Array = house.get_node("Hens").get_children()

@@ -1,7 +1,7 @@
 # Town master design blueprint
 
 **Design authority:** user brief and follow-up decisions, 25–26 October 2026.  
-**Stage:** the school is one building on one floor plan since 15 December 2026 ([record](#school-rebuilt-on-one-floor-plan--15-december-2026)), with the library as one of its rooms; open plan since later that day ([record](#school-open-plan--15-december-2026)): the library takes the front-left corner and the classroom the front-right. Its rooms got an interior finish that evening, not yet reviewed by the user ([record](#school-interior-finish--15-december-2026)). On 16 December the library was turned 90° and opened to the entrance hall, with a computer lab behind it, not yet reviewed ([record](#school-library-turned-and-opened-to-the-hall--16-december-2026)). The supermarket fit-out and other buildings remain as built.  
+**Stage:** the school is one building on one floor plan since 15 December 2026 ([record](#school-rebuilt-on-one-floor-plan--15-december-2026)), with the library as one of its rooms; open plan since later that day ([record](#school-open-plan--15-december-2026)): the library takes the front-left corner and the classroom the front-right. Its rooms got an interior finish that evening, not yet reviewed by the user ([record](#school-interior-finish--15-december-2026)). On 16 December the library was turned 90° and opened to the entrance hall, with a computer lab behind it, not yet reviewed ([record](#school-library-turned-and-opened-to-the-hall--16-december-2026)). On 21 December its layout and look were refreshed, not yet reviewed ([record](#school-refresh--21-december-2026)). The supermarket fit-out and other buildings remain as built.  
 **Implementation evidence:** dated below; requirements are not claims of completion.
 
 ## Start here: current approved design
@@ -4998,3 +4998,21 @@ change colours or sizes, change the uniforms of the road's marked material in a 
 
 **To confirm (user):** colours and sizes of the lines; the green bed covers; how many sidewalk
 plant groups (more would fit only as shrub pairs; the park side of the road has none).
+
+## School refresh — 21 December 2026
+
+**User request:** "improve the layout and look of the school." Built the same day, **not yet reviewed
+by the user**. The rooms, walls, doors, word objects' words, lessons and games are unchanged.
+Step `school_refresh` in `scripts/buildings/school.gd` (moves), pieces in
+`scripts/buildings/school_refresh.gd`. [Pictures and checks](../evidence/school-refresh-20261221/NOTES.md).
+
+| Area | Change |
+| --- | --- |
+| Library entrance | The art table and easel that stood in the way moved to the craft corner; a round rug with four beanbags and a book table there instead |
+| Classroom | The instruments moved to the music room's inner wall; low shelves, pictures, a notice board and a plant in their place |
+| Reading room | Eight legs left from two removed tables cut out; both rugs moved under the real tables |
+| All rooms | The wall above the doors painted in the room's own colour over a wood rail; wood beams under the ceilings of the library, classroom, music room, canteen, nurse and restrooms |
+| Playground | Lawn with stepping stones, one soft surface reaching under the whole swing set (the red mat stopped half way), hopscotch, flower boxes, a painted rainbow wall |
+| Canteen | A second row of four tables with benches (copies of the first row), a striped awning over the counter |
+| Restrooms and nurse | A changing corner with benches, cubbies and towels; a waiting bench at the nurse |
+| Street front | A gable over the entrance and striped awnings over the side windows |

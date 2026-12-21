@@ -1,7 +1,8 @@
 extends "res://scripts/characters/cow_clay.gd"
 ## Clay-style sheep traced from the user's "Sheep Character Blueprint" turnaround (24 Nov 2026,
 ## "Stylized 3D, Relaxed Idle": front 3/4, front, side, back, rear 3/4). A static display model,
-## built once by tools/build_sheep_clay.gd into scenes/animals/sheep_clay.tscn.
+## replaced on 21 Dec 2026: tools/build_sheep_clay.gd now builds scenes/animals/sheep_clay.tscn
+## from docs/evidence/sheep-sdf-20261221/sheep_game.glb. Kept as the record of the first sheep.
 ##
 ## Reuses the clay lion's distance-field mesher (lion_clay.gd), the clay giraffe's skin painting
 ## (giraffe_clay.gd: _tint, _paint) and the clay cow's helpers (cow_clay.gd: _ray), like the

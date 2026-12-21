@@ -8972,3 +8972,21 @@ Checks (`tools/run_checks.py`, isolated `HOME`, `dev_focus.txt` = `all`, run onc
 **PASS (3):** `runtime_resources`, `building_access` (Godot crashed on exit after the summary,
 judged by it), `interaction`. **Not run:** the full suite, a baseline comparison, a phone/web build.
 
+
+## Sculpted sheep and school refresh — 21 December 2026
+
+Not committed when this was written. Base step `sheep_sculpted_walks`
+([sheep](../evidence/sheep-in-game-20261221/NOTES.md)) and school step `school_refresh`
+([school](../evidence/school-refresh-20261221/NOTES.md)). 21 school views and the plan rendered and
+looked at. The shader catalogue was rebuilt: 118 variants, 113 saved, 0 errors.
+
+| Check (isolated `HOME`, `dev_focus.txt` = `all`) | Result |
+| --- | --- |
+| `run_checks.py`, 19 checks | **PASS 14**, NEW 5 |
+| `part2`, `world_signs`, `map_facades` | 1 label each, all recorded before: "fourteen marked front parking areas", "supermarket sign labels: 36", "street ray picks new facade LIBRARY" |
+| `hen_house` | 3 labels, recorded before (they count the flock that was cut on 15 Dec) |
+| `farm_flock` | The same cause, 5 labels recorded before. A sixth, "Sheep has the unrigged gait", came from this change: the check now expects the rig. Re-run once: only the 5 old labels |
+| `closed-buildings-20261214/verify.gd` | 231 checks, 0 failed |
+| `sheep-in-game-20261221/farm.gd` | 5 checks, 0 failed |
+
+**Not run:** the full suite, a baseline comparison, a frame-rate comparison, a phone or web build.

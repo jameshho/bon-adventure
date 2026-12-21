@@ -274,9 +274,16 @@ bench, picture and notice board in the tower lobby; windows on the terminal's re
 
 ## School
 
-<img src="../evidence/closed-buildings-20261214/school_l_aerial.jpg" width="480" alt="School from above">
+<img src="../evidence/school-refresh-20261221/after_mural.jpg" width="480" alt="School playground with the rainbow wall">
 
-*From above, 14 Dec.*
+*The playground, 21 Dec.*
+
+On 21 Dec the school's layout and look were refreshed (**not yet reviewed**): coloured upper walls and
+wood beams, a reading nook at the library entrance, all instruments in the music room, a greener
+playground, more canteen tables, and a gable and awnings on the front
+([library](../evidence/school-refresh-20261221/after_library.jpg),
+[front](../evidence/school-refresh-20261221/after_front.jpg),
+[record](../guides/TOWN_DESIGN_BRIEF.md#school-refresh--21-december-2026)).
 
 Since 14 Dec the school is one connected building round the middle playground: an entrance hall and
 a corridor lead from the front door to the two front classrooms, both wings and the playground, and a

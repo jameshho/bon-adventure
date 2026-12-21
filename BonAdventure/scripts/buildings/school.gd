@@ -14,7 +14,7 @@ extends RefCounted
 ## plan (docs/guides/TOWN_DESIGN_BRIEF.md, "School"): outer walls x -27.5..27.5, z -12.08..60.3;
 ## the hall runs x -1.8..1.8 between the classrooms, a corridor z 5.68..9.0 crosses the building,
 ## and the library's interior is the room x 15.57..27.5, z 9..24.3 (its outside is gone).
-const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2", "interior_finish", "ser_estar_poster", "library_turn", "family_board_glass", "bus_stop_seat", "reading_seats", "bus_stop_merge", "rail_solids", "high_seats"]
+const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2", "interior_finish", "ser_estar_poster", "library_turn", "family_board_glass", "bus_stop_seat", "reading_seats", "bus_stop_merge", "rail_solids", "high_seats", "school_refresh"]
 
 ## Lana, the sheep teacher, under Buildings/School.
 const LANA := "TeacherLana"
@@ -2920,3 +2920,43 @@ func high_seats(town: Node3D, _game) -> void:
 		made["canteen bench"] += 1
 	assert(made["canteen bench"] == 8 and made["wall bench"] == 3, "high_seats: %s" % made)
 	print("SCHOOL high_seats: sit_enabled on %s" % made)
+
+## The refresh (user, 21 Dec 2026: "improve the layout and look of the school"; record:
+## docs/guides/TOWN_DESIGN_BRIEF.md "School refresh"). Layout first, with whatever earlier bakes
+## merged into the shared meshes: the old craft table and its easel leave the library's entrance
+## for the classroom's craft corner, the instruments along the classroom wall join the music room,
+## and the green rug goes under the discovery table. Then scripts/buildings/school_refresh.gd.
+func school_refresh(town: Node3D, game) -> void:
+	# Craft table (z -7.8) with easel, palette, brush, scissors, ruler and paint: onto the play rug.
+	# (Things that stand on the floor have their origin at y 0, outside the boxes, so the floor
+	# itself never moves; they are named.)
+	var school: Node3D = town.get_node("Buildings/School")
+	var things: Node3D = school.get_node("RetainedLearningObjects")
+	var by := _turn(0.0, Vector3(7.8, 0, -7.8), Vector3(-20.0, 0, 1.9))
+	_shift(town, AABB(Vector3(2.6, .03, -8.6), Vector3(8.7, 2.4, 1.5)), by)
+	_move_by(school, things.get_node("Easel"), by)
+	# Piano, guitar, violin, microphone, trumpet, drum, sheet music and their table: to the music
+	# room's inner wall, turned round so their backs stay against a wall.
+	by = _turn(PI, Vector3(-10.85, 0, -4.5), Vector3(-14.5, 0, 15.6))
+	var row := AABB(Vector3(-11.6, .03, -9.0), Vector3(1.45, 2.4, 8.9))
+	for title in ["Piano", "Guitar", "Violin", "Microphone"]:
+		var thing: Node3D = things.get_node(title)
+		if not row.has_point(_local_to(school, thing).origin):
+			_move_by(school, thing, by)
+	_shift(town, row, by)
+	# The discovery rug (merged): under the magnet and magnifying glass table.
+	_shift(town, AABB(Vector3(3.3, -.002, -6.9), Vector3(7.8, .036, 2.8)), Transform3D(Basis(), Vector3(-.5, 0, 2.3)))
+	# Reading room: eight legs were left of two tables taken out long ago; the rugs they stood on
+	# go under the tables that are there now.
+	var library: Node3D = town.get_node("RelocatedSites/Library")
+	var legs := 0
+	for node in library.get_children():
+		if node is MeshInstance3D and node.has_meta("baked_merge") and String(node.get_meta("baked_merge")) != "far":
+			for x in [17.6, 19.1, 23.6, 25.1]:
+				for z in [15.6, 16.1]:
+					legs += int(_cut_mesh(node, _local_to(school, node), AABB(Vector3(x, -.1, z), Vector3(.55, .95, .4 if z < 16 else .55))))
+	print("  reading room: old table legs, %d cuts" % legs)
+	_move_by(school, library.get_node("CosyRoom/Reading table rug 1"), Transform3D(Basis(), Vector3(1.72, 0, 2.1)))
+	_move_by(school, library.get_node("CosyRoom/Reading table rug 2"), Transform3D(Basis(), Vector3(.22, 0, 2.1)))
+	load("res://scripts/buildings/school_refresh.gd").new().refresh(town, game)
+	preload("res://scripts/buildings/coplanar_gaps.gd").separate(town, "school", 11)
