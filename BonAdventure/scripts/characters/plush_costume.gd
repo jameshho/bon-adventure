@@ -17,6 +17,9 @@ const CLEARANCE := 0.025
 const LAYER := 0.03
 # Directions around the body that it is measured in.
 const SECTORS := 48
+# Share of the wool's thickness left under clothes (_slim).
+const SLIM_KEEP := 0.25
+const CLOTH_LIFT := 1.12
 const FRONT := -PI * 0.5
 const BACK := PI * 0.5
 # Spot name -> [share of the half-width (negative = character's left), offset from collar_y].
@@ -165,7 +168,7 @@ static func _changed_paths(wearer: Node3D) -> Array:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	var fit: Dictionary = data["species"].get(wearer.scene_file_path.get_file().get_basename(), {}) if data is Dictionary else {}
 	var paths: Array = []
-	for rule in ["hide", "tuck", "press"]:
+	for rule in ["hide", "tuck", "press", "slim"]:
 		for kind in fit.get(rule, {}):
 			for path in fit[rule][kind]:
 				if not paths.has(str(path)):
@@ -185,6 +188,14 @@ func _build() -> void:
 	_wearer = get_parent() as Node3D
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	_fit = data["species"].get(_wearer.scene_file_path.get_file().get_basename(), {})
+	# Garments take the wearer's look: its shader, so they follow the same light.
+	storybook = _wearer.get("storybook") == true
+	var worn: Array = pieces if not pieces.is_empty() else data["outfits"][outfit]["pieces"]
+	# Clothes squash thick wool, so they are cut to the body and not to the fluff.
+	for kind in _fit.get("slim", {}):
+		if worn.any(func(piece: Dictionary) -> bool: return str(piece["piece"]) == kind):
+			for path in _fit["slim"][kind]:
+				_slim(str(path))
 	# Every Torso part counts (the croc's back ridge, belly grooves), so nothing pokes through.
 	_body = _measure(["Torso"])
 	# Hats rest on whatever crowns the head: the lion's mane or the sheep's wool cap.
@@ -192,7 +203,7 @@ func _build() -> void:
 	var hide: Dictionary = _fit.get("hide", {})
 	var tuck: Dictionary = _fit.get("tuck", {})
 	var press: Dictionary = _fit.get("press", {})
-	for piece in (pieces if not pieces.is_empty() else data["outfits"][outfit]["pieces"]):
+	for piece in worn:
 		var kind := str(piece["piece"])
 		call("_" + kind, piece)
 		for path in hide.get(kind, []):
@@ -203,6 +214,24 @@ func _build() -> void:
 			_tuck(str(path))
 		for path in press.get(kind, []):
 			_press(str(path))
+
+# Squashes a part (the sheep's wool) toward the bare body's outline below the collar, before the
+# garments are measured; the wool above the collar keeps its full size.
+func _slim(path: String) -> void:
+	var collar := _collar()
+	_reshape(path, func(p: Vector3) -> Vector3:
+		var ease := 1.0 - smoothstep(collar - 0.06, collar + 0.06, p.y)
+		var flat := Vector2(p.x, p.z)
+		var reach := flat.length()
+		if ease <= 0.0 or reach < 0.01:
+			return p
+		var size: Vector2 = _wearer.call("_section", clampf(p.y, 0.17, collar + 0.1))
+		var way := flat / reach
+		var bare := 1.0 / maxf(0.001, Vector2(way.x / size.x, way.y / size.y).length())
+		if reach <= bare:
+			return p
+		flat = way * lerpf(reach, bare + (reach - bare) * SLIM_KEEP, ease)
+		return Vector3(flat.x, p.y, flat.y))
 
 # Tucks a part (the lion's mane) into the collar: everything below collar_y is pulled
 # inside the body's own surface, so the shirt covers it, easing back to full size
@@ -228,7 +257,8 @@ func _press(path: String) -> void:
 	_reshape(path, func(p: Vector3) -> Vector3:
 		var reach := Vector2(p.x, p.z).distance_to(center)
 		var beyond := maxf(0.0, reach - free)
-		var limit := _hat.y - 0.1 + beyond * 0.35
+		# "press_slope": how steeply the hair rises beside a cap; thick wool puffs up round it.
+		var limit := _hat.y - 0.1 + beyond * float(_fit.get("press_slope", 0.35))
 		if _brim > 0.0:
 			# Under a straw hat the hair follows the brim's drooping underside, so the
 			# hat rests on it instead of floating.
@@ -262,6 +292,13 @@ func _reshape(path: String, move: Callable) -> void:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_material(surface, source.surface_get_material(surface))
 	node.mesh = mesh
+
+# Cloth colors were picked for the older shader, whose lit side is a little above the color; the
+# storybook light tops out at it. Lifted, one outfit looks the same on every character.
+func _soft_mat(tint: Color, softness: float) -> ShaderMaterial:
+	if storybook:
+		tint = Color(minf(tint.r * CLOTH_LIFT, 1.0), minf(tint.g * CLOTH_LIFT, 1.0), minf(tint.b * CLOTH_LIFT, 1.0))
+	return super._soft_mat(tint, softness)
 
 func _add(part: String, mesh: ArrayMesh) -> void:
 	_parts += 1

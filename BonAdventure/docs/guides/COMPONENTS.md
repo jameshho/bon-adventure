@@ -236,6 +236,26 @@ Decisions (user, 13 Nov 2026):
   2–4). There is no separate head to turn, so there is no look-at; a character "looks" by
   turning its whole body.
 
+### The storybook look
+
+Since 22 Dec 2026 (user: the characters should look like one group, after the 2D art in
+`assets/ui/avatars/`). Characters move to it one at a time, each reviewed by the user: status and
+pictures in [the evidence folder](../evidence/storybook-characters-20261222/README.md). A sculpt opts in with
+`storybook = true` as the first line of `_build()`; its outfits follow by themselves.
+
+| Rule | How (`plush_sculpt.gd`) |
+| --- | --- |
+| One soft light from above, warm shadows, a light tint from the hour of the day | `_storybook_mat()`, through `_mat()`, `_soft_mat()`, `_point_mat()`, `_coat_mat()` |
+| Colours match the 2D art **on screen** | The town's grading lightens mid tones and caps white at `#eeeeee`, so pick deeper colours than the art's |
+| Round from every side, no flat slabs | `_round_pad()` (ears, noses), `_round_arm()`, `_round_foot()` instead of `_pillow()`, `_mitten_arm()`, `_paw()` |
+| Wool and fluff are big soft puffs | `_puffy_body()` with `_surface_puff()` instead of `_furry_body()` |
+| One face: cocoa oval eyes 0.042 x 0.054, round pink cheeks 0.13 that nothing cuts off, small features | `_face_oval()` |
+| BonBon keeps her outline (user) | Only her light and small details may change |
+
+Thick wool is squashed under clothes: `slim` in `data/plush_costumes.json` `species`
+(`plush_costume.gd` `_slim()`). A part the character does not have gets no node in its scene:
+code that measures figures expects a mesh on every `MeshInstance3D`.
+
 ### Eyes, blinking, sleeping, gestures: `plush_life.gd`
 
 ```gdscript

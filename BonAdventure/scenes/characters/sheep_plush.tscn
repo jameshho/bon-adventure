@@ -33,10 +33,6 @@ metadata/word_key = "sheep"
 
 [node name="Muzzle" type="MeshInstance3D" parent="Head"]
 
-[node name="Nose" type="MeshInstance3D" parent="Head/Muzzle"]
-
-[node name="Mouth" type="MeshInstance3D" parent="Head/Muzzle"]
-
 [node name="Arm" type="Node3D" parent="."]
 
 [node name="Visual" type="MeshInstance3D" parent="Arm"]
@@ -49,13 +45,9 @@ metadata/word_key = "sheep"
 
 [node name="Visual" type="MeshInstance3D" parent="Foot"]
 
-[node name="Claws" type="MeshInstance3D" parent="Foot"]
-
 [node name="Foot_2" type="Node3D" parent="."]
 
 [node name="Visual" type="MeshInstance3D" parent="Foot_2"]
-
-[node name="Claws" type="MeshInstance3D" parent="Foot_2"]
 
 [node name="StudyArea" type="Area3D" parent="."]
 collision_layer = 1
