@@ -5,17 +5,18 @@ extends "res://scripts/characters/plush_sculpt.gd"
 # Shading, shadows and shape helpers come from plush_sculpt.gd.
 # Every visible part lives in an ordinary selectable MeshInstance3D node.
 
-@export var fur_color: Color = Color("fad696")
-@export var mane_color: Color = Color("b8623a")
-@export var lion_ear_inner_color: Color = Color("f5a7a0")
-@export var cheek_color: Color = Color("f7a5a3")
-@export var muzzle_color: Color = Color("fdf0dc")
-@export var feature_color: Color = Color("5a2e1c")
-@export var toe_color: Color = Color("a8653d")
+@export var fur_color: Color = Color("ffe09c")
+@export var mane_color: Color = Color("c97044")
+@export var lion_ear_inner_color: Color = Color("ffb4a4")
+@export var cheek_color: Color = Color("ffa69c")
+@export var muzzle_color: Color = Color("fff8e4")
+@export var feature_color: Color = Color("51382f")
+@export var toe_color: Color = Color("b57c42")
 
 const MANE_CENTER := Vector2(0.0, 1.60)
 
 func _build() -> void:
+	storybook = true
 	body_top = 2.06
 	# Round belly, a slim neck hidden by the mane collar and a wide flat-fronted face.
 	_body_profile = [
@@ -40,8 +41,9 @@ func _build() -> void:
 
 	# Cloud mane: a ring of overlapping puffs framing the face, a fuller rear
 	# ring and a back cap so the head reads as maned from every side.
-	_put("Mane/Front", _blobs(_mane_front_puffs(), mane))
-	_put("Mane/Back", _blobs(_mane_back_puffs(), mane))
+	var all_puffs := _mane_front_puffs() + _mane_back_puffs()
+	_put("Mane/Front", _blobs(_mane_front_puffs(), mane, all_puffs))
+	_put("Mane/Back", _blobs(_mane_back_puffs(), mane, all_puffs))
 
 	# Round ears sit on the mane at the top corners of the face.
 	_put("Head/LeftEar", _pillow(_circle(Vector2(-0.44, 1.97), 0.165), -0.46, -0.18, skin))

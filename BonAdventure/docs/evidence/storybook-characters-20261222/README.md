@@ -8,9 +8,11 @@ reference, one character at a time with a review after each. Rules:
 | --- | --- | --- |
 | 1 | Poppy (sheep; also Lana, Nico, the furniture clerk, the hospital receptionist) | Built, approved by the user 22 Dec 2026 |
 | 2 | Cocodrilo (crocodile; also Agente Rocco, the taqueria cook, the bank manager) | Old shape, new colors and light; approved by the user 22 Dec 2026 |
-| 3 | Sam (samoyed; also Rosa, the supermarket cashier, the bakery cook, the mahjong player) | Old shape, new colors and light, smoother crown; waiting for the user's review |
-| 4 | Sunny (golden; also Paty, Kiko, the burger cashier, the electronics and sports clerks) | Old shape, new colors and light, rounder crown; waiting for the user's review |
-| 5+ | Miso, Twinkle, Leo, Bruno, BonBon | Not started; two at a time (user) |
+| 3 | Sam (samoyed; also Rosa, the supermarket cashier, the bakery cook, the mahjong player) | Old shape, new colors and light, smoother crown; approved by the user 22 Dec 2026 |
+| 4 | Sunny (golden; also Paty, Kiko, the burger cashier, the electronics and sports clerks) | Old shape, new colors and light, rounder crown; approved by the user 22 Dec 2026 |
+| 5-9 | Miso, Twinkle, Leo, Bruno, BonBon and every NPC with their models | Old shapes, new colors and light; done together (user); waiting for the user's review |
+
+**`all-nine-before-after.png`: all nine, front and side, before and after** (`four_rows.gd` puts the rows together).
 
 - `cast-before.png`: all nine, front and side, in the game's daylight. `cast-1-poppy.png`: with the new Poppy.
 - `poppy-art-before-after.png`: art, old, new; then old (upper row) and new turned round.
@@ -50,3 +52,19 @@ Checks: `plush_life`, `npc_registry`, `outfit_fur`, `fitting_room`, `grocery_che
 `library_sorting`, `mahjong_table` pass. `warehouse_game` fails two labels ("copy is the lift above
 the real warehouse", "map shows the real warehouse") with and without these changes. Triangles: Sam 79,504 (same), Sunny 94,480 (was
 73,520). Not checked on the web build or a phone.
+
+## Miso, Twinkle, Leo, Bruno and BonBon
+
+- `last-five-art-and-after.png` (art, then the new model turned round), `last-five-outfits.png`,
+  `last-five-in-town.png` (Ramón, Tomás and the second Dra. Li at 21:00, the others at 13:00).
+- Shapes kept. Small fixes only: rounder crowns on Bruno, Twinkle and Miso, soft shade between Leo's
+  mane puffs, and Twinkle's dark saddle is one soft patch on the back (the old band read as a belt).
+- BonBon keeps her outline; only her colors and light changed. The shared light moved from
+  `plush_sculpt.gd` to `pig_sculpt.gd`, the base script of all nine, so she uses the same one.
+- The detective's suspects use Bruno's model with their own colors: hair and shirts still read apart, but the strands in the hair show less.
+- Seen with and without these changes, not fixed: BonBon's ears come through the straw hat's brim.
+
+Checks: `runtime_resources`, `plush_life`, `npc_registry`, `outfit_fur`, `fitting_room`, `mahjong_table`,
+`police_detective`, `police_officer`, `mystery_house`, `tutorial`, `bank_teller`, `vehicle_boarding`,
+`grammar_class`, `passport_missions`, `hospital_departments` pass. `app_flow` fails four labels (which
+buildings load first for a new profile) with and without these changes. Not checked on the web build or a phone.

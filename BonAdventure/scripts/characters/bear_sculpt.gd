@@ -4,15 +4,16 @@ extends "res://scripts/characters/plush_sculpt.gd"
 # Rounded plush bear, sized to stand beside BonBon. Faces local -Z.
 # One egg-shaped head and body; shading, shadows and helpers come from plush_sculpt.gd.
 
-@export var fur_color: Color = Color("c98a63")
-@export var bear_ear_inner_color: Color = Color("f3cfa6")
-@export var muzzle_color: Color = Color("f7dcb9")
-@export var cheek_color: Color = Color("f59c90")
-@export var feature_color: Color = Color("4a2a1c")
-@export var claw_color: Color = Color("6b3d26")
+@export var fur_color: Color = Color("cb8d6c")
+@export var bear_ear_inner_color: Color = Color("ffd6a8")
+@export var muzzle_color: Color = Color("ffe0b2")
+@export var cheek_color: Color = Color("fb9486")
+@export var feature_color: Color = Color("51382f")
+@export var claw_color: Color = Color("7a5140")
 
 func _build() -> void:
-	body_top = 2.18
+	storybook = true
+	body_top = 2.17
 	# Egg silhouette: widest at the belly, a barely-there waist, then a broad domed head.
 	_body_profile = [
 		Vector3(0.17, 0.006, 0.006), Vector3(0.22, 0.32, 0.28),
@@ -20,8 +21,10 @@ func _build() -> void:
 		Vector3(0.62, 0.715, 0.61), Vector3(0.80, 0.735, 0.63),
 		Vector3(1.00, 0.72, 0.62), Vector3(1.20, 0.69, 0.59),
 		Vector3(1.40, 0.67, 0.57), Vector3(1.60, 0.65, 0.55),
-		Vector3(1.80, 0.63, 0.53), Vector3(1.95, 0.56, 0.48),
-		Vector3(2.07, 0.43, 0.38), Vector3(2.15, 0.25, 0.22),
+		Vector3(1.80, 0.63, 0.53), Vector3(1.95, 0.565, 0.48),
+		Vector3(2.04, 0.485, 0.413), Vector3(2.095, 0.40, 0.342),
+		Vector3(2.135, 0.30, 0.258), Vector3(2.158, 0.19, 0.163),
+		Vector3(2.168, 0.09, 0.078),
 		Vector3(body_top, 0.006, 0.006)
 	]
 	var skin := _mat(fur_color)
@@ -31,7 +34,7 @@ func _build() -> void:
 	var brown := _soft_mat(feature_color, 0.5)
 	var claw := _soft_mat(claw_color, 0.3)
 
-	_put("Torso/Visual", _make_body(skin))
+	_put("Torso/Visual", _furry_body(skin, 0.0, 1.0, 0, Callable(), 0.0, 180, 72))
 
 	# Big round ears with a cream inner pad set toward the face.
 	_put("Head/LeftEar", _pillow(_circle(Vector2(-0.535, 2.03), 0.21), -0.14, 0.12, skin))

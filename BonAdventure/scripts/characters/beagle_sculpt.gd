@@ -5,17 +5,18 @@ extends "res://scripts/characters/plush_sculpt.gd"
 # Tan coat with a white forehead blaze, muzzle, chin, chest and paws, dark saddle
 # patches on the shoulders, long floppy brown ears and a white-tipped tail.
 
-@export var tan_color: Color = Color("e1a569")
-@export var white_color: Color = Color("fbf1e2")
-@export var saddle_color: Color = Color("8c5634")
-@export var ear_color: Color = Color("bd7e4f")
-@export var muzzle_color: Color = Color("fffaf2")
-@export var cheek_color: Color = Color("f8a6a0")
-@export var feature_color: Color = Color("4a2a1c")
-@export var claw_color: Color = Color("8c5634")
+@export var tan_color: Color = Color("e69e66")
+@export var white_color: Color = Color("fff8ea")
+@export var saddle_color: Color = Color("cc8256")
+@export var ear_color: Color = Color("cc8256")
+@export var muzzle_color: Color = Color("fffcf2")
+@export var cheek_color: Color = Color("ffa69c")
+@export var feature_color: Color = Color("51382f")
+@export var claw_color: Color = Color("936c59")
 
 func _build() -> void:
-	body_top = 2.23
+	storybook = true
+	body_top = 2.222
 	# A wide round head on a slim neck, over a pear-shaped body.
 	_body_profile = [
 		Vector3(0.17, 0.006, 0.006), Vector3(0.22, 0.28, 0.26),
@@ -25,7 +26,8 @@ func _build() -> void:
 		Vector3(1.25, 0.52, 0.47), Vector3(1.35, 0.54, 0.48),
 		Vector3(1.50, 0.56, 0.49), Vector3(1.70, 0.55, 0.48),
 		Vector3(1.88, 0.51, 0.45), Vector3(2.02, 0.43, 0.38),
-		Vector3(2.13, 0.30, 0.27), Vector3(2.20, 0.14, 0.13),
+		Vector3(2.11, 0.345, 0.307), Vector3(2.17, 0.245, 0.218),
+		Vector3(2.205, 0.145, 0.129), Vector3(2.218, 0.075, 0.067),
 		Vector3(body_top, 0.006, 0.006)
 	]
 	_color_fn = _coat
@@ -79,8 +81,8 @@ func _build() -> void:
 func _coat(point: Vector3) -> Color:
 	var r := _section(point.y)
 	var around := point.z / r.y
-	# Dark saddle over the shoulders and back only, so nothing reads as straps from the front.
-	var saddle := _edge(minf(minf(point.y - 1.02, 1.30 - point.y), (around - 0.15) * r.y))
+	# Dark saddle: one round patch on the back (a band read as a belt), out of sight from the front.
+	var saddle := _edge((1.0 - Vector2(point.x / 0.50, (point.y - 0.98) / 0.36).length()) * 0.3, 0.02) if around > 0.0 else 0.0
 	var color := tan_color.lerp(saddle_color, saddle)
 	# White blaze up the middle of the forehead, widening toward the muzzle.
 	var half := lerpf(0.075, 0.045, clampf((point.y - 1.70) / 0.50, 0.0, 1.0))

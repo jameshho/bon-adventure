@@ -7,7 +7,7 @@ extends "res://scripts/characters/pig_sculpt.gd"
 # It inherits the pig's body, face, pillow and limb helpers and adds soft shading,
 # ground shadows, Siamese-style color points, per-area coat colors (`_color_fn`),
 # sculpted fur/wool surfaces (`_furry_body`), puff clouds, tubes, sized arms/paws,
-# smoothed outlines for ears and plates, and claw lines. The pig scripts stay untouched.
+# smoothed outlines for ears and plates, and claw lines. The storybook light is in pig_sculpt.gd, so BonBon uses it too.
 
 # Top of the body profile; the pig default is 2.203.
 var body_top := 2.203
@@ -19,10 +19,6 @@ var _color_fn := Callable()
 var soften_coat := true
 # BonBon's plush shading strength, so every character is lit the same way.
 const BONBON_SOFTNESS := 0.28
-var _plush_shader: Shader
-# The shared "storybook" look (22 Dec 2026, docs/guides/COMPONENTS.md "The storybook look"): a
-# sculpt sets this first in _build(). Characters move to it one at a time, each reviewed by the user.
-var storybook := false
 const SculptCache := preload("res://scripts/characters/sculpt_cache.gd")
 
 ## Meshes come from the sculpt cache when this exact character was built before.
@@ -101,67 +97,6 @@ void fragment() {
 	m.set_shader_parameter("tint_color", tint)
 	m.set_shader_parameter("softness", softness * BONBON_SOFTNESS)
 	return m
-
-# The storybook light, one for every character that has `storybook` set. Same uniforms as the
-# older shader above, so coats, color points and costumes work with either.
-# - Shadows are warm (SHADE), like the 2D art, instead of a grey dimming.
-# - Vertex alpha is openness: creases between puffs (_puffy_body) are shaded, 1 = open.
-# - The town's light tints the character a little: `room_light` is the global day_night.gd sets
-#   for the hour and the indoor fill, so a character no longer glows at night. TOWN_DAY is its
-#   value on a clear day, where colors show as picked.
-# Pick colors for the screen: the town's grading (day_night.gd) lightens mid tones and shows pure
-# white as #eeeeee, so a color must be deeper here than in the art.
-func _storybook_mat(tint: Color, softness: float) -> ShaderMaterial:
-	if _plush_shader == null:
-		_plush_shader = SculptCache.shared_shader("""shader_type spatial;
-render_mode unshaded, cull_disabled;
-global uniform vec3 room_light;
-uniform vec4 tint_color : source_color = vec4(1.0);
-uniform float softness : hint_range(0.0, 1.0) = 1.0;
-uniform vec4 point_color : source_color = vec4(1.0);
-uniform vec3 point_center = vec3(0.0);
-uniform vec2 point_radii = vec2(0.1, 0.4);
-uniform float point_strength = 0.0;
-uniform mat4 part_to_root = mat4(1.0);
-uniform bool use_vertex_color = false;
-const vec3 SHADE = vec3(0.80, 0.72, 0.64);
-const vec3 CREASE = vec3(0.89, 0.83, 0.76);
-const vec3 TOWN_DAY = vec3(0.82, 0.74, 0.63);
-const float TOWN_SHARE = 0.3;
-varying vec3 world_normal;
-varying vec3 character_pos;
-varying vec4 coat;
-void vertex() {
-	world_normal = MODEL_NORMAL_MATRIX * NORMAL;
-	coat = COLOR;
-	character_pos = (part_to_root * vec4(VERTEX, 1.0)).xyz;
-}
-void fragment() {
-	// Some helper meshes wind inward; facing the camera keeps every normal outward.
-	float side = FRONT_FACING ? 1.0 : -1.0;
-	vec3 n = normalize(world_normal) * side;
-	float point = point_strength * (1.0 - smoothstep(point_radii.x, point_radii.y, distance(character_pos, point_center)));
-	vec3 color = mix(use_vertex_color ? coat.rgb : tint_color.rgb, point_color.rgb, point);
-	// Soft light from above that wraps around: the sky side is open, the underside is in shade
-	// whichever way the character faces, and a slight lean to one side keeps the front rounded.
-	float light = dot(n, normalize(vec3(-0.30, 0.90, -0.32))) * 0.5 + 0.5;
-	color *= mix(vec3(1.0), SHADE, softness * (1.0 - smoothstep(0.08, 0.74, light)));
-	color *= mix(CREASE, vec3(1.0), coat.a);
-	// Rounded edge: the surface turns a touch deeper before the outline, as the art paints it.
-	// (NORMAL already faces the viewer here: with cull_disabled Godot flips it on back faces.)
-	float rim = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
-	color *= mix(vec3(1.0), vec3(0.97, 0.94, 0.90), min(softness * 2.0, 1.0) * smoothstep(0.55, 1.0, rim));
-	color *= mix(vec3(1.0), min(room_light / TOWN_DAY, vec3(1.15)), TOWN_SHARE);
-	ALBEDO = min(color, vec3(1.0));
-}
-""")
-	var m := ShaderMaterial.new()
-	m.shader = _plush_shader
-	m.set_shader_parameter("tint_color", tint)
-	m.set_shader_parameter("softness", softness * STORYBOOK_SOFTNESS)
-	return m
-
-const STORYBOOK_SOFTNESS := 0.55
 
 # A shaded material that blends into `point` around `center` (character space), like
 # a Siamese mask or dark paws. Make one per part: each part stores its own placement.
@@ -441,7 +376,9 @@ func _round_foot(sign_x: float, x: float, z: float, height: float, rx: float, rz
 	return _limb_rings(centers, radii, material, 1)
 
 # Overlapping ellipsoids merged into one mesh: reads as one soft cloud shape.
-func _blobs(puffs: Array, material: Material) -> ArrayMesh:
+# `shaded_by` (optional): puffs that shade this cloud where they meet it (vertex alpha,
+# _storybook_mat), so neighbours read as separate soft puffs.
+func _blobs(puffs: Array, material: Material, shaded_by: Array = []) -> ArrayMesh:
 	var sides := 28
 	var rings := 16
 	var verts := PackedVector3Array()
@@ -463,7 +400,27 @@ func _blobs(puffs: Array, material: Material) -> ArrayMesh:
 				var d := base + (j + 1) * sides + i
 				var e := base + (j + 1) * sides + k
 				tris.append_array(PackedInt32Array([a, b, d, b, e, d]))
-	return _surface(verts, tris, material)
+	if shaded_by.is_empty():
+		return _surface(verts, tris, material)
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var per_puff := sides * (rings + 1)
+	for v in range(verts.size()):
+		var own: Vector3 = puffs[v / per_puff][0]
+		var gap := 1.0
+		for other in shaded_by:
+			var c: Vector3 = other[0]
+			var r: Vector3 = other[1]
+			if not c.is_equal_approx(own):
+				gap = minf(gap, (((verts[v] - c) / r).length() - 1.0) * minf(r.x, minf(r.y, r.z)))
+		tool.set_color(Color(1, 1, 1, smoothstep(-0.01, 0.10, gap)))
+		tool.add_vertex(verts[v])
+	for index in tris:
+		tool.add_index(index)
+	tool.generate_normals()
+	var mesh: ArrayMesh = tool.commit()
+	mesh.surface_set_material(0, material)
+	return mesh
 
 # Round tube along a path, with rounded closed ends.
 func _tube(control: Array, control_radii: Array, material: Material) -> ArrayMesh:

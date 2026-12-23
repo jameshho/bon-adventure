@@ -239,19 +239,20 @@ Decisions (user, 13 Nov 2026):
 ### The storybook look
 
 Since 22 Dec 2026 (user: the characters should look like one group, after the 2D art in
-`assets/ui/avatars/`). Characters move to it one at a time, each reviewed by the user: status and
+`assets/ui/avatars/`). All nine use it: status and
 pictures in [the evidence folder](../evidence/storybook-characters-20261222/README.md). A sculpt opts in with
 `storybook = true` as the first line of `_build()`; its outfits follow by themselves.
 
-| Rule | How (`plush_sculpt.gd`) |
+| Rule | How (`plush_sculpt.gd`; the light itself is in `pig_sculpt.gd`, the base of all nine) |
 | --- | --- |
 | One soft light from above, warm shadows, a light tint from the hour of the day | `_storybook_mat()`, through `_mat()`, `_soft_mat()`, `_point_mat()`, `_coat_mat()` |
 | Colours match the 2D art **on screen** | The town's grading lightens mid tones and caps white at `#eeeeee`, so pick deeper colours than the art's |
 | Round from every side, no flat slabs | `_round_pad()` (ears, noses), `_round_arm()`, `_round_foot()` instead of `_pillow()`, `_mitten_arm()`, `_paw()` |
 | Wool and fluff are big soft puffs | `_puffy_body()` with `_surface_puff()` instead of `_furry_body()` |
 | One face: cocoa oval eyes 0.042 x 0.054, round pink cheeks 0.13 that nothing cuts off, small features | `_face_oval()` |
-| BonBon keeps her outline (user) | Only her light and small details may change |
-| Cocodrilo keeps his old shape (user, 22 Dec: "the old one is cuter") | Only colors and light changed; a rounder rebuild was rejected |
+| BonBon keeps her outline (user) | Only her light and small details may change; her colors are in `pig_art_variants.gd` |
+| Everyone keeps their old shape (user, 22 Dec, about Cocodrilo: "the old one is cuter") | Only colors, light and small rough spots change; Poppy's rebuild was approved |
+| Puffs of one cloud read apart (Leo's mane) | `_blobs(puffs, material, shaded_by)` shades where they meet |
 
 Clothes on storybook characters hug the neck (`_shell()`). Thick wool is squashed under them: `slim` in `data/plush_costumes.json` `species`
 (`plush_costume.gd` `_slim()`). A part the character does not have gets no node in its scene:

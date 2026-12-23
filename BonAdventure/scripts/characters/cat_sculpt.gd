@@ -5,14 +5,16 @@ extends "res://scripts/characters/plush_sculpt.gd"
 # Cream body with soft brown color points on the face, ears, paws, feet and tail.
 # Shading, color points and helpers come from plush_sculpt.gd.
 
-@export var fur_color: Color = Color("f5e6d3")
-@export var point_color: Color = Color("6e4330")
-@export var cat_ear_inner_color: Color = Color("f6a9a5")
-@export var cheek_color: Color = Color("f9aaa6")
-@export var feature_color: Color = Color("3e2216")
-@export var claw_color: Color = Color("4a2c1f")
+@export var fur_color: Color = Color("fff0d8")
+@export var point_color: Color = Color("6a4636")
+@export var mask_color: Color = Color("a07660")
+@export var cat_ear_inner_color: Color = Color("ffaca2")
+@export var cheek_color: Color = Color("ffa69c")
+@export var feature_color: Color = Color("51382f")
+@export var claw_color: Color = Color("51382f")
 
 func _build() -> void:
+	storybook = true
 	body_top = 2.14
 	# Big round head on a smaller egg body, with a soft neck between them.
 	_body_profile = [
@@ -22,8 +24,9 @@ func _build() -> void:
 		Vector3(1, 0.626, 0.541), Vector3(1.15, 0.583, 0.499),
 		Vector3(1.25, 0.605, 0.52), Vector3(1.4, 0.67, 0.551),
 		Vector3(1.6, 0.702, 0.572), Vector3(1.8, 0.691, 0.562),
-		Vector3(1.96, 0.605, 0.499), Vector3(2.06, 0.454, 0.385),
-		Vector3(2.12, 0.238, 0.208), Vector3(body_top, 0.006, 0.006)
+		Vector3(1.96, 0.605, 0.499), Vector3(2.04, 0.495, 0.415),
+		Vector3(2.09, 0.375, 0.32), Vector3(2.12, 0.255, 0.22),
+		Vector3(2.135, 0.13, 0.112), Vector3(body_top, 0.006, 0.006)
 	]
 	var blush := _mat(cheek_color, true)
 	var points := _mat(point_color)
@@ -32,7 +35,7 @@ func _build() -> void:
 	var claw := _soft_mat(claw_color, 0.3)
 
 	# The dark mask fades out from the nose across the face.
-	_put("Torso/Visual", _make_body(_point_mat(fur_color, point_color, Vector3(0.0, 1.60, -0.56), 0.02, 0.48, 0.78)))
+	_put("Torso/Visual", _make_body(_point_mat(fur_color, mask_color, Vector3(0.0, 1.60, -0.56), 0.02, 0.48, 0.9)))
 
 	_put("Head/LeftEar", _pillow(_ear_triangle(Vector2(-0.46, 1.95), 0.42, 0.40, 0.24), -0.12, 0.12, points))
 	_put("Head/RightEar", _pillow(_ear_triangle(Vector2(0.46, 1.95), 0.42, 0.40, -0.24), -0.12, 0.12, points))

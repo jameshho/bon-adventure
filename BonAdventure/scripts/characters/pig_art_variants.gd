@@ -17,6 +17,16 @@ func _build() -> void:
     outline_color = Color("8e4d30")
     eye_color = Color("85492e")
     hoof_color = Color("f58f95")
+    if plush:
+        # The storybook look: same shape, her colors deepened for the town's grading.
+        storybook = true
+        body_color = Color("ffb2a8")
+        ear_inner_color = Color("f7958f")
+        blush_color = Color("ff978f")
+        snout_color = Color("dc7878")
+        outline_color = Color("8a4a3c")
+        eye_color = Color("51382f")
+        hoof_color = Color("d97f7c")
     # Broad lower belly, nearly continuous head/body, and a gently domed crown.
     _body_profile = [
         Vector3(0.17, 0.006, 0.006), Vector3(0.23, 0.34, 0.26),
@@ -72,6 +82,8 @@ func _build() -> void:
             node.mesh.surface_get_material(0).next_pass = _ink()
 
 func _mat(tint: Color, fully_flat: bool = false) -> ShaderMaterial:
+    if storybook:
+        return _storybook_mat(tint, 0.0 if fully_flat else 1.0)
     # A soft illustration shader avoids the harsh town sun washing out the pink.
     # World-space normals keep the gentle light stable when walking around it.
     # One shared Shader per code for every character (sculpt_cache.gd).
