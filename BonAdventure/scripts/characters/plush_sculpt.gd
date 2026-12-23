@@ -224,6 +224,7 @@ func _furry_body(material: Material, amplitude: float, lobe: float, cells: int, 
 			var theta := TAU * float(i) / float(sides)
 			var base := Vector3(cos(theta) * size.x, yy, sin(theta) * size.y)
 			var push := 0.0
+			var crease := 0.0
 			if amplitude > 0.0:
 				var amount := float(mask.call(base, theta))
 				if amount > 0.0:
@@ -235,8 +236,13 @@ func _furry_body(material: Material, amplitude: float, lobe: float, cells: int, 
 						var shift := PI * 0.5 if posmod(floori(wave), 2) == 1 else 0.0
 						bump *= 1.0 - cell_depth + cell_depth * pow(absf(sin(theta * float(cells) * 0.5 + shift)), 0.45)
 					push = amplitude * amount * bump
+					crease = minf(amount, 1.0) * (1.0 - bump)
 			points.append(Vector3(cos(theta) * (size.x + push * normal.x), yy + push * normal.y, sin(theta) * (size.y + push * normal.x)))
-			colors.append(_color_fn.call(base) if _color_fn.is_valid() else Color.WHITE)
+			var tint: Color = _color_fn.call(base) if _color_fn.is_valid() else Color.WHITE
+			if storybook:
+				# Soft shade between the tufts, like the creases of _puffy_body.
+				tint.a *= 1.0 - 0.6 * smoothstep(0.15, 0.95, crease)
+			colors.append(tint)
 	for j in range(rows):
 		for i in range(sides):
 			var k := (i + 1) % sides

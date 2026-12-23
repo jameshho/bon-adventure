@@ -5,15 +5,16 @@ extends "res://scripts/characters/plush_sculpt.gd"
 # Round golden body with a scalloped V-shaped chest bib, feathered flanks,
 # big feathered floppy ears and a feathered fan tail up the center of the back.
 
-@export var fur_color: Color = Color("ecb97d")
-@export var ear_color: Color = Color("e3a96c")
-@export var bib_color: Color = Color("f6d6a6")
-@export var muzzle_color: Color = Color("f7e2bc")
-@export var cheek_color: Color = Color("f8a39c")
-@export var feature_color: Color = Color("4a2a1c")
-@export var claw_color: Color = Color("b07a46")
+@export var fur_color: Color = Color("fcc273")
+@export var ear_color: Color = Color("efad62")
+@export var bib_color: Color = Color("ffeebc")
+@export var muzzle_color: Color = Color("fff0c6")
+@export var cheek_color: Color = Color("ffa196")
+@export var feature_color: Color = Color("51382f")
+@export var claw_color: Color = Color("b57c42")
 
 func _build() -> void:
+	storybook = true
 	body_top = 2.22
 	_body_profile = [
 		Vector3(0.17, 0.006, 0.006), Vector3(0.22, 0.30, 0.27),
@@ -22,7 +23,8 @@ func _build() -> void:
 		Vector3(1.00, 0.67, 0.60), Vector3(1.20, 0.62, 0.56),
 		Vector3(1.40, 0.61, 0.55), Vector3(1.60, 0.62, 0.55),
 		Vector3(1.80, 0.60, 0.53), Vector3(1.95, 0.54, 0.48),
-		Vector3(2.07, 0.42, 0.38), Vector3(2.17, 0.24, 0.22),
+		Vector3(2.07, 0.43, 0.39), Vector3(2.14, 0.33, 0.30),
+		Vector3(2.185, 0.23, 0.21), Vector3(2.21, 0.12, 0.11),
 		Vector3(body_top, 0.006, 0.006)
 	]
 	var skin := _mat(fur_color)
@@ -34,7 +36,7 @@ func _build() -> void:
 
 	# The bib is a lighter cream, so it reads as fluffy chest fur.
 	_color_fn = _coat
-	_put("Torso/Visual", _furry_body(_coat_mat(), 0.05, 0.0, 0, _coat_mask))
+	_put("Torso/Visual", _furry_body(_coat_mat(), 0.05, 0.0, 0, _coat_mask, 0.55, 210, 184))
 
 	# Feathered floppy ears: the zig-zag outer edge smooths into soft fringe scallops.
 	var ear := _smooth_outline(PackedVector2Array([

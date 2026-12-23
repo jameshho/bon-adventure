@@ -6,18 +6,19 @@ extends "res://scripts/characters/plush_sculpt.gd"
 # layered scallops over a broad crown and down the head outline, ending in a
 # scalloped ruff below the face. The face and lower belly stay smooth like the art.
 
-@export var fur_color: Color = Color("fbf3e8")
-@export var dog_ear_inner_color: Color = Color("f6b4b6")
-@export var muzzle_color: Color = Color("fffaf3")
-@export var cheek_color: Color = Color("f8b4b6")
-@export var feature_color: Color = Color("3e2418")
-@export var claw_color: Color = Color("a8968a")
+@export var fur_color: Color = Color("fffcf0")
+@export var dog_ear_inner_color: Color = Color("ffa8a0")
+@export var muzzle_color: Color = Color("fffff8")
+@export var cheek_color: Color = Color("ffa69c")
+@export var feature_color: Color = Color("51382f")
+@export var claw_color: Color = Color("a88672")
 
 const FACE_CENTER := Vector2(0.0, 1.63)
 const FACE_RADII := Vector2(0.66, 0.31)
 
 func _build() -> void:
-	body_top = 2.065
+	storybook = true
+	body_top = 2.135
 	# Broad, nearly flat crown; the fur adds the scalloped outline on top of this.
 	_body_profile = [
 		Vector3(0.17, 0.006, 0.006), Vector3(0.22, 0.34, 0.30),
@@ -26,8 +27,9 @@ func _build() -> void:
 		Vector3(1.00, 0.79, 0.70), Vector3(1.20, 0.72, 0.64),
 		Vector3(1.40, 0.71, 0.63), Vector3(1.60, 0.72, 0.63),
 		Vector3(1.76, 0.69, 0.60), Vector3(1.88, 0.63, 0.55),
-		Vector3(1.96, 0.55, 0.48), Vector3(2.02, 0.42, 0.38),
-		Vector3(2.05, 0.25, 0.23), Vector3(body_top, 0.006, 0.006)
+		Vector3(1.96, 0.575, 0.50), Vector3(2.03, 0.49, 0.435),
+		Vector3(2.08, 0.38, 0.34), Vector3(2.115, 0.24, 0.215),
+		Vector3(2.13, 0.12, 0.11), Vector3(body_top, 0.006, 0.006)
 	]
 	var skin := _mat(fur_color)
 	var inner := _mat(dog_ear_inner_color)
@@ -36,7 +38,7 @@ func _build() -> void:
 	var brown := _soft_mat(feature_color, 0.5)
 	var claw := _soft_mat(claw_color, 0.3)
 
-	_put("Torso/Visual", _furry_body(skin, 0.08, 0.22, 24, _coat_mask, 0.45))
+	_put("Torso/Visual", _furry_body(skin, 0.08, 0.22, 20, _coat_mask, 0.68))
 
 	# Tall pointed ears rise from the crown's corners and lean slightly outward.
 	_put("Head/LeftEar", _pillow(_ear_triangle(Vector2(-0.41, 1.95), 0.42, 0.44, 0.18), -0.26, 0.04, skin))
@@ -80,6 +82,8 @@ func _coat_mask(point: Vector3, theta: float) -> float:
 	var hang := pow(absf(cos(theta * 6.0)), 0.6)
 	var edge := 1.14 - 0.10 * hang
 	var amount := smoothstep(edge - 0.012, edge + 0.012, point.y)
+	# The tufts fade out toward the middle of the crown, where they would crumple together.
+	amount *= 1.0 - smoothstep(1.97, 2.09, point.y)
 	if point.z < 0.0:
 		var face := Vector2((point.x - FACE_CENTER.x) / FACE_RADII.x, (point.y - FACE_CENTER.y) / FACE_RADII.y).length()
 		amount *= smoothstep(0.90, 1.04, face)

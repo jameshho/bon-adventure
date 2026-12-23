@@ -762,7 +762,8 @@ func _stethoscope(piece: Dictionary) -> void:
 		var t := float(i) / 24.0
 		var theta := FRONT - 0.5 - (TAU - 1.0) * t
 		var off := absf(wrapf(theta - FRONT, -PI, PI))
-		loop.append(_shell(theta, collar - 0.03 + 0.05 * sin(PI * t), gap - 0.16 * smoothstep(0.5, 0.95, off)))
+		var at := _shell(theta, collar - 0.03 + 0.05 * sin(PI * t), gap)
+		loop.append(at - Vector3(cos(theta), 0.0, sin(theta)) * 0.16 * smoothstep(0.5, 0.95, off))
 	var right: Array = [_shell(FRONT + 0.5, collar - 0.03, gap), _shell(FRONT + 0.42, collar - 0.14, gap), _shell(FRONT + 0.34, collar - 0.28, gap), _shell(FRONT + 0.3, collar - 0.37, gap)]
 	var left: Array = [_shell(FRONT - 0.5, collar - 0.03, gap), _shell(FRONT - 0.42, collar - 0.12, gap), _shell(FRONT - 0.36, collar - 0.19, gap)]
 	_add("Tubing", _merge([_tube(loop, _same(thick, loop.size()), rubber), _tube(right, _same(thick, right.size()), rubber), _tube(left, _same(thick, left.size()), rubber)], rubber))
