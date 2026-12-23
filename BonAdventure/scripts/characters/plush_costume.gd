@@ -394,7 +394,11 @@ func _half_width(table: Dictionary, y: float) -> float:
 	return maxf(_radius(table, 0.0, y), _radius(table, PI, y))
 
 # A point `gap` outside the body toward angle theta (FRONT faces the viewer) at height y.
+# On storybook wearers everything lies closer at the neck, layers in the same order, so a collar
+# hugs it instead of standing off like a bucket's rim.
 func _shell(theta: float, y: float, gap: float) -> Vector3:
+	if storybook:
+		gap *= lerpf(1.0, 0.4, smoothstep(_collar() - 0.16, _collar() - 0.02, y))
 	var r := _radius(_body, theta, y) + gap
 	return Vector3(cos(theta) * r, y, sin(theta) * r)
 
@@ -418,7 +422,10 @@ func _anchor(key: String, side: float) -> Vector3:
 # Angle and height of a named spot or an [x share, collar offset] pair, on the front.
 func _spot(at: Variant) -> Vector2:
 	var value: Array = at if at is Array else SPOTS[str(at)]
-	return Vector2(FRONT + asin(clampf(float(value[0]), -0.95, 0.95)), _collar() + float(value[1]))
+	# Offsets were drawn for a collar at 1.22 over a hem near 0.38: a lower collar shortens them, so
+	# hip pockets stay on the coat.
+	var fit := (_collar() - 0.38) / 0.84 if storybook else 1.0
+	return Vector2(FRONT + asin(clampf(float(value[0]), -0.95, 0.95)), _collar() + float(value[1]) * fit)
 
 func _spot_frame(piece: Dictionary) -> Transform3D:
 	var spot := _spot(piece.get("at", "left_chest"))

@@ -6,14 +6,15 @@ extends "res://scripts/characters/plush_sculpt.gd"
 # cream belly plate. A raised snout pad carries the nostrils, with four rounded teeth
 # hanging from its lower edge. Rounded ridge plates run over the head and down the
 # back, and a thick tapering tail curls up behind the center of the back.
+# Storybook colors and light since 22 Dec 2026; the user prefers this model's shape: keep it.
 
-@export var green_color: Color = Color("a7c189")
-@export var belly_color: Color = Color("f4e8c8")
-@export var dark_green_color: Color = Color("748f5b")
-@export var tooth_color: Color = Color("fffdf5")
-@export var groove_color: Color = Color("dfcfa6")
-@export var cheek_color: Color = Color("f8a39a")
-@export var feature_color: Color = Color("3e2216")
+@export var green_color: Color = Color("8cc866")
+@export var belly_color: Color = Color("fff0c6")
+@export var dark_green_color: Color = Color("65934f")
+@export var tooth_color: Color = Color("fffff4")
+@export var groove_color: Color = Color("ecd3a4")
+@export var cheek_color: Color = Color("ffa196")
+@export var feature_color: Color = Color("51382f")
 
 const SNOUT_CENTER := Vector2(0.0, 1.64)
 const SNOUT_RADII := Vector2(0.37, 0.125)
@@ -22,6 +23,7 @@ const BELLY_CENTER := Vector2(0.0, 0.80)
 const BELLY_RADII := Vector2(0.43, 0.50)
 
 func _build() -> void:
+	storybook = true
 	body_top = 2.12
 	# Same proportions as the other plush characters: a soft egg, not a ball.
 	_body_profile = [
@@ -38,6 +40,7 @@ func _build() -> void:
 	soften_coat = false
 	var green := _mat(green_color)
 	var dark := _soft_mat(dark_green_color, 0.6)
+	var bumps := _mat(dark_green_color)
 	var teeth := _soft_mat(tooth_color, 0.4)
 	var groove := _soft_mat(groove_color, 0.3)
 	var blush := _mat(cheek_color, true)
@@ -45,13 +48,13 @@ func _build() -> void:
 
 	_put("Torso/Visual", _furry_body(_coat_mat(), 0.0, 1.0, 0, Callable(), 0.0, 240, 224))
 	_put("Torso/Grooves", _belly_grooves(groove))
-	_put("Torso/BackRidge", _back_ridge(green))
+	_put("Torso/BackRidge", _back_ridge(bumps))
 
 	_put("Head/Spikes", _merge([
-		_pillow(_ear_triangle(Vector2(0.0, 2.07), 0.24, 0.19, 0.0), -0.10, 0.10, green),
-		_pillow(_ear_triangle(Vector2(-0.27, 2.00), 0.19, 0.15, 0.35), -0.10, 0.10, green),
-		_pillow(_ear_triangle(Vector2(0.27, 2.00), 0.19, 0.15, -0.35), -0.10, 0.10, green)
-	], green))
+		_pillow(_ear_triangle(Vector2(0.0, 2.07), 0.24, 0.19, 0.0), -0.10, 0.10, bumps),
+		_pillow(_ear_triangle(Vector2(-0.27, 2.00), 0.19, 0.15, 0.35), -0.10, 0.10, bumps),
+		_pillow(_ear_triangle(Vector2(0.27, 2.00), 0.19, 0.15, -0.35), -0.10, 0.10, bumps)
+	], bumps))
 
 	_put("Head/LeftCheek", _face_oval(-0.44, 1.66, 0.13, 0.12, 0.006, blush))
 	_put("Head/RightCheek", _face_oval(0.44, 1.66, 0.13, 0.12, 0.006, blush))
@@ -81,7 +84,7 @@ func _build() -> void:
 	_put("Tail/Spikes", _plates([
 		[Vector2(0.60, 0.53), 0.17, 0.13, 0.0], [Vector2(0.86, 0.44), 0.15, 0.11, 0.0],
 		[Vector2(1.07, 0.44), 0.12, 0.09, -0.15], [Vector2(1.22, 0.53), 0.09, 0.07, -0.5]
-	], green))
+	], bumps))
 
 # Cream lower jaw (tapering round to the cheeks) and belly plate; green elsewhere.
 # Soft-edged blends keep the borders clean instead of fuzzy.

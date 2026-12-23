@@ -251,8 +251,9 @@ pictures in [the evidence folder](../evidence/storybook-characters-20261222/READ
 | Wool and fluff are big soft puffs | `_puffy_body()` with `_surface_puff()` instead of `_furry_body()` |
 | One face: cocoa oval eyes 0.042 x 0.054, round pink cheeks 0.13 that nothing cuts off, small features | `_face_oval()` |
 | BonBon keeps her outline (user) | Only her light and small details may change |
+| Cocodrilo keeps his old shape (user, 22 Dec: "the old one is cuter") | Only colors and light changed; a rounder rebuild was rejected |
 
-Thick wool is squashed under clothes: `slim` in `data/plush_costumes.json` `species`
+Clothes on storybook characters hug the neck (`_shell()`). Thick wool is squashed under them: `slim` in `data/plush_costumes.json` `species`
 (`plush_costume.gd` `_slim()`). A part the character does not have gets no node in its scene:
 code that measures figures expects a mesh on every `MeshInstance3D`.
 

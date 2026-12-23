@@ -6,9 +6,9 @@ extends "res://scripts/characters/plush_sculpt.gd"
 # around a smooth cream face (assets/ui/avatars/poppy.webp). Colors are picked for the town's
 # grading, so on screen they match that picture (plush_sculpt.gd _storybook_mat).
 
-@export var wool_color: Color = Color("fffff4")
-@export var face_color: Color = Color("ffe8c8")
-@export var sheep_ear_inner_color: Color = Color("fb9f9a")
+@export var wool_color: Color = Color("faf5e4")
+@export var face_color: Color = Color("fbdeb6")
+@export var sheep_ear_inner_color: Color = Color("f99b93")
 @export var cheek_color: Color = Color("ffa69c")
 @export var sheep_hoof_color: Color = Color("9a7460")
 @export var feature_color: Color = Color("51382f")

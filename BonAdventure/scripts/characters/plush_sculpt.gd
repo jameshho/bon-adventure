@@ -148,7 +148,8 @@ void fragment() {
 	color *= mix(vec3(1.0), SHADE, softness * (1.0 - smoothstep(0.08, 0.74, light)));
 	color *= mix(CREASE, vec3(1.0), coat.a);
 	// Rounded edge: the surface turns a touch deeper before the outline, as the art paints it.
-	float rim = 1.0 - clamp(dot(normalize(NORMAL) * side, VIEW), 0.0, 1.0);
+	// (NORMAL already faces the viewer here: with cull_disabled Godot flips it on back faces.)
+	float rim = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
 	color *= mix(vec3(1.0), vec3(0.97, 0.94, 0.90), min(softness * 2.0, 1.0) * smoothstep(0.55, 1.0, rim));
 	color *= mix(vec3(1.0), min(room_light / TOWN_DAY, vec3(1.15)), TOWN_SHARE);
 	ALBEDO = min(color, vec3(1.0));
