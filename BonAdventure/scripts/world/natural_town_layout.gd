@@ -8,6 +8,7 @@ var paths: Array[PackedVector3Array] = []
 var grass := Color("99b880")
 var path_color := Color("d8c8a4")
 var tree_scene := preload("res://scenes/props/nature/tree.tscn")
+var soft = preload("res://scripts/world/soft_kit.gd").new()
 
 func b(label: String, pos: Vector3, size: Vector3, tint: Color, word := "", solid := false) -> Node3D:
     return game.box(label,pos,size,tint,word,solid)
@@ -88,6 +89,8 @@ func tree(p: Vector3, size: float) -> void:
     node.scale = Vector3.ONE*size
     game.apartment.add_child(node,true)
 
+## A 2 m bench facing -z before `angle`: seat, back and two legs, each its own "bench" word root and
+## collider (boxes), drawn as slats on iron feet (soft_kit.gd).
 func bench(p: Vector3, angle := 0.0) -> void:
     var pieces := [
         [Vector3(0,0.52,0),Vector3(2.0,0.13,0.55)],
@@ -95,6 +98,9 @@ func bench(p: Vector3, angle := 0.0) -> void:
         [Vector3(-0.7,0.23,0),Vector3(0.12,0.46,0.5)],
         [Vector3(0.7,0.23,0),Vector3(0.12,0.46,0.5)]
     ]
+    var parts := []
     for part in pieces:
         var node := b("Park bench",p+Basis(Vector3.UP,angle)*part[0],part[1],Color("a67f5b"),"bench",true)
         node.rotation.y = angle
+        parts.append(node)
+    soft.dress_bench(parts[0],parts[1],[parts[2],parts[3]])

@@ -82,11 +82,12 @@ func run() -> void:
         check(officer.position.x<desk_x-1.0 and officer.position.x>33.5 and officer.global_basis.z.dot(station.global_basis.x)<-.9,"reception officer behind the desk, facing the lobby")
     for chair in ["Chair9","Chair10","Chair11","Chair12","Chair14","Chair15"]:
         var node:=station.get_node_or_null(chair) as Node3D
-        var mesh:MeshInstance3D=null
+        # The seat cushion is a mesh of its own (shared chair, soft furniture 22 Dec 2026): the lowest counts.
+        var low:=0.0
         if node!=null:
             for child in node.get_children():
-                if child is MeshInstance3D: mesh=child
-        check(mesh!=null and mesh.mesh!=null and mesh.mesh.get_aabb().position.y<-.44,"chair has legs to the floor: "+chair)
+                if child is MeshInstance3D and child.mesh!=null: low=minf(low,child.mesh.get_aabb().position.y)
+        check(low<-.44,"chair has legs to the floor: "+chair)
     check(station.find_child("Chair back*",true,false)==null,"old chair back boxes gone")
     var window_node:=station.get_node_or_null("Lineup observation window")
     check(window_node!=null and String(window_node.get_meta("word_key",""))=="window","lineup window tagged: window")

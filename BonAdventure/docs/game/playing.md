@@ -128,6 +128,9 @@ Chinese shows pinyin under the text.
 [word card](../evidence/ui-views-20261215/word-card-1280x800.jpg) and the same on a
 [phone](../evidence/ui-views-20261215/README.md).*
 
+**Lessons (22 Dec 2026):** a button on the journal's first page, and in the games list, opens six short
+lessons: one small idea with three examples, then easy questions ([Lessons](../guides/LESSONS.md)).
+
 Click or tap almost any object to see a **word card** with the word in both languages; that
 counts as studying it (also while walking or jumping, since 23 Nov). A word answers from up to
 12 m away (since 16 Dec; was 8 m), a room door from 6 m; walls still block the click. A word on a **poster**
@@ -145,6 +148,8 @@ its card is opened or when you first answer it in a minigame. ← → turn the p
 away a word not found ([views](../evidence/ui-views-20261215/README.md); 25 Nov set: [first views](../evidence/journal-sticker-book-20261125/)). Since 23 Nov each
 noun has a picture of its object (also on the results card after a game,
 [results](../evidence/word-pictures-20261123/results.png)); the word card in town stays text only.
+Since 22 Dec 15 fruits show the supermarket's round fruit
+([before and after](../evidence/soft-furniture-20261222/journal.jpg), not yet reviewed).
 Since 24 Nov a **speaker** on the word card and the journal's word page says the word in the
 language you are learning.
 Since 25 Nov a word you **know** (the [word memory](minigames.md#which-words-come-up) remembers it
@@ -265,7 +270,7 @@ with a tick when done, plus a diary of the latest ones (21 Nov;
 *Screenshot 29 Oct.*
 
 - **Cars and trucks:** walk up and press E to open the door and get in; W/S/A/D to drive,
-  Space to brake, R to recover. Parked cars and a motorcycle in every lot (14 Nov); the police
+  Space to brake, R to recover. Parked cars in most lots (seven cars; three lots are empty since 14 Dec); the police
   car and the warehouse box truck can be driven too. Since 21 Nov a held A/D keeps the car
   turning at any speed and the camera swings round behind it
   ([path steering](../guides/ZOO_VEHICLE_IMPLEMENTATION.md#path-steering-and-chase-camera--21-november-2026)).
@@ -305,6 +310,12 @@ way the moon's does, so rooms look the same by day as at night, with a slightly 
 Since 25 Nov shop windows reflect the sky of the hour: warmer in the morning, rose at dusk and
 deep blue at night ([views](../evidence/bonbon-life-20261125/glass.png)).
 [Day-night cycle](../guides/performance/README.md#day-night-cycle--9-november-2026)
+
+**Winter evening, 24 to 30 December** (built 22-23 Dec 2026): for one week the town is in a violet dusk all day,
+with snow on roofs, hedges and lawns, warm windows, three fir trees, strings of lights and a little falling
+snow. It starts and stops by the date of the device, at the next start of the game, and saves nothing. The clock
+stays at 18:42 that week (the usual changes of light every 15 minutes pause). Look at any time with `?festival=winter` in the web address; `?festival=none` gives the plain town. Dates:
+`data/festivals.json`. [Pictures and cost](../evidence/winter-festival-20261222/README.md)
 
 ## Characters
 

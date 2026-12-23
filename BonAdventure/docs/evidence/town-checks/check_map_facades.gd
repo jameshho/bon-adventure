@@ -31,6 +31,10 @@ func run() -> void:
     var picked:=0
     for front in facades.get_children():
         if not front.has_meta("exterior_word"): continue
+        # The library is a room of the school since 14 Dec 2026 (user): its street front is empty.
+        if front.name=="LIBRARY":
+            check(front.find_children("*","MeshInstance3D",true,false).is_empty(),"the old library front stays gone")
+            continue
         var bounds: AABB=front.get_meta("facade_bounds")
         var aim:=Vector3(bounds.get_center().x+bounds.size.x*.29,2.1,bounds.position.z-.25)
         # facade_bounds is authored before compact placement; the facade carries

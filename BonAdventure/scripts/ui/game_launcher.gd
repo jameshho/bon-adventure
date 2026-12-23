@@ -23,6 +23,7 @@ const Progress := preload("res://scripts/learning/game_progress.gd")
 const NearbyUnits := preload("res://scripts/world/nearby_units.gd")
 const UiText := preload("res://scripts/language/ui_text.gd")
 const UiIcons := preload("res://scripts/ui/ui_icons.gd")
+const LessonPanel := preload("res://scripts/ui/lesson_panel.gd")
 
 ## Esc and ✕ (Main's popup stack, minigame_wiring.gd PANELS).
 signal close_requested
@@ -65,6 +66,8 @@ var window: PanelContainer
 var _title: Label
 var _close: Button
 var _tabs: Dictionary = {}      # kind -> tab Button
+## Opens the short lessons (lesson_panel.gd, 22 Dec 2026).
+var lessons_button: Button
 var _grids: Dictionary = {}     # kind -> GridContainer of tiles
 var _tab := "learning"
 ## kind -> the selected game id on that tab.
@@ -124,6 +127,11 @@ func setup(game) -> void:
 	_title = _label(TEXT)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_title)
+	lessons_button = _button("", "book", func() -> void:
+		close()
+		main.lesson_panel.open_list())
+	lessons_button.name = "Lessons"
+	head.add_child(lessons_button)
 	for kind in KINDS:
 		var tab := _button("", "", func() -> void: _show_tab(kind))
 		tab.name = "Tab " + kind
@@ -259,6 +267,8 @@ func refresh_display() -> void:
 	_d_endless.text = UiText.t("launcher.endless")
 	play.text = UiText.t("launcher.play")
 	go.text = UiText.t("map.go")
+	lessons_button.text = UiText.t("lessons.title")
+	lessons_button.visible = LessonPanel.available()
 	_tabs["learning"].text = UiText.t("launcher.learning")
 	_tabs["pastime"].text = UiText.t("launcher.pastimes")
 	for grid in _grids.values():
@@ -367,8 +377,11 @@ func _select(id: String) -> void:
 func _selected() -> String:
 	return str(_picked.get(_tab, ""))
 
+## The rounds shown and started with: the player's choice here, else the data's. Not
+## Board.rounds(): after a session that is the last level's own count, and passing it on would
+## make the next level a "custom" session that opens nothing (22 Dec 2026).
 func rounds(id: String) -> int:
-	return int(chosen.get(id, Board.shared().rounds(id)))
+	return int(chosen.get(id, maxi(1, Board.shared().data_rounds(id))))
 
 func _step(id: String, by: int) -> void:
 	if id == "":
@@ -519,7 +532,7 @@ func _layout() -> void:
 	# Finger-sized at any window size (touch UI, 9 Nov 2026): never under 52 px, as the corner button.
 	var tap := func(base: float) -> float: return maxf(base * f, 52.0)
 	_close.custom_minimum_size = Vector2(tap.call(56.0), tap.call(56.0))
-	for tab in _tabs.values():
+	for tab in _tabs.values() + [lessons_button]:
 		tab.custom_minimum_size = Vector2(0, tap.call(56.0))
 		tab.add_theme_font_size_override("font_size", roundi(19 * f))
 		tab.add_theme_constant_override("h_separation", 0)

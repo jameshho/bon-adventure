@@ -21,6 +21,7 @@ extends VBoxContainer
 const PracticeLog := preload("res://scripts/learning/practice_log.gd")
 const Lexicon := preload("res://scripts/language/lexicon.gd")
 const UiText := preload("res://scripts/language/ui_text.gd")
+const Lessons := preload("res://scripts/learning/lessons.gd")
 const PinyinText := preload("res://scripts/ui/pinyin_text.gd")
 const UiIcons := preload("res://scripts/ui/ui_icons.gd")
 const BonStyle := preload("res://scripts/ui/bon_style.gd")
@@ -71,6 +72,8 @@ const KNOWN_BADGE := 24.0
 
 ## A star was pressed (word page): the HUD toggles and saves the bookmark, then calls refresh_rows().
 signal bookmark_toggled(word_key: String)
+## The Lessons button (contents page): the short lessons (lesson_panel.gd, 22 Dec 2026).
+signal lessons_requested
 
 # Data from the HUD (render_journal).
 var studied: Dictionary = {}
@@ -117,6 +120,7 @@ var keyboard_hints := not DisplayServer.is_touchscreen_available()
 var search: LineEdit
 var pocket_button: Button
 var back_button: Button
+var lessons_button: Button
 var title_label: Label
 var count_label: Label
 var top_row: HBoxContainer
@@ -197,6 +201,10 @@ func _init() -> void:
 	count_label.add_theme_color_override("font_color", BonStyle.INK_SOFT)
 	count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	top_row.add_child(count_label)
+	lessons_button = _button(lessons_requested.emit)
+	lessons_button.name = "Lessons"
+	style_button(lessons_button, "plain")
+	top_row.add_child(lessons_button)
 	# Row 2: ‹ the album spread ›.
 	var spread_row := HBoxContainer.new()
 	spread_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -933,6 +941,8 @@ func _draw_page() -> void:
 	detail.visible = on_word
 	pages_box.visible = not on_word
 	back_button.visible = view != "contents"
+	lessons_button.visible = view == "contents" and Lessons.shared().list().size() > 0
+	lessons_button.text = UiText.t("lessons.title")
 	pocket_button.set_pressed_no_signal(chapter == POCKET and view != "contents")
 	page = clampi(page, 0, page_count() - 1)
 	empty_label.visible = false
@@ -1305,6 +1315,9 @@ func apply_scale(f: float) -> void:
 	_font(back_button, 18)
 	back_button.icon = UiIcons.texture("back", roundi(22 * f))
 	back_button.custom_minimum_size = Vector2(0, _tap(48))
+	_font(lessons_button, 18)
+	lessons_button.icon = UiIcons.texture("book", roundi(22 * f))
+	lessons_button.custom_minimum_size = Vector2(0, _tap(48))
 	_font(search, 18)
 	search.custom_minimum_size = Vector2(180 * f, _tap(48))
 	search.right_icon = UiIcons.texture("look", roundi(22 * f))

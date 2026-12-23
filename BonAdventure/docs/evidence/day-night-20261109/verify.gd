@@ -59,25 +59,33 @@ func run() -> void:
 	# lanterns (base step zoo_zones, 12 Nov 2026), the chapel's 2 door lanterns and 12
 	# chandelier bulbs (chapel.gd night_lights, 11-12 Nov 2026) and its bell-tower lantern
 	# (chapel.gd "Tower lamp", 23 Nov 2026): 48 heads, one glow material per
-	# original material (4).
+	# original material (4). 15 Dec 2026: 15 post lamps of the outdoor dressing: 63 heads, 5 materials.
 	var glowing: Array = game.apartment.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.has_meta("night_glow"))
-	check(glowing.size() == 48, "48 lamp heads glow at night (found %d)" % glowing.size())
-	check(cycle.lamp_materials.size() >= 1 and cycle.lamp_materials.size() <= 4, "lamps share %d glow material(s)" % cycle.lamp_materials.size())
+	check(glowing.size() == 63, "63 lamp heads glow at night (found %d)" % glowing.size())
+	check(cycle.lamp_materials.size() >= 1 and cycle.lamp_materials.size() <= 5, "lamps share %d glow material(s)" % cycle.lamp_materials.size())
 	var batched_glow := 0
 	for batch in game.apartment.find_children("*", "MultiMeshInstance3D", true, false):
 		# lamp_materials is typed (StandardMaterial3D): other batches may carry a ShaderMaterial.
 		if batch.material_override is StandardMaterial3D and batch.material_override in cycle.lamp_materials:
 			batched_glow += batch.multimesh.instance_count
+	# Pieces of one building merged into one mesh keep the glow material on their own surface.
+	for piece in game.apartment.find_children("*", "MeshInstance3D", true, false):
+		if not piece.has_meta("merged_sources"):
+			continue
+		for i in piece.mesh.get_surface_count():
+			if piece.mesh.surface_get_material(i) in cycle.lamp_materials:
+				batched_glow += piece.get_meta("merged_sources").filter(func(m): return is_instance_valid(m) and m.has_meta("night_glow") and m.material_override == piece.mesh.surface_get_material(i)).size()
 	var unbatched_glow := glowing.filter(func(m): return m.is_visible_in_tree()).size()
-	check(batched_glow + unbatched_glow == 48, "every lamp head is drawn with a glow material (batched %d, own %d)" % [batched_glow, unbatched_glow])
+	check(batched_glow + unbatched_glow == 63, "every lamp head is drawn with a glow material (batched %d, own %d)" % [batched_glow, unbatched_glow])
 
 	# Noon: the original daylight, softened; shadows on, lamps off.
 	cycle.pause()
 	cycle.set_time(12 * 60)
 	check(not cycle.sun.shadow_enabled, "noon: no sun shadows (one graphics setting)")
 	check(absf(cycle.sun.rotation_degrees.x + 53.0) < 0.5 and absf(cycle.sun.rotation_degrees.y + 18.0) < 0.5, "noon: sun at the old direction (%s)" % cycle.sun.rotation_degrees)
-	check(absf(cycle.sun.light_energy - 0.56) < 0.01, "noon: sun energy 0.56 (%.3f)" % cycle.sun.light_energy)
-	check(cycle.environment.sky.sky_material.sky_top_color.is_equal_approx(Color("4f8fd0")), "noon: original sky top colour")
+	# 0.62 and a deeper blue since the Seaside village look (user, 22 Dec 2026); 0.56 and 4f8fd0 before.
+	check(absf(cycle.sun.light_energy - 0.62) < 0.01, "noon: sun energy 0.62 (%.3f)" % cycle.sun.light_energy)
+	check(cycle.environment.sky.sky_material.sky_top_color.is_equal_approx(Color("1f78cf")), "noon: Seaside sky top colour")
 	check(cycle.lamp_materials.all(func(m): return m.emission_energy_multiplier == 0.0), "noon: lamps off")
 	var noon_sky: Color = cycle.environment.sky.sky_material.sky_top_color
 	# Sky decor follows the light (sun disc / moon, cloud tint).

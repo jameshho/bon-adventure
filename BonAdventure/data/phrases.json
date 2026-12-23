@@ -148,6 +148,14 @@
       "zone_in": {"es": "ENTRADA", "en": "IN", "zh": "入貨區", "note": "Painted on the warehouse hall floor by the loading door: where goods arrive."},
       "zone_out": {"es": "SALIDA", "en": "OUT", "zh": "出貨區", "note": "Painted on the warehouse hall floor: where goods leave."},
       "describe_title": {"es": "COLORES Y TAMAÑOS", "en": "COLORS AND SIZES", "zh": "顏色和大小", "note": "Warehouse reception poster of colors, big/small and heavy/light."},
+      "ser_hint_first": {"es": "¿quién?", "en": "who?", "zh": "誰？", "note": "SER / ESTAR classroom poster (school.gd ser_estar_poster): what ser answers."},
+      "ser_hint_second": {"es": "¿qué?", "en": "what?", "zh": "甚麼？"},
+      "ser_line_1": {"es": "Soy BonBon.", "en": "I am BonBon.", "zh": "我是BonBon。"},
+      "ser_line_2": {"es": "Es un libro.", "en": "It is a book.", "zh": "這是一本書。"},
+      "estar_hint_first": {"es": "¿dónde?", "en": "where?", "zh": "在哪裡？", "note": "The same poster: what estar answers."},
+      "estar_hint_second": {"es": "¿cómo?", "en": "how?", "zh": "怎麼樣？"},
+      "estar_line_1": {"es": "Estoy en casa.", "en": "I am at home.", "zh": "我在家。"},
+      "estar_line_2": {"es": "Estoy cansado.", "en": "I am tired.", "zh": "我累了。"},
       "relative_title": {"es": "¿CUÁNDO? AYER, HOY Y MAÑANA", "en": "WHEN? YESTERDAY, TODAY AND TOMORROW", "zh": "甚麼時候？昨天、今天和明天", "note": "Airport poster of relative days, weeks, months, years and intervals (flight game)."},
       "calendar_title": {"es": "LOS DÍAS Y LA HORA", "en": "DAYS AND TIME", "zh": "星期和時間", "note": "Airport poster of weekdays and clock expressions (flight game)."},
       "airport_title": {"es": "EN EL AEROPUERTO", "en": "AT THE AIRPORT", "zh": "在機場", "note": "Airport poster of airport words, left of the door (flight game)."},
@@ -1540,6 +1548,18 @@
       "xp": {"es": "+{n} XP", "en": "+{n} XP", "zh": "+{n} XP", "note": "A town mission's XP (missions.gd), on the results screen."},
       "title_feeding_nico": {"es": "¡Animales alimentados!", "en": "Animals Fed!", "zh": "動物都吃飽了！"},
       "line_feeding_nico": {"es": "¡Ayudaste a Nico a dar de comer a los animales!", "en": "You helped Nico feed the hungry animals!", "zh": "你幫尼高餵飽了肚子餓的動物！"}
+    },
+    "lessons": {
+      "title": {"es": "Lecciones", "en": "Lessons", "zh": "小課", "note": "Interface text (native language), the short lessons (lesson_panel.gd, 22 Dec 2026)."},
+      "hint": {"es": "Una idea corta, y luego preguntas fáciles", "en": "One small idea, then easy questions", "zh": "先學一點，再做簡單的題目"},
+      "start": {"es": "Probar", "en": "Try it", "zh": "試一試"},
+      "next": {"es": "Siguiente", "en": "Next", "zh": "下一題"},
+      "right": {"es": "¡Muy bien!", "en": "Yes!", "zh": "對了！"},
+      "wrong": {"es": "Casi.", "en": "Almost.", "zh": "再看看。", "note": "After a miss, before the one-line reason."},
+      "done": {"es": "¡Lección completa!", "en": "Lesson done!", "zh": "上完課了！"},
+      "next_lesson": {"es": "Siguiente lección", "en": "Next lesson", "zh": "下一課"},
+      "all": {"es": "Todas las lecciones", "en": "All lessons", "zh": "全部小課"},
+      "teach_me": {"es": "Una lección", "en": "A lesson first", "zh": "先上一課", "note": "Lana's third answer on her greeting (grammar_session.gd): opens the next short lesson."}
     },
     "progress": {
       "level": {"es": "Nivel {n}", "en": "Level {n}", "zh": "第 {n} 級", "note": "Interface text (native language), progression (game_progress.gd, 18 Nov 2026): a game's level on the greeting badge and the star card."},

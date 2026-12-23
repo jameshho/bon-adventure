@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://scenes/animals/clay_meshes/sheep_eye.png" id="1_yv5dt"]
+
+[resource]
+albedo_texture = ExtResource("1_yv5dt")
+metallic_specular = 0.35
+roughness = 0.25

@@ -6,8 +6,10 @@ extends Control
 ##   2. vocabulary progress: stat bubbles (words practiced, new words, quests) and the 3-5 most
 ##      interesting words (new first, then ones the player struggled with; session_words.gd),
 ##      with "See all" for the rest;
-##   3. a small reward (optional): a town mission done ("Quest updated!" and its XP, results_flow.gd),
-##      coins, stars. Coins and stars are not designed yet (user: "finalize later").
+##   3. a small reward (optional): the stars of a game with levels, with the level played and what
+##      comes next (22 Dec 2026, user: one card at the end of a game), in one row under the title;
+##      a town mission done ("Quest updated!" and its XP, results_flow.gd), coins. Coins are not
+##      designed yet (user: "finalize later").
 ## Known words (decision D9, 25 Nov 2026, LEARN-04): words that became known this session
 ## (session_words.gd "known", from word_memory.gd is_known()) get a "Words you now know" bubble and
 ## a daisy "Known" tag on their row; still no scores.
@@ -19,7 +21,7 @@ extends Control
 ##       "line": UiText.t("results.line_library_rosa"),
 ##       "words": SessionWords.shared(),                          # or a summary() dictionary
 ##       "rewards": [{"kind": "quest", "text": "..."}, {"kind": "xp", "amount": 30}, {"kind": "coins", "amount": 5},
-##                   {"kind": "stars", "amount": 2}],
+##                   {"kind": "stars", "amount": 2, "result": {...}}],   # game_progress.gd's result
 ##       "replay": true,
 ##       "picture": func(key) -> Texture2D: ...,                  # optional; else word_pictures.gd
 ##   })
@@ -38,6 +40,7 @@ const UiText := preload("res://scripts/language/ui_text.gd")
 const Lexicon := preload("res://scripts/language/lexicon.gd")
 const SessionWords := preload("res://scripts/learning/session_words.gd")
 const WordPictures := preload("res://scripts/ui/word_pictures.gd")
+const StarCard := preload("res://scripts/ui/star_card.gd")
 
 ## Words shown before "See all" (user: 3-5).
 const HIGHLIGHTS := 4
@@ -50,6 +53,7 @@ var card: PanelContainer
 var shown: Dictionary = {}
 var _spec: Dictionary = {}
 var _all := false
+var _rows := HIGHLIGHTS
 
 func setup() -> void:
 	name = "ResultsScreen"
@@ -65,9 +69,26 @@ func setup() -> void:
 func show_results(spec: Dictionary) -> void:
 	_spec = spec.duplicate()
 	_all = false
+	_rows = HIGHLIGHTS
 	_build()
 	get_parent().move_child(self, -1)
 	visible = true
+	_pop()
+	_fit(card)
+
+## Too tall for a phone with everything on it: one word row fewer ("See all" still lists every
+## word). Two frames later, when the wrapped lines have their width; the card is still fading in.
+func _fit(built: Control) -> void:
+	for i in 2:
+		await get_tree().process_frame
+	if card != built or not is_instance_valid(built) or _all:
+		return
+	if built.get_combined_minimum_size().y > get_viewport().get_visible_rect().size.y - 8.0:
+		_rows = HIGHLIGHTS - 1
+		_build()
+		_pop()
+
+func _pop() -> void:
 	card.pivot_offset = card.size * 0.5
 	card.scale = Vector2.ONE * 0.92
 	card.modulate.a = 0.0
@@ -122,6 +143,7 @@ func _build() -> void:
 		var said := BonStyle.label(line, 24, BonStyle.INK_SOFT, f, 600)
 		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		stack.add_child(said)
+	var scored := _stars(stack, f)
 
 	var body := HBoxContainer.new()
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -145,7 +167,8 @@ func _build() -> void:
 	var known: Array = words.get("known", [])
 	if not known.is_empty():
 		_stat(left, "known", known.size(), UiText.t("results.stat_known"), f)
-	if not quests.is_empty():
+	# With stars on the card the quest has its own line only: the card stays short enough for a phone.
+	if not quests.is_empty() and not scored:
 		_stat(left, "quests", quests.size(), UiText.t("results.stat_quests"), f)
 	_rewards(left, f)
 	# Right: the words.
@@ -208,7 +231,32 @@ func _stat(parent: Control, id: String, value: int, text: String, f: float) -> v
 	bubble.add_child(row)
 	parent.add_child(bubble)
 
-## Quests updated, coins and stars (each only when the game passed one).
+## One centred row: the session's stars, the level it was played at and the next step. False
+## without stars.
+func _stars(parent: Control, f: float) -> bool:
+	for reward in _spec.get("rewards", []):
+		if str(reward.get("kind", "")) != "stars":
+			continue
+		var result: Dictionary = reward.get("result", {})
+		var row := HBoxContainer.new()
+		row.name = "Stars"
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_theme_constant_override("separation", roundi(16 * f))
+		row.add_child(BonStyle.stars(clampi(int(reward.get("amount", 0)), 0, 3), 48.0 * f))
+		parent.add_child(row)
+		if result.is_empty():
+			return true
+		row.add_child(BonStyle.label(UiText.t("progress.level", {"n": int(result.get("level", 1))}), 22, BonStyle.INK, f, 700, HORIZONTAL_ALIGNMENT_LEFT))
+		var next: String = StarCard.note_text(result)
+		if next != "":
+			var note := BonStyle.label(next, 20, BonStyle.GREEN_TEXT if bool(result.get("level_up", false)) else BonStyle.INK_SOFT, f, 600, HORIZONTAL_ALIGNMENT_LEFT)
+			note.name = "Next level"
+			row.add_child(note)
+		return true
+	return false
+
+## Quests updated and coins (each only when the game passed one).
 func _rewards(parent: Control, f: float) -> void:
 	var quests: Array = []
 	var prizes := HBoxContainer.new()
@@ -227,15 +275,14 @@ func _rewards(parent: Control, f: float) -> void:
 					var xp := _reward_line("star", UiText.t("results.xp", {"n": int(reward.get("amount", 0))}), f, false)
 					xp.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 					prizes.add_child(xp)
-			"stars":
-				prizes.add_child(BonStyle.stars(clampi(int(reward.get("amount", 0)), 0, 3), 38.0 * f))
+	# "Quest updated!" and its XP share one line.
+	if not quests.is_empty():
+		prizes.add_child(BonStyle.label(UiText.t("results.quest_updated"), 22, BonStyle.INK, f, 700, HORIZONTAL_ALIGNMENT_LEFT))
+		prizes.move_child(prizes.get_child(-1), 0)
 	if prizes.get_child_count() > 0:
 		parent.add_child(prizes)
 	else:
 		prizes.free()
-	if quests.is_empty():
-		return
-	parent.add_child(BonStyle.label(UiText.t("results.quest_updated"), 22, BonStyle.INK, f, 700, HORIZONTAL_ALIGNMENT_LEFT))
 	for text in quests:
 		parent.add_child(_reward_line("check", text, f))
 
@@ -262,7 +309,7 @@ func _reward_line(icon: String, text: String, f: float, wrap := true) -> Control
 func _word_band(words: Dictionary, practice: bool, f: float) -> Control:
 	var every: Array = words.get("all", [])
 	var fresh: Array = words.get("new", [])
-	var picks: Array = words.get("highlights", every.slice(0, HIGHLIGHTS))
+	var picks: Array = words.get("highlights", every.slice(0, HIGHLIGHTS)).slice(0, _rows)
 	var lexicon = Lexicon.shared()
 	var list := VBoxContainer.new()
 	list.mouse_filter = Control.MOUSE_FILTER_IGNORE

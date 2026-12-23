@@ -19,7 +19,8 @@ extends Node
 ##
 ## New builds (15 Nov 2026, user: the installed app should always run the newest version). The
 ## browser checks Godot's service worker each time the app opens, and the page shell asks again
-## when the app comes back to the front. A new build installs beside the running one and waits;
+## when the app comes back to the front. A new build installs beside the running one and waits
+## (since 22 Dec 2026 only once all of it is on the device: tools/web/service_worker.js);
 ## Godot reports it (JavaScriptBridge.pwa_update_available). Before the town is ready app.gd
 ## switches to it at once (JavaScriptBridge.pwa_update() reloads the page). In the town,
 ## offer_update() asks in the dialogue box (app.update_ready) when the player is free; Update

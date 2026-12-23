@@ -777,6 +777,10 @@ drawn at 256 px, `fill(rect, key, BIG)`, since 25 Nov 2026; at most `MAX_BIG` = 
   `BoneAttachment3D` on the animated head. `gather()` puts parts under an attachment back at
   the bone's rest place (`_rest_correction()`), so a picture taken while an animal walks or looks
   around keeps the face on the head.
+- **Fruit (22 Dec 2026):** the words in `SHOP_FRUIT` (15 fruits) are drawn from the supermarket's own
+  model of one fruit, because the first town object was often a faceted apple or a whole shelf row.
+  `round_sides` gives that one copy a round outline (670 to 5,100 triangles, built in under 2 ms and
+  dropped after drawing); the fruit on the shelves is unchanged.
 - **No picture:** words of `NO_PICTURE_CATEGORIES` (Time & Directions, Colors & Descriptions,
   Actions: not nouns; Places & Rooms: their object is the place's name sign, a blank board
   without its text), words marked `"picture": false` in `data/words.json`, and targets over

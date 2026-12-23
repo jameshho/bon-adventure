@@ -40,6 +40,8 @@ once a newer record or guide covers the same thing. Add a line here, not a parag
 | Code ownership, coordinates, assets, data | [Architecture and editing rules](guides/ARCHITECTURE_REVIEW_PART1.md#current-editing-rules-parts-23) (the opening assessment is dated history) | |
 | World structure, focus mode, changing a building | [Modular town](guides/MODULAR_TOWN.md), [changing a building](guides/MODULAR_TOWN.md#changing-a-building) | `scenes/town/`, `scripts/buildings/<unit>.gd`, `tools/bake_unit.gd`, `dev_focus.txt` |
 | Main entry point: minigame panels, vehicles, gates, doors, room names | [Ownership](guides/ARCHITECTURE_REVIEW_PART1.md#architecture-and-ownership) | `scripts/core/main.gd`, `minigame_wiring.gd`, `vehicle_controls.gd`, `scripts/world/room_names.gd` |
+| **All games at a glance: what they teach, how stars, levels and rewards connect, what is missing** (22 Dec 2026) | [Overview](game/overview.md) | `data/activities.json` |
+| Stars, levels, rewards and the learning path as one system (**proposed**, build order inside) | [Progression](guides/PROGRESSION.md), [course](guides/SPANISH_COURSE.md) | `scripts/learning/game_progress.gd` |
 | Words, languages, phrases, grammar, numbers | [Vocabulary data procedure](guides/ARCHITECTURE_REVIEW_PART1.md#vocabulary-data-procedure), [usage report](guides/vocabulary-report/summary.md), [word list](game/words.md) | `data/words.json` (only word source), `data/phrases.json`, `data/languages.json`, `scripts/language/`, `tools/language_check.gd` |
 | Vocabulary journal (J): the sticker book; Places tab built 25 Nov 2026, the rest of the approved redesign not built | [Journal](guides/JOURNAL.md) | `scripts/ui/vocabulary_book.gd`, `vocabulary_hud.gd`, `data/journal_places.json` (written by `tools/vocabulary_report.gd -- --write`) |
 | Any 2D UI: screens, cards, dialogue box, buttons | [UI art style](guides/UI_STYLE.md), [mockups](guides/design-references/ui/) | `scripts/ui/bon_style.gd` |
@@ -52,11 +54,13 @@ once a newer record or guide covers the same thing. Add a line here, not a parag
 | Rendering, lighting, sky, day-night, web performance | [Performance](guides/performance/README.md), [day-night cycle](guides/performance/README.md#day-night-cycle--9-november-2026) | `scripts/world/day_night.gd`, `data/day_night.json`, `scripts/ui/day_clock.gd` |
 | Web app (PWA), touch, export | [Web app](../README.md#web-app-pwa) | `export_presets.cfg` (preset **Web**), `tools/deploy_web.py` |
 | Checks, known failures, unresolved issues | [Verification: current state](guides/FINAL_VERIFICATION.md#current-state--18-november-2026), [how to run](../README.md#verification) | `tools/run_checks.py`, `data/expected_check_failures.json`, `tools/check_doc_links.py` |
+| Weight of models, pictures and sounds for the phone web app (before a commit) | [Weight check](../README.md#verification), [where the weight is](guides/performance/weight.md) | `tools/weight_check.py`, `data/weight_budget.json` |
 
 ### Town and building design
 
 | Task | Read | Key files |
 | --- | --- | --- |
+| **How any prop, room or vehicle should look**: checklist, triangle budgets, scores, the ten weakest | [Art standard](guides/ART_STANDARD.md) | `scripts/core/game_palette.gd`, `scripts/buildings/supermarket_products.gd` |
 | **Start here for all town/building design** | [**Master design blueprint**](guides/TOWN_DESIGN_BRIEF.md#start-here-current-approved-design) | |
 | Building size and interior capacity | [Measured dimension review](guides/BUILDING_DIMENSION_REVIEW.md) | |
 | Building appearance, town map, new-building briefs | [Design blueprint](guides/BUILDING_DESIGN_BLUEPRINT.md), [saved user map](guides/design-references/town-map-blueprint.png), [brief template](guides/BUILDING_SPEC_TEMPLATE.md) | |
@@ -95,6 +99,7 @@ once a newer record or guide covers the same thing. Add a line here, not a parag
 | Police detective games | [Record](guides/TOWN_DESIGN_BRIEF.md#police-station-enlargement-and-detective-games--6-november-2026), [ownership](guides/ARCHITECTURE_REVIEW_PART1.md#police-detective-games-ownership--6-november-2026) | `data/detective_game.json`, `scripts/learning/police_detective_session.gd` |
 | Warehouse Worker | [Warehouse](guides/WAREHOUSE.md) | `scripts/learning/warehouse_session.gd` |
 | Grammar Classroom | [Grammar Classroom](guides/GRAMMAR_CLASS.md) | `scripts/learning/grammar_session.gd`, `data/grammar_class/` |
+| Short lessons before the questions | [Lessons](guides/LESSONS.md) | `scripts/ui/lesson_panel.gd`, `scripts/learning/lessons.gd`, `data/lessons/` |
 | Hong Kong mahjong | [Mahjong](guides/MAHJONG.md) | `scripts/learning/mahjong_session.gd`, `data/mahjong.json` |
 | Mystery Doors | [Record](guides/TOWN_DESIGN_BRIEF.md#mystery-house-and-mystery-doors--9-november-2026) | `scripts/learning/mystery_session.gd` |
 | Radar Patrol | [Radar Patrol](guides/RADAR_PATROL.md) | |

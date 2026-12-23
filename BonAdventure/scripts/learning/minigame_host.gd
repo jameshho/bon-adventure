@@ -172,9 +172,12 @@ func show_line(id: String, line: Dictionary, choices: Array = [], auto_close: fl
 
 ## A yes / not-now question: the greeting by default. Yes emits play_chosen.
 func offer(id: String = "", play_label: String = "") -> void:
-	say(id if id != "" else text("greeting"), [
-		{"id": choice_prefix() + "play", "label": lexicon.line(play_label if play_label != "" else text("play")), "icon": "check"},
-		{"id": choice_prefix() + "no", "label": lexicon.line("common.reply_no"), "icon": "no"}], 0.0)
+	var replies: Array = [{"id": choice_prefix() + "play", "label": lexicon.line(play_label if play_label != "" else text("play")), "icon": "check"}]
+	# A game's own third answer (Lana's "A lesson first", 22 Dec 2026): choice_made("learn").
+	if session.has_method("learn_label") and session.learn_label() != "":
+		replies.append({"id": choice_prefix() + "learn", "label": lexicon.line(session.learn_label()), "icon": "book"})
+	replies.append({"id": choice_prefix() + "no", "label": lexicon.line("common.reply_no"), "icon": "no"})
+	say(id if id != "" else text("greeting"), replies, 0.0)
 	show_level()
 
 ## The player's level and best stars at it on the line on screen, for a game with levels

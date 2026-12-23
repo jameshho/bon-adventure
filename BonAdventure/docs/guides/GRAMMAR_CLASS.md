@@ -57,7 +57,9 @@ fill-in-the-blank questions by **sitting at the desk** that shows the right answ
    controller's `auto_walk` points (`player_controller.gd`), so physics, collisions and the walk
    animation are the normal ones.
 5. After the last question (reviews included), Lana gives the points and offers **Play again** or **Finish**. The box stays
-   open anywhere in the school; closing it counts as Finish.
+   open anywhere in the school; closing it counts as Finish. Play again scores the finished class
+   first and starts the new one from 0 (22 Dec 2026; before, the second class's mistakes were
+   added to the first: [why](MINIGAMES.md#results-screen)).
 6. **Leaving:** the card's exit button, Esc, or walking out of the school entrance (an `Area3D` just outside the
    door, active only during a class) pauses the countdown and asks "Are you finished with class?"
    - **Yes** ends the class.

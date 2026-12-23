@@ -60,7 +60,7 @@ Reuse these for any new minigame instead of building parallel ones.
 | **HUD during any minigame** (user, 12 Nov 2026): while any game's `activity_running()` is true, the full map and minimap, the journal / map / games / help corner buttons, the day clock and the other `GAME_HIDDEN_GROUP` parts are off, and M, J and F1 do nothing; open map, journal, help or picker windows close. Only the Settings gear and the peek badge stay. Nothing to do per game: register on the activity board | `main.gd` `sync_minigame_hud()` (activity board `blocker("")`), `vocabulary_hud.gd` `in_minigame` and `hide_for_game(hide, reason)` (any reason also hides the corner buttons since 23 Nov 2026); check `docs/evidence/electrical-box-20261109/verify.gd` | all registered games |
 | **A word popping up in the world** (grows in, stays, fades; same size on screen at any distance): `PopWord3D.new()`, add it, place it, `pop(text, outline_colour, seconds, camera)` | `scripts/ui/pop_word_3d.gd` (9 Nov 2026) | mahjong (call words) |
 | **Lively NPC plushes** (a blink every 4-10 s each; one small hop, body shake, bow or lean every 10-20 s across the group; always back to rest; `blink_gap`, `gestures`, `gesture_gap` are settings): `PlushLife.new()`, add it, `setup([plushes], rng)`; one move on demand: `PlushLife.play(self, figure, kind)`. Moves turn the whole figure, never its `Head` node ([why](COMPONENTS.md#plush-characters)) | `scripts/characters/plush_life.gd` (9 Nov 2026; the one owner of plush eyes and gestures since 13 Nov 2026) | mahjong players, lineup suspects; every other plush NPC blinks through `main.plush_life` |
-| **Levels and stars** ([progression](#progression), 18 Nov 2026): a level's settings from `data/activities.json` `"levels"`, 1–3 stars per finished session, unlocks, saved per profile; the picker's level pills and stepper, the greeting's level badge, the end-of-session star card | `scripts/learning/game_progress.gd`, `Board.add_miss()`; UI: `game_launcher.gd`, `minigame_host.gd` `show_level()`, `shop_order_panel.gd` `show_level()`, `scripts/ui/star_card.gd`, `BonStyle.stars()` | Grocery Run (Pay Up! until 21 Nov), Feeding Time! (24 Nov), and since 25 Nov (LEARN-06) Who's Who?, Flight Finder, Stack & Pack, On the Menu, Spot the Suspect, Feel the Clues, Desk Dash, Mystery Doors, Library Helper, Wire It Up! |
+| **Levels and stars** ([progression](#progression), 18 Nov 2026): a level's settings from `data/activities.json` `"levels"`, 1–3 stars per finished session, unlocks, saved per profile; the picker's level pills and stepper, the greeting's level badge, the stars on the results card | `scripts/learning/game_progress.gd`, `Board.add_miss()`; UI: `game_launcher.gd`, `minigame_host.gd` `show_level()`, `shop_order_panel.gd` `show_level()`, `scripts/ui/star_card.gd`, `BonStyle.stars()` | Grocery Run (Pay Up! until 21 Nov), Feeding Time! (24 Nov), and since 25 Nov (LEARN-06) Who's Who?, Flight Finder, Stack & Pack, On the Menu, Spot the Suspect, Feel the Clues, Desk Dash, Mystery Doors, Library Helper, Wire It Up! |
 | Offer chance, progress target, one activity at a time; `hold` keeps every game quiet while the welcome tutorial runs ([guide](ARCHITECTURE_REVIEW_PART1.md#welcome-tutorial)) | `scripts/learning/activity_board.gd`, `data/activities.json` (the host registers and rolls) | all |
 | Started / ended signals (12 Nov 2026): `started(id)`, `ended(id, summary)` with `rounds`, `target`, `completed`; `running_id` | `activity_board.gd` `watch()`, called once a frame by Main; a game needs nothing extra (it only has to report `activity_running()`) | all |
 | Hop, face camera (avoids walls, hides the player in the shot); the "!" since 12 Nov 2026 is drawn by the shared interaction icons from the NPC interactable's `calling` | `scripts/learning/npc_presence.gd` (made by the host), `scripts/ui/interact_badge.gd` | all |
@@ -406,15 +406,31 @@ count) and add `results.title_<id>` / `results.line_<id>`.
 Since 21 Nov 2026 "completed" also covers games with no round target (Grocery Run plays one
 order), and Library Helper (a cart of 3-6 books) and Desk Dash (its final question) call
 `Board.complete()`; before, these three never completed, so their town missions could not be done
-either. Pastimes with no target still never complete.
+either. A pastime with no target completes only when it says so with `Board.complete()`: Wire It
+Up! at a repaired box, and since 22 Dec 2026 Mahjong Club after a hand and Radar Patrol at a game
+over (their two achievements could not be earned before). It still shows no card.
+
+**Play again inside a session (22 Dec 2026).** Mystery Doors and Desk Dash offer Play again while
+their session is still running, so the board saw no end and the finished game was lost or mixed
+with the next. Such a game calls `Board.restart(id)` first: a finished game is reported at once
+(`ended`, then `started`), so its stars, level and mission count even if the player leaves the
+next one early. Then read the level's settings (the finished game may have opened the next
+level) and call `begin()`. The first game's results card is skipped, as the player is already
+playing again; its stars show on the small star card.
 
 Fits a landscape phone (two columns, no scrolling; checked at 844 × 390). Check:
 `docs/evidence/results-screen-20261121/verify.gd` (`results_screen`); renders `results-laptop`,
 `results-see-all`, `results-practice`, `results-quest` (Spot the Suspect with its mission),
 `results-phone` in the same folder; known words: `docs/evidence/known-words-20261125/verify.gd`
-(journal and results card at 1280 × 800 and 844 × 390). The stars card
-(`star_card.gd`, games with levels) still shows on its own; folding it into this card waits for the
-stars and coins design.
+(journal and results card at 1280 × 800 and 844 × 390).
+
+**Stars and level on the same card (22 Dec 2026, user: one card at the end of a game).** A game with
+levels adds one row under the title: its stars, the level played and what comes next ("Level up!
+Level 2 unlocked", "Top level!" or "Get 3 stars for level 2"). `results_flow.gd` takes them from
+`game_progress.gd` `recorded` as a `stars` reward. With stars on the card a finished mission has only
+its "Quest updated!" line (no extra bubble), and a phone shows three word rows instead of four when
+the card would not fit. The small star card (`star_card.gd`) is left for the two endings without a
+results card: Wire It Up! (a pastime) and a game played again without leaving.
 
 ## Progression
 
@@ -452,6 +468,9 @@ Next, Please! got its levels on 15 Dec 2026 (a proposed ladder, to confirm on it
   no target counts as completed only through `Board.complete(id)` (Wire It Up!'s repaired box).
   Every one of these games calls `add_miss()` once per round that went wrong; Mystery Doors also
   calls `complete()` after its last door since 25 Nov, so a game with misses scores too.
+- `"fixed_rounds"` (optional, 22 Dec 2026): `true` for a game that always plays the same number of
+  rounds, so a miss adds no extra one: Stack & Pack, Spot the Suspect, Feel the Clues, Desk Dash,
+  Mystery Doors, Library Helper and Feeding Time!. It chooses how the share is worked out (below).
 - `"stars_at"` (optional, default `[1.0, 0.6]`): the share of rounds right first time for ★★★ and ★★.
   Grocery Run uses `[1.0, 0.5]` so one retry is ★★.
 
@@ -471,13 +490,18 @@ A game itself only calls `params()` and, once per round that went wrong (or per 
 `Board.shared().add_miss(id)`. Scoring is automatic: the activity board's `ended(id, summary)`
 now carries `misses`, `needed` (the rounds the session needed when `begin()` ran, at least 1) and
 `custom` (the picker changed the rounds). A session with at least `needed` rounds done scores
-`needed / (needed + misses)` against `stars_at`; ★★★ at the highest unlocked level unlocks the next and
-makes it current, except for `custom` sessions. Unfinished sessions record nothing.
+its share against `stars_at`; ★★★ at the highest unlocked level unlocks the next and
+makes it current, except for `custom` sessions. Unfinished sessions record nothing. The share is:
+- `needed / (needed + misses)` where a missed round is replaced by another (Who's Who?, Flight
+  Finder, On the Menu, Next, Please!, and Grocery Run's one order);
+- `(needed - misses) / needed` with `"fixed_rounds"` (22 Dec 2026; until then these games used the
+  first sum, so 3 wrong of 5 was still ★★). Mistakes that still give ★★: 1 of 3, 1 of 4, 2 of 5,
+  2 of 6, 3 of 8. Stars saved before stay as they are.
 
 **Shown in:** the picker (tile pill and stars, Level stepper), the greeting (`minigame_host.gd`
 `offer()` calls `show_level()`; a game with no greeting calls `host.show_level()` on its first
-line, as the cashier does), and the star card at the top centre after each scored session
-(`scripts/ui/star_card.gd`, built by `minigame_wiring.gd`, 4.5 s or a tap). Text: the `progress`
+line, as the cashier does), and the results card after each scored session (without one, the small
+star card at the top centre: `scripts/ui/star_card.gd`, 4.5 s or a tap). Text: the `progress`
 group and `launcher.level` in `data/phrases.json` (native language). Stars are `BonStyle.stars()`
 (`star_on` / `star_off` SVGs).
 

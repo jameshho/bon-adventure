@@ -3,7 +3,7 @@ extends RefCounted
 ## home unit (scenes/town/home.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- home
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "bath_fixtures", "mahjong_table", "mahjong_chair_back", "toilet_flush_control", "electrical_box", "coplanar_gaps", "coplanar_gaps_2", "interaction_metas", "house_expansion", "house_furnishing", "door_heights", "family_bath_layout", "family_bath_window", "family_bath_door_inward", "clear_walkway_plants", "garage_bicycle_removed", "record_player", "palette_snap", "shared_doors", "rail_solids"]
+const STEPS := ["solid_roofs", "bath_fixtures", "mahjong_table", "mahjong_chair_back", "toilet_flush_control", "electrical_box", "coplanar_gaps", "coplanar_gaps_2", "interaction_metas", "house_expansion", "house_furnishing", "door_heights", "family_bath_layout", "family_bath_window", "family_bath_door_inward", "clear_walkway_plants", "garage_bicycle_removed", "record_player", "palette_snap", "shared_doors", "rail_solids", "seaside_home", "welcome_home"]
 ## The mahjong table in the front yard (user request, 9 Nov 2026; docs/guides/MAHJONG.md): its centre in
 ## town coordinates (west of the entry path, north of the front door, near the spawn point),
 ## sizes in town units. Seat 0 (the player's, Mei's until a game starts) is on the north side;
@@ -445,3 +445,37 @@ func rail_solids(town: Node3D, _game) -> void:
 	Solids.add_bar(home.get_node("Pool handrail"), "Pool handrail", Vector3(22.35, -.13, 21.38), Vector3(24.57, 1.23, 21.38), .09, .09)
 	Solids.add_box(home.get_node("Pool handrail post"), "Pool handrail post", AABB(Vector3(24.525, 0.0, 21.335), Vector3(.09, 1.22, .09)))
 	print("home rail_solids: 2 boxes")
+
+## Seaside village (user, 22 Dec 2026; docs/evidence/themes-20261222/README.md): terracotta roof tiles,
+## and cobalt instead of brown on the outside of the window frames, sills and roof edges. The walls
+## were white already. Rooms keep their oak: only faces outside the walls change.
+## The house's floor plan in site coordinates (home_expansion.gd OUTER_WALLS; town z = site z + 29).
+const FOOTPRINT := [Rect2(-11, -3, 37, 20), Rect2(6, 17, 20, 6), Rect2(-11, -12, 8.5, 9)]
+func seaside_home(town: Node3D, _game) -> void:
+	var Seaside := preload("res://scripts/buildings/seaside.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var home: Node3D = town.get_node("RelocatedSites/Home")
+	var tiles := {"b8463a": Palette.TERRACOTTA, "e0614f": Palette.TERRACOTTA_LIGHT, "b97f4a": Palette.COBALT}
+	var roof := Seaside.paint_pieces(home.get_node("Home roof"), tiles)
+	var on_the_house := func(corners: PackedVector3Array) -> bool:
+		var out := false
+		if Array(corners).all(func(p: Vector3) -> bool: return p.y < 1.0):
+			return false   # the old base board shows inside too; home_welcome.gd puts a cobalt one before it
+		for p in corners:
+			var at := Vector2(p.x, p.z - 29.0)
+			if not FOOTPRINT.any(func(room: Rect2) -> bool: return room.grow(1.6).has_point(at)):
+				return false   # the pier, terrace and garden keep their wood
+			out = out or p.y > 7.25 or not FOOTPRINT.any(func(room: Rect2) -> bool: return room.has_point(at))
+		return out
+	var trim := 0
+	for path in ["RelocatedSites/Home", "Buildings/HouseStructure", "Map facades/HOME"]:
+		var part := town.get_node(path)
+		trim += Seaside.paint_merged(town, part, {"b97e4a": Palette.COBALT, "b8463a": Palette.TERRACOTTA, "e0614f": Palette.TERRACOTTA_LIGHT}, on_the_house)
+	assert(roof > 0 and trim > 0, "seaside_home: %d roof pieces, %d corners" % [roof, trim])
+	print("home seaside_home: %d roof pieces, %d corners of trim" % [roof, trim])
+
+## A home that welcomes you (user, 22 Dec 2026): shutters, flower boxes, a tiled porch and a base band
+## outside, soft seats, a shelf and pictures inside (scripts/buildings/home_welcome.gd). The shutter
+## colour is one line in materials/home/shutters.tres.
+func welcome_home(town: Node3D, game) -> void:
+	preload("res://scripts/buildings/home_welcome.gd").new().build(town, game)

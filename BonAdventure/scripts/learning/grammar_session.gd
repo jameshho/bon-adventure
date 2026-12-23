@@ -46,6 +46,7 @@ const School := preload("res://scripts/buildings/school.gd")
 const ModularTown := preload("res://scripts/world/modular_town.gd")
 const PINYIN_FONT := preload("res://fonts/NotoSans-SemiBold.ttf")
 const PracticeLog := preload("res://scripts/learning/practice_log.gd")
+const Lessons := preload("res://scripts/learning/lessons.gd")
 const ACTIVITY := "grammar_lana"
 const ANSWER_SECONDS := 10.0
 const Progress := preload("res://scripts/learning/game_progress.gd")
@@ -324,10 +325,22 @@ func _host_talk(_talker: Node3D) -> bool:
 	return false
 
 ## Replay and Finish on the final score (Join and Not now are the host's).
+## Lana's third answer on her greeting (22 Dec 2026, user: teach before asking); "" for a
+## language without short lessons.
+func learn_label() -> String:
+	return "lessons.teach_me" if Lessons.shared().list().size() > 0 and main.lesson_panel != null else ""
+
 func _on_choice(id: String) -> void:
 	match id:
+		"grammar_learn":
+			_close_dialogue()
+			main.lesson_panel.open_lesson(Lessons.shared().next_id())
 		"grammar_replay":
 			_close_dialogue()
+			# The finished class is scored first; the new one counts from 0, at the level it may
+			# have opened.
+			Board.shared().restart(ACTIVITY)
+			Board.shared().begin(ACTIVITY)
 			_begin_questions()
 		"grammar_finish":
 			_close_dialogue()

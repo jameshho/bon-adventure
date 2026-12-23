@@ -1,0 +1,334 @@
+{
+ "about": "Read and written by tools/weight_check.py (README, Verification). Exceptions may shrink, never grow.",
+ "limits": {
+  "animal": {
+   "triangles": 40000
+  },
+  "small_animal": {
+   "triangles": 15000
+  },
+  "building": {
+   "triangles": 110000,
+   "bytes": 2700000
+  },
+  "prop": {
+   "triangles": 2000
+  },
+  "vehicle": {
+   "triangles": 40000
+  },
+  "picture": {
+   "side": 512,
+   "wasted_bytes": 0
+  },
+  "full_screen_picture": {
+   "side": 1024,
+   "wasted_bytes": 0
+  },
+  "music": {
+   "packed_bytes": 800000
+  },
+  "sound": {
+   "packed_bytes": 120000
+  }
+ },
+ "small_animals": [
+  "chick"
+ ],
+ "full_screen_pictures": [
+  "assets/ui/app/shot_*",
+  "assets/ui/app/backdrop.webp",
+  "assets/maps/town_map.png"
+ ],
+ "pack": {
+  "limit": 56000000,
+  "goal": 48000000,
+  "growth_per_commit": 500000
+ },
+ "exceptions": {
+  "assets/branding/bon_adventure_logo.webp": {
+   "side": 1530
+  },
+  "assets/maps/town_map.png": {
+   "side": 1400
+  },
+  "assets/stamps/coin_face.svg": {
+   "wasted_bytes": 70539
+  },
+  "assets/ui/app/shot_1.webp": {
+   "side": 1280
+  },
+  "assets/ui/app/shot_2.webp": {
+   "side": 1280
+  },
+  "assets/ui/app/shot_3.webp": {
+   "side": 1280
+  },
+  "assets/ui/app/shot_4.webp": {
+   "side": 1280
+  },
+  "assets/ui/avatars/awoo.webp": {
+   "side": 544
+  },
+  "assets/ui/avatars/bonbon.webp": {
+   "side": 544
+  },
+  "assets/ui/avatars/bruno.webp": {
+   "side": 544
+  },
+  "assets/ui/avatars/cocodrilo.webp": {
+   "side": 544
+  },
+  "assets/ui/avatars/leo.webp": {
+   "side": 544
+  },
+  "assets/ui/avatars/miso.webp": {
+   "side": 544
+  },
+  "assets/ui/avatars/poppy.webp": {
+   "side": 544
+  },
+  "assets/ui/avatars/sunny.webp": {
+   "wasted_bytes": 1710
+  },
+  "assets/ui/avatars/twinkle.webp": {
+   "side": 544
+  },
+  "audio/music/focus_lofi_demo.wav": {
+   "packed_bytes": 1142611
+  },
+  "audio/music/town_lofi_demo.wav": {
+   "packed_bytes": 952243
+  },
+  "scenes/animals/clay_meshes/chick": {
+   "triangles": 141684
+  },
+  "scenes/animals/clay_meshes/giraffe_rig": {
+   "triangles": 50956
+  },
+  "scenes/animals/clay_meshes/golden_retriever_rig": {
+   "triangles": 72002
+  },
+  "scenes/animals/clay_meshes/hen": {
+   "triangles": 116476
+  },
+  "scenes/animals/clay_meshes/monkey": {
+   "triangles": 91897
+  },
+  "scenes/animals/clay_meshes/pig_rig": {
+   "triangles": 42555
+  },
+  "scenes/animals/clay_meshes/rhino_rig": {
+   "triangles": 55419
+  },
+  "scenes/animals/clay_meshes/rooster": {
+   "triangles": 137632
+  },
+  "scenes/animals/clay_meshes/tiger_rig": {
+   "triangles": 45422
+  },
+  "scenes/animals/clay_meshes/zebra_rig": {
+   "triangles": 54958
+  },
+  "scenes/props/vocabulary/volleyball.tscn": {
+   "triangles": 3152
+  },
+  "scenes/town/base.scn": {
+   "triangles": 385950,
+   "bytes": 14861658
+  },
+  "scenes/town/restaurants.scn": {
+   "triangles": 137733,
+   "bytes": 2741908
+  },
+  "scenes/town/school.scn": {
+   "triangles": 168289,
+   "bytes": 4546857
+  }
+ },
+ "baseline": {
+  "pack_bytes": 55880320,
+  "parts": {
+   "audio/music/errands_lofi_demo.wav": 745419,
+   "audio/music/focus_lofi_demo.wav": 1142707,
+   "audio/music/loading_lofi_demo.wav": 612403,
+   "audio/music/mahjong_lofi_demo.wav": 553179,
+   "audio/music/mystery_lofi_demo.wav": 745419,
+   "audio/music/outdoors_lofi_demo.wav": 635067,
+   "audio/music/quiz_lofi_demo.wav": 659483,
+   "audio/music/town_lofi_demo.wav": 952339,
+   "data": 790525,
+   "default_bus_layout.tres": 796,
+   "dev_focus.txt": 728,
+   "fonts": 820276,
+   "materials": 603372,
+   "other scenes": 2985242,
+   "pictures": 3876118,
+   "scenes": 13107,
+   "scenes/animals/clay_meshes/black_bear_adult_rig": 651970,
+   "scenes/animals/clay_meshes/black_bear_rig": 587857,
+   "scenes/animals/clay_meshes/capybara_rig": 504843,
+   "scenes/animals/clay_meshes/chick": 1519618,
+   "scenes/animals/clay_meshes/cow_rig": 699763,
+   "scenes/animals/clay_meshes/deer_rig": 542805,
+   "scenes/animals/clay_meshes/duck_rig": 494665,
+   "scenes/animals/clay_meshes/elephant_rig": 707307,
+   "scenes/animals/clay_meshes/flamingo_rig": 612609,
+   "scenes/animals/clay_meshes/giraffe_rig": 1007810,
+   "scenes/animals/clay_meshes/golden_retriever_rig": 1402847,
+   "scenes/animals/clay_meshes/gorilla_rig": 692424,
+   "scenes/animals/clay_meshes/hen": 1276658,
+   "scenes/animals/clay_meshes/horse_rig": 548558,
+   "scenes/animals/clay_meshes/kangaroo_rig": 377409,
+   "scenes/animals/clay_meshes/lion_rig": 522587,
+   "scenes/animals/clay_meshes/monkey": 996182,
+   "scenes/animals/clay_meshes/panda_rig": 438296,
+   "scenes/animals/clay_meshes/pig_rig": 734984,
+   "scenes/animals/clay_meshes/red_panda_rig": 630788,
+   "scenes/animals/clay_meshes/rhino_rig": 988149,
+   "scenes/animals/clay_meshes/rooster": 1510345,
+   "scenes/animals/clay_meshes/sheep": 175010,
+   "scenes/animals/clay_meshes/sheep_rig": 254419,
+   "scenes/animals/clay_meshes/tiger_rig": 792660,
+   "scenes/animals/clay_meshes/zebra_rig": 957584,
+   "scenes/town/airport.scn": 435318,
+   "scenes/town/bakery.scn": 335451,
+   "scenes/town/bank.scn": 161685,
+   "scenes/town/barn.scn": 129997,
+   "scenes/town/base.scn": 6176462,
+   "scenes/town/burger.scn": 338480,
+   "scenes/town/chapel.scn": 155705,
+   "scenes/town/clothing.scn": 127938,
+   "scenes/town/electronics.scn": 534205,
+   "scenes/town/furniture.scn": 126701,
+   "scenes/town/home.scn": 508441,
+   "scenes/town/hospital.scn": 557498,
+   "scenes/town/mystery.scn": 593856,
+   "scenes/town/outside/airport.scn": 91040,
+   "scenes/town/outside/bakery.scn": 217249,
+   "scenes/town/outside/chapel.scn": 160994,
+   "scenes/town/outside/clothing.scn": 129867,
+   "scenes/town/outside/electronics.scn": 126108,
+   "scenes/town/outside/hospital.scn": 211241,
+   "scenes/town/outside/mystery.scn": 415695,
+   "scenes/town/outside/restaurants.scn": 217812,
+   "scenes/town/outside/school.scn": 271703,
+   "scenes/town/outside/sports.scn": 192543,
+   "scenes/town/outside/supermarket.scn": 123878,
+   "scenes/town/outside/taqueria.scn": 121338,
+   "scenes/town/playground.scn": 167100,
+   "scenes/town/police.scn": 234422,
+   "scenes/town/restaurants.scn": 875655,
+   "scenes/town/school.scn": 1474971,
+   "scenes/town/sports.scn": 283668,
+   "scenes/town/supermarket.scn": 1010546,
+   "scenes/town/taqueria.scn": 150857,
+   "scenes/town/warehouse.scn": 190661,
+   "scripts": 3563457,
+   "shaders": 23629,
+   "sound effects": 679822
+  },
+  "imported": {
+   "assets/branding/bon_adventure_logo.webp": [
+    "adcdd052b3c5",
+    243984
+   ],
+   "assets/maps/town_map.png": [
+    "45dd97f6e2b9",
+    167072
+   ],
+   "assets/stamps/coin_face.svg": [
+    "f846a1917a4d",
+    111510
+   ],
+   "assets/ui/app/backdrop.webp": [
+    "44acedc9f17e",
+    17900
+   ],
+   "assets/ui/app/icon_144.png": [
+    "8c8dfc9d87e5",
+    20538
+   ],
+   "assets/ui/app/icon_180.png": [
+    "d701d0292b9e",
+    28320
+   ],
+   "assets/ui/app/icon_192.png": [
+    "752022e7cbc1",
+    30534
+   ],
+   "assets/ui/app/icon_512.png": [
+    "b1bd944b82d7",
+    97416
+   ],
+   "assets/ui/app/shot_1.webp": [
+    "63614577b091",
+    73406
+   ],
+   "assets/ui/app/shot_2.webp": [
+    "149fdc90160b",
+    103556
+   ],
+   "assets/ui/app/shot_3.webp": [
+    "4c0cc1756aaf",
+    104920
+   ],
+   "assets/ui/app/shot_4.webp": [
+    "bc867c5c2bd0",
+    47046
+   ],
+   "assets/ui/avatars/awoo.webp": [
+    "3da6a4e427f5",
+    35784
+   ],
+   "assets/ui/avatars/bonbon.webp": [
+    "e66b7b10924c",
+    31168
+   ],
+   "assets/ui/avatars/bruno.webp": [
+    "101c107248eb",
+    34850
+   ],
+   "assets/ui/avatars/cocodrilo.webp": [
+    "924bf2f13f38",
+    35866
+   ],
+   "assets/ui/avatars/leo.webp": [
+    "740b0b4eef67",
+    45052
+   ],
+   "assets/ui/avatars/miso.webp": [
+    "9ff0ff0104a1",
+    38766
+   ],
+   "assets/ui/avatars/poppy.webp": [
+    "1fc2d788c04c",
+    36900
+   ],
+   "assets/ui/avatars/sunny.webp": [
+    "85961ff66828",
+    14044
+   ],
+   "assets/ui/avatars/twinkle.webp": [
+    "c92be17daf3e",
+    43164
+   ],
+   "fonts/Fredoka.ttf": [
+    "b16d756b97e1",
+    110688
+   ],
+   "fonts/NotoSans-SemiBold.ttf": [
+    "84f8586cd044",
+    363992
+   ],
+   "fonts/NotoSansTC-SemiBold-subset.ttf": [
+    "837ab4499793",
+    345308
+   ],
+   "scenes/animals/clay_meshes/sheep_eye.png": [
+    "e8d3e04fe0a7",
+    45748
+   ]
+  }
+ }
+}

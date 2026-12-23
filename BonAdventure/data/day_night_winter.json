@@ -1,0 +1,45 @@
+{
+  "note": "The light of the winter festival (data/festivals.json, scripts/world/festival.gd): one fixed look, dusk violet over snow. Same fields as day_night.json.",
+  "cycle_minutes": 48,
+  "looks": [
+    18.7
+  ],
+  "look_minutes": 15,
+  "look_blend_seconds": 4,
+  "sun": {
+    "sunrise": 6.0,
+    "sunset": 18.5,
+    "peak_elevation": 53.0,
+    "noon_yaw": -18.0,
+    "yaw_per_hour": 12.0,
+    "min_elevation": 4.0,
+    "night_from": 19.0,
+    "night_until": 5.5,
+    "moon_elevation": 48.0,
+    "moon_yaw": 150.0
+  },
+  "indoor": {
+    "ambient_color": "fff4e4",
+    "ambient_energy": 0.84
+  },
+  "lamp_glow": "ffd58a",
+  "lamp_energy": 2.2,
+  "keyframes": [
+    {
+      "hour": 18.7,
+      "sun_color": "b4c0f0",
+      "sun_energy": 0.3,
+      "sky_top": "2b3a74",
+      "sky_horizon": "d3a4b8",
+      "ground_horizon": "b79dbd",
+      "ground_bottom": "b7bcd8",
+      "ambient_color": "c2c6e6",
+      "ambient_energy": 0.62,
+      "fog_color": "b79dbd",
+      "lamps": 1.0,
+      "disc": "ff7a3a",
+      "moon_size": 0.0,
+      "clouds": "b9a8cf"
+    }
+  ]
+}

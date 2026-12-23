@@ -1,7 +1,8 @@
 extends SceneTree
 ## Minigame lifecycle signals (PWA phase 4, 12 Nov 2026): activity_board.gd watch() emits
 ## started(id) when an activity begins running and ended(id, summary) when it stops, with the
-## rounds, the target and whether it was completed; running_id follows. Uses stand-in sessions
+## rounds, the target and whether it was completed; running_id follows. restart(id) reports a
+## finished game when Play again is pressed inside its session (22 Dec 2026). Uses stand-in sessions
 ## (no town, no saves): godot --headless --path . --script res://docs/evidence/activity-lifecycle-20261112/verify.gd
 ## Prints "ACTIVITY LIFECYCLE: N checks, M failures".
 const Board := preload("res://scripts/learning/activity_board.gd")
@@ -59,5 +60,28 @@ func run():
 	b.running = true
 	board.watch()
 	check(log[-1] == ["started", other], "an activity without begin() is seen too")
+	b.running = false
+	board.watch()
+	# Play again inside a running session (restart(), 22 Dec 2026).
+	log.clear()
+	board.begin(game)
+	a.running = true
+	board.watch()
+	board.add_success(game)
+	board.restart(game)
+	board.restart(other)
+	check(log == [["started", game]], "restart() of an unfinished game or one not running does nothing")
+	board.add_miss(game)
+	board.add_success(game)
+	board.restart(game)
+	check(log.size() == 3 and log[1][0] == "ended" and log[1][2].completed == true and log[1][2].misses == 1 and log[2] == ["started", game] and board.running_id == game, "restart() of a finished game reports it, then starts it again: %s" % [log.slice(1)])
+	board.begin(game)
+	board.watch()
+	check(log.size() == 3, "the restarted game is not announced twice")
+	a.running = false
+	board.watch()
+	check(log.size() == 4 and log[3][2].completed == false and log[3][2].rounds == 0 and log[3][2].misses == 0, "leaving the second game early ends only that one")
+	board.restart(game)
+	check(log.size() == 4, "restart() after the session does nothing")
 	print("ACTIVITY LIFECYCLE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

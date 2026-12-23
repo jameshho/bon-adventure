@@ -8,7 +8,8 @@ extends SceneTree
 ## eat is refused and goes back; an empty bag goes); the game (level 1 asks tier-2 animals, Nico
 ## hands over a bag with the food, the wrong animal refuses and is a miss, the right ones eat, the
 ## session completes with a results card, the practice log records the animals, stars follow the
-## miss); walking out of the zoo mid-game asks whether to stop.
+## miss); the stars measure the level's own number of requests (3 of 3 wrong is one star; 22 Dec
+## 2026); walking out of the zoo mid-game asks whether to stop.
 ## With graphics it saves booth.png, bag.png, eating.png and refusing.png here.
 ## Uses Main, which saves progress: run with an isolated HOME (README; tools/run_checks.py does).
 ## HOME=<scratch>/home VT_FOCUS=all VT_SPAWN=none godot --path . --script res://docs/evidence/zoo-feeding-20261124/verify.gd
@@ -94,6 +95,7 @@ func run():
 		await free_buying()
 		await free_feeding()
 		await play()
+		await stars_by_level()
 		await leave_zoo()
 	finish()
 
@@ -321,6 +323,62 @@ func _animal(key: String) -> Node3D:
 		if str(animal.get_meta("word_key", "")).to_lower() == key:
 			return animal
 	return null
+
+## One session at the current level, its first `wrong` requests missed once (the animals' answers
+## come straight from the feeder's signal: play() walks a real one). Returns the board's needed.
+func quick_session(wrong: int) -> int:
+	session.open_game()
+	await frames(2)
+	var needed := int(Board.shared()._began[GAME].needed)
+	var total: int = session.requests.size()
+	for i in total:
+		var request: Dictionary = session.requests[i]
+		if i < wrong:
+			session._on_fed("giraffe" if str(request.animal) != "giraffe" else "zebra", str(request.food), false)
+		session._on_fed(str(request.animal), str(request.food), true)
+		if i + 1 < total:
+			await seconds(1.8)
+	await frames(3)
+	session.host.close_dialogue()
+	if Basket.carried(game.player) != null:
+		Basket.take_back(game.player)
+	await frames(2)
+	return needed
+
+## Honest stars (22 Dec 2026): every level is scored by its own number of requests.
+func stars_by_level() -> void:
+	var p = Progress.shared()
+	var board = Board.shared()
+	var results: Array = []
+	var on_stars := func(id: String, result: Dictionary) -> void:
+		if id == GAME:
+			results.append(result)
+	p.recorded.connect(on_stars)
+	p.data = {}
+	await place(AT_BOOTH, Vector3(-75.0, 1.0, 124.1))
+	var needed: int = await quick_session(3)
+	check(needed == 3 and results.size() == 1 and int(results[0].stars) == 1, "level 1 with 3 of 3 wrong: one star, measured on 3 requests (%d, %s)" % [needed, results])
+	results.clear()
+	needed = await quick_session(0)
+	check(needed == 3 and results.size() == 1 and int(results[0].stars) == 3 and bool(results[0].level_up) and p.level(GAME) == 2, "level 1 with none wrong: three stars and level 2 (%s)" % [results])
+	check(game.game_launcher.rounds(GAME) == 5, "the picker still offers the data's 5 rounds after a 3-request level (%d)" % game.game_launcher.rounds(GAME))
+	p.unlock(GAME, 4)
+	session.open_game()
+	await frames(2)
+	check(session.requests.size() == 6 and int(board._began[GAME].needed) == 6 and not board._began[GAME].custom, "level 4: 6 requests, 6 needed")
+	session.stop_game()
+	await frames(2)
+	board.set_rounds(GAME, 2)
+	session.open_game()
+	await frames(2)
+	check(session.requests.size() == 2 and int(board._began[GAME].needed) == 2 and board._began[GAME].custom, "rounds changed in the picker win and count as custom")
+	session.stop_game()
+	await frames(2)
+	board.set_rounds(GAME, 0)
+	session.host.close_dialogue()
+	check(results.size() == 1, "games left early score nothing")
+	p.recorded.disconnect(on_stars)
+	p.data = {}
 
 func leave_zoo() -> void:
 	await place(AT_BOOTH, Vector3(-75.0, 1.0, 124.1))

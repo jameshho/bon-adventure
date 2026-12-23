@@ -3,7 +3,7 @@ extends SceneTree
 ## door kinds, the chapel bell and the Library Helper's right and wrong shelf. Checks every new cue
 ## (loads, QOA, mono, not looping, length, bus, positional or flat, source and licence), every
 ## cue's licence, every binding's script signal (no arguments) and cue, door_animator.gd's door
-## kinds, the kinds baked into the police, warehouse, bank and restaurants scenes, and that a
+## kinds, the kinds baked into the police, warehouse, bank and burger scenes, and that a
 ## stamp coin added to the tree gets its signal bound. Vehicle engines (added 25 Nov 2026): the car,
 ## truck, helicopter and plane loops (forward loop, QOA, mono, positional), sound.gd's engine_cue()
 ## for every vehicle kind in the town, and the engine hooks in driveable_vehicle.gd and
@@ -52,7 +52,7 @@ const BAKED := {
 	"police": [["Holding cell", "cell"], ["Locker door", "locker"]],
 	"warehouse": [["Cabinet hinge west", "cabinet"], ["Cabinet hinge east", "cabinet"]],
 	"bank": [["Vault safe door", "safe"], ["Vault entrance", "vault"]],
-	"restaurants": [["Pizza and Burger entrance", "glass"]],
+	"burger": [["Pizza and Burger entrance", "glass"]],   # its own unit since December 2026
 }
 ## engine loop cue -> the vehicle kinds (driveable_vehicle.gd engine_kind()) it plays for.
 const ENGINES := {

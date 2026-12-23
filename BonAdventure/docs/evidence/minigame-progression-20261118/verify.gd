@@ -9,6 +9,9 @@ extends SceneTree
 ## learned language. Pay Up! was retired into the Grocery Run checkout on 21 Nov 2026 (this check
 ## used it until then; the checkout itself: docs/evidence/grocery-checkout-20261121/verify.gd).
 ## With graphics it also saves picker.png, greeting.png and star-card.png in this folder.
+## Honest stars (22 Dec 2026): fixed_rounds() checks every row of the 2-star table for the games
+## that never replace a missed round; old_save() loads a made-up save from before that change:
+## nothing in it moves, and a worse result later does not lower it.
 ## LEARN-06 (25 Nov 2026, D11 "all designed levels"): designed_levels() checks every other
 ## learning game's levels without the town (Who's Who?, Flight Finder, On the Menu, Spot the
 ## Suspect, Feel the Clues, Desk Dash, Mystery Doors; the board's level round counts) and
@@ -25,6 +28,8 @@ const HERE := "res://docs/evidence/minigame-progression-20261118/"
 const SHOP := "shop_supermarket"
 ## A game without levels (a pastime; Next, Please! was the last learning game without, until 15 Dec 2026).
 const PLAIN := "mahjong_mei"
+## The games that always play the same number of rounds (data "fixed_rounds").
+const FIXED := ["warehouse_ramon", "lineup_rocco", "evidence_mimi", "grammar_lana", "mystery_luna", "library_rosa", "feeding_nico"]
 const FamilyTree := preload("res://scripts/learning/family_tree.gd")
 const FamilyQuestions := preload("res://scripts/learning/family_questions.gd")
 const FlightSchedule := preload("res://scripts/learning/flight_schedule.gd")
@@ -105,7 +110,51 @@ func logic() -> void:
 	for i in 5:
 		p.record(SHOP, 1, 0)
 	check(p.unlocked(SHOP) == 4 and p.level(SHOP) == 4, "the last level is the top")
+	fixed_rounds()
+	old_save()
 	p.data = {}
+
+func fixed_rounds() -> void:
+	var p = Progress.shared()
+	var activities: Dictionary = Board.shared().activities
+	var flagged: Array = activities.keys().filter(func(id): return bool(activities[id].get("fixed_rounds", false)))
+	check(flagged == FIXED, "the seven games with a fixed number of rounds: %s" % [flagged])
+	# [rounds, the most misses that still give 2 stars] (at least 60% right the first time).
+	for row in [[3, 1], [4, 1], [5, 2], [6, 2], [8, 3]]:
+		var wrong: Array = []
+		for id in FIXED:
+			for misses in int(row[0]) + 1:
+				var want := 3 if misses == 0 else (2 if misses <= int(row[1]) else 1)
+				if p.stars_for(id, row[0], misses) != want:
+					wrong.append("%s %d misses: %d" % [id, misses, p.stars_for(id, row[0], misses)])
+		check(wrong.is_empty(), "%d fixed rounds: up to %d missed is 2 stars, more is 1: %s" % [row[0], row[1], wrong.slice(0, 4)])
+	check(p.stars_for("flight_bruno", 5, 3) == 2 and p.stars_for("flight_bruno", 5, 4) == 1, "a game that replaces a missed round keeps its sum")
+
+func old_save() -> void:
+	var p = Progress.shared()
+	var language: String = Lexicon.shared().foreign
+	var other := "zh" if language != "zh" else "es"
+	var text := JSON.stringify({
+		language: {"warehouse_ramon": {"level": 2, "unlocked": 3, "best": {"1": 3, "2": 2}, "plays": 7},
+			"mystery_luna": {"level": 4, "unlocked": 4, "best": {"1": 3, "2": 3, "3": 3, "4": 2}, "plays": 12},
+			"cashier_supermarket": {"level": 1, "unlocked": 2, "best": {"1": 3}, "plays": 3}},
+		other: {"library_rosa": {"level": 1, "unlocked": 2, "best": {"1": 3, "2": 2}, "plays": 5}}})
+	var path: String = SaveStore.path(Progress.FILE)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+	p.load_saved()
+	check(p.data == JSON.parse_string(text) and FileAccess.get_file_as_string(path) == text, "an old save loads with nothing changed, in memory or on disk")
+	check(p.level("warehouse_ramon") == 2 and p.unlocked("warehouse_ramon") == 3 and p.best("warehouse_ramon", 1) == 3 and p.best("warehouse_ramon", 2) == 2
+			and p.level("mystery_luna") == 4 and p.best("mystery_luna", 4) == 2, "an old save keeps its levels and stars")
+	# The same 3 misses in 5 that once gave 2 stars.
+	var r: Dictionary = p.record("warehouse_ramon", 5, 3)
+	check(r.stars == 1 and r.best == 2 and p.level("warehouse_ramon") == 2 and p.unlocked("warehouse_ramon") == 3, "a worse result lowers no saved star or level: %s" % [r])
+	var saved: Variant = SaveStore.read_json(path)
+	var before: Dictionary = JSON.parse_string(text)
+	check(saved is Dictionary and saved.get(other) == before[other] and saved[language].mystery_luna == before[language].mystery_luna
+			and int(saved[language].warehouse_ramon.plays) == 8, "the other games and the other language stay as they were")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 # --- Designed levels (LEARN-06) -------------------------------------------------------------
 
@@ -325,13 +374,23 @@ func grocery() -> void:
 	p._store(SHOP, {"level": 3, "unlocked": 3})
 	await grocery_order(s, true)
 	check(p.best(SHOP, 3) == 2 and p.level(SHOP) == 3, "Grocery Run with one basket turned down: 2 stars at level 3")
-	check(game.star_card.visible and int(game.star_card.shown.get("stars", 0)) == 2, "the star card shows 2 stars")
-	game.star_card.visible = false
+	# 22 Dec 2026 (user): one card at the end of a game, the stars are on the results card.
+	await frames(2)
+	check(not game.star_card.visible, "no star card of its own when a results card comes")
+	game.results_flow.show_now()
+	var stars: Dictionary = _stars_shown()
+	check(int(stars.get("amount", 0)) == 2 and int(stars.get("result", {}).get("level", 0)) == 3, "the results card shows 2 stars at level 3 %s" % [stars])
+	game.results_screen._continue()
+	await frames(2)
 	await grocery_order(s, false)
 	check(p.best(SHOP, 3) == 3 and p.level(SHOP) == 4, "a clean order: 3 stars, level 4")
-	check(game.star_card.visible and bool(game.star_card.shown.get("level_up", false)) and game.star_card.note.text != "", "the star card says level up: " + game.star_card.note.text)
+	game.results_flow.show_now()
+	stars = _stars_shown()
+	var next: Label = game.results_screen.card.find_child("Next level", true, false)
+	check(bool(stars.get("result", {}).get("level_up", false)) and next != null and next.text != "", "the results card says level up: " + (next.text if next else "-"))
 	await shot("star-card.png")
-	game.star_card.visible = false
+	game.results_screen._continue()
+	await frames(2)
 	# Level 1 is today's game: 2 fruit and vegetables.
 	p.set_level(SHOP, 1)
 	s.start_game()
@@ -339,6 +398,13 @@ func grocery() -> void:
 	s.end_activity()
 	s.host.close_dialogue()
 	await frames(3)
+
+## The stars reward of the results card on screen ({} without one).
+func _stars_shown() -> Dictionary:
+	for reward in game.results_screen.shown.get("rewards", []):
+		if str(reward.get("kind", "")) == "stars":
+			return reward
+	return {}
 
 ## One order at the current level: (a basket turned down at the till first,) the exact basket
 ## paid and brought back to the clerk.

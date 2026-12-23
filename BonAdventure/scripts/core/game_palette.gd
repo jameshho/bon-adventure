@@ -55,3 +55,21 @@ const ACCENTS := {
 
 static func accent(family: String, tone: int) -> Color:
 	return ACCENTS[family][tone]
+
+# --- Seaside village (user, 22 Dec 2026: docs/evidence/themes-20261222/README.md, theme B) ------
+# The everyday look of the town, built street by street: ground, sea, sky and home first. The
+# ground's own colours live in shaders/grass.tres and sand.tres and in base.gd `seaside_ground`,
+# the daylight in data/day_night.json (08:00 to 16:00).
+const SEA := Color("18a7b0")
+const SEA_SHALLOWS := Color("5fd6cf")
+const SANDY_ROAD := Color("c6b89f")
+const SANDY_PAVING := Color("efe2c8")
+const ROAD_PAINT := Color("f7efdc")
+const WHITEWASH := Color("fcfaf4")
+const COBALT := Color("2c62b0")
+const COBALT_DEEP := Color("1d4a9c")
+const MINT_WALL := Color("b4ecd8")     # hospital front
+const SKY_WALL := Color("b5e0fb")      # airport front and tower
+const BUTTER_WALL := Color("fbdc86")   # bank front
+const TERRACOTTA := Color("b5654a")
+const TERRACOTTA_LIGHT := Color("cb8263")

@@ -71,6 +71,10 @@ const SILVER := "c3cbd1"
 const TRAY := "f4f1ea"
 const DARK_TRAY := "3a4044"
 
+## 0 draws round parts with each model's own shelf count (8 to 10 sides). Above 0: up to this many
+## sides, and curves between the points of tubes and turned shapes. The journal draws one fruit alone
+## and large, so it needs the round outline (22 Dec 2026, word_pictures.gd); shelves never set it.
+var round_sides := 0
 var _prims := {}
 var _models := {}
 var _scales := {}
@@ -328,7 +332,7 @@ func _prim(kind: String, sides: int, top: float) -> Array:
 func _add(kind: String, c: Vector3, s: Vector3, tint: String, f: int, r: Vector3, sides := 10, top := 1.0) -> void:
 	# Vertex budget (8 Nov 2026): round parts drawn with 10+ sides lose two; at shelf distance
 	# the outline is unchanged and the store's product vertices drop by about a quarter.
-	var source: Array = _prim(kind, sides - 2 if sides >= 10 else sides, top)
+	var source: Array = _prim(kind, _round(sides - 2 if sides >= 10 else sides), top)
 	var xf := Transform3D(Basis.from_euler(r) * Basis.from_scale(s), c)
 	var normal_basis := xf.basis.inverse().transposed()
 	var base: int = _v[f].size()
@@ -340,6 +344,17 @@ func _add(kind: String, c: Vector3, s: Vector3, tint: String, f: int, r: Vector3
 		_n[f].append((normal_basis * nrm).normalized())
 	for k in source[2]:
 		_i[f].append(base + k)
+
+func _round(sides: int) -> int:
+	return clampi(sides * 3, 12, round_sides) if round_sides > 0 else sides
+
+## `points` (Vector2 or Vector3) with two more on the smooth curve between each pair.
+static func _curve(points: Array) -> Array:
+	var out := []
+	for k in points.size() - 1:
+		for step in 3:
+			out.append(points[k].cubic_interpolate(points[k + 1], points[maxi(k - 1, 0)], points[mini(k + 2, points.size() - 1)], step / 3.0))
+	return out + [points[-1]]
 
 func bx(c: Vector3, s: Vector3, tint: String, f := MATTE, r := Vector3.ZERO) -> void:
 	_add("box", c, s, tint, f, r)
@@ -443,6 +458,9 @@ func _bevel_point(verts: PackedVector3Array, norms: PackedVector3Array, h: Vecto
 ## top). Neighbouring segments within 50 degrees share smooth normals; sharper turns stay
 ## creased. `squash` scales x and z after turning (oval soaps, bottles).
 func lathe(c: Vector3, profile: Array, tint: String, f := SATIN, sides := 12, r := Vector3.ZERO, squash := Vector3.ONE) -> void:
+	sides = _round(sides)
+	if round_sides > 0:
+		profile = _curve(profile)
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var ids := PackedInt32Array()
@@ -494,10 +512,14 @@ func lathe(c: Vector3, profile: Array, tint: String, f := SATIN, sides := 12, r 
 ## Rounded tube through `points` with per-point radii (float, or Vector2(side, up) for an oval),
 ## for sausages, croissants, chillies, fish and shrimp. Ends are closed with a small round cap.
 func tube(points: Array, radii: Array, tint: String, f := SATIN, sides := 8, up := Vector3.UP) -> void:
+	sides = _round(sides)
 	var pts := points.duplicate()
 	var rad := []
 	for value in radii:
 		rad.append(value if value is Vector2 else Vector2(value, value))
+	if round_sides > 0:
+		pts = _curve(pts)
+		rad = _curve(rad)
 	# Round caps: a ring at half radius just past each end, then the pole.
 	for e in 2:
 		var at: int = 0 if e == 0 else pts.size() - 1
@@ -630,9 +652,10 @@ func _lime(_v: int) -> void:
 
 func _pear(v: int) -> void:
 	var skin := pick(v, ["c3cf4f", "d9b84a"])
-	ball(Vector3(0, .055, 0), Vector3(.125, .11, .125), skin, SATIN, Vector3.ZERO, 12)
-	ball(Vector3(0, .115, 0), Vector3(.085, .09, .085), skin, SATIN)
-	ball(Vector3(0, .158, 0), Vector3(.05, .05, .05), skin, SATIN, Vector3.ZERO, 8)
+	# One smooth outline (22 Dec 2026; it was three stacked balls, still on the baked shelves until the
+	# next restock step).
+	lathe(Vector3.ZERO, [Vector2(0, 0), Vector2(.032, .003), Vector2(.052, .018), Vector2(.0625, .048), Vector2(.059, .074),
+		Vector2(.046, .1), Vector2(.035, .125), Vector2(.03, .15), Vector2(.021, .17), Vector2(0, .18)], skin, SATIN, 12)
 	ball(Vector3(-.025, .06, -.035), Vector3(.06, .05, .04), "d8834a" if v == 1 else "a9b843", SATIN, Vector3.ZERO, 8)
 	cyl(Vector3(.005, .193, 0), Vector3(.01, .035, .01), STEM, MATTE, Vector3(0, 0, -.3), 5)
 
@@ -649,7 +672,7 @@ func _cherry(_v: int) -> void:
 		ball(at, Vector3(.054, .05, .052), "b3162f", SATIN, Vector3.ZERO, 12)
 		ball(at + Vector3(-.01, .01, -.019), Vector3(.016, .012, .008), "e0566b", SATIN, Vector3.ZERO, 6)
 		ball(at + Vector3(0, .024, 0), Vector3(.016, .006, .016), "7a0f22", SATIN, Vector3.ZERO, 6)
-		tube([at + Vector3(0, .022, 0), at + Vector3(side * .006, .06, 0), top], [.0045, .0045, .0045], "5d7a2a", MATTE, 5)
+		tube([at + Vector3(0, .022, 0), at + Vector3(side * .006, .06, 0), top], [.0045, .0045, .0045], "5d7a2a", MATTE, 5, Vector3.BACK)
 	ball(top + Vector3(.022, -.004, 0), Vector3(.046, .01, .024), LEAF, SATIN, Vector3(0, 0, -.35), 8)
 
 func _strawberry(_v: int) -> void:

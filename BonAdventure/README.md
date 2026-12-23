@@ -266,7 +266,7 @@ Since 12 Nov 2026 (PWA restructure phase 7) the **Web** preset in `export_preset
 installable web app for desktop and landscape phones and tablets (portrait is not a target; a
 phone held upright shows the landscape game turned 90°, see below):
 single-threaded (GitHub Pages cannot send COOP/COEP headers), `progressive_web_app/enabled`
-(standalone, landscape, background `#142a38`, offline cache by Godot's service worker), Godot's
+(standalone, landscape, background `#142a38`; `deploy_web.py` puts our own service worker in the place of Godot's, see Offline play), Godot's
 on-screen keyboard for text fields on phones, and only relative paths, so it runs from any
 sub-path (`https://<user>.github.io/<repo>/`). Export:
 `godot --headless --path . --export-release "Web" <folder>/index.html` (an isolated `HOME` needs
@@ -293,6 +293,11 @@ the export templates copied in), then serve the folder over HTTPS or `localhost`
   writes one pack per language into `voice/` and the game downloads only the language being
   learned, kept for offline play (`index.pck` 71.5 → 50.6 MB; a pack is about 7 MB;
   [web packs](docs/guides/VOICE.md#web-packs)).
+- **Pictures (22 Dec 2026, user):** the four loading pictures, the title backdrop and eight character
+  portraits are imported in compact form (`compress/mode=1`, quality 0.9 for the loading pictures,
+  0.95 for the others) instead of lossless: 3.12 → 0.65 MB in the pck. Their source files were
+  compact already; the portraits' edges differ by at most 5 of 255 from before. `sunny.webp` stays
+  lossless: it is only 14 KB and its thin outline would suffer. New pictures of this kind: the same settings.
 - **Chinese font (13 Nov 2026):** browsers give the game no system fonts, so Chinese showed as
   empty boxes on the web. `fonts/NotoSansTC-SemiBold-subset.ttf` (Noto Sans TC at weight 600,
   [SIL OFL 1.1](docs/guides/licenses/noto-sans-tc-OFL.txt), about 320 KB in the pck) holds only the
@@ -365,8 +370,28 @@ the export templates copied in), then serve the folder over HTTPS or `localhost`
   [performance guide](docs/guides/performance/README.md#built--26-november-2026-freeing-far-buildings-and-far-plush-meshes)).
   Tried in the app's Chromium browser (record in
   [FINAL_VERIFICATION](docs/guides/FINAL_VERIFICATION.md#web-restarts-save-button-and-home-spawn--25-november-2026)); not yet on a phone.
-- **New builds reach installed apps (15 Nov 2026, user):** Godot's service worker serves the
-  game from its cache, and each export has a new `CACHE_VERSION`. The browser checks the worker
+- **Offline play (22 Dec 2026, user):** after one visit online the whole game starts without the
+  internet. `deploy_web.py` calls `tools/web/offline.py`, which writes `tools/web/service_worker.js`
+  over Godot's `index.service.worker.js` (same address, so installed games move to it by
+  themselves) with this build's file list, and `tools/web/offline_page.js` into the page's head.
+  (Godot's worker kept the two big files only from the second visit on, and deleted the old build
+  before the new one had arrived.)
+  - Files are kept in 4 MB pieces named by their contents, in one browser cache
+    (`bon-adventure-files`). The first visit's own download is kept on the way, so nothing is fetched
+    twice; the page waits at most 3 s for the worker, and without one it loads as before.
+  - An update downloads only pieces that changed (the 40 MB engine, about 10 MB on the wire, stays
+    when Godot did not change) beside the running build. It is offered only when it is whole. If the
+    download breaks off, the old build keeps working, online and offline, and the next try goes on
+    from the pieces already there. Every piece is checked, so a slow CDN cannot mix two builds.
+  - Nobody can be stranded on an old build: the browser itself fetches the worker anew at each
+    start, and an update that cannot be saved (no room) is let in unsaved after three tries, as before.
+  - The spoken words of the learned language are kept by the game itself (web packs, above).
+  - Test (localhost only, headless Chrome):
+    `node docs/evidence/offline-play-20261222/verify.mjs [<deploy_web.py output>]`: first visit then
+    offline, an update interrupted halfway, completed, refused when mixed, the move from Godot's worker.
+    **Not tried:** Safari, a real phone, the live site (see the open P2 below).
+  - A plain `--export-release` without `deploy_web.py` still has Godot's own worker.
+- **New builds reach installed apps (15 Nov 2026, user):** each build has its own service worker. The browser checks the worker
   when the app opens, and the Web preset's second `html/head_include` script asks again
   (`registration.update()`) each time the app comes back to the front, because an installed app
   is often only paused. A new build installs beside the running one and waits; Godot reports it
@@ -376,8 +401,7 @@ the export templates copied in), then serve the folder over HTTPS or `localhost`
   free (no other line or card, minigame, welcome tutorial or vehicle): "A new version of Bon Adventure
   is ready…" (`app.update_ready`), Update / Not now. Update keeps the spot like a lost-graphics
   reload and starts the new build there; Not now (or ✕) is not asked again that launch, and the
-  next launch uses the new build. Each update downloads the whole `index.pck` and `index.wasm`
-  again (about 94 MB). GitHub Pages' cache can hide a new build for about 10 minutes after a push.
+  next launch uses the new build. (What an update downloads: Offline play, above.) GitHub Pages' cache can hide a new build for about 10 minutes after a push.
   Offline, the cached build keeps running. *Tried (15 Nov 2026)* in a separate headless Chrome
   (its own empty profile, `localhost`), replacing the served build each time: on the title
   screen the page switched to the new build by itself; in the town (after Skip tutorial) the
@@ -503,6 +527,13 @@ tree closes, so these runs exit with **137** instead of their `quit()` code, and
 SceneTree script's `_finalize()` does not run. Anything printed or saved before `quit()` is
 kept. Read the log's labels, not the exit status. Headless runs (including `tools/run_checks.py`) and the game itself are
 unaffected. `VT_SOFT_EXIT=1` turns the hard exit off (for example to reproduce the abort).
+
+**Weight check (22 Dec 2026).** Before a commit, `python3 tools/weight_check.py` lists models, pictures
+and sounds too heavy for the phone web app and what grew since the last record (no Godot, a few seconds;
+needs the `zstd` command). Limits, the exceptions (may shrink, never grow) and the record are in
+[`data/weight_budget.json`](data/weight_budget.json). It starts as a warning: only `--strict` exits 1, and
+no hook runs it yet. After a commit's changes are agreed, `--accept` records the new sizes. Its test:
+`python3 tools/weight_check_test.py`.
 
 The [verification record](docs/guides/FINAL_VERIFICATION.md)
 distinguishes current passes, existing failures and checks not performed.

@@ -20,6 +20,8 @@ folder "/"). The script:
      out of index.pck, so a player downloads only the language being learned (sound.gd
      ensure_voice(), docs/guides/VOICE.md "Web packs");
   4. makes the page draw straight to the screen (DIRECT_DRAW: see draw_direct());
+     and makes the build play offline (tools/web/offline.py, 22 Dec 2026): its own service worker
+     keeps the whole game on the first visit and an old build until the new one is there;
   5. refuses files over GitHub's 100 MB limit and prints the sizes;
      before exporting, it refuses a build when a scene still names a file the preset leaves out
      (the clay zoo animals, scenes/animals/*_clay.*: base.scn stores them as plain nodes since
@@ -46,6 +48,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "web"))
+from offline import add_offline  # noqa: E402
 
 GODOT_DEFAULT = "/Applications/Godot.app/Contents/MacOS/Godot"
 LIMIT = 100 * 1000 * 1000
@@ -133,6 +138,11 @@ def main() -> int:
                              "--", "--out", os.path.join(out, "voice")])
     if result.returncode != 0 or not os.path.exists(os.path.join(out, "voice", "index.json")):
         print("deploy_web: the spoken-word packs failed (tools/voice_packs.gd)")
+        return 1
+    try:
+        print("deploy_web: offline build " + add_offline(out))
+    except ValueError as problem:
+        print("deploy_web: offline play: %s (tools/web/offline.py)" % problem)
         return 1
     too_big = []
     for folder, _dirs, names in sorted(os.walk(out)):

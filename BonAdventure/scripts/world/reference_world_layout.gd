@@ -139,6 +139,9 @@ func bounds(node: Node3D) -> AABB:
     for mesh in meshes:
         if mesh.mesh == null: continue
         var box: AABB = mesh.get_aabb()
+        # A mesh emptied when its faces were merged into a baked shell has no size and sits at its
+        # node's origin, often far from the building (22 Dec 2026: the police roof, 60 units off).
+        if box.size == Vector3.ZERO: continue
         for i in range(8):
             var point: Vector3 = town.to_local(mesh.to_global(box.get_endpoint(i)))
             if first:

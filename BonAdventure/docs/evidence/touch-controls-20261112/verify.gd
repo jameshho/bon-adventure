@@ -180,7 +180,7 @@ func run():
 	await dialogue_and_help(game, view)
 	# The locks flag in PANELS.
 	var locking: Array = MinigameWiring.PANELS.filter(func(spec) -> bool: return spec.size() > 2 and spec[2]).map(func(spec): return spec[0])
-	check(locking == ["money_panel", "family_panel", "flight_panel", "restaurant_panel", "restaurant_menu_book", "detective_card", "mahjong_panel", "mahjong_lessons", "radar_panel", "electrical_box_panel", "elevator_floor_picker", "record_player_panel", "game_launcher", "passport", "results_screen"], "the locks flag marks the old LOCKING panels (plus the elevator floor picker, 14 Nov 2026, the Passport and results screen, 21 Nov 2026, and the record player, 25 Nov 2026): %s" % str(locking))
+	check(locking == ["money_panel", "family_panel", "flight_panel", "restaurant_panel", "restaurant_menu_book", "detective_card", "mahjong_panel", "mahjong_lessons", "radar_panel", "electrical_box_panel", "elevator_floor_picker", "record_player_panel", "game_launcher", "lesson_panel", "passport", "results_screen"], "the locks flag marks the old LOCKING panels (plus the elevator floor picker, 14 Nov 2026, the Passport and results screen, 21 Nov 2026, the record player, 25 Nov 2026, and the short lessons, 22 Dec 2026): %s" % str(locking))
 	game.warehouse_card.visible = true
 	check(not MinigameWiring.locks_player(game), "the warehouse card does not lock the player")
 	game.warehouse_card.visible = false
@@ -245,6 +245,9 @@ func stick_and_view(game: Node, r: float, view: Vector2, world: Vector2) -> void
 	touch(44, tap, false)
 	check(game.interaction.pointer_position == tap, "a tap in the stick's zone clicks where it landed")
 	# Strength reaches the player: a part push walks at part speed, the rim at full speed.
+	# Away from the house: the spawn faces the home's front wall, about 4 m off (22 Dec 2026).
+	player.camera_yaw += PI
+	yaw = player.camera_yaw
 	var home: Vector2 = controls._stick_home
 	touch(45, home, true)
 	var c: Vector2 = controls._stick_center

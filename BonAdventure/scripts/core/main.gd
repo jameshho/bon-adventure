@@ -50,6 +50,8 @@ var elevator_floor_picker
 var record_player_panel
 ## The minigame picker, F9 or the ▶ corner button (scripts/ui/game_launcher.gd).
 var game_launcher
+## The short lessons (scripts/ui/lesson_panel.gd, 22 Dec 2026): games list, journal, Lana.
+var lesson_panel
 ## The Passport: missions, town stamps, the achievement log (scripts/ui/passport_panel.gd).
 var passport
 ## The stars card after a session of a game with levels (scripts/ui/star_card.gd).
@@ -77,6 +79,8 @@ var plush_life
 var clay_life
 ## Sun, sky, ambient, lamp glow and the time of day (scripts/world/day_night.gd); its HUD clock.
 var day_night
+## The week's festival (scripts/world/festival.gd), null on ordinary days.
+var festival
 var day_clock
 const GameSettings := preload("res://scripts/core/game_settings.gd")
 const Sound := preload("res://scripts/core/sound.gd")
@@ -88,6 +92,7 @@ const ModularTown := preload("res://scripts/world/modular_town.gd")
 const MinigameWiring := preload("res://scripts/core/minigame_wiring.gd")
 const NpcRegistry := preload("res://scripts/characters/npc_registry.gd")
 const Board := preload("res://scripts/learning/activity_board.gd")
+const Festival := preload("res://scripts/world/festival.gd")
 const VehicleControls := preload("res://scripts/core/vehicle_controls.gd")
 const DoorAnimator := preload("res://scripts/core/door_animator.gd")
 const PlushLife := preload("res://scripts/characters/plush_life.gd")
@@ -282,6 +287,12 @@ func _ready() -> void:
 		indoor_visibility = preload("res://scripts/world/indoor_visibility.gd").new()
 		add_child(indoor_visibility)
 		indoor_visibility.setup(self)
+		# A festival's week (data/festivals.json): the town dresses up; nothing is made on other days.
+		if Festival.today() != "":
+			festival = Festival.new()
+			festival.setup(apartment)
+			festival.dress(apartment)
+			day_night.festival = festival
 	await _restore_place()
 	if closed_buildings != null:
 		closed_buildings.start()
@@ -878,6 +889,11 @@ func add_unit(key: String) -> void:
 		# The render trim's building-shell rays need the unit's collision in the physics space.
 		await get_tree().physics_frame
 		render_culling.add_parts(self, parts, key)
+		if festival != null:
+			await get_tree().process_frame
+			for part in parts + [apartment.get_node_or_null("StaticRenderBatches")]:
+				if part != null:
+					festival.dress(part)
 		# Batching (35-54 ms natively) and the minigame sessions (up to 36 ms) used to share a
 		# frame (26 Nov 2026, docs/evidence/far-unit-freeing-20261126/time_arrival.gd).
 		await get_tree().process_frame

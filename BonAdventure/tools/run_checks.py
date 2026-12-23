@@ -10,7 +10,8 @@ data/expected_check_failures.json and prints one table:
   KNOWN       only failures listed in the expected-failures file
   NEW         failures not in the file (labels are printed)
   CRASH       exited on a signal, or no summary line was printed (a Godot abort on exit AFTER the
-              summary line, "recursive_mutex lock failed" since 25 Nov 2026, is judged by the summary)
+              summary line, "recursive_mutex lock failed" since 25 Nov 2026, is judged by the summary;
+              a check is ended right after its summary, so macOS shows no "quit unexpectedly" window)
   TIMEOUT     killed after the check's timeout
               (a SCRIPT ERROR raised in the check's own script, or another script under docs/,
               usually ends its coroutine and leaves Godot idle: when the log then stays quiet
@@ -197,6 +198,9 @@ CHECKS = [
     # Feeding Time! and the zoo food booth: booth, paper bag, free feeding, the game (24 Nov 2026).
     dict(id="zoo_feeding", script="res://docs/evidence/zoo-feeding-20261124/verify.gd", suites=["full"],
          summary=r"ZOO FEEDING: \d+ checks, (?P<n>\d+) failures"),
+    # The short lessons: data, rounds, saving, the card at laptop and phone size, the three ways in (22 Dec 2026).
+    dict(id="lessons", script="res://docs/evidence/lessons-20261222/verify.gd", suites=["full"],
+         summary=r"LESSONS: \d+ checks, (?P<n>\d+) failed"),
     # Minigame progression: levels, stars, unlocks, Grocery Run (Pay Up! until 21 Nov 2026), picker (18 Nov 2026).
     dict(id="minigame_progression", script="res://docs/evidence/minigame-progression-20261118/verify.gd", suites=["full"],
          summary=r"MINIGAME PROGRESSION: \d+ checks, (?P<n>\d+) failures"),
@@ -469,9 +473,12 @@ def run_one(check: dict, args, out_dir: Path) -> dict:
         proc = subprocess.Popen(cmd, cwd=PROJECT, env=env, stdout=log, stderr=subprocess.STDOUT,
                                 start_new_session=True)
         offset, carry, last_growth, own_error = 0, "", time.time(), ""
+        # Godot aborts while shutting down (EXIT_CRASH), and macOS then shows "Godot quit unexpectedly" for
+        # every check. The summary is a check's last line, so its process is ended as soon as that is written.
+        summary = re.compile(check["summary"] + r".*\n", re.M) if check.get("summary") and not check["script"].endswith(".py") else None
         while True:
             try:
-                rc = proc.wait(timeout=1)
+                rc = proc.wait(timeout=0.05)
                 break
             except subprocess.TimeoutExpired:
                 pass
@@ -479,12 +486,18 @@ def run_one(check: dict, args, out_dir: Path) -> dict:
             size = log_path.stat().st_size
             if size != offset:
                 last_growth = now
-                if not own_error:
-                    with open(log_path, errors="replace") as f:
-                        f.seek(offset)
-                        chunk = carry + f.read()
-                    own_error = own_script_error(check, chunk)
-                    carry = chunk[-4000:]
+                with open(log_path, errors="replace") as f:
+                    f.seek(offset)
+                    chunk = carry + f.read()
+                if summary and summary.search(chunk):
+                    try:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    proc.wait()
+                    break
+                own_error = own_error or own_script_error(check, chunk)
+                carry = chunk[-4000:]
                 offset = size
             if now - start >= timeout:
                 status = "TIMEOUT"

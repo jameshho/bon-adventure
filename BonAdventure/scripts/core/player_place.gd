@@ -196,6 +196,11 @@ static func spawn_for(main, place: Dictionary) -> Dictionary:
 				return {"position": inside, "yaw": float(place.get("yaw", 0.0)), "how": "inside"}
 		var stand := site.to_global(entry[3])
 		var spot: Variant = safe_spot(main, stand, ENTRANCE_RADIUS)
+		# A room's door can be inside a bigger building (the library, off the school's corridor since
+		# 15 Dec 2026): then the spot is on that floor, under the roof (22 Dec 2026; before, a player
+		# who left during a library game came back at home).
+		if spot == null:
+			spot = safe_spot(main, stand, ENTRANCE_RADIUS, stand.y)
 		if spot == null:
 			return {}
 		var facing: Vector3 = site.to_global(entry[4]) - spot

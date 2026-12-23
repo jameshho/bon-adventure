@@ -17,6 +17,8 @@ const SAVE_FILE := "radar_patrol.json"
 const SaveStore := preload("res://scripts/core/save_store.gd")
 
 signal close_requested
+## A game is over (the crash; radar_patrol_session.gd reports it finished).
+signal game_ended
 
 const BG := Color("06140b")
 const SCREEN := Color("0a2a15")
@@ -155,6 +157,7 @@ func _process(delta: float) -> void:
 				best_kills = game.kills
 				new_best_kills = true
 			_save_best()
+			game_ended.emit()
 	elif state == State.CRASH:
 		_crash_timer -= delta
 		if _crash_timer <= 0.0:

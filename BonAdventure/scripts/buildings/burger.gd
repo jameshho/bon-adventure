@@ -4,7 +4,7 @@ extends RefCounted
 ## steps are in scripts/buildings/restaurants.gd).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- burger
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["exterior_base", "diner_finish", "far_dining"]
+const STEPS := ["exterior_base", "diner_finish", "far_dining", "seaside_parking"]
 const Trim := preload("res://scripts/buildings/exterior_trim.gd")
 
 ## One base and one roof edge (exterior pass, 15 Dec 2026; BUILDING_DESIGN_BLUEPRINT.md
@@ -210,3 +210,13 @@ func far_dining(town: Node3D, _game) -> void:
 	far.owner = town
 	print("BURGER far_dining: %d pieces, %d triangles in one far mesh from %.1f m" % [pieces, indices.size() / 3, far.visibility_range_begin])
 
+
+## The one car park that belongs to a building instead of the base still had its own plain grey, so the
+## Seaside ground (base.gd seaside_ground) missed it: it takes the road paint of the car park next door
+## (23 Dec 2026).
+func seaside_parking(town: Node3D, _game) -> void:
+	var like := town.get_node("Restaurant parking").find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var lot := town.get_node("BurgerSite/Pizza and Burger parking").find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	assert(like.material_override is ShaderMaterial, "seaside_parking: no road paint next door")
+	lot.material_override = like.material_override
+	print("BURGER seaside_parking: ", like.material_override.get_shader_parameter("base_color"))

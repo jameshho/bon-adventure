@@ -83,7 +83,7 @@ func _file_round_trip() -> void:
 
 
 ## A spawn result is outside, standing: capsule clear, walkable ground just below, open sky.
-func _good_spot(spot: Variant, label: String) -> void:
+func _good_spot(spot: Variant, label: String, indoors := false) -> void:
 	if not spot is Vector3:
 		check(false, label + ": a spot")
 		return
@@ -99,7 +99,7 @@ func _good_spot(spot: Variant, label: String) -> void:
 	var hit := space.intersect_ray(ray)
 	check(not hit.is_empty() and hit.normal.y > PlayerPlace.MIN_NORMAL_Y and spot.y - hit.position.y < 0.5, label + ": ground below")
 	ray = PhysicsRayQueryParameters3D.create(spot + Vector3.UP, spot + Vector3.UP * 30.0, PlayerPlace.PLAYER_MASK, [game.player.get_rid()])
-	check(space.intersect_ray(ray).is_empty(), label + ": open sky")
+	check(space.intersect_ray(ray).is_empty() != indoors, label + (": under the building's roof" if indoors else ": open sky"))
 
 
 ## Every unit has an entrance; a point 3 m inside each door is that building and respawns outside.
@@ -143,7 +143,8 @@ func _entrances() -> void:
 		check((spawn.position as Vector3).distance_to(found_site.to_global(found_entry[3])) <= PlayerPlace.ENTRANCE_RADIUS, key + ": at the entrance")
 		var facing := found_site.to_global(found_entry[4]) - (spawn.position as Vector3)
 		check(absf(angle_difference(float(spawn.yaw), atan2(-facing.x, -facing.z))) < 0.05, key + ": facing the door")
-		_good_spot(spawn.position, key + " entrance")
+		# The library's door is inside the school, off its corridor, since 15 Dec 2026.
+		_good_spot(spawn.position, key + " entrance", key == "library")
 		print("entrance ", key, " -> ", found, " at ", spawn.position)
 
 

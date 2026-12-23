@@ -131,13 +131,14 @@ func run():
 	var campus: Node3D = school_node.get_node_or_null("Campus")
 	if campus != null:
 		check(layout.bounds(campus).position.x - (wh.position.x + 15) > 2, "school campus/warehouse gap over 2")
-	check((wh.position.x - 15) - tower.end.x > 10, "warehouse/tower gap over 10")
+	# Over 10 until 14 Dec 2026, when the warehouse moved 8 west to make room for the bigger school.
+	check((wh.position.x - 15) - tower.end.x > 6, "warehouse/tower gap over 6")
 	# Site bounds and the zone (both still reach z 253 behind: the free land is ground).
 	var b: AABB = layout.site_bounds.get("Warehouse", AABB())
-	check(b.has_point(Vector3(-35, 1, 228)) and b.position.x <= -50 and b.end.x >= -20 and b.end.z >= 235.3, "site bounds hold the building: " + str(b))
-	check(layout.site_at(Vector3(-35, 1, 228)) == "Warehouse", "room name Warehouse")
+	check(b.has_point(Vector3(-43, 1, 228)) and b.position.x <= -58 and b.end.x >= -28 and b.end.z >= 235.3, "site bounds hold the building: " + str(b))
+	check(layout.site_at(Vector3(-55, 1, 228)) == "Warehouse", "room name Warehouse")
 	check(layout.site_at(wh.to_global(Vector3(-11.5, 1, 7))) == "Warehouse" or layout.site_at(Vector3(-46.5, 1, 228)) == "Warehouse", "room name in the reception")
-	check(game.zones.resolve_local(Vector3(-35, 0, 228)) == "warehouse" and game.zones.resolve_local(Vector3(-35, 0, 246)) == "warehouse", "warehouse zone over the building and the land behind it")
+	check(game.zones.resolve_local(Vector3(-43, 0, 228)) == "warehouse" and game.zones.resolve_local(Vector3(-43, 0, 246)) == "warehouse", "warehouse zone over the building and the land behind it")
 	check(town.get_node_or_null("Warehouse parking") != null and town.get_node_or_null("Warehouse parking drive") != null, "lot and drive")
 	var mapped := false
 	for entry in town.get_meta("reference_map_sites"):

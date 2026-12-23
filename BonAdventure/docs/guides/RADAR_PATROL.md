@@ -34,7 +34,7 @@ under **Pastimes**.
 | Help | A UFO about to pass near a plane in the next 1.6 s gets blinking amber/red brackets. |
 | Planes never cross paths (user, 9 Nov 2026) | A new plane's whole path, from edge to edge, stays at least 0.14 radii from what is left of every other plane's path. Planes may also fly off-centre routes (they aim within 0.8 of the radius) so that parallel routes exist. |
 | No instant game over at a spawn (user, 9 Nov 2026) | A plane does not appear if a UFO would come within 0.4 radii of its entry: the stretch from the edge until it is 0.35 radii in, and at least 1.2 s after entering. The check uses where each UFO will be during that time, not only where it is now. New UFOs follow the same rule against planes, because otherwise a UFO could appear right after a plane, next to it. A spawn tries 16 random spots, and if none is safe it tries again 0.3 s later (`spawn_safe()`). |
-| Endless | There are no waves or levels. |
+| Endless | There are no waves or levels. A game over counts as a finished game (its achievement, since 22 Dec 2026); leaving before one does not. |
 | Most UFOs record (user, 9 Nov 2026) | The game-over screen shows "MOST UFOS n" under BEST: the most UFOs destroyed in one game, saved as `best_kills` in `user://radar_patrol.json` (older saves read as 0). A game that beats it shows a blinking "NEW RECORD: n UFOS!" instead. `capture_panel.gd` stages BEST 25,000 and MOST UFOS 42 for `game-over.png`. |
 | Craft size (user, 9 Nov 2026) | Planes and UFOs are drawn 20% bigger than the first build, so they are easier to see and tap (`CRAFT_SCALE` 1.2 in the panel scales the sprites, glow, plane ring and warning brackets). The hit circles grew with them: UFO 0.066, plane 0.06 radar radii (were 0.055 and 0.05). The crash distance was left at 0.085, so the game is not harder. Checks: `rules.gd` 0 failures; `capture_panel.gd` re-rendered `play.png`. |
 | Craft size again (user, 15 Nov 2026) | "Make the alien and the airplane icon around 40% bigger … it requires extreme precision" to tap a UFO on a phone. `CRAFT_SCALE` 1.2 → 1.68 (sprites, glow, plane ring, brackets); hit circles UFO 0.092, plane 0.084 radar radii (were 0.066 and 0.06). The crash and threat distances were left as they were, so the game is not harder; bigger sprites now touch a little before a crash. |
@@ -46,7 +46,7 @@ under **Pastimes**.
 | --- | --- |
 | Rules (no drawing) | `scripts/learning/radar_patrol_game.gd` |
 | Screen: drawing, taps, pause, the start and game-over cards, the best score, best combo and most UFOs (`user://radar_patrol.json`) | `scripts/ui/radar_patrol_panel.gd` |
-| Session: board registration (`radar_patrol` in `data/activities.json`, kind `pastime`, chance 0), refusing to start while another game runs, the launcher's `launch()` | `scripts/learning/radar_patrol_session.gd` |
+| Session: board registration (`radar_patrol` in `data/activities.json`, kind `pastime`, chance 0), refusing to start while another game runs, the launcher's `launch()`, reporting a game over as finished | `scripts/learning/radar_patrol_session.gd` |
 | The radars: `use()` through their Interactable (added in `_ready()`; until 12 Nov 2026 meta `click_play`) | `scripts/objects/radar_console.gd` |
 | Radar look: an animated grid, rings, sweep and blips on a quad, with a bright bezel ring | `shaders/radar_screen.gdshader`, airport step `radar_patrol_screens` (`scripts/buildings/airport.gd`) |
 | Wiring | `minigame_wiring.gd` (`radar_panel` in `PANELS`, locking the player); `main.gd` `radar_panel` |

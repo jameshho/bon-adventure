@@ -136,13 +136,13 @@ func open_game() -> void:
 		till.drop_free_basket()
 	var settings: Dictionary = Progress.shared().params(ACTIVITY)
 	var board = Board.shared()
-	var custom: bool = board.target(ACTIVITY) != int(board.activities.get(ACTIVITY, {}).get("progress", 0))
-	var count: int = board.rounds(ACTIVITY) if custom else int(settings.get("requests", board.rounds(ACTIVITY)))
-	requests = plan(count, settings.get("tiers", [2]))
+	# The level's requests are the session's rounds and the stars' measure (22 Dec 2026: it was
+	# always the data's 5); the picker's changed number wins (Board.target()).
+	board.begin(ACTIVITY, int(settings.get("requests", 0)))
+	requests = plan(board.rounds(ACTIVITY), settings.get("tiers", [2]))
 	if requests.is_empty():
 		push_warning("zoo_feeding_session: no animals to ask for")
 		return
-	board.begin(ACTIVITY)
 	playing = true
 	current = -1
 	var bag: Node3D = Basket.give(player, Basket.BAG)

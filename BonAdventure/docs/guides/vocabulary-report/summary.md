@@ -1,6 +1,6 @@
 # Vocabulary usage report
 
-Generated 2026-12-16 by `tools/vocabulary_report.gd -- --write` (whole town loaded; how to run and what each column means: the script's header and [the guide](../ARCHITECTURE_REVIEW_PART1.md#vocabulary-usage-report)). Full table: [report.csv](report.csv).
+Generated 2026-12-23 by `tools/vocabulary_report.gd -- --write` (whole town loaded; how to run and what each column means: the script's header and [the guide](../ARCHITECTURE_REVIEW_PART1.md#vocabulary-usage-report)). Full table: [report.csv](report.csv).
 
 **Dialogue:** only words that fill a `{slot:form}` in `data/phrases.json` are reported (column `phrase_slots`). Words written as plain text inside dialogue lines are not matched, so a word can appear in dialogue and still be listed here as unused.
 
@@ -10,7 +10,7 @@ Generated 2026-12-16 by `tools/vocabulary_report.gd -- --write` (whole town load
 | --- | ---: |
 | In data/words.json | 810 |
 | Placed in the saved scenes | 781 |
-| Clickable somewhere (study by clicking) | 757 |
+| Clickable somewhere (study by clicking) | 756 |
 | Placed only by scripts at load (runtime) | 1 |
 | Only on a bound world label (poster) | 0 |
 | Tested by a game | 250 |
@@ -18,7 +18,7 @@ Generated 2026-12-16 by `tools/vocabulary_report.gd -- --write` (whole town load
 | Can fill a phrase slot | 36 |
 | **Placed nowhere and used by no game** | **28** |
 | Placed nowhere but used by a game | 0 |
-| Placed but not clickable (no pick collision) | 25 |
+| Placed but not clickable (no pick collision) | 26 |
 
 ## Hard errors (unknown word keys)
 
@@ -67,9 +67,9 @@ Decision 6 (user, 7 Nov 2026). The police lineup is not tracked: each round name
 - **Streets & Town** (2): street, street sign
 - **Vehicles** (1): bus
 
-## Placed but not clickable (25)
+## Placed but not clickable (26)
 
-airplane, ambulance, armchair, banker, bed, car, electrical box, fire truck, gate, helicopter, label, library, motorcycle, pilot, police car, radar, school bus, soccer, sofa, taxi, teacher, tennis, train, truck, wheelchair
+airplane, ambulance, armchair, banker, bed, car, chair, electrical box, fire truck, gate, helicopter, label, library, motorcycle, pilot, police car, radar, school bus, soccer, sofa, taxi, teacher, tennis, train, truck, wheelchair
 
 ## Same meaning twice (2 groups)
 

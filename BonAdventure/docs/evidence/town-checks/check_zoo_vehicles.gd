@@ -41,7 +41,8 @@ func run_test() -> void:
     # 9 Nov 2026: 12 = helicopter + eleven road vehicles (the eight Vehicles/ incl. the scooter
     # Motorcycle, school bus, Subi, warehouse delivery truck); the turboprop is fixed-wing.
     # 18 Nov 2026: the 15 red parked motorcycles removed (base step tutorial_lot_clear), 28 in all.
-    verify(game.driveable_vehicles.filter(func(v): return not v.fixed_wing).size() == 28, "helicopter and all twenty-seven road vehicles (incl. Subi, school bus, warehouse truck, 16 parked cars) registered")
+    # 15 Dec 2026: 7 parked cars and one bus left (user, phone lag; base step fewer_cars), 18 in all.
+    verify(game.driveable_vehicles.filter(func(v): return not v.fixed_wing).size() == 18, "helicopter and all seventeen road vehicles (incl. Subi, school bus, warehouse truck, 7 parked cars) registered")
     if gate != null:
         game.player.global_position = gate.global_position + Vector3(0, 0.8, -2.5)
         verify(game.interaction.activate_focus() and game.interaction.focus.get_parent() == gate, "E action can operate zoo gate")

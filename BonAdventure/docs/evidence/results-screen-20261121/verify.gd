@@ -29,6 +29,10 @@ func check(ok: bool, label: String) -> void:
 
 func run() -> void:
 	graphics = DisplayServer.get_name() != "headless"
+	if not graphics:
+		# A headless window is 64 x 64; the card drops a word row when it does not fit.
+		root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+		root.size = Vector2i(1280, 800)
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	for i in 4: await process_frame
@@ -88,7 +92,8 @@ func run() -> void:
 			"rewards": [{"kind": "quest", "text": "Help Rosa sort the returned books"}, {"kind": "coins", "amount": 5}, {"kind": "stars", "amount": 2}]})
 	await settle()
 	check(screen.visible and not screen.shown.practice, "the card shows")
-	check(screen.shown.stats == {"practiced": 3, "new": 5, "quests": 1}, "stats %s" % [screen.shown.stats])
+	# With stars on the card (22 Dec 2026) the quest has its own line and no bubble.
+	check(screen.shown.stats == {"practiced": 3, "new": 5} and _text(screen.card).contains("Help Rosa sort"), "stats %s" % [screen.shown.stats])
 	check(screen.shown.shown_words == ["lamp", "chair", "table", "bed"], "4 highlights (%s)" % [screen.shown.shown_words])
 	check(_text(screen.card).contains("Books Sorted!") and _text(screen.card).contains("You helped Rosa"), "game title and line")
 	check(not _text(screen.card).contains("%"), "no percentage")
@@ -141,27 +146,55 @@ func run() -> void:
 	board.ended.emit("radar_patrol", {"completed": true})
 	await create_timer(1.2).timeout
 	check(not screen.visible and flow.pending == "", "nothing for a game ended early or a pastime")
+	# --- 22 Dec 2026 (user): the stars and level are on the same card, whichever signal comes first
+	var progress = preload("res://scripts/learning/game_progress.gd").shared()
+	for stars_first in [true, false]:
+		var result := {"stars": 3, "level": 1, "count": 3, "level_up": true, "new_level": 2}
+		board.started.emit("library_rosa")
+		if stars_first: progress.recorded.emit("library_rosa", result)
+		board.ended.emit("library_rosa", {"completed": true})
+		if not stars_first: progress.recorded.emit("library_rosa", result)
+		await create_timer(1.2).timeout
+		var label := "stars before the end" if stars_first else "stars after the end"
+		check(screen.visible and screen.shown.rewards.filter(func(r): return r.kind == "stars").size() == 1 and screen.shown.rewards[0].amount == 3, label + ": on the results card")
+		check(_text(screen.card).contains(preload("res://scripts/language/ui_text.gd").t("progress.level_up", {"n": 2})), label + ": the level that opened")
+		check(not game.star_card.visible, label + ": no second card")
+		screen.close_requested.emit()
+		await process_frame
+	# A pastime with levels has no results card, and a game played again at once drops its own:
+	# both show the small star card.
+	progress.recorded.emit("electrical_box", {"stars": 2, "level": 1, "count": 5, "new_level": 1})
+	for i in 2: await process_frame
+	check(game.star_card.visible and int(game.star_card.shown.stars) == 2, "a pastime's stars: the small star card")
+	game.star_card.visible = false
+	board.started.emit("mystery_luna")
+	board.ended.emit("mystery_luna", {"completed": true})
+	progress.recorded.emit("mystery_luna", {"stars": 1, "level": 1, "count": 3, "new_level": 1})
+	board.started.emit("mystery_luna")
+	check(game.star_card.visible and int(game.star_card.shown.stars) == 1 and flow.pending == "", "played again at once: the small star card")
+	game.star_card.visible = false
+	flow.pending = ""
 	var ids := ["shop_supermarket", "family_dr_li", "warehouse_ramon", "flight_bruno", "restaurant_twinkle", "lineup_rocco", "evidence_mimi", "grammar_lana", "mystery_luna", "library_rosa", "teller_bank"]
 	check(ids.all(func(id): return lex.phrases.has("results.title_" + id) and lex.phrases.has("results.line_" + id)), "every learning game has its own title and line")
 	# --- phone size (landscape)
-	if graphics:
+	if true:
 		root.size = Vector2i(844, 390)
 		await settle()
 		screen.show_results({"title": "Books Sorted!", "line": "You helped Rosa put every book back on its shelf!", "words": summary, "replay": true,
-				"rewards": [{"kind": "quest", "text": "Help Rosa sort the returned books"}]})
+				"rewards": [{"kind": "stars", "amount": 2, "result": {"stars": 2, "level": 1, "count": 3, "new_level": 1}},
+					{"kind": "quest", "text": "Help Rosa sort the returned books"}, {"kind": "xp", "amount": 20}]})
 		await settle()
 		_inside(screen, "phone")
-		await shot("results-phone")
+		if graphics:
+			await shot("results-phone")
 		screen.close_requested.emit()
 	finish()
 
 func settle() -> void:
 	for i in 6: await process_frame
 
-## The card fits the window (graphics only: a headless window is 64 x 64).
+## The card fits the window.
 func _inside(screen, label: String) -> void:
-	if not graphics:
-		return
 	var view: Rect2 = screen.get_viewport().get_visible_rect()
 	var rect: Rect2 = screen.card.get_global_rect()
 	check(view.encloses(rect), "%s: the card fits the window (%s in %s)" % [label, rect, view.size])

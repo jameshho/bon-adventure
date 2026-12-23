@@ -72,11 +72,14 @@ func run() -> void:
 	_walk_in()
 	# Since 25 Nov 2026 (barn step `hen_house_flock`) the Hens node also holds two more hens, a
 	# rooster and five chicks (docs/evidence/farm-flock-20261125/verify.gd checks those).
+	# 15 Dec 2026 (user, phone lag: "only three hens and then two chicks"; barn step `smaller_flock`):
+	# Hen 1, 2 and 5 stay, all three in the yard.
 	var hens: Array = house.get_node("Hens").get_children().filter(func(h): return str(h.name).begins_with("Hen "))
-	check(hens.size() == 8, "8 hens (%d)" % hens.size())
+	check(hens.size() == 3, "3 hens (%d)" % hens.size())
 	check(hens.all(func(h): return h.is_in_group("wandering_animals")), "every hen wanders")
 	var coop_rect := Rect2(Barn.ROOMY_COOP.x - Barn.ROOMY_W2, Barn.ROOMY_COOP.z - Barn.ROOMY_D2, Barn.ROOMY_W2 * 2, Barn.ROOMY_D2 * 2)
-	check(hens.filter(func(h): return coop_rect.has_point(Vector2(h.position.x, h.position.z))).size() == 2, "two hens live inside the coop")
+	var at_home: Array = hens.filter(func(h): return coop_rect.has_point(Vector2(h.position.x, h.position.z))).map(func(h): return str(h.name))
+	check(at_home.size() == 1, "one hen starts inside the coop %s" % [at_home])
 	_clay_hens(hens)
 	_flicker()
 	# A fresh profile: FIRST_ROLLS rolls made at load.
@@ -142,7 +145,7 @@ func _clay_hens(hens: Array) -> void:
 	var height := func(h: Node3D) -> float: return (h.call("_visible_bounds") as AABB).size.y * (ap.global_transform.affine_inverse() * h.global_transform).basis.get_scale().y
 	var want: float = height.call(farm_hen)
 	var clay := hens.filter(func(h): return h.has_node("ClayHen") and h.scene_file_path == "" and str(h.get_meta("word_key", "")) == "hen" and h.has_node("VocabularyArea"))
-	check(clay.size() == 8, "all 8 hen-house hens are clay hens with the word and a picking area (%d)" % clay.size())
+	check(clay.size() == 3, "all 3 hen-house hens are clay hens with the word and a picking area (%d)" % clay.size())
 	check(hens.all(func(h): return absf(height.call(h) - want) < .01), "the hen-house hens are the farm hen's height (%.3f)" % want)
 	var stray := ap.find_children("*", "", true, false).filter(func(n): return n.scene_file_path.ends_with("/hen.tscn"))
 	check(stray.is_empty(), "nothing in the town instances the old hen (%d)" % stray.size())

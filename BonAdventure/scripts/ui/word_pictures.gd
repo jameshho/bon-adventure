@@ -14,12 +14,16 @@ extends Node
 ## (Label3D is never copied: it would give the word away). Words marked "picture": false in
 ## data/words.json (a blank board, a plain slab or disc, a body-chart blob; user, 23 Nov 2026)
 ## have none either.
+## Fruit (22 Dec 2026): SHOP_FRUIT words are drawn from the supermarket's own model of one fruit
+## (supermarket_products.gd), as large as the picture and with a round outline, instead of the first
+## town object with the word: a faceted canteen apple, or a whole shelf row of tiny lemons.
 ## Cost: no download; pictures are drawn on demand (newest request first, AT_ONCE at a time) and
 ## at most MAX_PICTURES are kept (64 KB each). Without a renderer (headless runs) nothing is drawn;
 ## while the window draws no frames (hidden), drawing waits.
 ##
 ##   WordPictures.shared().fill(texture_rect, key)   # shows the picture now or when it is drawn
 ##   WordPictures.shared().fill(texture_rect, key, WordPictures.BIG)  # the journal's word page
+const Products := preload("res://scripts/buildings/supermarket_products.gd")
 const SIZE := 128
 ## The journal's word page shows one picture at up to about 320 px (25 Nov 2026): drawn at this
 ## size, so it is not a blown-up SIZE picture; the SIZE one stands in while it is drawn. At most
@@ -42,6 +46,13 @@ const VIEW := Vector3(-0.35, 0.55, -1.0)
 const WARM_CATEGORIES := ["Animals", "Food & Drink"]
 ## Animals face their +Z (park_animals.gd turns them with atan2(x, z)): seen from that side.
 const ANIMAL_VIEW := Vector3(0.35, 0.55, 1.0)
+
+## Word -> variant of its shop model (the cut half where that shows the fruit best), or the name of
+## the fruit table's own model.
+const SHOP_FRUIT := {"apple": 0, "orange": 0, "lemon": 0, "lime": 0, "pear": 0, "peach": 0, "cherry": 0,
+	"strawberry": 0, "grapes": 0, "banana": "featured_bananas", "pineapple": 0, "mango": 0, "coconut": 0, "watermelon": 1, "avocado": 1}
+## Most sides of that model's round parts (28 is round at the word page's 320 px).
+const FRUIT_SIDES := 28
 
 signal finished(key: String, texture: Texture2D)
 
@@ -154,11 +165,14 @@ func _draw_word(id: String) -> void:
 	var size := int(id.get_slice("@", 1)) if id.contains("@") else SIZE
 	var texture: Texture2D = null
 	var parts: Dictionary = {}
-	for target in targets.get(key, []):
-		if is_instance_valid(target):
-			parts = gather(target)
-			if not parts.is_empty():
-				break
+	if SHOP_FRUIT.has(key):
+		parts = shop_fruit(key)
+	else:
+		for target in targets.get(key, []):
+			if is_instance_valid(target):
+				parts = gather(target)
+				if not parts.is_empty():
+					break
 	if parts.is_empty():
 		_failed[id] = true
 	else:
@@ -185,6 +199,14 @@ func _draw_word(id: String) -> void:
 		finished.emit(key, texture)
 	_busy -= 1
 	_pump()
+
+## One fruit as the supermarket sells it, in gather()'s form. The mesh lives only while it is drawn.
+static func shop_fruit(key: String) -> Dictionary:
+	var art := Products.new()
+	art.round_sides = FRUIT_SIDES
+	var fruit := MeshInstance3D.new()
+	fruit.mesh = art.call(SHOP_FRUIT[key]) if SHOP_FRUIT[key] is String else art.model(key, SHOP_FRUIT[key])
+	return {"nodes": [fruit], "bounds": fruit.mesh.get_aabb()}
 
 ## Copies of the meshes under `target`, placed relative to it: {"nodes": [...], "bounds": AABB},
 ## or {} when it has none or is too big (a building or a room). Hidden parts are left out, except

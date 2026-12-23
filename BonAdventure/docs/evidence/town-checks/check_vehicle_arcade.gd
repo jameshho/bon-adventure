@@ -138,12 +138,13 @@ func run():
 
 ## The warehouse redesign of 14 Nov 2026 (scripts/world/warehouse.gd): loading bays at
 ## warehouse-local x -7.2..-3.4 and -2.2..1.6 with an apron at -8.2..2.6 in front of them, the
-## glass entrance at -12.2. Tested in the Warehouse root's frame (town (-35, 0, 220.8), +X west),
+## glass entrance at -12.2. Tested in the Warehouse root's frame (warehouse.gd SITE, +X west),
 ## so it holds while this worktree still has the old warehouse scene.
 func warehouse_layout() -> void:
-    var frame := Transform3D(Basis.IDENTITY, Vector3(-35, 0, 220.8))
+    # The building moved 8 west on 14 Dec 2026 (bigger school), its lot with it.
+    var frame := Transform3D(Basis.IDENTITY, preload("res://scripts/world/warehouse.gd").SITE)
     # 18 Nov 2026: the supermarket's delivery truck parks in the bay the warehouse motorcycle used.
-    for title in ["Parked car (warehouse)", "Truck"]:
+    for title in ["Truck"]:
         var vehicle: Node3D = town.get_node("Vehicles/" + title)
         var box := AABB()
         var first := true
@@ -155,7 +156,7 @@ func warehouse_layout() -> void:
         check(box.position.x > 4.4, "%s is clear of the truck corridors and the drive (local x %.2f..%.2f)" % [title, box.position.x, box.end.x])
         check(box.end.x < 13.0 and box.position.z > -12.0 and box.end.z < -5.8, "%s stays in the lot's west bays (local z %.2f..%.2f)" % [title, box.position.z, box.end.z])
     var walk: MeshInstance3D = town.get_node("Warehouse entrance connection")
-    var span: AABB = frame.affine_inverse() * walk.get_aabb()
+    var span: AABB = frame.affine_inverse() * (town.global_transform.affine_inverse() * walk.global_transform) * walk.get_aabb()
     check(absf(span.get_center().x + 12.2) < .05 and span.end.z > -.2 and span.position.z < -5.8, "the entrance walk reaches the entrance at local x -12.2 from the lot (%s)" % span)
     check(span.end.x < -8.2 - .5, "the entrance walk stays clear of the loading apron (ends at local x %.2f)" % span.end.x)
 
@@ -170,7 +171,14 @@ func lots() -> void:
             var p: Vector3 = lot.to_local(vehicle.global_position)
             if box.has_point(Vector3(p.x, box.get_center().y, p.z)): kinds.append(vehicle.get_meta("word_key", ""))
         # A car in every lot; no motorcycles since 18 Nov 2026 (user: the red ones left the map).
-        check(kinds.has("car") or kinds.has("taxi") or kinds.has("police car"), "%s has a car %s" % [lot.name, kinds])
+        # Since 15 Dec 2026 (user, phone lag; base step fewer_cars) three lots are empty and the
+        # warehouse keeps its pickup only.
+        if lot.name in ["Furniture parking", "Electronics parking", "Bank parking"]:
+            check(kinds.is_empty(), "%s is empty %s" % [lot.name, kinds])
+        elif lot.name == "Warehouse parking":
+            check(kinds == ["truck"], "%s has the pickup only %s" % [lot.name, kinds])
+        else:
+            check(kinds.has("car") or kinds.has("taxi") or kinds.has("police car"), "%s has a car %s" % [lot.name, kinds])
     for vehicle in town.get_node("Vehicles").get_children():
         if not (String(vehicle.name).begins_with("Parked ") or String(vehicle.name).begins_with("Road-side ")): continue
         found += 1
@@ -197,8 +205,9 @@ func lots() -> void:
                 if q.distance_to(Vector3(p.x, 0, p.z)) < 4.4:
                     check(false, "%s is clear of %s" % [vehicle.name, drive.name])
                     break
-    # 31 added on 14 Nov 2026, the 15 motorcycles among them removed on 18 Nov 2026.
-    check(found == 16, "16 parked cars (%d)" % found)
+    # 31 added on 14 Nov 2026, the 15 motorcycles among them removed on 18 Nov, and nine cars in
+    # December (user, phone lag: base step fewer_cars; the library's went with its lot).
+    check(found == 7, "7 parked cars (%d)" % found)
     warehouse_layout()
     # Backing out of a bay works (nose-in parking): a car on a terrain-level lot and the scooter.
     for title in ["Parked car (hospital)", "Motorcycle"]:

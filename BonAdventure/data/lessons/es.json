@@ -1,0 +1,936 @@
+{
+ "about": "Short lessons before the questions (22 Dec 2026, user): read by scripts/learning/lessons.gd, shown by scripts/ui/lesson_panel.gd; guide: docs/guides/LESSONS.md. One file per taught language, named by its code; a language without a file shows no Lessons buttons. In order, tiny steps: each lesson is one idea with 'title', 'explain' (at most three short sentences, no grammar terms), three 'examples' and easy 'questions' in the grammar class's form (one ___ blank, 'choices', the 'answer' is one of them, every other choice impossible in that sentence, 'meaning', a one-line 'explain' for a miss). Native texts by language code; one that is missing shows in English. Words and grammar from the game's own data. Waiting for a proofreader (22 Dec 2026).",
+ "language": "es",
+ "lessons": [
+  {
+   "id": "el_la",
+   "title": {
+    "en": "The: el and la"
+   },
+   "explain": {
+    "en": "Every thing in Spanish is an el word or a la word. Both mean “the”. Most words that end in -o take el. Most words that end in -a take la."
+   },
+   "examples": [
+    {
+     "text": "el gato",
+     "meaning": {
+      "en": "the cat"
+     }
+    },
+    {
+     "text": "la mesa",
+     "meaning": {
+      "en": "the table"
+     }
+    },
+    {
+     "text": "el libro",
+     "meaning": {
+      "en": "the book"
+     }
+    }
+   ],
+   "questions": [
+    {
+     "id": "el_la-1",
+     "text": "___ perro",
+     "choices": [
+      "el",
+      "la"
+     ],
+     "answer": "el",
+     "meaning": {
+      "en": "the dog"
+     },
+     "explain": {
+      "en": "Perro ends in -o, so it takes el."
+     }
+    },
+    {
+     "id": "el_la-2",
+     "text": "___ silla",
+     "choices": [
+      "el",
+      "la"
+     ],
+     "answer": "la",
+     "meaning": {
+      "en": "the chair"
+     },
+     "explain": {
+      "en": "Silla ends in -a, so it takes la."
+     }
+    },
+    {
+     "id": "el_la-3",
+     "text": "___ puerta",
+     "choices": [
+      "el",
+      "la"
+     ],
+     "answer": "la",
+     "meaning": {
+      "en": "the door"
+     },
+     "explain": {
+      "en": "Puerta ends in -a, so it takes la."
+     }
+    },
+    {
+     "id": "el_la-4",
+     "text": "___ baño",
+     "choices": [
+      "el",
+      "la"
+     ],
+     "answer": "el",
+     "meaning": {
+      "en": "the bathroom"
+     },
+     "explain": {
+      "en": "Baño ends in -o, so it takes el."
+     }
+    },
+    {
+     "id": "el_la-5",
+     "text": "___ manzana",
+     "choices": [
+      "el",
+      "la"
+     ],
+     "answer": "la",
+     "meaning": {
+      "en": "the apple"
+     },
+     "explain": {
+      "en": "Manzana ends in -a, so it takes la."
+     }
+    },
+    {
+     "id": "el_la-6",
+     "text": "___ sombrero",
+     "choices": [
+      "el",
+      "la"
+     ],
+     "answer": "el",
+     "meaning": {
+      "en": "the hat"
+     },
+     "explain": {
+      "en": "Sombrero ends in -o, so it takes el."
+     }
+    },
+    {
+     "id": "el_la-7",
+     "text": "___ cama",
+     "choices": [
+      "el",
+      "la"
+     ],
+     "answer": "la",
+     "meaning": {
+      "en": "the bed"
+     },
+     "explain": {
+      "en": "Cama ends in -a, so it takes la."
+     }
+    },
+    {
+     "id": "el_la-8",
+     "text": "___ carro",
+     "choices": [
+      "el",
+      "la"
+     ],
+     "answer": "el",
+     "meaning": {
+      "en": "the car"
+     },
+     "explain": {
+      "en": "Carro ends in -o, so it takes el."
+     }
+    }
+   ]
+  },
+  {
+   "id": "un_una",
+   "title": {
+    "en": "A: un and una"
+   },
+   "explain": {
+    "en": "An el word takes un. A la word takes una. Both mean “a”."
+   },
+   "examples": [
+    {
+     "text": "el gato → un gato",
+     "meaning": {
+      "en": "the cat → a cat"
+     }
+    },
+    {
+     "text": "la mesa → una mesa",
+     "meaning": {
+      "en": "the table → a table"
+     }
+    },
+    {
+     "text": "Es un libro.",
+     "meaning": {
+      "en": "It is a book."
+     }
+    }
+   ],
+   "questions": [
+    {
+     "id": "un_una-1",
+     "text": "la silla → ___ silla",
+     "choices": [
+      "un",
+      "una"
+     ],
+     "answer": "una",
+     "meaning": {
+      "en": "the chair → a chair"
+     },
+     "explain": {
+      "en": "La silla is a la word, so it takes una."
+     }
+    },
+    {
+     "id": "un_una-2",
+     "text": "el perro → ___ perro",
+     "choices": [
+      "un",
+      "una"
+     ],
+     "answer": "un",
+     "meaning": {
+      "en": "the dog → a dog"
+     },
+     "explain": {
+      "en": "El perro is an el word, so it takes un."
+     }
+    },
+    {
+     "id": "un_una-3",
+     "text": "la puerta → ___ puerta",
+     "choices": [
+      "un",
+      "una"
+     ],
+     "answer": "una",
+     "meaning": {
+      "en": "the door → a door"
+     },
+     "explain": {
+      "en": "La puerta is a la word, so it takes una."
+     }
+    },
+    {
+     "id": "un_una-4",
+     "text": "Es ___ manzana.",
+     "choices": [
+      "un",
+      "una"
+     ],
+     "answer": "una",
+     "meaning": {
+      "en": "It is an apple."
+     },
+     "explain": {
+      "en": "La manzana is a la word, so it takes una."
+     }
+    },
+    {
+     "id": "un_una-5",
+     "text": "Es ___ sombrero.",
+     "choices": [
+      "un",
+      "una"
+     ],
+     "answer": "un",
+     "meaning": {
+      "en": "It is a hat."
+     },
+     "explain": {
+      "en": "El sombrero is an el word, so it takes un."
+     }
+    },
+    {
+     "id": "un_una-6",
+     "text": "Es ___ carro.",
+     "choices": [
+      "un",
+      "una"
+     ],
+     "answer": "un",
+     "meaning": {
+      "en": "It is a car."
+     },
+     "explain": {
+      "en": "El carro is an el word, so it takes un."
+     }
+    },
+    {
+     "id": "un_una-7",
+     "text": "Es ___ cama.",
+     "choices": [
+      "un",
+      "una"
+     ],
+     "answer": "una",
+     "meaning": {
+      "en": "It is a bed."
+     },
+     "explain": {
+      "en": "La cama is a la word, so it takes una."
+     }
+    },
+    {
+     "id": "un_una-8",
+     "text": "Es ___ plato.",
+     "choices": [
+      "un",
+      "una"
+     ],
+     "answer": "un",
+     "meaning": {
+      "en": "It is a plate."
+     },
+     "explain": {
+      "en": "El plato is an el word, so it takes un."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ser",
+   "title": {
+    "en": "Who I am: soy, eres, es"
+   },
+   "explain": {
+    "en": "These words say who or what someone is. I am: soy. You are: eres. He, she or it is: es."
+   },
+   "examples": [
+    {
+     "text": "Yo soy BonBon.",
+     "meaning": {
+      "en": "I am BonBon."
+     }
+    },
+    {
+     "text": "Tú eres mi amigo.",
+     "meaning": {
+      "en": "You are my friend."
+     }
+    },
+    {
+     "text": "Ella es médica.",
+     "meaning": {
+      "en": "She is a doctor."
+     }
+    }
+   ],
+   "questions": [
+    {
+     "id": "ser-1",
+     "text": "Yo ___ de México.",
+     "choices": [
+      "soy",
+      "eres",
+      "es"
+     ],
+     "answer": "soy",
+     "meaning": {
+      "en": "I am from Mexico."
+     },
+     "explain": {
+      "en": "With yo (I), say soy."
+     }
+    },
+    {
+     "id": "ser-2",
+     "text": "Mi padre ___ profesor.",
+     "choices": [
+      "soy",
+      "eres",
+      "es"
+     ],
+     "answer": "es",
+     "meaning": {
+      "en": "My father is a teacher."
+     },
+     "explain": {
+      "en": "With one other person or thing, say es."
+     }
+    },
+    {
+     "id": "ser-3",
+     "text": "Tú ___ de España.",
+     "choices": [
+      "soy",
+      "eres",
+      "es"
+     ],
+     "answer": "eres",
+     "meaning": {
+      "en": "You are from Spain."
+     },
+     "explain": {
+      "en": "With tú (you), say eres."
+     }
+    },
+    {
+     "id": "ser-4",
+     "text": "Ana ___ española.",
+     "choices": [
+      "soy",
+      "eres",
+      "es"
+     ],
+     "answer": "es",
+     "meaning": {
+      "en": "Ana is Spanish."
+     },
+     "explain": {
+      "en": "With one other person or thing, say es."
+     }
+    },
+    {
+     "id": "ser-5",
+     "text": "Yo ___ estudiante.",
+     "choices": [
+      "soy",
+      "eres",
+      "es"
+     ],
+     "answer": "soy",
+     "meaning": {
+      "en": "I am a student."
+     },
+     "explain": {
+      "en": "With yo (I), say soy."
+     }
+    },
+    {
+     "id": "ser-6",
+     "text": "Tú ___ médico.",
+     "choices": [
+      "soy",
+      "eres",
+      "es"
+     ],
+     "answer": "eres",
+     "meaning": {
+      "en": "You are a doctor."
+     },
+     "explain": {
+      "en": "With tú (you), say eres."
+     }
+    },
+    {
+     "id": "ser-7",
+     "text": "El gato ___ negro.",
+     "choices": [
+      "soy",
+      "eres",
+      "es"
+     ],
+     "answer": "es",
+     "meaning": {
+      "en": "The cat is black."
+     },
+     "explain": {
+      "en": "With one other person or thing, say es."
+     }
+    },
+    {
+     "id": "ser-8",
+     "text": "Tú ___ mi hermano.",
+     "choices": [
+      "soy",
+      "eres",
+      "es"
+     ],
+     "answer": "eres",
+     "meaning": {
+      "en": "You are my brother."
+     },
+     "explain": {
+      "en": "With tú (you), say eres."
+     }
+    }
+   ]
+  },
+  {
+   "id": "estar",
+   "title": {
+    "en": "Where I am: estoy, estás, está"
+   },
+   "explain": {
+    "en": "These words say where someone is, or how they feel now. I am: estoy. You are: estás. He, she or it is: está."
+   },
+   "examples": [
+    {
+     "text": "Yo estoy en casa.",
+     "meaning": {
+      "en": "I am at home."
+     }
+    },
+    {
+     "text": "Tú estás en la escuela.",
+     "meaning": {
+      "en": "You are at school."
+     }
+    },
+    {
+     "text": "El gato está en el jardín.",
+     "meaning": {
+      "en": "The cat is in the garden."
+     }
+    }
+   ],
+   "questions": [
+    {
+     "id": "estar-1",
+     "text": "Yo ___ en el parque.",
+     "choices": [
+      "estoy",
+      "estás",
+      "está"
+     ],
+     "answer": "estoy",
+     "meaning": {
+      "en": "I am in the park."
+     },
+     "explain": {
+      "en": "With yo (I), say estoy."
+     }
+    },
+    {
+     "id": "estar-2",
+     "text": "Mi madre ___ en la cocina.",
+     "choices": [
+      "estoy",
+      "estás",
+      "está"
+     ],
+     "answer": "está",
+     "meaning": {
+      "en": "My mother is in the kitchen."
+     },
+     "explain": {
+      "en": "With one other person or thing, say está."
+     }
+    },
+    {
+     "id": "estar-3",
+     "text": "Tú ___ en casa.",
+     "choices": [
+      "estoy",
+      "estás",
+      "está"
+     ],
+     "answer": "estás",
+     "meaning": {
+      "en": "You are at home."
+     },
+     "explain": {
+      "en": "With tú (you), say estás."
+     }
+    },
+    {
+     "id": "estar-4",
+     "text": "¿Dónde ___ el baño?",
+     "choices": [
+      "estoy",
+      "estás",
+      "está"
+     ],
+     "answer": "está",
+     "meaning": {
+      "en": "Where is the bathroom?"
+     },
+     "explain": {
+      "en": "With one other person or thing, say está."
+     }
+    },
+    {
+     "id": "estar-5",
+     "text": "Yo ___ triste hoy.",
+     "choices": [
+      "estoy",
+      "estás",
+      "está"
+     ],
+     "answer": "estoy",
+     "meaning": {
+      "en": "I am sad today."
+     },
+     "explain": {
+      "en": "With yo (I), say estoy."
+     }
+    },
+    {
+     "id": "estar-6",
+     "text": "Tú ___ en el hospital.",
+     "choices": [
+      "estoy",
+      "estás",
+      "está"
+     ],
+     "answer": "estás",
+     "meaning": {
+      "en": "You are at the hospital."
+     },
+     "explain": {
+      "en": "With tú (you), say estás."
+     }
+    },
+    {
+     "id": "estar-7",
+     "text": "El perro ___ debajo de la mesa.",
+     "choices": [
+      "estoy",
+      "estás",
+      "está"
+     ],
+     "answer": "está",
+     "meaning": {
+      "en": "The dog is under the table."
+     },
+     "explain": {
+      "en": "With one other person or thing, say está."
+     }
+    },
+    {
+     "id": "estar-8",
+     "text": "Yo ___ bien, gracias.",
+     "choices": [
+      "estoy",
+      "estás",
+      "está"
+     ],
+     "answer": "estoy",
+     "meaning": {
+      "en": "I am fine, thank you."
+     },
+     "explain": {
+      "en": "With yo (I), say estoy."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ser_estar",
+   "title": {
+    "en": "Soy or estoy?"
+   },
+   "explain": {
+    "en": "Both mean “I am”. Soy says who or what you are. Estoy says where you are, or how you feel now. Es and está work the same way."
+   },
+   "examples": [
+    {
+     "text": "Soy BonBon.",
+     "meaning": {
+      "en": "I am BonBon. (who)"
+     }
+    },
+    {
+     "text": "Estoy en casa.",
+     "meaning": {
+      "en": "I am at home. (where)"
+     }
+    },
+    {
+     "text": "Estoy cansado.",
+     "meaning": {
+      "en": "I am tired. (how I feel)"
+     }
+    }
+   ],
+   "questions": [
+    {
+     "id": "ser_estar-1",
+     "text": "Yo ___ en la escuela.",
+     "choices": [
+      "soy",
+      "estoy"
+     ],
+     "answer": "estoy",
+     "meaning": {
+      "en": "I am at school."
+     },
+     "explain": {
+      "en": "This says where someone is, so use estoy."
+     }
+    },
+    {
+     "id": "ser_estar-2",
+     "text": "Yo ___ profesor.",
+     "choices": [
+      "soy",
+      "estoy"
+     ],
+     "answer": "soy",
+     "meaning": {
+      "en": "I am a teacher."
+     },
+     "explain": {
+      "en": "This says who or what someone is, so use soy."
+     }
+    },
+    {
+     "id": "ser_estar-3",
+     "text": "Ella ___ en el hospital.",
+     "choices": [
+      "es",
+      "está"
+     ],
+     "answer": "está",
+     "meaning": {
+      "en": "She is at the hospital."
+     },
+     "explain": {
+      "en": "This says where someone is, so use está."
+     }
+    },
+    {
+     "id": "ser_estar-4",
+     "text": "Yo ___ contento hoy.",
+     "choices": [
+      "soy",
+      "estoy"
+     ],
+     "answer": "estoy",
+     "meaning": {
+      "en": "I am happy today."
+     },
+     "explain": {
+      "en": "This says how someone feels now, so use estoy."
+     }
+    },
+    {
+     "id": "ser_estar-5",
+     "text": "Ella ___ mi hermana.",
+     "choices": [
+      "es",
+      "está"
+     ],
+     "answer": "es",
+     "meaning": {
+      "en": "She is my sister."
+     },
+     "explain": {
+      "en": "This says who or what someone is, so use es."
+     }
+    },
+    {
+     "id": "ser_estar-6",
+     "text": "El libro ___ en la mesa.",
+     "choices": [
+      "es",
+      "está"
+     ],
+     "answer": "está",
+     "meaning": {
+      "en": "The book is on the table."
+     },
+     "explain": {
+      "en": "This says where a thing is, so use está."
+     }
+    },
+    {
+     "id": "ser_estar-7",
+     "text": "Tú ___ mi amiga.",
+     "choices": [
+      "eres",
+      "estás"
+     ],
+     "answer": "eres",
+     "meaning": {
+      "en": "You are my friend."
+     },
+     "explain": {
+      "en": "This says who or what someone is, so use eres."
+     }
+    },
+    {
+     "id": "ser_estar-8",
+     "text": "Tú ___ en el parque.",
+     "choices": [
+      "eres",
+      "estás"
+     ],
+     "answer": "estás",
+     "meaning": {
+      "en": "You are in the park."
+     },
+     "explain": {
+      "en": "This says where someone is, so use estás."
+     }
+    }
+   ]
+  },
+  {
+   "id": "tener",
+   "title": {
+    "en": "I have: tengo, tienes, tiene"
+   },
+   "explain": {
+    "en": "These words say what someone has. I have: tengo. You have: tienes. He or she has: tiene."
+   },
+   "examples": [
+    {
+     "text": "Yo tengo un gato.",
+     "meaning": {
+      "en": "I have a cat."
+     }
+    },
+    {
+     "text": "Tú tienes un libro.",
+     "meaning": {
+      "en": "You have a book."
+     }
+    },
+    {
+     "text": "Ana tiene una bicicleta.",
+     "meaning": {
+      "en": "Ana has a bicycle."
+     }
+    }
+   ],
+   "questions": [
+    {
+     "id": "tener-1",
+     "text": "Yo ___ un perro.",
+     "choices": [
+      "tengo",
+      "tienes",
+      "tiene"
+     ],
+     "answer": "tengo",
+     "meaning": {
+      "en": "I have a dog."
+     },
+     "explain": {
+      "en": "With yo (I), say tengo."
+     }
+    },
+    {
+     "id": "tener-2",
+     "text": "Mi padre ___ un carro.",
+     "choices": [
+      "tengo",
+      "tienes",
+      "tiene"
+     ],
+     "answer": "tiene",
+     "meaning": {
+      "en": "My father has a car."
+     },
+     "explain": {
+      "en": "With one other person, say tiene."
+     }
+    },
+    {
+     "id": "tener-3",
+     "text": "Tú ___ una manzana.",
+     "choices": [
+      "tengo",
+      "tienes",
+      "tiene"
+     ],
+     "answer": "tienes",
+     "meaning": {
+      "en": "You have an apple."
+     },
+     "explain": {
+      "en": "With tú (you), say tienes."
+     }
+    },
+    {
+     "id": "tener-4",
+     "text": "Yo ___ una hermana.",
+     "choices": [
+      "tengo",
+      "tienes",
+      "tiene"
+     ],
+     "answer": "tengo",
+     "meaning": {
+      "en": "I have a sister."
+     },
+     "explain": {
+      "en": "With yo (I), say tengo."
+     }
+    },
+    {
+     "id": "tener-5",
+     "text": "Ella ___ el pelo largo.",
+     "choices": [
+      "tengo",
+      "tienes",
+      "tiene"
+     ],
+     "answer": "tiene",
+     "meaning": {
+      "en": "She has long hair."
+     },
+     "explain": {
+      "en": "With one other person, say tiene."
+     }
+    },
+    {
+     "id": "tener-6",
+     "text": "Tú ___ mi libro.",
+     "choices": [
+      "tengo",
+      "tienes",
+      "tiene"
+     ],
+     "answer": "tienes",
+     "meaning": {
+      "en": "You have my book."
+     },
+     "explain": {
+      "en": "With tú (you), say tienes."
+     }
+    },
+    {
+     "id": "tener-7",
+     "text": "Mi hermano ___ una pelota.",
+     "choices": [
+      "tengo",
+      "tienes",
+      "tiene"
+     ],
+     "answer": "tiene",
+     "meaning": {
+      "en": "My brother has a ball."
+     },
+     "explain": {
+      "en": "With one other person, say tiene."
+     }
+    },
+    {
+     "id": "tener-8",
+     "text": "Yo ___ dos gatos.",
+     "choices": [
+      "tengo",
+      "tienes",
+      "tiene"
+     ],
+     "answer": "tengo",
+     "meaning": {
+      "en": "I have two cats."
+     },
+     "explain": {
+      "en": "With yo (I), say tengo."
+     }
+    }
+   ]
+  }
+ ]
+}

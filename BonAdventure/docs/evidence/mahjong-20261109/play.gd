@@ -288,6 +288,7 @@ func run():
 	check(not game.mahjong_panel.visible and game.player.controls_enabled, "panel closed, player free")
 	check(session._visit_hands.is_empty() and not game.hud.cluster_off, "leaving clears the visit's points and brings the buttons back")
 	check(not session.view._counter.visible, "the counter is gone with the preset game")
+	check(preload("res://scripts/learning/achievements.gd").shared().is_unlocked("game.mahjong_mei"), "a played hand earns the Mahjong Club achievement (22 Dec 2026)")
 	finish()
 
 ## Every seat's exposed sets lie on its left, starting at the far left, and its concealed

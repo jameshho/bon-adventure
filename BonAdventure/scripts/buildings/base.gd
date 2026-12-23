@@ -7,7 +7,7 @@ extends RefCounted
 ##   const STEPS := ["add_bench", ...]          # applied in this order, each exactly once
 ##   func add_bench(town: Node3D, game) -> void # town = Main's Apartment, scale 1.3, town coords
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "remove_bird", "tulip_beds", "plaza_fountains", "bronze_statue", "statue_blueprint", "statue_traced", "statue_traced_refit", "statue_reference", "statue_reference_finish", "statue_angular_portrait", "statue_temple_hair", "statue_hair_relief_fit", "statue_single_bronze", "bench_placement", "statue_patina", "statue_patina_warm", "toy_scooter", "toy_scooter_full_size", "statue_town_bronze", "mystery_house_site", "coplanar_gaps", "coplanar_gaps_2", "lion_blueprint_display", "lion_clay_display", "lion_clay_face_rework", "lion_clay_ears_fit", "lion_clay_eyes_mane", "lion_clay_ears_mane_two_layers", "giraffe_clay_display", "giraffe_clay_colours", "giraffe_clay_refine", "elephant_clay_display", "red_panda_clay_display", "elephant_clay_colours", "panda_clay_display", "cow_clay_display", "gorilla_clay_display", "panda_clay_face", "gorilla_clay_refine", "cow_clay_colours_eyes", "deer_clay_display", "cow_clay_muzzle", "gorilla_clay_eyelids", "deer_clay_eyes_ears", "cow_clay_lower_lip", "cow_clay_muzzle_reverted", "kangaroo_clay_display", "lion_clay_second_pass", "lion_crawl_display", "lion_crawl_colours", "lion_mix_display", "lion_temp_marks", "lion_temp_marks_lower", "rhino_clay_display", "zebra_clay_display", "lion_clay_roams", "lion_designs_removed", "black_bear_clay_display", "black_bear_clay_front_row", "black_bear_clay_soles", "flamingo_clay_display", "flamingo_clay_colours", "black_bear_cub_beside_bear", "black_bear_cub_clear_of_zebra", "flamingo_clay_back_feathers", "black_bear_cub_body", "golden_retriever_clay_display", "black_bear_cub_body_reverted", "black_bear_adult_clay_display", "black_bears_front_row_pair", "black_bear_cub_baby", "black_bear_cub_young_face", "golden_retriever_clay_coat", "duck_clay_display", "black_bear_cub_lighter_fur", "pig_clay_display", "clay_animals_roam", "clay_animals_spacing", "animals_bigger", "zoo_zones", "chapel_old_outline", "home_expansion_ground", "home_side_pad_trim", "statue_word", "clay_animals_unpacked", "parked_vehicles", "warehouse_entrance_walk", "spawn_clear_car", "clay_meshes_external", "pig_clay_walks", "clay_animals_walk", "rooster_clay_display", "capybara_clay_display", "tiger_clay_walks", "monkey_clay_display", "horse_clay_walks", "capybara_clay_walks", "chick_clay_display", "tutorial_lot_clear", "fish_under_water", "zoo_plaza_benches_removed", "zoo_welcome_sign_removed", "zoo_food_booth", "hen_clay_display", "zoo_food_booth_sign_fit", "hen_clay_roams", "monkey_sheep_clay_roam", "pastel_ground", "school_campus_site", "hospital_warehouse_lots", "school_library_lots", "school_library_room", "fewer_cars", "outdoor_dressing", "gazebo_roof", "outdoor_cleanup", "park_sign_label", "drive_stems", "flower_bed_off_walk", "garden_bench3_off_walk", "gazebo_roof_word", "garden_bench_backs_word", "road_lines", "planting_bed_cover", "sidewalk_planting", "sheep_sculpted_walks"]
+const STEPS := ["solid_roofs", "remove_bird", "tulip_beds", "plaza_fountains", "bronze_statue", "statue_blueprint", "statue_traced", "statue_traced_refit", "statue_reference", "statue_reference_finish", "statue_angular_portrait", "statue_temple_hair", "statue_hair_relief_fit", "statue_single_bronze", "bench_placement", "statue_patina", "statue_patina_warm", "toy_scooter", "toy_scooter_full_size", "statue_town_bronze", "mystery_house_site", "coplanar_gaps", "coplanar_gaps_2", "lion_blueprint_display", "lion_clay_display", "lion_clay_face_rework", "lion_clay_ears_fit", "lion_clay_eyes_mane", "lion_clay_ears_mane_two_layers", "giraffe_clay_display", "giraffe_clay_colours", "giraffe_clay_refine", "elephant_clay_display", "red_panda_clay_display", "elephant_clay_colours", "panda_clay_display", "cow_clay_display", "gorilla_clay_display", "panda_clay_face", "gorilla_clay_refine", "cow_clay_colours_eyes", "deer_clay_display", "cow_clay_muzzle", "gorilla_clay_eyelids", "deer_clay_eyes_ears", "cow_clay_lower_lip", "cow_clay_muzzle_reverted", "kangaroo_clay_display", "lion_clay_second_pass", "lion_crawl_display", "lion_crawl_colours", "lion_mix_display", "lion_temp_marks", "lion_temp_marks_lower", "rhino_clay_display", "zebra_clay_display", "lion_clay_roams", "lion_designs_removed", "black_bear_clay_display", "black_bear_clay_front_row", "black_bear_clay_soles", "flamingo_clay_display", "flamingo_clay_colours", "black_bear_cub_beside_bear", "black_bear_cub_clear_of_zebra", "flamingo_clay_back_feathers", "black_bear_cub_body", "golden_retriever_clay_display", "black_bear_cub_body_reverted", "black_bear_adult_clay_display", "black_bears_front_row_pair", "black_bear_cub_baby", "black_bear_cub_young_face", "golden_retriever_clay_coat", "duck_clay_display", "black_bear_cub_lighter_fur", "pig_clay_display", "clay_animals_roam", "clay_animals_spacing", "animals_bigger", "zoo_zones", "chapel_old_outline", "home_expansion_ground", "home_side_pad_trim", "statue_word", "clay_animals_unpacked", "parked_vehicles", "warehouse_entrance_walk", "spawn_clear_car", "clay_meshes_external", "pig_clay_walks", "clay_animals_walk", "rooster_clay_display", "capybara_clay_display", "tiger_clay_walks", "monkey_clay_display", "horse_clay_walks", "capybara_clay_walks", "chick_clay_display", "tutorial_lot_clear", "fish_under_water", "zoo_plaza_benches_removed", "zoo_welcome_sign_removed", "zoo_food_booth", "hen_clay_display", "zoo_food_booth_sign_fit", "hen_clay_roams", "monkey_sheep_clay_roam", "pastel_ground", "school_campus_site", "hospital_warehouse_lots", "school_library_lots", "school_library_room", "fewer_cars", "outdoor_dressing", "gazebo_roof", "outdoor_cleanup", "park_sign_label", "drive_stems", "flower_bed_off_walk", "garden_bench3_off_walk", "gazebo_roof_word", "garden_bench_backs_word", "road_lines", "planting_bed_cover", "sidewalk_planting", "sheep_sculpted_walks", "soft_benches", "seaside_ground", "moved_site_bounds"]
 const Plaza = preload("res://scripts/buildings/monument_plaza.gd")
 
 ## Collision for the decorative gazebo roof cap (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -2569,3 +2569,56 @@ func sheep_sculpted_walks(town: Node3D, _game) -> void:
 	animal.set_meta("display_size", box.size * animal.scale)
 	_clay_walker(town, "Sheep", "sheep")
 	print("SHEEP SCULPTED WALKS: height %.3f at %s, soles at %.3f" % [box.size.y * animal.scale.y, animal.position, sole_y])
+
+## The street and park benches (bench() in natural_town_layout.gd: a seat, a back and two legs, four
+## "Park bench" word roots in a row) were plain planks: they get wooden slats on iron feet
+## (22 Dec 2026, scripts/world/soft_kit.gd dress_bench()). Only the meshes change: names, words,
+## colliders and seat tops stay, so sitting and clicking are as before.
+func soft_benches(town: Node3D, _game) -> void:
+	var kit = preload("res://scripts/world/soft_kit.gd").new()
+	var dressed := 0
+	for seat in town.find_children("Park bench*", "Node3D", true, false):
+		if not _park_bench_part(seat, Vector3(2.0, .13, .55)):
+			continue
+		var at := seat.get_index()
+		var row := seat.get_parent()
+		var parts := [row.get_child(at + 1), row.get_child(at + 2), row.get_child(at + 3)]
+		assert(_park_bench_part(parts[0], Vector3(2.0, .65, .12)), "soft_benches: no back after %s" % seat.name)
+		for foot in [parts[1], parts[2]]:
+			assert(_park_bench_part(foot, Vector3(.12, .46, .5)) and foot.position.distance_to(seat.position) < 1.0, "soft_benches: no legs after %s" % seat.name)
+		kit.dress_bench(seat, parts[0], [parts[1], parts[2]])
+		dressed += 1
+	assert(dressed == 16, "soft_benches: expected 16 benches, found %d" % dressed)
+	print("BASE soft_benches: %d benches with slats and iron feet" % dressed)
+
+func _park_bench_part(node: Node, size: Vector3) -> bool:
+	if not str(node.name).begins_with("Park bench"):
+		return false
+	var views := node.find_children("*", "MeshInstance3D", false, false)
+	return views.size() == 1 and views[0].mesh is BoxMesh and (views[0].mesh as BoxMesh).size.is_equal_approx(size)
+
+## Seaside village, first step (user, 22 Dec 2026: sky, sea, grass, streets and the home before any
+## shop; docs/evidence/themes-20261222/README.md): sandy streets, car parks, walks and curbs, and a
+## turquoise sea. Grass and sand are edited in shaders/grass.tres and sand.tres, the sky in
+## data/day_night.json. The airport's runway and apron keep their grey.
+func seaside_ground(town: Node3D, _game) -> void:
+	var Seaside := preload("res://scripts/buildings/seaside.gd")
+	var Palette := preload("res://scripts/core/game_palette.gd")
+	var ground := Seaside.paint_ground(town, {
+		"road.gdshader": {"66767d": Palette.SANDY_ROAD, "72838a": Palette.SANDY_ROAD.lightened(.06)},
+		"paving.gdshader": {"e6dcc6": Palette.SANDY_PAVING, "ead9b8": Palette.SANDY_PAVING, "c4c2bb": Color("dccfb4")},
+	}, {"road.gdshader": {"centre_paint": Palette.ROAD_PAINT, "edge_paint": Palette.ROAD_PAINT}})
+	var sea := 0
+	for path in ["Surrounding water", "Coastal shallows"]:
+		sea += Seaside.paint_pieces(town.get_node(path), {"4f9eae": Palette.SEA, "8ccdc6": Palette.SEA_SHALLOWS})
+	assert(ground > 0 and sea > 0, "seaside_ground: %d ground meshes, %d sea meshes" % [ground, sea])
+	print("BASE seaside_ground: %d ground meshes, %d sea meshes" % [ground, sea])
+
+## The hospital moved 9 m west and the warehouse 8 m east (hospital_warehouse_lots, 14 Dec 2026), but
+## the stored site bounds stayed, so the place name under the player was wrong on one side of both.
+func moved_site_bounds(_town: Node3D, game) -> void:
+	var bounds: Dictionary = game.reference_layout.site_bounds
+	for move in [["Hospital", 9.0], ["Warehouse", -8.0]]:
+		var old: AABB = bounds[move[0]]
+		bounds[move[0]] = AABB(old.position + Vector3(move[1], 0, 0), old.size)
+	print("BASE moved_site_bounds: ", bounds["Hospital"], " ", bounds["Warehouse"])

@@ -224,7 +224,9 @@ func launch_game(id: String) -> void:
 		game.shop_panel.hide_dialogue()
 	await seconds(1.0)
 	check(launcher.testing == "", id + ": test over")
-	check(Board.shared().target(id) != 3 or id == "library_rosa", id + ": data rounds back (%d)" % Board.shared().target(id))
+	# The picker's number is gone (22 Dec 2026: a level may ask for 3 rounds itself, as Feeding
+	# Time!'s first does, so the target alone does not tell).
+	check(not Board.shared()._rounds.has(id), id + ": data rounds back (%d)" % Board.shared().target(id))
 	launcher.chosen.erase(id)
 
 func finish() -> void:

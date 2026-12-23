@@ -8990,3 +8990,63 @@ looked at. The shader catalogue was rebuilt: 118 variants, 113 saved, 0 errors.
 | `sheep-in-game-20261221/farm.gd` | 5 checks, 0 failed |
 
 **Not run:** the full suite, a baseline comparison, a frame-rate comparison, a phone or web build.
+
+## Honest stars — 22 December 2026
+
+Not committed when this was written. Seven games with a fixed number of rounds are scored by
+`(rounds - misses) / rounds` (`"fixed_rounds"` in `data/activities.json`); Feeding Time! is measured
+on its level's own requests; Play again in Mystery Doors and Desk Dash scores the finished game
+first (`activity_board.gd` `restart()`); a hand of mahjong and a radar game over count as finished
+([rules](MINIGAMES.md#progression)). The picker now always starts from the data's rounds: it took
+over the last level's count, which made the next level's session "custom" (no unlock).
+
+| Check (isolated `HOME`, `dev_focus.txt` = `all`) | Before → after |
+| --- | --- |
+| `minigame_progression` | 73 → 84 checks, 0 failures (the ★★ table for each of the seven games; a made-up old save loads unchanged) |
+| `activity_lifecycle` | 6 → 11, 0 failures (`restart()`) |
+| `zoo_feeding` | 52 → 58, 0 failures (3 of 3 wrong is ★; levels 1 and 4 need 3 and 6) |
+| `grammar_class`, `mystery_house` | 111 → 115, 121 → 125, 0 failures (Play again after a perfect game, then leaving) |
+| `passport_missions` | 74 → 78, 0 failures (the radar achievement) |
+| `mahjong_table` | 110 checks, 1 failure → 105, 0 failures. The hands are random, so the count varies; the failure before the change was "exposed set tile m1_3_3 lies left of seat 1's hand" (not investigated) |
+| `bank_teller_levels`, `results_screen`, `radar_patrol_rules`, `game_exits`, `library_sorting` | PASS before and after |
+| `minigame_launcher` | PASS before and after (its "data rounds back" line now looks at the picker's own number) |
+| `runtime_resources`, `minigame_tracking`, `mahjong_memory` | PASS after (not run before) |
+
+The new lines were also run on the old code: all six town and rules checks failed there, as they
+should. **Not run:** the full suite, rendered views, a phone or web build. In the Desk Dash and
+Mystery Doors lines the perfect game is staged (its rounds are not walked).
+
+## Checks up to date, one results card, offline play, smaller pictures, short lessons — 23 December 2026
+
+Not committed when this was written. All town checks ran headless on a scratch copy with an isolated `HOME`.
+
+**The 21 failing checks.** Before: 84 checks, 62 pass, 1 known, 21 failing. After (85 checks, the new
+`lessons` included): 81 pass, 1 known, 3 failing. The full run showed 79 pass and 5 failing;
+`touch_controls` and `library_sorting` were then updated for the lessons card and the one results card
+and passed on their own. Most checks were behind the 14 to 16 Dec changes (each correction says why in
+the check). Real faults found and fixed:
+
+- 33 of 63 lamps (bridge globes, zoo posts, chapel lights, some streetlights) stayed dark at night since 9 Dec:
+  the drawing batches used a copy of the glowing material (`render_culling.gd`, `day_night.gd`).
+- A player who left during a library game came back at home: the library's door is now under the
+  school's roof (`player_place.gd`).
+- The warehouse game's place was still 8 units off after the move of 14 Dec (`warehouse.gd` `SITE`).
+- The police building's outline reached 60 units too far because of emptied meshes (`reference_world_layout.gd`).
+
+Still failing, each needs a change in the building scripts or a bake: `warehouse` (its and the hospital's
+site bounds, Paty's seat), `bank_teller_polish` (teller chairs 1 and 3 cannot be sat on), `language`
+(poster lines in `school.gd`; the texts are ready in `data/phrases.json`).
+
+| Also checked | Result |
+| --- | --- |
+| `results_screen`, `minigame_progression`, `bank_teller_levels` ([one card](MINIGAMES.md#results-screen)) | PASS; the fullest card fits 844 × 390 and 667 × 375 in three languages |
+| `offline-play-20261222/verify.mjs` ([offline play](../../README.md#web-app-pwa)) | 33 checks, 0 failed, headless Chrome on `localhost`, stand-in builds and a real export |
+| `lessons` ([lessons](LESSONS.md)) | PASS; every card and question fits the same sizes |
+| Pictures, 13 files in the pck | 3,114,840 → 648,378 bytes; portrait edges at most 5 of 255 different |
+| `deploy_web.py --out` (not published) | `index.pck` 55.8 → 53.4 MB; starts in the app's browser, which blocks service workers, so without offline play there |
+
+Pictures of the new screens come from a local web build in the app's browser:
+[lessons](../evidence/lessons-20261222/), [results card](../evidence/results-screen-20261121/results-stars-20261222-phone.jpg).
+
+**Not checked:** a real phone (smoothness, touch, offline), Safari, the live site, and the Spanish of the
+lessons by a speaker.

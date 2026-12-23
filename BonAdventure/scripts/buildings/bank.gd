@@ -3,7 +3,7 @@ extends RefCounted
 ## bank unit (scenes/town/bank.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bank
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "queue_solids", "sofa_facing", "entrance_mat_pick", "sofa_collision_root", "sofa_collision_root_2"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "queue_solids", "sofa_facing", "entrance_mat_pick", "sofa_collision_root", "sofa_collision_root_2", "teller_chair_cushions", "seaside_front"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -954,3 +954,25 @@ func _sofa_bodies(town: Node3D) -> void:
 	print("bank sofa_collision_root: %d moved, %d of %d sofas hold their body" % [moved, held, sofas.size()])
 	if held != 2:
 		push_error("bank sofa_collision_root: %d sofas hold their body (expected 2)" % held)
+
+## Two of the three teller chairs were empty nodes (their cushion went into a merged mesh), so nobody
+## could sit on them (22 Dec 2026): each gets a copy of the third's, a hair smaller so that it lies
+## inside the drawn one.
+func teller_chair_cushions(town: Node3D, _game) -> void:
+	var room: Node = town.get_node("RelocatedSites/Bank/Interior")
+	var like: MeshInstance3D = room.get_node("Teller chair seat 2").find_children("*", "MeshInstance3D", true, false)[0]
+	for title in ["Teller chair seat 1", "Teller chair seat 3"]:
+		var seat: Node3D = room.get_node(title)
+		assert(seat.get_child_count() == 0, "teller_chair_cushions: %s has children" % title)
+		var cushion := like.duplicate() as MeshInstance3D
+		cushion.name = "Cushion"
+		cushion.scale = Vector3(.98, .98, .98)
+		cushion.set_meta("keep_own_draw", true)
+		seat.add_child(cushion)
+		# Their chair backs are merged away too, so say which way they face: the glass (town -X).
+		seat.set_meta("sit_forward", (seat.global_basis.inverse() * (town.global_basis * Vector3(-1, 0, 0))).normalized())
+
+## A friendlier front in the Seaside village colours (user, 22 Dec 2026): butter yellow walls, a cobalt sign and a tiled entrance roof on white columns
+## (scripts/buildings/seaside_fronts.gd).
+func seaside_front(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/seaside_fronts.gd").new().bank(town)

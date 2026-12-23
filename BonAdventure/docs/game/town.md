@@ -28,7 +28,9 @@ and minimap are hidden for now.
 
 Outside the loop road the car parks have stone kerbs and hedges, the shop and civic fronts have
 paved forecourts with bollards, blank side walls have planting beds, and the lawns have street
-trees, small tree groups, benches with litter bins and post lamps (they glow at night). You can
+trees, small tree groups, benches with litter bins and post lamps (they glow at night). Since 22 Dec
+the 16 benches have wooden slats on iron feet
+([before and after](../evidence/soft-furniture-20261222/README.md), not yet reviewed). You can
 sit on the benches; trees, hedges, shrubs, rose bushes and benches are words, as elsewhere. Built
 15 Dec, not yet reviewed. The gazebo's round under-roof became an eight-sided cream eave
 ([before](../evidence/outdoor-dressing-20261215/before-gazebo-eave.jpg) /
@@ -284,6 +286,10 @@ playground, more canteen tables, and a gable and awnings on the front
 ([library](../evidence/school-refresh-20261221/after_library.jpg),
 [front](../evidence/school-refresh-20261221/after_front.jpg),
 [record](../guides/TOWN_DESIGN_BRIEF.md#school-refresh--21-december-2026)).
+
+Since 22 Dec the shared chair and desk are rounded, with soft blue cushions and tapered legs, here and
+in the hospital, bank, furniture store and home study
+([before and after](../evidence/soft-furniture-20261222/README.md), not yet reviewed).
 
 Since 14 Dec the school is one connected building round the middle playground: an entrance hall and
 a corridor lead from the front door to the two front classrooms, both wings and the playground, and a

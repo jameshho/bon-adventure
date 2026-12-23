@@ -21,6 +21,8 @@ extends RefCounted
 ## a round answered wrong at least once, a retry), "needed" (the rounds the session needed when
 ## it began, at least 1) and "custom" (the picker's rounds differed from the data's).
 ## running_id is the activity in progress at the last watch() ("" = none).
+## A session that offers Play again while it is still running (Mystery Doors, Desk Dash) calls
+## restart(id) first, so the finished game is reported before the next one counts (22 Dec 2026).
 ##
 ## Test launcher (game_launcher.gd, 9 Nov 2026): set_rounds(id, n) overrides the data's
 ## progress for the next sessions of that game (the launcher also pauses practice_log.gd). "kind" in the data is "learning" (default) or
@@ -139,11 +141,24 @@ func watch() -> void:
 	var previous := running_id
 	running_id = now
 	if previous != "":
-		var began: Dictionary = _began.get(previous, {"needed": rounds(previous), "custom": false})
-		ended.emit(previous, {"rounds": done(previous), "target": target(previous), "completed": _completed(previous),
-				"misses": misses(previous), "needed": int(began.needed), "custom": bool(began.custom)})
+		_send_ended(previous)
 	if now != "":
 		started.emit(now)
+
+func _send_ended(id: String) -> void:
+	var began: Dictionary = _began.get(id, {"needed": rounds(id), "custom": false})
+	ended.emit(id, {"rounds": done(id), "target": target(id), "completed": _completed(id),
+			"misses": misses(id), "needed": int(began.needed), "custom": bool(began.custom)})
+
+## Play again without leaving the session: a finished game of `id` still in progress is reported
+## now (ended, then started), so its stars, level and mission count and the next game starts
+## fresh. Call it before reading the level's settings (the finished game may have opened the
+## next level) and before begin(). Does nothing when `id` is not running or not finished.
+func restart(id: String) -> void:
+	if id == "" or id != running_id or not _completed(id):
+		return
+	_send_ended(id)
+	started.emit(id)
 
 ## A new session starts at 0. `level_rounds` > 0: the current level's round count (a game's
 ## "levels" setting, e.g. Who's Who? L1 has 10 questions), used unless the picker chose another.

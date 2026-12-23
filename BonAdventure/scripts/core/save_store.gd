@@ -33,6 +33,8 @@ const PROFILE_FILES: Array[String] = [
 	"player_place.json",
 	# Minigame levels and stars (game_progress.gd, 18 Nov 2026).
 	"game_progress.json",
+	# The short lessons done (lessons.gd, 22 Dec 2026).
+	"lessons.json",
 	# Achievements, town stamps and XP (achievements.gd, 21 Nov 2026).
 	"achievements.json",
 	# Town missions (missions.gd, 21 Nov 2026).

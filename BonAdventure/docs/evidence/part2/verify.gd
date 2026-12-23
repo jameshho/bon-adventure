@@ -132,7 +132,8 @@ func run():
     for node in town.get_children():
         if node.get_meta("blueprint_parking",false): parking_count+=1
     # 14 since the warehouse added its front lot (5 Nov 2026; FINAL_VERIFICATION P2 stale count).
-    check(parking_count==14,"fourteen marked front parking areas")
+    # 13 since the library moved into the school and its lot became lawn (user, 14 Dec 2026).
+    check(parking_count==13,"thirteen marked front parking areas")
     print("BLUEPRINT: ",loop_samples," loop clearance samples; ",parking_count," parking areas")
     print("PART 2: ",checks," checks; ",failures.size()," failures; ",road_samples," road samples")
     quit(0 if failures.is_empty() else 1)

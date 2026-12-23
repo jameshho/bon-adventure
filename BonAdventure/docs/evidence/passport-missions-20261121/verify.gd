@@ -103,8 +103,37 @@ func run() -> void:
 		await settle()
 		await shot("map-mission-stars")
 		game.hud.toggle_map()
+	await radar_achievement()
 	print("passport_missions: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
+
+## Radar Patrol's achievement (22 Dec 2026): a game over finishes it, opening the screen does not.
+func radar_achievement() -> void:
+	var tracker = Achievements.shared()
+	var radar = preload("res://scripts/learning/activity_board.gd").shared().session("radar_patrol")
+	check(radar != null, "the radar is in town")
+	if radar == null:
+		return
+	radar.launch()
+	await settle()
+	radar.panel.start()
+	await settle()
+	radar.panel.close()
+	await settle()
+	check(not tracker.is_unlocked("game.radar_patrol"), "Radar Patrol left before the game is over: no achievement")
+	radar.launch()
+	await settle()
+	radar.panel.start()
+	radar.panel.game.over = true
+	await settle()
+	radar.panel.close()
+	await settle()
+	check(tracker.is_unlocked("game.radar_patrol") and tracker.count("game.radar_patrol") == 1, "Radar Patrol: a game over earns its achievement")
+	radar.launch()
+	await settle()
+	radar.panel.close()
+	await settle()
+	check(tracker.count("game.radar_patrol") == 1, "opening the radar again and leaving does not count as finished")
 
 func settle() -> void:
 	for i in 6: await process_frame

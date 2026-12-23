@@ -491,7 +491,40 @@ func run():
 	check(session.state == "choose" and session.current == 0 and session._room_round and not session.zone.fading and house.to_local(game.player.global_position).distance_to(replay_at) < 0.05, "Play again starts in place at the mystery room's doors")
 	session.end_game("")
 	Board.shared().set_rounds(Session.ACTIVITY, 0)
+	await replay_keeps_stars()
 	finish()
+
+## Play again must not lose the finished game (22 Dec 2026): a perfect one is scored when Play again
+## is pressed, the next one starts from 0 at the level it opened, and leaving that one early
+## changes nothing. Main does not run here (set_process(false)): the board is watched by hand.
+func replay_keeps_stars() -> void:
+	var board = Board.shared()
+	var p = preload("res://scripts/learning/game_progress.gd").shared()
+	await wait_for(func() -> bool: return not session.zone.fading, 300)
+	session.host.close_dialogue()
+	board.watch()
+	p.data = {}
+	p.unlock(Session.ACTIVITY, 3)
+	var scored: Array = []
+	var on_scored := func(id: String, result: Dictionary) -> void:
+		if id == Session.ACTIVITY:
+			scored.append(result)
+	p.recorded.connect(on_scored)
+	zone_place(Vector3(0, Mystery.FLOOR, Mystery.DOOR_WALL - 2.5))
+	await session.start_game()
+	board.watch()
+	check(session.rounds.size() == 6, "level 3 has 6 doors (%d)" % session.rounds.size())
+	for i in session.rounds.size():
+		board.add_success(Session.ACTIVITY)
+	session._finish_rounds()
+	game.shop_panel.choice_pressed.emit("mystery_replay")
+	check(scored.size() == 1 and int(scored[0].stars) == 3 and bool(scored[0].level_up), "Play again after a perfect game: three stars and the next level (%s)" % [scored])
+	check(session.state == "choose" and session.rounds.size() == 8 and board.done(Session.ACTIVITY) == 0, "the new game is level 4's 8 doors, from 0 (%d)" % session.rounds.size())
+	session.end_game("")
+	await wait_for(func() -> bool: return not session.zone.fading, 300)
+	board.watch()
+	check(scored.size() == 1 and p.best(Session.ACTIVITY, 3) == 3 and p.best(Session.ACTIVITY, 4) == 0 and p.unlocked(Session.ACTIVITY) == 4, "leaving the second game early keeps the first one's stars and level")
+	p.recorded.disconnect(on_scored)
 
 ## Interaction system (12 Nov 2026): E goes to the input claim or the focus target (Main.use_pressed).
 func press_e(game) -> bool:

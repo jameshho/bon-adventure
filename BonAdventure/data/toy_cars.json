@@ -1,0 +1,4 @@
+{
+  "note": "The family car, the taxi and the police car as one rounded toy car (user, 22 Dec 2026). on: true = toy cars, false = the old cars. The old cars stay in the scenes either way. scripts/world/toy_car.gd; try it without changing this: ?cars=toy in the web address, or VT_CARS=toy.",
+  "on": false
+}

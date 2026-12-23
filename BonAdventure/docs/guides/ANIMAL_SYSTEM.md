@@ -1327,6 +1327,11 @@ prefabs were never in the web pack. The in-town load time is about the same (the
 already binary); the prefab files load ~100× faster than the old text scenes, which matters to
 the tools and anything that loads a prefab (e.g. the pig animation pilot).
 
+**Lighter meshes (22 Dec 2026, waiting for the user's comparison):** `tools/lighten_clay.gd` thins a built
+animal's mesh files in place, colour-safe. Run it again after rebuilding one of these four:
+hen 116,476 → 36,446 triangles, chick 141,684 → 23,362, rooster 137,632 → 43,714, monkey 91,897 → 28,471
+([side by side](../evidence/lighter-animals-20261222/README.md)). The other animals are unchanged.
+
 Not done, on purpose:
 - **No LODs.** `ImporterMesh.generate_lods` halves the zebra body (286k → 143k triangles at
   0.05% geometric error), but it ignores vertex colours: its levels moved the zebra's stripe

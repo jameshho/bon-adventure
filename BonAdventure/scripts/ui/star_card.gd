@@ -1,13 +1,13 @@
 extends Control
-## The stars card at the end of a minigame session (progression, user approval 18 Nov 2026;
-## docs/guides/MINIGAMES.md#progression). game_progress.gd emits recorded(id, result) when a
-## session of a game with levels ends completed; this card shows, at the top centre so the NPC's
-## thanks in the dialogue box stays readable: the game's name, its three stars, the level played
-## and either "Level up! Level 3 unlocked", "Top level!" or "Get 3 stars for level 3".
+## A small stars card at the top centre (progression, user approval 18 Nov 2026;
+## docs/guides/MINIGAMES.md#progression), only for a scored session that gets no results card:
+## Wire It Up! (a pastime), and Mystery Doors or Desk Dash played again without leaving. Every
+## other game shows its stars on the results card (22 Dec 2026, user: one card at the end of a
+## game); results_flow.gd decides and calls show_result().
+## It shows the game's name, its three stars, the level played and note_text().
 ## It hides itself after SECONDS; a tap hides it at once. Built by minigame_wiring.gd; interface
 ## text in the native language (data/phrases.json "progress"), styled with bon_style.gd.
 const BonStyle := preload("res://scripts/ui/bon_style.gd")
-const Progress := preload("res://scripts/learning/game_progress.gd")
 const UiText := preload("res://scripts/language/ui_text.gd")
 
 const SECONDS := 4.5
@@ -43,7 +43,6 @@ func setup() -> void:
 	stack.add_child(level_line)
 	note = BonStyle.label("", 22, BonStyle.GREEN_TEXT, 1.0)
 	stack.add_child(note)
-	Progress.shared().recorded.connect(show_result)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -56,20 +55,24 @@ func show_result(id: String, result: Dictionary) -> void:
 	for i in stars.get_child_count():
 		(stars.get_child(i) as TextureRect).texture = BonStyle.icon_texture("star_on" if i < earned else "star_off", 128)
 	level_line.text = UiText.t("progress.level", {"n": int(result.get("level", 1))})
-	var count := int(result.get("count", 1))
-	if bool(result.get("level_up", false)):
-		note.text = UiText.t("progress.level_up", {"n": int(result.get("new_level", 1))})
-	elif int(result.get("level", 1)) >= count and earned == 3:
-		note.text = UiText.t("progress.top_level")
-	elif int(result.get("new_level", 1)) < count:
-		note.text = UiText.t("progress.next_hint", {"n": int(result.get("new_level", 1)) + 1})
-	else:
-		note.text = ""
+	note.text = note_text(result)
 	note.visible = note.text != ""
 	get_parent().move_child(self, -1)
 	visible = true
 	_left = SECONDS
 	_layout()
+
+## "Level up! Level 3 unlocked", "Top level!", "Get 3 stars for level 3" or "" for a scored
+## session's result (also the line under the stars on the results card).
+static func note_text(result: Dictionary) -> String:
+	var count := int(result.get("count", 1))
+	if bool(result.get("level_up", false)):
+		return UiText.t("progress.level_up", {"n": int(result.get("new_level", 1))})
+	if int(result.get("level", 1)) >= count and int(result.get("stars", 0)) == 3:
+		return UiText.t("progress.top_level")
+	if int(result.get("new_level", 1)) < count:
+		return UiText.t("progress.next_hint", {"n": int(result.get("new_level", 1)) + 1})
+	return ""
 
 func _on_card_input(event: InputEvent) -> void:
 	if (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed):

@@ -41,6 +41,7 @@ Audited and consolidated 13 November 2026 (user request). Evidence: `docs/eviden
 | The end of a minigame: what the player achieved, the words practiced and discovered, a small reward (21 Nov 2026) | Nothing in the game: `results_flow.gd` shows it for every game that ends `completed` (`Board.complete(id)` for a game whose end is not a round count); `show_results({...})` directly for anything else | `scripts/ui/results_screen.gd`, `scripts/learning/results_flow.gd`, `scripts/learning/session_words.gd` | [Results screen](MINIGAMES.md#results-screen); every learning game |
 | "Click / tap this" on a 3D object: a pulsing ring with a mouse pointer or fingertip (21 Nov 2026) | `tap_hint.gd` `point_at(node, touch, up)`, `clear()` on a full-screen CanvasLayer | `scripts/ui/tap_hint.gd` | User: the welcome tutorial's apple (after 3 s without a click) |
 | Something found once and kept, like an achievement: a floating gold coin with BonBon's face, collected by walking into it (21 Nov 2026) | `StampCoin.make(stamp_id)` or `scenes/props/stamp_coin.tscn` (signal `collected` plays the `coin.stamp` chime, 25 Nov 2026); any one-off activity: `Achievements.shared().note(event)` | `scripts/world/stamp_coin.gd`, `scripts/learning/achievements.gd`; placed in the town from `data/achievements.json` by `scripts/world/stamp_places.gd` (`gate`: a door that must be open first) | [Passport guide](ACHIEVEMENTS.md#town-stamps) |
+| A rounded piece of furniture or street wood: soft cushions, tapered legs, slats (22 Dec 2026) | `soft_kit.gd` `puff_box`, `taper_leg`, `slats`, `dress_bench(seat, back, feet)` | `scripts/world/soft_kit.gd` | [Soft props](#soft-props) |
 | A record player: pick, stop and skip the background music; the disc spins with the playing track's label (25 Nov 2026) | `scenes/props/record_player.tscn` (a stand and turntable built in code, back to a wall, front +Z); its E opens `record_player_panel.gd` (`Main.record_player_panel`); music through `sound.gd` `pick_record()` | `scripts/world/record_player.gd`, `scripts/ui/record_player_panel.gd` | [Record player](#record-player); user: the home's living room, beside the TV |
 | A bell (or anything) that swings when used and signals for a sound (21 Nov 2026) | `chapel_bell.gd` on a node with a `Bell clapper` child; signal `rung` (plays `bell.chapel` since 25 Nov 2026) | `scripts/world/chapel_bell.gd` | [Chapel record](TOWN_DESIGN_BRIEF.md#stamp-places-storage-room-bank-safe-grand-chapel--21-november-2026) |
 | A road vehicle's headlights; a siren with flashing red / blue lights (21 Nov 2026) | `vehicle.toggle_headlights()` / `toggle_siren()`, or `Headlights.of(vehicle)` / `EmergencyLights.of(vehicle)` with `set_on()`, `toggle()`, `is_on`, `switched` | `scripts/world/vehicle_headlights.gd`, `scripts/world/emergency_lights.gd` | [Vehicle lights](ZOO_VEHICLE_IMPLEMENTATION.md#headlights-siren-and-flashing-lights--21-november-2026); users: every road vehicle; the police car, ambulance and fire truck |
@@ -87,6 +88,8 @@ func can_interact() -> Variant:      # optional: true, false (no badge) or a rea
 | Loading entrance (closed-door buildings, 14 Dec 2026) | `scenes/props/loading_entrance.tscn` ([Doors guide](DOORS.md#loading-entrance--14-december-2026)) | Wraps the shared doors; used from both sides and moves the player through, so it is not in the animator's registry |
 | Garage door | `scripts/world/garage_door.gd` | Sectional panels on a curved track; reverses mid-travel |
 | Zoo and farm gates | `scripts/world/zoo_gate.gd` | Two leaves at their own speed. Could move to the animator, but its swing speed would change; left as it is (user, 13 Nov 2026). Since 23 Nov 2026 `toggle_gate(from)` opens the leaves away from the opener (the player's position) |
+| Rounded toy look of the family car, taxi and police car (22 Dec 2026, off until the user approves it) | `data/toy_cars.json` `on`; `?cars=toy` to try | `scripts/world/toy_car.gd` hides the old meshes and hangs `scenes/props/toy_cars/` on the same wheels, door leaf and lamps; meshes from `tools/build_toy_cars.gd`. [Pictures](../evidence/toy-cars-20261222/README.md) |
+| A festival week: another light, snow, warm windows, a few props (23 Dec 2026) | `data/festivals.json` (dates, colours, places); `?festival=winter` / `none` to try | `scripts/world/festival.gd`: swaps materials one for one after `render_culling.gd`, adds three MultiMeshes; `day_night.gd` reads the festival's light file. `godot --script` runs (checks, bakes) stay plain unless `VT_FESTIVAL` asks. A new dressed look costs no draws; keep added props to a few MultiMeshes |
 | Vehicle doors | `scripts/world/vehicle_door.gd`, `vehicle_doors.gd` | Driven by the boarding sequence, not by E |
 | Mystery House doors | `scripts/world/mystery_door.gd` | Game doors: rattle, slam, recolour |
 | Warehouse cabinet (minigame copy) | `warehouse_goods.gd set_cabinet()` | Lives in the minigame's copy of the hall. The town warehouse's cabinet is an ordinary `door_animator.gd` hinge pair since 23 Nov 2026 (warehouse step `openable_cabinet`), like the police lockers (police step `two_lockers`) |
@@ -396,3 +399,37 @@ lets the player choose any song, switch songs and leave, with the disc turning.
 - **Placed**: the home's living room, against the west wall just north of the TV's media
   console (home step `record_player`). Evidence and check: `docs/evidence/record-player-20261125/`.
 
+## Soft props
+
+`scripts/world/soft_kit.gd` (22 Dec 2026) holds the rounded parts that make a prop fit beside the
+plush characters. It extends the shop goods' mesh kit (`supermarket_products.gd`), so `soft_box`,
+`cyl`, `ball` and `lathe` work too.
+
+```gdscript
+var kit := preload("res://scripts/world/soft_kit.gd").new()
+kit.begin()
+kit.taper_leg(-.3, -.3, .45, .12, kit.hex(Palette.WOOD))                       # one round leg
+kit.puff_box(Vector3(0, .5, 0), Vector3(.9, .15, .9), kit.hex(Palette.accent("sky", 0)))  # a cushion
+var mesh: ArrayMesh = kit.finish("Stool")
+```
+
+| Part | For | Triangles |
+| --- | --- | --- |
+| `puff_box(centre, size, tint, finish, turn, roundness)` | cushions (.85), table tops (.7) | 108 |
+| `taper_leg(x, z, height, width, tint)` | legs, wider at the top | 32 |
+| `slats(centre, size, count, gap, tint)` | planks side by side | 44 each |
+| `dress_bench(seat, back, feet)` | turns a street bench of plain boxes into slats on iron feet | 524 a bench |
+
+Rules:
+
+- One or two meshes per prop, colors in the vertices, the shared matte finish. No textures and no
+  materials of its own.
+- Colors come from `game_palette.gd`. Stay under 2,000 triangles for a small prop.
+- Keep the old outer size, seat top and front, and leave the word root, click area and collider
+  alone. A chair keeps its seat as a separate low mesh: the seating controller looks for it.
+- A prefab whose old back part is gone needs the meta `sit_forward`, or the player may face the wrong way.
+- Desk answers in the Grammar Classroom lie on the desk mesh's bounds, so nothing may reach past the top.
+
+Users: `chair.tscn` and `desk.tscn` (parts in `furniture_props.gd`, written by
+`tools/build_furniture_props.gd -- chair desk`) and the 16 street benches (base step `soft_benches`).
+Evidence and check: `docs/evidence/soft-furniture-20261222/`.

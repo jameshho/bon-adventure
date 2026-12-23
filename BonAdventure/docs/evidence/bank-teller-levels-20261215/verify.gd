@@ -189,10 +189,10 @@ func _level_one(session) -> void:
 	await _until(func() -> bool: return not results.is_empty(), 3.0)
 	check(results.size() == 1 and int(results[0].stars) == 3 and bool(results[0].level_up) and int(results[0].new_level) == 2, "a clean L1 session: 3 stars and level 2 unlocked %s" % [results])
 	check(p.level(ID) == 2 and p.unlocked(ID) == 2 and p.best(ID, 1) == 3, "saved: level 2, best 3 stars at level 1")
-	check(game.star_card.card.visible and int(game.star_card.shown.get("stars", 0)) == 3, "the shared star card shows the 3 stars")
 	host.close_dialogue()
 	await _until(func() -> bool: return game.results_screen.visible, 5.0)
 	check(game.results_screen.visible, "the shared results card follows the banker's thanks")
+	check(game.results_screen.shown.get("rewards", []).any(func(r): return str(r.kind) == "stars" and int(r.amount) == 3) and not game.star_card.visible, "the 3 stars are on that one card (22 Dec 2026)")
 	await _snap("results-card")
 	if game.results_screen.visible:
 		game.results_screen._continue()

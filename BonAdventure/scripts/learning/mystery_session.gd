@@ -502,6 +502,8 @@ func _on_choice(id: String) -> void:
 	match id:
 		"mystery_replay":
 			host.close_dialogue()
+			# The finished game is scored first; _play() then reads the level it may have opened.
+			Board.shared().restart(ACTIVITY)
 			_play()
 		"mystery_finish":
 			host.close_dialogue()

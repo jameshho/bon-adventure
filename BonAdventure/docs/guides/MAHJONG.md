@@ -16,7 +16,8 @@ For the minigame table and the shared systems, see [MINIGAMES.md](MINIGAMES.md#b
   The game is the player against the other three.
 - **Modes.** Mei asks for a mode after Yes: **at least 3 fan to win**, or **any fan** (a 0-fan
   "chicken hand" counts). The minimum applies to every player.
-- **Length.** One hand per game, then Play again (same mode) or Leave.
+- **Length.** One hand per game, then Play again (same mode) or Leave. A hand played to its end
+  counts as a finished game (its achievement, since 22 Dec 2026).
   From the minigame picker (▶) mahjong has no rounds either (user, 15 Nov 2026: "it shouldn't be a
   round setting to it, so I can keep playing"): `game_launcher.gd` lists it in `ENDLESS` and sets no
   number of hands, so the result card always offers Play again.

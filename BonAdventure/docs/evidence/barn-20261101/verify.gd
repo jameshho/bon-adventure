@@ -31,12 +31,15 @@ func run() -> void:
     for title in BARN.OLD_SHELL: check(building.get_node_or_null(title)==null,"old "+title+" removed")
     for title in ["GableLeft","GableRight"]: check(site.get_node_or_null(title)==null,"old "+title+" removed")
     var foundation: MeshInstance3D=building.get_node("Foundation")
-    check((foundation.mesh as BoxMesh).size.is_equal_approx(Vector3(12,.1,9)),"12 × 9 foundation kept")
+    # Its faces are in the barn's baked shell (Dec 2026); its solid body keeps the size.
+    check((foundation.get_node("Body/Shape").shape as BoxShape3D).size.is_equal_approx(Vector3(12,.1,9)),"12 × 9 foundation kept")
     check(not site.get_node("FarmSign").visible,"old floating FARM label hidden")
     var roof: MeshInstance3D=building.get_node_or_null("MainRoof")
     check(roof!=null,"slate MainRoof for the map facade")
     if roof:
-        var box: AABB=roof.get_aabb()
+        # Its faces are in the barn's baked shell (Dec 2026); its solid body keeps the shape.
+        var roof_shape: CollisionShape3D=roof.get_node("MainRoof_col/CollisionShape3D")
+        var box: AABB=roof.global_transform.affine_inverse()*roof_shape.global_transform*roof_shape.shape.get_debug_mesh().get_aabb()
         print("roof local ",box)
         check(box.end.y>10.6 and box.end.y<10.8,"gambrel ridge at %.2f (walls 5.0 → eave 6.0, ridge 10.5)"%box.end.y)
     check(town.get_node_or_null("Map facades/FARM BARN")!=null,"map facade entry kept")

@@ -69,7 +69,7 @@ func run():
         check(vehicle.global_transform.is_equal_approx(pause_pose) and vehicle.road_physics.velocity==pause_velocity,title+" overlay pause retains position and momentum")
         vehicle.global_transform=original
         vehicle.road_physics.reset()
-    check(speeds.Car>speeds.Bus*1.5 and speeds.Police_Car>speeds.Truck,"mass/engine profiles give cars and heavy vehicles distinct handling")
+    check(speeds.Car>speeds.SchoolBus*1.5 and speeds.Police_Car>speeds.Truck,"mass/engine profiles give cars and heavy vehicles distinct handling")
     var car=game.apartment.get_node("Vehicles/Car")
     var original: Transform3D=car.global_transform
     reset(car)

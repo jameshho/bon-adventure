@@ -744,6 +744,9 @@ func _again_label() -> Dictionary:
 	var board = Board.shared()
 	board.add_success(ACTIVITY)
 	if board.target(ACTIVITY) <= 0:
+		# One hand is a finished game (its achievement; 22 Dec 2026). With a chosen number of hands
+		# the count decides, or this would hide "Next hand".
+		board.complete(ACTIVITY)
 		return lexicon.line("mahjong.again")
 	return lexicon.line("mahjong.next_hand") if board.done(ACTIVITY) < board.target(ACTIVITY) else {}
 

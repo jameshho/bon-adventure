@@ -5,6 +5,9 @@ extends Node
 ##   - A game starts (any route: the NPC, the picker): session_words.gd starts tracking its words.
 ##   - It ends with its target reached ("completed"): the results card is queued. A mission done
 ##     by it (missions.gd `completed`, same frame) becomes "Quest updated!" with its XP.
+##   - Its stars and level (game_progress.gd `recorded`, same frame) go on the same card (22 Dec
+##     2026, user). A scored session that gets no results card (a pastime, or a game played again
+##     at once) shows them on the small star card instead, so they are never lost.
 ##   - The card shows once the game has let go: no dialogue box (the NPC's thanks closed), no
 ##     game panel that locks the player, no close-up, and SETTLE seconds after that, so the face
 ##     zoom has gone back. A game that starts meanwhile drops it.
@@ -13,6 +16,7 @@ extends Node
 ## Pastimes (kind "pastime") and games ended early (walked away, "later", quit) show nothing.
 ## Title and line: results.title_<id> / results.line_<id> (data/phrases.json), else "Well done!".
 const Board := preload("res://scripts/learning/activity_board.gd")
+const Progress := preload("res://scripts/learning/game_progress.gd")
 const Missions := preload("res://scripts/learning/missions.gd")
 const SessionWords := preload("res://scripts/learning/session_words.gd")
 const UiText := preload("res://scripts/language/ui_text.gd")
@@ -29,6 +33,8 @@ var rewards: Array = []
 var _quiet := 0.0
 ## Missions done this frame: game id -> XP (missions.completed may come before or after ended).
 var _missions := {}
+## The stars scored this frame, until a card takes them: {"id", and game_progress.gd's result}.
+var _stars := {}
 
 func setup(game: Node) -> void:
 	main = game
@@ -40,9 +46,19 @@ func setup(game: Node) -> void:
 		_missions[id] = xp
 		if id == pending:
 			_add_mission(id))
+	Progress.shared().recorded.connect(func(id: String, result: Dictionary) -> void:
+		_stars = result.duplicate()
+		_stars["id"] = id
+		if id == pending:
+			_add_stars())
 	main.results_screen.replay_requested.connect(_replay)
 
 func _on_started(id: String) -> void:
+	# The last game's card never came: its stars show on the small card.
+	for reward in rewards:
+		if str(reward.get("kind", "")) == "stars":
+			_stars = reward.result
+	_show_star_card()
 	pending = ""
 	rewards.clear()
 	_missions.clear()
@@ -54,8 +70,20 @@ func _on_ended(id: String, summary: Dictionary) -> void:
 	pending = id
 	rewards.clear()
 	_quiet = 0.0
+	if str(_stars.get("id", "")) == id:
+		_add_stars()
 	if _missions.has(id):
 		_add_mission(id)
+
+## The stars lead the rewards of the pending card.
+func _add_stars() -> void:
+	rewards.push_front({"kind": "stars", "amount": int(_stars.get("stars", 0)), "result": _stars})
+	_stars = {}
+
+func _show_star_card() -> void:
+	if not _stars.is_empty() and main.star_card != null:
+		main.star_card.show_result(str(_stars.id), _stars)
+	_stars = {}
 
 func _add_mission(id: String) -> void:
 	if rewards.any(func(r): return str(r.get("kind", "")) == "quest"):
@@ -76,6 +104,7 @@ func _busy() -> bool:
 func _process(delta: float) -> void:
 	if pending == "":
 		_missions.clear()
+		_show_star_card()
 		return
 	if _busy():
 		_quiet = 0.0

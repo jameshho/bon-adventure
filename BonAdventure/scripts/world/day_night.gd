@@ -211,6 +211,8 @@ var _shown_minute := -1
 var _since_refresh := 0.0
 var _since_probe := 0.0
 var _indoor_target := 0.0
+## The festival in its week (festival.gd), else null.
+var festival
 var _player: Node3D
 var _ray: PhysicsRayQueryParameters3D
 var _fit_ray: PhysicsRayQueryParameters3D
@@ -225,7 +227,7 @@ var _last_job_from := Vector3.INF
 ## Builds the sun, sky and environment under `game` and starts at the shared "now" (game_clock.gd),
 ## so the HUD clock and the airport board agree at launch.
 func setup(game: Node) -> void:
-	_load(DATA_PATH)
+	_load(preload("res://scripts/world/festival.gd").light(DATA_PATH))
 	sun = DirectionalLight3D.new()
 	sun.name = "Soft daylight"
 	# No sun shadows: one graphics setting that runs on a phone (23 Nov 2026, render_culling.gd).
@@ -311,6 +313,8 @@ func _make_glow(mesh_node: MeshInstance3D, glow_for: Dictionary) -> void:
 		glow.emission_enabled = true
 		glow.emission = _lamp_color
 		glow.emission_energy_multiplier = 0.0
+		# Batches must draw this very material: a shared copy would never light up (render_culling.gd _tint()).
+		glow.set_meta("changes_in_play", true)
 		glow_for[base] = glow
 		lamp_materials.append(glow)
 	mesh_node.material_override = glow_for[base]
@@ -695,6 +699,8 @@ func _probe_indoor() -> void:
 	var space := _player.get_world_3d().direct_space_state
 	var from := _player.global_position + Vector3.UP * 1.6
 	if not _solid(space, from, from + Vector3.UP * INDOOR_RAY_LENGTH):
+		if festival != null:
+			festival.set_indoors(false)
 		_indoor_target = 0.0
 		return
 	var walls := 0
@@ -702,6 +708,8 @@ func _probe_indoor() -> void:
 		if _solid(space, from, from + side * INDOOR_WALL_REACH):
 			walls += 1
 	_indoor_target = 1.0 if walls >= 3 else 0.0
+	if festival != null:
+		festival.set_indoors(_indoor_target > 0.0)
 	if _indoor_target > 0.0 and not room_probes.is_empty() and not in_room_fill(from):
 		_fit_room(space, from)
 

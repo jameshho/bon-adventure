@@ -146,7 +146,9 @@ The unit scenes in `scenes/town/` are the source of truth. Two ways to change on
   Shop fixtures and word items (`item()`, `fixture()`, `pick_area()`, player-only blockers) and
   sports product art: `scripts/buildings/sports.gd` with `sports_props.gd`, reused by `restaurants.gd`
   (Pizza and Burger); furniture product art `scripts/buildings/furniture_props.gd`. The prefab
-  models are written by `tools/build_sports_props.gd` and `tools/build_furniture_props.gd`; after
+  models are written by `tools/build_sports_props.gd` and `tools/build_furniture_props.gd` (since
+  22 Dec 2026 the furniture tool needs names, `-- chair desk`, or `-- all`, which rewrites every one;
+  rounded parts: [Soft props](COMPONENTS.md#soft-props)); after
   running one, re-bake every unit that places those prefabs (no steps) so stale overrides drop
   (9 Nov 2026, [record](TOWN_DESIGN_BRIEF.md#interiors-polish--9-november-2026),
   [clickability rules](ARCHITECTURE_REVIEW_PART1.md#clickable-word-items--9-november-2026)).
@@ -234,6 +236,11 @@ the same way with a new step (`palette_snap_2`, calling `snap()` again). Pastel 
 `shaders/grass.tres` / `sand.tres`; road and paving materials stored in `base.scn` were recoloured by the
 base step `pastel_ground`. Bakes also save the staff NPCs' runtime `npc_id` and a few millimetres of
 drift; harmless, since `npc_registry.gd` places them again at every load.
+
+**Seaside colours (22 Dec 2026):** `scripts/buildings/seaside.gd` recolours the vertex colours of merged
+meshes (`paint_merged`, on a copy of the mesh) and single pieces (`paint_pieces`). Used by the base step
+`seaside_ground`, the home step `seaside_home` and `seaside_fronts.gd` (step `seaside_front` of hospital, airport and
+bank). The home's shutters share `materials/home/shutters.tres`, so their colour changes without a bake.
 
 Unused palette files are not deleted automatically. To prune after a building drops a look: a
 palette file that no `scenes/town/*.scn` depends on and nothing else references (`rg` over

@@ -16,8 +16,8 @@ seamless = true
 [resource]
 render_priority = 0
 shader = ExtResource("1")
-shader_parameter/base_color = Color(0.890196, 0.788235, 0.576471, 1)
-shader_parameter/light_color = Color(0.937255, 0.858824, 0.690196, 1)
+shader_parameter/base_color = Color(0.952941, 0.87451, 0.682353, 1)
+shader_parameter/light_color = Color(0.976471, 0.92549, 0.784314, 1)
 shader_parameter/wet_color = Color(0.768627, 0.65098, 0.462745, 1)
 shader_parameter/shade_color = Color(0.835294, 0.72549, 0.517647, 1)
 shader_parameter/pebble_color = Color(0.737255, 0.682353, 0.596078, 1)

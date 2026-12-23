@@ -43,10 +43,15 @@ described in [MINIGAMES.md → Progression](../guides/MINIGAMES.md#progression).
 - **Levels.** Each learning game has up to four levels. Level 1 is the easiest, often today's
   game. Each card's Progression row lists what changes from level to level.
 - **Stars.** A finished session earns 1–3 stars from the share of rounds right the first time:
-  every round right gives ★★★, at least 60% gives ★★, anything else ★. Grocery Run (one order)
+  every round right gives ★★★, at least 60% gives ★★, anything else ★. In the seven games with
+  a fixed number of rounds (Stack & Pack, Spot the Suspect, Feel the Clues, Desk Dash, Mystery
+  Doors, Library Helper, Feeding Time!) ★★ allows 1 mistake in 3 or 4 rounds, 2 in 5 or 6 and 3
+  in 8; until 22 Dec 2026 they gave ★★ for less, and stars you already have stay. The other
+  games add a round for each miss, so the share is of all the rounds you played. Grocery Run (one order)
   counts mistakes instead (since 21 Nov: a basket the till turns down or a wrong payment): none
   ★★★, one ★★, two or more ★. A session
-  left before the end earns nothing.
+  left before the end earns nothing. A finished one keeps its stars when you press Play again and
+  then leave early (22 Dec: Desk Dash and Mystery Doors lost them).
 - **Unlocks.** ★★★ at your highest level unlocks the next one, and the next session uses it. You can
   go back to any unlocked level in the ▶ picker. A level never goes down by itself. A session
   with rounds changed in the picker still earns stars but unlocks nothing.
@@ -323,7 +328,7 @@ heavy/light with ten everyday objects. Tracked.
 A fill-in-the-blank sentence is on the board and the four answers lie on four desks: sit at the
 right one within 10 seconds. Five questions, and each one missed comes back once at the end.
 Grammar depends on the language: Spanish *ser*/*estar*, Chinese measure words, English
-agreement and prepositions. Points only. Since 15 Dec each of the four levels has its own questions
+agreement and prepositions. Lana can also teach first (22 Dec 2026): her third answer, *A lesson first*, opens the next [short lesson](../guides/LESSONS.md). Points only. Since 15 Dec each of the four levels has its own questions
 (46 per language) and the tested word is tracked in all three languages where there is one
 ([level 4 in Spanish](../evidence/minigame-tracking-20261215/desk-dash-l4-es.png),
 [Chinese](../evidence/minigame-tracking-20261215/desk-dash-l4-zh.png),
@@ -537,7 +542,7 @@ the game puts you back just inside, facing Nico, and asks whether to stop; Esc a
 | Words | The 17 zoo animals ([generated list](words.md#feeding-time)); the five foods are shown, not tested |
 | Tracked in the journal | Yes: the animal named in each request (right when the first animal fed was the named one) |
 | Session | A number of requests per level; a request counts when the first animal fed is the right one |
-| Progression | Built 24 Nov (user design). Animals by [word tier](#word-tiers): L1 3 requests, tier-2 animals (bear, elephant, giraffe, lion, monkey, panda, snake, tiger, zebra) · L2 5 requests, tier-2 animals · L3 5 requests, tiers 2–3 (adds bear cub, deer, flamingo, gorilla, kangaroo, red panda, rhinoceros) · L4 6 requests, every zoo animal (adds the tier-4 capybara). Nico always hands the food over. Stars from first-try requests |
+| Progression | Built 24 Nov (user design). Animals by [word tier](#word-tiers): L1 3 requests, tier-2 animals (bear, elephant, giraffe, lion, monkey, panda, snake, tiger, zebra) · L2 5 requests, tier-2 animals · L3 5 requests, tiers 2–3 (adds bear cub, deer, flamingo, gorilla, kangaroo, red panda, rhinoceros) · L4 6 requests, every zoo animal (adds the tier-4 capybara). Nico always hands the food over. Stars from first-try requests, out of the level's own number (since 22 Dec; it was always 5) |
 | Results card | *Animals Fed!* "You helped Nico feed the hungry animals!" |
 | Town mission | "Help Nico feed the hungry animals at the zoo!" |
 

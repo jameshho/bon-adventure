@@ -2407,17 +2407,12 @@ func interior_finish(town: Node3D, game) -> void:
 ## cards side by side, built like the other classroom posters (each card one word root with its
 ## mesh, pick area and bound labels; poster_inspect_ui.gd opens the close-up from either):
 ## `to be (identity)` (ser: who or what something is) and `to be` (estar: where or how it is).
-## The word labels come from words.json; the hint and example lines are per-language texts given
-## to existing poster phrases (Lexicon value_text() takes {code: text}), because this step may
-## not add phrases. The lettering is copied from the before / after poster.
+## The word labels come from words.json; the hint and example lines from phrases.json
+## (posters.ser_* and posters.estar_*). The lettering is copied from the before / after poster.
 const SER_ESTAR_POSTER := "Classroom poster ser estar"
 const SER_ESTAR_CARDS := [
-	{"name": "Verb ser", "word": "to be (identity)", "x": .72, "picture": "badge",
-		"hint": {"first": {"es": "¿quién?", "en": "who?", "zh": "誰？"}, "second": {"es": "¿qué?", "en": "what?", "zh": "甚麼？"}},
-		"lines": [{"es": "Soy BonBon.", "en": "I am BonBon.", "zh": "我是BonBon。"}, {"es": "Es un libro.", "en": "It is a book.", "zh": "這是一本書。"}]},
-	{"name": "Verb estar", "word": "to be", "x": -.72, "picture": "house",
-		"hint": {"first": {"es": "¿dónde?", "en": "where?", "zh": "在哪裡？"}, "second": {"es": "¿cómo?", "en": "how?", "zh": "怎麼樣？"}},
-		"lines": [{"es": "Estoy en casa.", "en": "I am at home.", "zh": "我在家。"}, {"es": "Estoy cansado.", "en": "I am tired.", "zh": "我累了。"}]},
+	{"name": "Verb ser", "word": "to be (identity)", "x": .72, "picture": "badge", "text": "ser"},
+	{"name": "Verb estar", "word": "to be", "x": -.72, "picture": "house", "text": "estar"},
 ]
 
 func ser_estar_poster(town: Node3D, game) -> void:
@@ -2498,10 +2493,17 @@ func ser_estar_poster(town: Node3D, game) -> void:
 		LiveLabels.bind(word, {"word": spec.word}, 1.2)
 		var hint := _poster_label(card, word_like, Vector3(0, -.14, -.014), .0044)
 		hint.modulate = Palette.TERM
-		LiveLabels.bind(hint, {"phrase": "posters.title", "values": spec.hint}, 1.2)
-		for row in spec.lines.size():
+		LiveLabels.bind(hint, {"phrase": "posters.title", "values": {
+			"first": _poster_text(spec.text + "_hint_first"), "second": _poster_text(spec.text + "_hint_second")}}, 1.2)
+		for row in 2:
 			var line := _poster_label(card, word_like, Vector3(0, -.36 - row * .2, -.014), .0046)
-			LiveLabels.bind(line, {"phrase": "posters.month_row", "values": {"number": "•", "month": spec.lines[row]}}, 1.22)
+			LiveLabels.bind(line, {"phrase": "posters.month_row", "values": {"number": "•", "month": _poster_text("%s_line_%d" % [spec.text, row + 1])}}, 1.22)
+
+## One text of the poster, {language code: text}, from data/phrases.json ("posters").
+func _poster_text(id: String) -> Dictionary:
+	var text: Dictionary = preload("res://scripts/language/lexicon.gd").shared().phrases["posters." + id].duplicate()
+	text.erase("note")
+	return text
 
 ## A copy of poster label `like` (its font and look) under `parent`, unbound, facing the room.
 func _poster_label(parent: Node3D, like: Label3D, at: Vector3, pixel: float) -> Label3D:

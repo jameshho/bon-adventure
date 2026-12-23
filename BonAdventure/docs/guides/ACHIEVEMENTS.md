@@ -20,7 +20,7 @@ Player-facing summary: [game guide](../game/playing.md#passport-missions-stamps-
 | Map | A gold star on the town map for each active mission | Built |
 | XP | A total shown only in the Passport (assumed; the question went unanswered) | Built as assumed |
 | Town stamps | A floating coin "in some corner of each building, like an achievement". **Component first, for the user's review; the user then says where each goes** | Coin **approved** (21 Nov 2026, pig face); **18 placed** at the user's spots the same day ([list](#where-the-coins-are)) |
-| Exploration | A log of every activity: all missions, all minigames, the small interactions, flying the plane and the helicopter, with tracking | Built (13 activities) |
+| Exploration | A log of every activity: all missions, all minigames, the small interactions, flying the plane and the helicopter, with tracking | Built (15 activities) |
 
 ## Files
 
@@ -80,7 +80,7 @@ For debugging, read the file in the profile folder (`user://profiles/<id>/achiev
 | `save_word` | `vocabulary_hud.gd toggle_bookmark()` (saving, not unsaving) |
 | `open_map` | `town_map_panel.gd open()` |
 | `follow_guide` | `guide_arrow.gd` on arrival |
-| `game.<id>` | `achievements.gd` from `activity_board.gd ended` (completed; since 21 Nov 2026 also Grocery Run, Library Helper and Desk Dash, which never completed before: [why](MINIGAMES.md#results-screen)) |
+| `game.<id>` | `achievements.gd` from `activity_board.gd ended` (completed; since 21 Nov 2026 also Grocery Run, Library Helper and Desk Dash, which never completed before, and since 22 Dec 2026 Mahjong Club after a hand and Radar Patrol at a game over: [why](MINIGAMES.md#results-screen)) |
 | `mission` | `missions.gd complete()` |
 | `stamp.<id>` | `stamp_coin.gd collect()` |
 | `ring_bell` | `chapel_bell.gd ring()` (the chapel's tower bell, 21 Nov 2026) |

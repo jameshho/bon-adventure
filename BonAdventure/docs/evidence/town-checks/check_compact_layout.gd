@@ -39,8 +39,12 @@ func run():
         var delta: Transform3D=layout.pivots[key].get_meta("compact_delta")
         check((delta.basis*Vector3.FORWARD).dot(fronts[key])>.99,"inward entrance "+key)
     var site_nodes: Dictionary={}
+    # The library is a room of the school since 14 Dec 2026 (user), so it is no building of its own:
+    # its site lies inside the school's instead of apart from it.
+    var flat:=func(b: AABB) -> Rect2: return Rect2(b.position.x,b.position.z,b.size.x,b.size.z)
+    check(flat.call(layout.site_bounds.School).grow(.1).encloses(flat.call(layout.site_bounds.Library)),"the library room lies inside the school")
     for key in layout.data.sites:
-        if key in ["Pond","Travel","Gazebo","Playground"]: continue
+        if key in ["Pond","Travel","Gazebo","Playground","Library"]: continue
         var source: String=layout.data.sites[key].scene_path
         var node: Node3D=town.get_node(source) if source!="" and key!="Supermarket" else layout.pivots[key]
         site_nodes[key]=node
@@ -82,9 +86,11 @@ func run():
     # 14 Nov 2026: +31 parked cars and motorcycles (base step parked_vehicles), 44 in all.
     # 18 Nov 2026: base step tutorial_lot_clear (26cf153) removed the 15 parked red motorcycles,
     # leaving 16 parked cars (12 lot cars + 4 road-side): 29 in all.
-    if game.driveable_vehicles.size()!=29:
+    # 15 Dec 2026 (user, phone lag; base step fewer_cars): eight of those parked cars and the second
+    # bus went, and the library's car with its lot (14 Dec): 7 parked cars, 19 in all.
+    if game.driveable_vehicles.size()!=19:
         print("  vehicles: ",game.driveable_vehicles.map(func(v): return str(town.get_path_to(v))))
-    check(game.driveable_vehicles.size()==29,"all twenty-nine road/air vehicles registered (13 + 16 parked cars)")
+    check(game.driveable_vehicles.size()==19,"all nineteen road/air vehicles registered (12 + 7 parked cars)")
     check(game.zoo_gate!=null and game.farm_gate!=null,"relocated gates registered")
     for gate in [game.zoo_gate,game.farm_gate]:
         gate.toggle_gate()

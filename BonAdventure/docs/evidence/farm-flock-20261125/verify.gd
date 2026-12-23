@@ -5,7 +5,7 @@ extends SceneTree
 ## `hen_house_flock` (scripts/buildings/barn.gd) and the unrigged gait (park_animals.gd GAITS).
 ## Checks: ParkZoo/Monkey and ParkZoo/Sheep are the clay models (word, size, wandering) and the
 ## still monkey display is gone; the hen house has 8 hens, a rooster and 5 chicks, all wandering
-## in the hen yard; after some seconds of play they have moved, the gait has moved their models,
+## in the hen yard (3 hens and 2 chicks since 15 Dec 2026); after some seconds of play they have moved, the gait has moved their models,
 ## every bird is still in the yard and each chick is near its hen (headless only). With a window
 ## it takes pictures instead of the movement checks.
 ##   HOME=<scratch> VT_SPAWN=none VT_NEARBY=0 godot --headless --fixed-fps 60 --path . --script res://docs/evidence/farm-flock-20261125/verify.gd
@@ -71,9 +71,10 @@ func run() -> void:
 	var birds: Array = house.get_node("Hens").get_children()
 	var hens := birds.filter(func(b): return str(b.name).begins_with("Hen "))
 	var chicks := birds.filter(func(b): return str(b.name).begins_with("Chick "))
-	check(hens.size() == 8, "8 hens (%d)" % hens.size())
-	check(chicks.size() == 5, "5 chicks (%d)" % chicks.size())
-	check(house.get_node("Hens").has_node("Rooster"), "a rooster")
+	# 15 Dec 2026 (user, phone lag: "only three hens and then two chicks"; barn step `smaller_flock`).
+	check(hens.size() == 3, "3 hens (%d)" % hens.size())
+	check(chicks.size() == 2, "2 chicks (%d)" % chicks.size())
+	check(not house.get_node("Hens").has_node("Rooster"), "no rooster")
 	check(birds.all(func(b): return b.is_in_group("wandering_animals")), "every bird wanders")
 	check(birds.all(func(b): return b.get("_body") != null), "every bird has the unrigged gait")
 	check(hens.all(func(b): return str(b.get_meta("word_key", "")) == "hen"), "every hen has the word hen")
@@ -89,8 +90,17 @@ func run() -> void:
 		await _shot(town(79.5, 6.5, 88.5), town(79.5, .3, 77.5), "yard")
 	# Headless runs the 40 s of play and the movement checks; a window (often throttled in the
 	# background) takes the pictures over 12 s and skips them.
-	var seconds := 12 if graphics else 40
+	# Animals far from the camera sleep (park_animals.gd SLEEP_DISTANCE, Dec 2026): 40 s beside the hen
+	# yard (the sheep's farm too), then 40 s beside the monkey.
+	if not graphics:
+		camera = Camera3D.new()
+		game.add_child(camera)
+		camera.global_position = town(79.5, 6.5, 88.5)
+		camera.current = true
+	var seconds := 12 if graphics else 80
 	for second in seconds:
+		if not graphics and second == 40:
+			camera.global_position = zoo.to_global(zoo.get_node("Monkey").position) + Vector3(4, 6, 10)
 		for i in 60: await process_frame
 		for b in start:
 			farthest[b] = maxf(farthest.get(b, 0.0), b.position.distance_to(start[b]))

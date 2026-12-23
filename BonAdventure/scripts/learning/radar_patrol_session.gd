@@ -27,6 +27,8 @@ func setup(radar_panel, world: Node, study_hud = null) -> void:
 		return
 	add_to_group(GROUP)
 	Board.shared().register(ID, self)
+	# A game over is a finished game (its achievement; 22 Dec 2026).
+	panel.game_ended.connect(func() -> void: Board.shared().complete(ID))
 
 ## A radar was used: open the screen unless another game is in progress.
 func open_game() -> bool:
@@ -34,6 +36,8 @@ func open_game() -> bool:
 		return false
 	# On top of every HUD part added after it.
 	panel.get_parent().move_child(panel, -1)
+	# Forgets the finished mark of an earlier visit.
+	Board.shared().begin(ID)
 	panel.open_game()
 	return true
 

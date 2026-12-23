@@ -365,7 +365,51 @@ func run():
 	check(not game.shop_panel.is_quit_open(), "after class the doorway does not ask")
 	check(await sit("B"), "after class the answer chairs are ordinary seats")
 	await stand()
+	await replay_keeps_stars()
 	finish()
+
+## Play again must not lose the finished class (22 Dec 2026): a perfect one is scored when Play again
+## is pressed, the next one starts from 0 at the level it opened, and leaving that one early
+## changes nothing. Main does not run here (set_process(false)): the board is watched by hand.
+func replay_keeps_stars() -> void:
+	const ID := "grammar_lana"
+	var board = preload("res://scripts/learning/activity_board.gd").shared()
+	var p = preload("res://scripts/learning/game_progress.gd").shared()
+	p.data = {}
+	p.unlock(ID, 2)
+	var scored: Array = []
+	var on_scored := func(id: String, result: Dictionary) -> void:
+		if id == ID:
+			scored.append(result)
+	p.recorded.connect(on_scored)
+	session.offered = true
+	await session.start_class()
+	for i in 3:
+		await physics_frame
+	board.watch()
+	session._finish_questions()   # no miss: a perfect class
+	game.shop_panel.choice_pressed.emit("grammar_replay")
+	check(scored.size() == 1 and int(scored[0].stars) == 3 and bool(scored[0].level_up), "Replay after a perfect class: three stars and the next level (%s)" % [scored])
+	check(session.state == "question" and session._bank_level == 3 and board.done(ID) == 0 and board.misses(ID) == 0, "the new class starts from 0 with level 3's questions (level %d)" % session._bank_level)
+	session.submit()   # nobody seated: a miss
+	check(board.misses(ID) == 1, "a miss in the second class")
+	session.end_class("")
+	board.watch()
+	check(scored.size() == 1 and p.best(ID, 2) == 3 and p.best(ID, 3) == 0 and p.unlocked(ID) == 3, "leaving the second class early keeps the first one's stars and level")
+	# A second class played to its end is scored by its own misses only.
+	session.offered = true
+	await session.start_class()
+	for i in 3:
+		await physics_frame
+	board.watch()
+	session._finish_questions()
+	game.shop_panel.choice_pressed.emit("grammar_replay")
+	session.submit()
+	session._finish_questions()
+	session.end_class("")
+	board.watch()
+	check(scored.size() == 3 and scored.map(func(r): return int(r.stars)) == [3, 3, 2] and p.unlocked(ID) == 4, "a perfect class, then one with a miss: 3 stars, then 2 (%s)" % [scored.map(func(r): return int(r.stars))])
+	p.recorded.disconnect(on_scored)
 
 func finish() -> void:
 	print("GRAMMAR CLASS: %d checks, %d failures" % [checks, failures])

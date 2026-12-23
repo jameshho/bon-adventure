@@ -36,6 +36,7 @@ const SCAN_ROOT := "res://scripts"
 const CODE_EXCEPTIONS := [
 	["res://scripts/world/room_names.gd", "Bakery & Café", "English place name, the lookup key of places.bakery_cafe (UiText.place translates it)"],
 	["res://scripts/buildings/restaurants.gd", "Map facades/TAQUERÍA", "node path of the saved facade (a scene node name, not shown text)"],
+	["res://scripts/buildings/taqueria.gd", "Map facades/TAQUERÍA", "the same node path, in the taquería's own script since December 2026"],
 ]
 const NON_ENGLISH := "áéíóúüñÁÉÍÓÚÜÑ¿¡"
 

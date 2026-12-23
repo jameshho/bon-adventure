@@ -231,7 +231,9 @@ func run() -> void:
 	check(results.visible and results.shown.get("title", "") == lexicon.phrase("results.title_library_rosa", lexicon.native), "the results screen follows the thanks (%s)" % results.shown.get("title", ""))
 	check(played.all.size() >= 2 and played.new.size() == played.all.size(), "a first game: every word is new in a fresh profile (%s)" % [played.all])
 	check(played.struggled.has(first_words[0]), "the wrong first try counts as struggled")
-	check(results.shown.rewards.any(func(r): return r.kind == "quest") and results.shown.stats.get("quests", 0) == 1, "Library Helper is a starting mission: Quest updated! (%s)" % [results.shown.rewards])
+	# With the stars on this card (22 Dec 2026) the quest has its own line and no bubble.
+	var quest_line: String = lexicon.phrase("missions.library_rosa", lexicon.native)
+	check(results.shown.rewards.any(func(r): return r.kind == "quest") and results.card.find_children("*", "Label", true, false).any(func(l): return l.text == quest_line), "Library Helper is a starting mission: Quest updated! (%s)" % [results.shown.rewards])
 	check(results.shown.stats.get("new", -1) == played.new.size() and results.shown.shown_words.size() <= 4 and results.shown.shown_words[0] in played.struggled, "stats and highlights (%s, %s)" % [results.shown.stats, results.shown.shown_words])
 	if graphics:
 		await shot("results")

@@ -140,6 +140,7 @@ const FLIGHT_HIDDEN_LAYER := 1 << 18
 ## emergency_lights.gd flashes are emissive).
 const VehicleDoor := preload("res://scripts/world/vehicle_door.gd")
 const VehicleHeadlights := preload("res://scripts/world/vehicle_headlights.gd")
+const ToyCar := preload("res://scripts/world/toy_car.gd")
 ## Physics frames between a part's batching and its roof rays (tag_covered_interiors()): the
 ## hospital's and school's upper floors were not yet in the physics space at build() (1 Dec 2026).
 const COVER_DELAY_FRAMES := 10
@@ -596,7 +597,9 @@ func _tint(material: Material) -> Array:
 	if _tints.has(material):
 		return _tints[material]
 	var found: Array = []
-	if material is BaseMaterial3D:
+	# Not a material the game changes while playing (the lamps' night glow, day_night.gd): its shared
+	# copy keeps the look of loading time, so batched lamps stayed dark at night (9 to 22 Dec 2026).
+	if material is BaseMaterial3D and not material.has_meta("changes_in_play"):
 		var base := material as BaseMaterial3D
 		var textured := false
 		for i in BaseMaterial3D.TEXTURE_MAX:
@@ -1139,6 +1142,9 @@ func merge_vehicle_parts(root: Node) -> int:
 		if vehicle.has_meta("parts_merged") or not vehicle is Node3D:
 			continue
 		vehicle.set_meta("parts_merged", true)
+		# The toy look (data/toy_cars.json) comes merged already.
+		if ToyCar.dress(vehicle):
+			continue
 		if vehicle.is_aircraft() or vehicle.has_rider():
 			continue
 		var before := [leaf_merged, leaf_meshes]

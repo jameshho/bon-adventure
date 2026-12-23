@@ -39,6 +39,8 @@ const PANELS := [
 	["record_player_panel", "close_requested", true],
 	# The minigame test launcher (debug builds; docs/guides/MINIGAMES.md#test-launcher).
 	["game_launcher", "close_requested", true],
+	# The short lessons (docs/guides/LESSONS.md): Esc closes the card.
+	["lesson_panel", "close_requested", true],
 	# The Passport (scripts/ui/passport_panel.gd): Esc closes it.
 	["passport", "close_requested", true],
 	# The results screen after a minigame (docs/guides/MINIGAMES.md#results-screen): Esc continues.
@@ -191,6 +193,15 @@ static func build(main) -> void:
 	main.game_launcher = preload("res://scripts/ui/game_launcher.gd").new()
 	main.hud.ui_root.add_child(main.game_launcher)
 	main.game_launcher.setup(main)
+	# The short lessons: an empty node until one is opened.
+	main.lesson_panel = preload("res://scripts/ui/lesson_panel.gd").new()
+	main.hud.ui_root.add_child(main.lesson_panel)
+	main.lesson_panel.setup()
+	main.lesson_panel.visibility_changed.connect(main.sync_player_controls)
+	main.hud.journal_book.lessons_requested.connect(func() -> void:
+		if main.hud.is_journal_open():
+			main.hud.journal_toggle_requested.emit()
+		main.lesson_panel.open_list())
 	# The Passport (missions, town stamps, the achievement log; 21 Nov 2026, docs/guides/ACHIEVEMENTS.md).
 	main.passport = preload("res://scripts/ui/passport_panel.gd").new()
 	main.hud.ui_root.add_child(main.passport)

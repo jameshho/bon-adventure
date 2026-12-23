@@ -73,6 +73,9 @@ func run() -> void:
     game.player.set_physics_process(false)
     game.interaction.word_studied.disconnect(game._on_word_studied)
     game.hud.hide()
+    # The hospital is a closed-door building since 14 Dec 2026: E at the entrance opens it.
+    await game.ensure_unit("hospital")
+    await game.apartment.get_node("Entrance_hospital_0").open(true)
     hospital=game.apartment.get_node("Buildings/Hospital")
     lift=hospital.get_node("Elevator")
     await physics_frame
@@ -106,7 +109,9 @@ func run() -> void:
                 await walk_to(Vector3(0,0,6))
             if floor_index==0:
                 var door: Node3D=hospital.get_node("Floor1/Pharmacy/PharmacyDoor/PharmacyDoor leaf left")   # shared double door since 15 Dec 2026: a leaf; its partner follows
-                check(blocked(Vector3(.5,1.2,6),Vector3(3.5,1.2,6)),"Closed pharmacy door blocks the doorway")
+                # Two leaves since 15 Dec 2026: each one, as a ray on the middle line passes between them.
+                for z in [5.6,6.4]:
+                    check(blocked(Vector3(.5,1.2,z),Vector3(3.5,1.2,z)),"Closed pharmacy door blocks the doorway at z %.1f"%z)
                 check(blocked(Vector3(.5,1.2,9.5),Vector3(3.5,1.2,9.5)),"Pharmacy shopfront glass is solid")
                 await set_door(door,true)
                 check(not blocked(Vector3(.5,1.2,6),Vector3(3.5,1.2,6)),"Open pharmacy door clears the doorway")

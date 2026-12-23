@@ -12,10 +12,14 @@ extends RefCounted
 ##   best(id, level)                    best stars at a level (0 = never finished)
 ##
 ## Stars: when a session of a levelled game ends COMPLETED (activity_board.gd ended(): at least
-## the rounds it needed), the share of rounds right first time, needed / (needed + misses), gives
+## the rounds it needed), the share of rounds right first time gives
 ## 3 stars at or above the first "stars_at" value, 2 at or above the second, else 1 (default
 ## [1.0, 0.6]; data may override it per game: Grocery Run's single order uses [1.0, 0.5], so one
 ## retry is 2 stars). A game reports misses with Board.add_miss(id); nothing else is needed.
+## The share is needed / (needed + misses) in a game that replaces a missed round, and
+## (needed - misses) / needed in one with "fixed_rounds": true in the data (22 Dec 2026: seven
+## games always play the same number of rounds, so the first sum gave them 2 stars too easily).
+## Stars already saved are kept as they are.
 ## An unfinished session records nothing.
 ##
 ## Unlocks: 3 stars at the highest unlocked level unlocks the next one and makes it current.
@@ -128,10 +132,15 @@ func best(id: String, at_level: int) -> int:
 
 ## Stars for a finished session of `needed` rounds with `misses` misses.
 func stars_for(id: String, needed: int, misses: int) -> int:
-	var at: Variant = Board.shared().activities.get(id, {}).get("stars_at", STARS_AT)
+	var rules: Dictionary = Board.shared().activities.get(id, {})
+	var at: Variant = rules.get("stars_at", STARS_AT)
 	if not at is Array or (at as Array).size() < 2:
 		at = STARS_AT
-	var share := float(maxi(1, needed)) / float(maxi(1, needed) + maxi(0, misses))
+	var rounds := maxi(1, needed)
+	var wrong := maxi(0, misses)
+	var share := float(rounds) / float(rounds + wrong)
+	if bool(rules.get("fixed_rounds", false)):
+		share = float(maxi(0, rounds - wrong)) / float(rounds)
 	if share >= float(at[0]) - 0.0001:
 		return 3
 	if share >= float(at[1]) - 0.0001:

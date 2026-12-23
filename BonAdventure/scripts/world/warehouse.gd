@@ -19,7 +19,7 @@ extends RefCounted
 ## building from the front (north): left = +X (west).
 
 ## Town-local position of the building origin (front face of the front wall, x = 0).
-const SITE := Vector3(-35, 0, 220.8)
+const SITE := Vector3(-43, 0, 220.8)
 ## The whole building: 30 wide (x ±15) from z 0 to 14.5. The hall is 8 high, the reception 4.2.
 const HW := 15.0
 const HALL_Z0 := 0.0

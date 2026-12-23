@@ -6,8 +6,10 @@ extends RefCounted
 ## origin at the bottom centre, front -Z, back +Z). PARTS lists each prefab's meshes: "Model"
 ## is the body; seat words keep their seat as its own low mesh ("Seat", "Cushion ..."), and the
 ## bed keeps "Mattress" and "Headboard", so the seating controller still finds where to sit
-## or lie.
+## or lie. The chair and desk (22 Dec 2026) use the softer parts of scripts/world/soft_kit.gd;
+## every room's copies are prefab instances, so a change here reaches them all with no bake.
 const Art := preload("res://scripts/buildings/supermarket_products.gd")
+const Palette := preload("res://scripts/core/game_palette.gd")
 const MATTE := Art.MATTE
 const SATIN := Art.SATIN
 const METAL := Art.METAL
@@ -44,6 +46,8 @@ const PARTS := {
 	"coffee_table": {"Model": "coffee_table_model"},
 	"bench": {"Model": "bench_model", "Seat": "bench_seat"},
 	"stool": {"Model": "stool_model"},
+	"chair": {"Model": "chair_model", "Seat": "chair_seat"},
+	"desk": {"Model": "desk_model"},
 }
 
 static func _seat_cushion(art, c: Vector3, s: Vector3, tint := CLOTH_LIGHT) -> void:
@@ -176,3 +180,29 @@ static func stool_model(art) -> void:
 	art.ring(Vector3(0, .24, 0), Vector3(.5, .03, .5), WOOD_DARK, SATIN, Vector3.ZERO, .86, 16)
 	art.cyl(Vector3(0, .7, 0), Vector3(.84, .08, .84), WOOD, SATIN, Vector3.ZERO, 18)
 	art.cyl(Vector3(0, .745, 0), Vector3(.76, .012, .76), WOOD_LIGHT, SATIN, Vector3.ZERO, 18)
+
+## Chair (22 Dec 2026): tapered legs, a wooden frame and two posts holding a soft back. The seat
+## cushion is its own mesh with its top at the old .65, so sitting is unchanged.
+static func chair_model(art) -> void:
+	var wood := Palette.WOOD.to_html(false)
+	for x in [-.34, .34]:
+		for z in [-.31, .31]:
+			art.taper_leg(x, z, .48, .13, wood)
+	art.soft_box(Vector3(0, .48, 0), Vector3(.84, .08, .8), wood, MATTE, Vector3.ZERO, .7)
+	for x in [-.29, .29]:
+		art.soft_box(Vector3(x, .72, .345), Vector3(.1, .52, .07), wood, MATTE, Vector3(.07, 0, 0), .7)
+	art.puff_box(Vector3(0, 1.105, .345), Vector3(.88, .66, .16), Palette.accent("sky", 1).to_html(false), MATTE, Vector3(.07, 0, 0), .85)
+
+static func chair_seat(art) -> void:
+	art.puff_box(Vector3(0, .575, 0), Vector3(.88, .15, .85), Palette.accent("sky", 0).to_html(false), MATTE, Vector3.ZERO, .85)
+
+## Desk (22 Dec 2026): the top keeps the old 1.6 x .85 footprint and .85 height, and nothing reaches past
+## it: the Grammar Classroom lays its answers on this mesh's bounds (grammar_session.gd _desk_top()).
+static func desk_model(art) -> void:
+	var wood := Palette.WOOD.to_html(false)
+	for x in [-.69, .69]:
+		for z in [-.32, .32]:
+			art.taper_leg(x, z, .78, .14, wood)
+	art.puff_box(Vector3(0, .805, 0), Vector3(1.6, .09, .85), wood, MATTE, Vector3.ZERO, .7)
+	art.soft_box(Vector3(0, .67, -.32), Vector3(1.22, .21, .12), wood, MATTE, Vector3.ZERO, .35)
+	art.soft_box(Vector3(0, .67, -.392), Vector3(.28, .055, .055), Palette.IRON.to_html(false), MATTE, Vector3.ZERO, .8)
