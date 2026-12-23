@@ -216,9 +216,11 @@ that has not finished it plays "Welcome to Bon Adventure": waking on the bed, Bo
 hiding friends (one behind the family bathtub's shower curtain), buying fruit at the
 supermarket, and the word "statue" in the park, ending with the journal. It speaks the native
 language; key words and the friends' greetings are in the language being learned. Skip (top
-centre) ends it outside the home; Settings' "Replay the welcome tour" plays it again. Steps and
+centre) ends it outside the home; Settings' "Replay the welcome tour" plays it again. Since 23 Dec 2026
+it has four parts, and the player can stop after any of them and go on later
+([the four parts](docs/guides/ARCHITECTURE_REVIEW_PART1.md#the-four-parts)). Steps and
 places: `data/tutorial.json`; code `scripts/learning/tutorial.gd` and `tutorial_shop.gd`
-([guide](docs/guides/ARCHITECTURE_REVIEW_PART1.md#welcome-tutorial)). Check: `tutorial` (full suite).
+([guide](docs/guides/ARCHITECTURE_REVIEW_PART1.md#welcome-tutorial)). Checks: `tutorial`, `tutorial_parts_*` (full suite).
 
 **Profiles and saves (12 Nov 2026, PWA restructure phase 1).** Up to 3 local profiles, listed in
 `user://profiles/index.json` (`scripts/core/profile_manager.gd`: name, profile name, avatar =

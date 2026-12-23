@@ -96,6 +96,11 @@ CHECKS = [
     # The welcome tutorial after the user's polish list (18 Nov 2026; replaced tutorial-review-20261117).
     dict(id="tutorial", script="res://docs/evidence/tutorial-polish-20261118/verify.gd", suites=["full"],
          summary=r"TUTORIAL: \d+ checks, (?P<n>\d+) failures"),
+    # Its four parts (23 Dec 2026): the part list, stopping and going on, three-act saves. Four runs
+    # side by side.
+    *[dict(id="tutorial_parts_" + part, script="res://docs/evidence/tutorial-parts-20261223/verify.gd", args=[part],
+           suites=["full"], summary=r"TUTORIAL PARTS: \d+ checks, (?P<n>\d+) failures")
+      for part in ("saves", "home", "market", "park")],
     # The supermarket order game's carried basket (14 Nov 2026, shopping_basket.gd).
     dict(id="shop_basket", script="res://docs/evidence/shop-basket-20261114/verify.gd", suites=["full"],
          summary=r"SHOP BASKET: \d+ checks, (?P<n>\d+) failures"),

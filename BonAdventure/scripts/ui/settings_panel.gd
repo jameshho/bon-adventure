@@ -172,7 +172,11 @@ func _init() -> void:
 		var app := get_tree().current_scene
 		if app != null and app.has_method("replay_tutorial"):
 			close()
-			app.replay_tutorial())
+			# A tutorial stopped after a part goes on; otherwise it starts again (23 Dec 2026).
+			if app.tour_waiting().is_empty():
+				app.replay_tutorial()
+			else:
+				app.offer_tour())
 	_profile_row.add_child(_replay_button)
 	_controls_button = _button()
 	_controls_button.name = "Controls"
@@ -231,8 +235,9 @@ func refresh() -> void:
 	_switch_button.text = lexicon.phrase("settings.switch_profile", lang)
 	var app := get_tree().current_scene
 	_switch_button.visible = app != null and app.has_method("switch_profile")
-	_replay_button.text = lexicon.phrase("tutorial.replay", lang)
-	_replay_button.visible = app != null and app.has_method("replay_tutorial")
+	var tour: bool = app != null and app.has_method("replay_tutorial")
+	_replay_button.text = lexicon.phrase("tutorial.go_on" if tour and not app.tour_waiting().is_empty() else "tutorial.replay", lang)
+	_replay_button.visible = tour and app.can_tour()
 	_controls_button.text = lexicon.phrase("help.title", lang)
 	_controls_button.visible = controls_allowed
 	_save_button.text = lexicon.phrase("settings.save", lang)

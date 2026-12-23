@@ -46,14 +46,26 @@ extends Node
 ## up until every building is in and the later acts' views are drawn behind it (the market and
 ## park acts lagged when it was skipped early), and only then can be skipped.
 ##
-## Progress lives in the active profile ("tutorial": {"act", "done"}, profile_manager.gd), saved
-## at the start of each act (the checkpoint). Skip ends it and puts the player outside the home;
+## Four parts since 23 Dec 2026 (user; three acts before): Move around, Talk and use things, Buy
+## something, Learn a word. An entry of "acts" is a part ("act" in the code and the saves), with
+## its name and goal. The part list (scripts/ui/tour_parts_panel.gd) shows them with a tick on the
+## finished ones: from the "Part n of 4" pill beside Skip, and by itself after each part, where the
+## player keeps going or stops for now (stop_here()). A stopped tutorial waits: the list offers the
+## next part when the game is opened again and from Settings (app.gd offer_tour()).
+##
+## Progress lives in the active profile ("tutorial": {"act", "parts", "done", "stopped"},
+## profile_manager.gd), saved at the start of each part (the checkpoint). "parts" is how many parts
+## the numbering has; a save without it is from the three acts (saved_part()). A finished tutorial
+## stays "done" while it is replayed. Skip ends it and puts the player outside the home;
 ## Settings' "Replay" starts it again (app.gd). Checks and tools that load main.tscn directly have
 ## no profile and never see it.
 const DATA := "res://data/tutorial.json"
 const NODE_NAME := "Tutorial"
 const HOLD := "tutorial"
 const NEXT := "tutorial_next"
+## A save from the three acts (house, market, park; before 23 Dec 2026) -> its part now. The house
+## starts again from waking up, as it did then: that save says nothing about where in the house.
+const OLD_ACTS := [0, 2, 3]
 ## Metres per second the cast walks when there is no player to match (user, 17 Nov 2026: BonBon
 ## walks at the player's walking speed, _walk_speed()).
 const WALK_SPEED := 1.8
@@ -138,9 +150,18 @@ var _skip_layer: CanvasLayer
 var _skip_button: Button
 ## The window scale the Skip button was last styled for.
 var _skip_scale := 0.0
-## The act marker beside Skip ("Part 1 of 3", UI-07, 25 Nov 2026): a soft blue pill, no button.
-var _progress_pill: PanelContainer
-var _progress_label: Label
+## The part marker beside Skip ("Part 1 of 4", UI-07, 25 Nov 2026): a soft blue pill; since
+## 23 Dec 2026 a button that opens the part list (show_list()).
+var _progress_pill: Button
+## The part list is open over a part that plays (show_list()): held like asking_skip.
+var asking_parts := false
+## The answer the part list gave after a part (_part_break()).
+var _parts_answer := ""
+## The profile had finished the tutorial before this run (a replay): it stays finished.
+var _was_done := false
+## Milliseconds the steps were held in all (until()), so a line's reading time does not run out
+## behind the Skip question or the part list.
+var _held_ms := 0
 ## The Skip button asks first (UI-07, 25 Nov 2026): the dialogue panel's shared quit card (Stay
 ## green left, Skip coral right). While it is up the steps hold (until()), the player is held
 ## (_apply_gate()) and clicks do not move a line on (_input()).
@@ -244,13 +265,13 @@ const WARM_SPOT_GAP := 1.5
 ## Starts the tutorial for Main's active profile when it has not finished it (or `restart`: from
 ## the beginning, Settings' Replay). Returns the director, or null when there is nothing to play.
 ## `covered`: the loading screen is still up (app.gd): play stops at the first place step until
-## release().
-static func begin(game, restart := false, covered := false) -> Node:
+## release(). `go_on`: a tutorial stopped after a part plays on (app.gd offer_tour()).
+static func begin(game, restart := false, covered := false, go_on := false) -> Node:
 	var manager = ProfileManager.shared()
 	if manager.active_id == "":
 		return null
 	var progress: Dictionary = manager.active_profile().get("tutorial", {})
-	if not restart and bool(progress.get("done", false)):
+	if not restart and not go_on and not ProfileManager.plays_tutorial(manager.active_profile()):
 		return null
 	var director: Node = game.get_node_or_null(NODE_NAME)
 	if director == null:
@@ -258,8 +279,15 @@ static func begin(game, restart := false, covered := false) -> Node:
 		game.add_child(director)
 		director.setup(game)
 	director.covered = covered
-	director.start(0 if restart else int(progress.get("act", 0)))
+	director.start(0 if restart else saved_part(progress, director.data.acts.size()))
 	return director
+
+## The part (index into "acts") a saved `progress` goes on from, of `count`.
+static func saved_part(progress: Dictionary, count: int) -> int:
+	var part := int(progress.get("act", 0))
+	if not progress.has("parts"):
+		part = OLD_ACTS[clampi(part, 0, OLD_ACTS.size() - 1)]
+	return clampi(part, 0, count - 1)
 
 func setup(game) -> void:
 	name = NODE_NAME
@@ -287,6 +315,7 @@ func setup(game) -> void:
 			_closed = true)
 	game.interaction.word_studied.connect(func(key: String) -> void: studied[key] = true)
 	panel.quit_answered.connect(_on_skip_answered)
+	game.parts_panel.answered.connect(_on_parts_answered)
 	_make_skip_button()
 	_cue_layer = CanvasLayer.new()
 	_cue_layer.name = "TutorialCueLayer"
@@ -301,7 +330,8 @@ func setup(game) -> void:
 	strip.top = 142.0
 	strip.hidden_when = func() -> bool:
 		return not running or zone.fading or is_instance_valid(_cutscene) or main.hud.is_journal_open() or main.hud.is_map_open() \
-			or main.hud.is_help_open() or main.settings_panel.visible or main.money_panel.visible
+			or main.hud.is_help_open() or main.settings_panel.visible or main.money_panel.visible \
+			or main.parts_panel.visible
 	add_child(strip)
 
 ## Plays from act `from_act` (a checkpoint) to the end.
@@ -314,6 +344,7 @@ func start(from_act: int) -> void:
 	_run += 1
 	prepared = false
 	act = clampi(from_act, 0, data.acts.size() - 1)
+	_was_done = bool(ProfileManager.shared().active_profile().get("tutorial", {}).get("done", false))
 	studied.clear()
 	_unlock_all()
 	_confine.clear()
@@ -328,23 +359,28 @@ func start(from_act: int) -> void:
 	main.interaction.interact_filter = func(item: Node) -> bool:
 		var owner_node: Node = item.get_parent()
 		return main.doors.has(owner_node) or owner_node == actors.get("guide")
-	# The EN button comes with the first friend's greeting (act 1), the journal button with the
+	# The EN button comes with the first friend's greeting (the "find" step), the journal button with the
 	# journal step; the minigame picker and the Run button stay hidden, and running is off (user,
 	# 17 Nov 2026: the player walks at the cast's pace).
-	_peek_introduced = act > 0
+	_peek_introduced = act > _part_with("find")
 	main.hud.tutorial_hidden = {"picker": true, "passport": true, "map": true, "run": true, "peek": not _peek_introduced, "journal": true}
 	main.hud.tutorial_pulse = {}
 	# No ✕ on the dialogue box (its lines move on by themselves) and no clock (user, 18 Nov 2026).
 	panel.closable = false
 	_hide_clock(true)
 	# The shower curtain stays shut until the hunt (_find()).
-	_lock_curtain(act == 0)
+	_lock_curtain(indoors())
 	if main.get("day_night") != null:
 		main.day_night.set_time(START_MINUTES)
 	for child in main.get_children():
 		if child.has_method("end_activity"):
 			child.end_activity()
 	var run := _run
+	# Going on or replaying from a seat: up first, or standing up would carry the player back after
+	# the first place step.
+	await _get_up()
+	if run != _run:
+		return
 	await _cast_actors()
 	if run != _run:
 		return
@@ -354,7 +390,7 @@ func start(from_act: int) -> void:
 ## The Skip button: asks first (Stay or Skip) on the dialogue panel's quit card; nothing when
 ## another question already has the card.
 func ask_skip() -> void:
-	if not running or asking_skip or panel.is_quit_open():
+	if not running or asking_skip or main.parts_panel.visible or panel.is_quit_open():
 		return
 	asking_skip = true
 	_apply_gate()
@@ -371,12 +407,21 @@ func _on_skip_answered(leave: bool) -> void:
 
 ## Skip: ends the tutorial for this profile and puts the player outside the home.
 func skip() -> void:
-	if not running:
-		return
-	var spot: Dictionary = data.skip_to
+	if running:
+		await _leave({"act": 0, "done": true}, data.skip_to)
+
+## Stop for now, after a part (_part_break()): the player goes on freely from where they stand, and
+## the next part waits ("stopped"; app.gd offer_tour()).
+func stop_here() -> void:
+	if running:
+		await _leave({"act": act, "done": _was_done, "stopped": true})
+
+## Ends the tutorial early with `progress` saved, in the dark: what is left of the town loads
+## meanwhile (app.gd _load_rest()). `spot`: where the player is put ({} = they stay).
+func _leave(progress: Dictionary, spot: Dictionary = {}) -> void:
 	skipping = true
 	_stop()
-	_save({"act": 0, "done": true})
+	_save(progress)
 	# A fade already running (a place step) ends first.
 	var ends := Time.get_ticks_msec() + 3000
 	while zone.fading and Time.get_ticks_msec() < ends:
@@ -387,12 +432,9 @@ func skip() -> void:
 	# app.gd waits for `skipping` before its loading screen, so that comes on the dark screen.
 	zone.fading = true
 	await zone.fade_to(1.0)
-	ends = Time.get_ticks_msec() + 3000
-	while (main.player.seated or main.player.sit_transition) and Time.get_ticks_msec() < ends:
-		if main.player.seated and not main.player.sit_transition:
-			main.seating.stand()
-		await get_tree().process_frame
-	zone.place_player(_space(spot.space), _vec(spot.at), _look(spot.look))
+	await _get_up()
+	if not spot.is_empty():
+		zone.place_player(_space(spot.space), _vec(spot.at), _look(spot.look))
 	await get_tree().physics_frame
 	skipping = false
 	# app.gd sees `skipping` end on its next frame and holds the dark screen while its loading
@@ -405,10 +447,21 @@ func skip() -> void:
 	zone.fading = false
 	finished.emit(true)
 
+## The player out of a bed or seat, the movement over (at most 3 s).
+func _get_up() -> void:
+	var ends := Time.get_ticks_msec() + 3000
+	while (main.player.seated or main.player.sit_transition) and Time.get_ticks_msec() < ends:
+		if main.player.seated and not main.player.sit_transition:
+			main.seating.stand()
+		await get_tree().process_frame
+
 func _play(run: int) -> void:
+	var first := act
 	while act < data.acts.size():
-		_save({"act": act, "done": false})
-		if act == 0:
+		_save({"act": act, "done": _was_done})
+		# The house as in a new town, when this run starts in it (the second part goes on in the
+		# house the first one left).
+		if act == first and indoors():
 			_reset_props()
 		var steps: Array = data.acts[act].steps
 		for i in steps.size():
@@ -426,13 +479,74 @@ func _play(run: int) -> void:
 			if run != _run:
 				return
 		act += 1
+		if act < data.acts.size():
+			# Saved before the question: the part counts even if the game is closed there.
+			_save({"act": act, "done": _was_done})
+			if await _part_break("break", run) == main.parts_panel.STOP:
+				stop_here()
+			if run != _run:
+				return
+	_save({"act": 0, "done": true})
 	# Played to the end (not skipped): the guide and friends stay at the picnic (_leave_party()).
 	await _leave_party(run)
 	if run != _run:
 		return
+	await _part_break("end", run)
+	if run != _run:
+		return
 	_stop()
-	_save({"act": 0, "done": true})
 	finished.emit(false)
+
+# --- The parts ---------------------------------------------------------------------------------
+
+## The part being played is in the house (tutorial.json "indoors"): app.gd adds no building then.
+func indoors() -> bool:
+	return act < data.acts.size() and bool(data.acts[act].get("indoors", false))
+
+## The index of the first part with a `kind` step (data.acts.size() when none has one).
+func _part_with(kind: String) -> int:
+	for i in data.acts.size():
+		if data.acts[i].steps.any(func(spec: Dictionary) -> bool: return str(spec.do) == kind):
+			return i
+	return data.acts.size()
+
+## Shows the part list between parts (`mode` "break") or at the end ("end") and returns its answer;
+## "" when the tutorial stopped meanwhile. The open list locks the player (minigame_wiring.gd PANELS).
+func _part_break(mode: String, run: int) -> String:
+	_release_face()
+	_parts_answer = ""
+	main.parts_panel.show_parts(data.acts, act, mode)
+	while _alive(run) and _parts_answer == "":
+		await get_tree().process_frame
+	return _parts_answer if _alive(run) else ""
+
+## The pill beside Skip: the part list over the part that plays; the steps wait until it closes.
+func show_list() -> void:
+	if not running or asking_skip or zone.fading or is_instance_valid(_cutscene) or main.parts_panel.visible or panel.is_quit_open():
+		return
+	_ask_parts(true)
+	_apply_gate()
+	main.parts_panel.show_parts(data.acts, act, "now")
+
+## The line being said is only made see-through under the open list, so its box and its answer
+## button never show behind the list; it stays open, and its step goes on afterwards.
+func _ask_parts(on: bool) -> void:
+	asking_parts = on
+	if panel != null and panel.get("dialogue_card") != null:
+		panel.dialogue_card.modulate.a = 0.0 if on else 1.0
+
+func _on_parts_answered(id: String) -> void:
+	if not running:
+		return
+	if asking_parts:
+		_ask_parts(false)
+		_apply_gate()
+	else:
+		_parts_answer = id
+
+## The Skip question or the part list is up: the steps wait.
+func _holding() -> bool:
+	return asking_skip or asking_parts
 
 ## Behind the loading screen: everything is in place; wait until app.gd lifts the screen.
 func _hold_until_released() -> void:
@@ -449,8 +563,12 @@ func _alive(run: int) -> bool:
 ## Waits until `test` is true (checked every frame); false when the tutorial stopped meanwhile.
 func until(test: Callable) -> bool:
 	var run := _run
-	while _alive(run) and (asking_skip or not test.call()):
+	while _alive(run) and (_holding() or not test.call()):
+		var held := _holding()
+		var since := Time.get_ticks_msec()
 		await get_tree().process_frame
+		if held:
+			_held_ms += Time.get_ticks_msec() - since
 	return _alive(run)
 
 # --- Steps ---------------------------------------------------------------------------------------
@@ -610,7 +728,8 @@ func say(speaker: Variant, line: Dictionary, face := "", node: Node3D = null, re
 		await until(func() -> bool: return _replied or _closed or not panel.is_dialogue_visible() or panel.current_line() != _line)
 	else:
 		var read_until := Time.get_ticks_msec() + int((seconds if seconds > 0.0 else reading_seconds(line)) * 1000.0)
-		await until(func() -> bool: return _advance or _closed or Time.get_ticks_msec() >= read_until or not panel.is_dialogue_visible() or panel.current_line() != _line)
+		var held_before := _held_ms
+		await until(func() -> bool: return _advance or _closed or Time.get_ticks_msec() - (_held_ms - held_before) >= read_until or not panel.is_dialogue_visible() or panel.current_line() != _line)
 	_awaiting_reply = false
 	if presence != null:
 		if keep and run == _run:
@@ -683,8 +802,8 @@ func remark(role: String, id: String, values: Dictionary = {}) -> void:
 ## A click or tap (not on a button: the box's ✕, Skip), E or Enter moves the line on. A line
 ## waiting for a reply moves on only by its button, or E / Enter.
 func _input(event: InputEvent) -> void:
-	# The Skip question is up: its buttons answer; nothing moves a line on.
-	if not running or asking_skip:
+	# The Skip question or the part list is up: its buttons answer; nothing moves a line on.
+	if not running or asking_skip or main.parts_panel.visible:
 		return
 	var at: Variant = _press_position(event)
 	if _speaking or _pausing:
@@ -710,7 +829,7 @@ func _press_position(event: InputEvent) -> Variant:
 	return null
 
 func _on_button(at: Vector2) -> bool:
-	var buttons: Array = [_skip_button]
+	var buttons: Array = [_skip_button, _progress_pill]
 	if panel.get("dialogue_card") != null:
 		buttons.append_array(panel.dialogue_card.find_children("*", "BaseButton", true, false))
 	for button in buttons:
@@ -722,7 +841,7 @@ func _on_button(at: Vector2) -> bool:
 ## back (player_controller.gd look_allowed / move_allowed, interaction_controller.gd
 ## interact_allowed).
 func _apply_gate() -> void:
-	var held := running and (_speaking or asking_skip)
+	var held := running and (_speaking or _holding())
 	main.player.look_allowed = bool(_gate.get("look", true)) and not held
 	main.player.move_allowed = bool(_gate.get("move", true)) and not held
 	main.interaction.interact_allowed = bool(_gate.get("use", true)) and not held
@@ -1334,14 +1453,23 @@ func _open_on(spec: Dictionary) -> void:
 ## screen, 17 Nov 2026): every cast member's face close-up, then a look round
 ## (WARM_SPOT_HEADINGS) from each spot of the act: the player's and the cast's places, the "wait"
 ## spots and the walks. Each view is {"transform": Transform3D, "fov": degrees}.
-## `act_index` (default the current act): the later acts' views, drawn behind the title cutscene
+## `act_index` (default the current part, with the rest of the house's parts): the later acts' views, drawn behind the title cutscene
 ## (_play_cutscene(): the market and park acts lagged on first draws, 17 Nov 2026); a "shop" step
 ## adds the shop staff's close-ups and the store's outside spot, a "picnic" its spot.
 func warm_views(act_index := -1) -> Array:
 	var views: Array = []
 	var faces: Array = actors.keys().map(func(role) -> Node: return _face(role, null))
 	var spots: Array[Vector3] = []
-	for spec in data.acts[act if act_index < 0 else act_index].steps:
+	var steps: Array = []
+	if act_index >= 0:
+		steps = data.acts[act_index].steps
+	else:
+		# The current part, and in the house every part up to the cutscene.
+		for i in range(act, data.acts.size()):
+			steps = steps + data.acts[i].steps
+			if not data.acts[i].get("indoors", false) or i + 1 >= data.acts.size() or not data.acts[i + 1].get("indoors", false):
+				break
+	for spec in steps:
 		if str(spec.do) == "cutscene":
 			break
 		var space := _space(str(spec.get("space", "world")))
@@ -1571,7 +1699,7 @@ func _make_guide_talker(actor: Node3D) -> void:
 ## step's "where" (tutorial.json), or the shop trip's phase (tutorial_shop.gd where()); "" while a
 ## line with a button, a fade or the cutscene plays.
 func where_line() -> String:
-	if not running or zone.fading or is_instance_valid(_cutscene):
+	if not running or zone.fading or is_instance_valid(_cutscene) or main.parts_panel.visible:
 		return ""
 	match str(step.get("do", "")):
 		"wait":
@@ -1660,10 +1788,10 @@ func _clear_cast() -> void:
 	_walks.clear()
 	_set_naps(true)
 
-## Act 1 needs the family bathtub's curtain drawn along its rail, hiding the tub (the home's own
+## The house parts need the family bathtub's curtain drawn along its rail, hiding the tub (the home's own
 ## curtain, home_furnishing.gd; in door_animator.gd terms "open" = drawn, and it starts bunched
 ## at the wall), and every other door of the home shut as in a new town (user, 17 Nov 2026: a
-## replay found the front door open); the act's "door" steps open what it needs.
+## replay found the front door open); the part's "door" steps open what it needs.
 func _reset_props() -> void:
 	var home := _space("home")
 	for door in main.doors.keys():
@@ -1738,11 +1866,10 @@ func _make_skip_button() -> void:
 	_skip_button = BonStyle.button("", "soft", "", 1.0, 24.0, Vector2(150, 56))
 	_skip_button.pressed.connect(ask_skip)
 	_skip_layer.add_child(_skip_button)
-	_progress_pill = PanelContainer.new()
+	_progress_pill = BonStyle.button("", "soft_quiet", "chevron_ink", 1.0, 22.0, Vector2(150, 56))
 	_progress_pill.name = "TutorialProgress"
-	_progress_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_progress_label = BonStyle.label("", 22.0, BonStyle.INK, 1.0)
-	_progress_pill.add_child(_progress_label)
+	_progress_pill.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_progress_pill.pressed.connect(show_list)
 	_skip_layer.add_child(_progress_pill)
 
 func _process(_delta: float) -> void:
@@ -1763,32 +1890,28 @@ func _process(_delta: float) -> void:
 	var f := BonStyle.factor(screen, 0.6)
 	var text: String = lexicon.phrase("tutorial.skip", lexicon.native)
 	var progress := progress_text()
-	if _skip_button.text != text or _progress_label.text != progress or not is_equal_approx(_skip_scale, f):
+	if _skip_button.text != text or _progress_pill.text != progress or not is_equal_approx(_skip_scale, f):
 		_skip_button.text = text
 		_skip_scale = f
 		BonStyle.style_button(_skip_button, "soft", f, 24.0)
 		_skip_button.custom_minimum_size = Vector2(150, 56) * f
-		_progress_label.text = progress
-		_progress_label.add_theme_font_size_override("font_size", roundi(22.0 * f))
-		var look := BonStyle.box("soft_quiet", f)
-		look.content_margin_left = 20.0 * f
-		look.content_margin_right = 20.0 * f
-		look.content_margin_top = 6.0 * f
-		look.content_margin_bottom = 8.0 * f
-		_progress_pill.add_theme_stylebox_override("panel", look)
+		_progress_pill.text = progress
+		BonStyle.style_button(_progress_pill, "soft_quiet", f, 22.0)
+		_progress_pill.add_theme_constant_override("icon_max_width", roundi(20.0 * f))
+		_progress_pill.custom_minimum_size = Vector2(150, 56) * f
 	_skip_button.size = _skip_button.get_minimum_size()
 	_progress_pill.size = _progress_pill.get_minimum_size()
 	# Top centre where the HUD clock is (hidden meanwhile); out of the way of the journal, map, help
 	# and Settings, and of an instruction strip (user, 18 Nov 2026: hidden while one shows). The
-	# act marker sits to its left, the pair centred, the marker's middle level with the button's.
+	# part marker sits to its left, the pair centred, the marker's middle level with the button's.
 	var gap := 12.0 * f
 	var left := (screen.x - _progress_pill.size.x - gap - _skip_button.size.x) * 0.5
 	_progress_pill.position = Vector2(left, SKIP_TOP * f + (_skip_button.size.y - _progress_pill.size.y) * 0.5)
 	_skip_button.position = Vector2(left + _progress_pill.size.x + gap, SKIP_TOP * f)
-	_skip_button.visible = not asking_skip and _strip_spec.is_empty() and not (main.hud.is_journal_open() or main.hud.is_map_open() or main.hud.is_help_open() or main.settings_panel.visible)
+	_skip_button.visible = not _holding() and not main.parts_panel.visible and _strip_spec.is_empty() and not (main.hud.is_journal_open() or main.hud.is_map_open() or main.hud.is_help_open() or main.settings_panel.visible)
 	_progress_pill.visible = _skip_button.visible
 
-## "Part 1 of 3": the act being played and the tutorial's act count (data/tutorial.json).
+## "Part 1 of 4": the part being played and how many there are (data/tutorial.json).
 func progress_text() -> String:
 	return lexicon.phrase("tutorial.progress", lexicon.native, {"n": mini(act + 1, data.acts.size()), "total": data.acts.size()})
 
@@ -1800,6 +1923,9 @@ func _stop() -> void:
 	if asking_skip:
 		asking_skip = false
 		panel.hide_quit()
+	_ask_parts(false)
+	if main.parts_panel.visible:
+		main.parts_panel.close()
 	if is_instance_valid(shop):
 		shop.stop()
 		shop.queue_free()
@@ -1847,6 +1973,7 @@ func _hide_clock(on: bool) -> void:
 		clock.set_hidden(on)
 
 func _save(progress: Dictionary) -> void:
+	progress["parts"] = data.acts.size()
 	var manager = ProfileManager.shared()
 	if manager.active_id != "":
 		manager.update(manager.active_id, {"tutorial": progress})

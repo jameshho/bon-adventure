@@ -144,7 +144,7 @@ func start_town(id: String) -> void:
 	await get_tree().process_frame
 	main = (await _load_main_scene()).instantiate()
 	main.staged_loading = true
-	if not bool(ProfileManager.shared().active_profile().get("tutorial", {}).get("done", false)):
+	if ProfileManager.plays_tutorial(ProfileManager.shared().active_profile()):
 		main.initial_units = _first_units()
 	elif NearbyUnits.enabled():
 		main.initial_units = _nearby_first_units()
@@ -178,7 +178,7 @@ func _load_main_scene() -> PackedScene:
 
 func _on_town_ready() -> void:
 	get_viewport().disable_3d = false
-	var resuming := not _resume.is_empty() and bool(ProfileManager.shared().active_profile().get("tutorial", {}).get("done", false))
+	var resuming := not _resume.is_empty() and not ProfileManager.plays_tutorial(ProfileManager.shared().active_profile())
 	if resuming:
 		web_resume.place(main, _resume)
 	_resume = {}
@@ -200,6 +200,10 @@ func _on_town_ready() -> void:
 		if resuming:
 			web_resume.tell_back(main)
 	_load_rest(director)
+	# Stopped after a part (23 Dec 2026): the part list offers the next one. Not after a lost
+	# picture (web_resume.gd): that player was in the middle of something.
+	if not resuming and not tour_waiting().is_empty() and not bool(tour_waiting().get("done", false)):
+		offer_tour()
 
 ## Web: a new build is waiting. In the town, ask the player (web_resume.gd); before that
 ## (title, characters, loading) switch to it now: nothing is lost yet.
@@ -291,7 +295,7 @@ func _load_rest(director: Node) -> void:
 			await town.add_unit(next[0])
 			last = Time.get_ticks_msec()
 			continue
-		if int(director.act) == 0:
+		if director.indoors():
 			continue
 		if now - last >= UNIT_GAP_MS and (_quiet_moment(director) or now - last >= UNIT_WAIT_MAX_MS):
 			await town.add_unit(next[0])
@@ -370,6 +374,29 @@ func _warm_up(director: Node = null) -> void:
 		await get_tree().process_frame
 		steady = steady + 1 if get_process_delta_time() < WARM_FRAME_SECONDS else 0
 	loading.set_progress(1.0)
+
+## The saved progress of a tutorial the player stopped after a part ({} = none waits).
+func tour_waiting() -> Dictionary:
+	var progress: Dictionary = ProfileManager.shared().active_profile().get("tutorial", {})
+	return progress if bool(progress.get("stopped", false)) else {}
+
+## Whether Settings may start the tutorial now: not from the seat of a vehicle.
+func can_tour() -> bool:
+	return main != null and loading == null and not is_instance_valid(main.active_vehicle)
+
+## The part list for a tutorial that was stopped (on opening the game, and Settings' "Go on with
+## the welcome tour"): Keep going plays on from the next part, Not now leaves it waiting.
+func offer_tour() -> void:
+	if not can_tour() or tour_waiting().is_empty() or main.parts_panel.visible:
+		return
+	var panel: Control = main.parts_panel
+	var acts: Array = JSON.parse_string(FileAccess.get_file_as_string(Tutorial.DATA)).acts
+	panel.show_parts(acts, Tutorial.saved_part(tour_waiting(), acts.size()), "offer")
+	if await panel.answered != panel.GO:
+		return
+	for key in TUTORIAL_UNITS:
+		await main.ensure_unit(key)
+	Tutorial.begin(main, false, false, true)
 
 ## Settings' "Replay the welcome tour": the tutorial from the start, in the running town.
 func replay_tutorial() -> void:

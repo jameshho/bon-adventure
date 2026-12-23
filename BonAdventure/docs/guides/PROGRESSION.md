@@ -104,7 +104,7 @@ The first rule that fits wins:
 - Card 2, *Refresh*: the game with the most due words.
 - Card 3, *Something different*: today's rotation, unchanged.
 
-Today a beginner's first three missions belong to milestones 6, 4 and 4. With this they would start with Who's Who?.
+Since 23 Dec 2026 a new player's first three missions are Grocery Run, Who's Who? and Mystery Doors, each on level 1: milestones 2, 1 and 1 (before: 6, 4 and 4). The three reasons above are not built; later missions still come from the rotation.
 
 ## 5. Rewards: pocket money
 
@@ -195,7 +195,7 @@ You left this waiting "for the stars and coins design". The card already draws s
 - New `data/course.json` and `scripts/learning/course.gd` (one shared object: `milestone()`, `next_up()`).
 - `tools/vocabulary_report.gd` also writes `data/game_words.json`, so the game can tell which game holds which due words. It already works these lists out for the words page.
 - Shown in `results_screen.gd`, `game_launcher.gd:327-338` (a "Suggested" mark, those games first) and `passport_panel.gd:185-244`.
-- `missions.gd:27` and `121-134`: the three reasons.
+- `missions.gd` `START` (already the beginner set, 23 Dec 2026) and `pick()`: the three reasons.
 - End of the tutorial: one more line and the arrow to the first step.
 
 *Test:* a new check with made-up saves: a new player gets Who's Who? 1; with 8 due words, a review; never two reviews in a row; an old save with high levels lands on the right milestone; every game level and category named in `course.json` exists.

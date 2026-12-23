@@ -354,4 +354,4 @@ Survey, 16 Dec 2026, from the code and data:
   - XP has no use;
   - pocket money decided but not built;
   - no story.
-- **Tutorial:** 3 acts, all in Spanish from the first line, teaching controls, not Spanish.
+- **Tutorial:** 4 parts (3 acts until 23 Dec 2026), all in Spanish from the first line, teaching controls, not Spanish.

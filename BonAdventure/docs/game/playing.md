@@ -38,10 +38,19 @@ out while Just explore! is ticked; tapping one of its languages turns exploring 
 
 *Screenshot 21 Nov (after the tour the friends stay at the picnic to chat).*
 
-"Welcome to Bon Adventure" runs once for a new profile: wake up in bed, a tour of the house, find
-the hiding friends, buy fruit at the supermarket, visit the statue, then open the journal. It
-can be skipped, and replayed from Settings. Since 25 Nov a small pill beside Skip says which part
-is playing ("Part 1 of 3": house, market, park), and Skip asks first: Stay (green, left) carries
+"Welcome to Bon Adventure" runs once for a new profile. Since 23 Dec it has four parts:
+
+1. **Move around**: get up, look around and walk to the living room.
+2. **Talk and use things**: find the two friends.
+3. **Buy something**: buy fruit at the supermarket.
+4. **Learn a word**: find a new word and see it in your journal.
+
+A small list shows the parts, with a tick on the finished ones. It comes after each part: keep going,
+or stop for now and play freely. Next time the game opens it asks whether to go on; Settings has the
+same button. The "Part 1 of 4" button beside Skip opens the list too
+([views and checks](../evidence/tutorial-parts-20261223/README.md)).
+
+The tour can be skipped, and replayed from Settings. Since 25 Nov Skip asks first: Stay (green, left) carries
 on where it was, Skip (coral, right) ends it
 ([views](../evidence/tutorial-progress-20261125/README.md)). No minigame offers appear while it runs. Since 16 Nov
 the rest of the town loads behind the title card after the house tour (with a progress bar), so
@@ -254,7 +263,8 @@ Current (15 Dec): [missions](../evidence/ui-views-20261215/passport-1280x800.jpg
 
 The Passport button (top right, left of the map) opens three pages. **Missions**: three small jobs,
 each a minigame asked for by its character ("Help Rosa return the missing books!") with its XP and
-**Go there** (the guide arrow); a new player gets Spot the Suspect, Library Helper and Desk Dash. A
+**Go there** (the guide arrow); a new player gets Grocery Run, Who's Who? and
+Mystery Doors, each on its easiest level (since 23 Dec). A
 finished one turns grey and a new mission comes 10 minutes later. Active missions have a gold star on
 the town map. Missions are optional and each rewards on its own. **Town stamps**: floating gold coins
 hidden in 18 buildings ([where](../guides/ACHIEVEMENTS.md#where-the-coins-are)): some need a little

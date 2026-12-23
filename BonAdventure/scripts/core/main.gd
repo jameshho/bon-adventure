@@ -52,6 +52,8 @@ var record_player_panel
 var game_launcher
 ## The short lessons (scripts/ui/lesson_panel.gd, 22 Dec 2026): games list, journal, Lana.
 var lesson_panel
+## The welcome tutorial's part list (scripts/ui/tour_parts_panel.gd, 23 Dec 2026): tutorial.gd, app.gd.
+var parts_panel
 ## The Passport: missions, town stamps, the achievement log (scripts/ui/passport_panel.gd).
 var passport
 ## The stars card after a session of a game with levels (scripts/ui/star_card.gd).
@@ -539,7 +541,7 @@ func _restore_place() -> void:
 		return
 	var profile: Dictionary = preload("res://scripts/core/profile_manager.gd").shared().active_profile()
 	var place := PlayerPlace.read()
-	if not place.is_empty() and dev_spawn_site().is_empty() and bool(profile.get("tutorial", {}).get("done", false)):
+	if not place.is_empty() and dev_spawn_site().is_empty() and not preload("res://scripts/core/profile_manager.gd").plays_tutorial(profile):
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		var spot := PlayerPlace.spawn_for(self, place)

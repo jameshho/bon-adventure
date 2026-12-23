@@ -4,8 +4,9 @@ extends RefCounted
 ## on the Passport's Missions page (passport_panel.gd) and as stars on the town map.
 ##
 ## Rules (user):
-##   - Three slots. A new profile starts with Spot the Suspect, Library Helper and Desk Dash
-##     (START). Playing is optional: any order, or none; every other game still plays as usual.
+##   - Three slots. A new profile starts with Grocery Run, Who's Who? and Mystery Doors
+##     (START; 23 Dec 2026, user: missions a beginner can do), each on its game's level 1 like
+##     every game of a new player. A profile that has missions keeps them. Playing is optional: any order, or none; every other game still plays as usual.
 ##   - A mission is done when its game finishes with its target reached, by any route (the NPC,
 ##     the picker): the board's ended() with "completed". Each one rewards on its own: its XP
 ##     (data/activities.json "mission_xp", default XP) through achievements.gd, and the
@@ -24,7 +25,7 @@ const Board := preload("res://scripts/learning/activity_board.gd")
 const Achievements := preload("res://scripts/learning/achievements.gd")
 const FILE := "missions.json"
 const SLOTS := 3
-const START := ["lineup_rocco", "library_rosa", "grammar_lana"]
+const START := ["shop_supermarket", "family_dr_li", "mystery_luna"]
 const REFRESH := 600
 const XP := 30
 const FAVOURITE := 0.25

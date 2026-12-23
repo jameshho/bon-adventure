@@ -82,6 +82,13 @@ func get_profile(id: String) -> Dictionary:
 func active_profile() -> Dictionary:
 	return get_profile(active_id)
 
+## True when the welcome tutorial plays as soon as this profile's town has loaded: not finished or
+## skipped ("done"), and not stopped after one of its parts ("stopped"; 23 Dec 2026, tutorial.gd):
+## a player who stopped comes back to the free town, where the part list offers the next part.
+static func plays_tutorial(profile: Dictionary) -> bool:
+	var progress: Dictionary = profile.get("tutorial", {})
+	return not bool(progress.get("done", false)) and not bool(progress.get("stopped", false))
+
 func can_create() -> bool:
 	return index.profiles.size() < MAX_PROFILES
 

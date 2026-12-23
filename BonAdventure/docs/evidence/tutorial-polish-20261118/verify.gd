@@ -52,6 +52,8 @@ extends SceneTree
 ## UI-07 (25 Nov 2026, tutorial-progress-20261125): the act marker beside Skip says "Part n of 3"
 ## in each act, and at the replay Skip asks first: Stay (green, left) keeps the tutorial where it
 ## was (steps and the player held meanwhile), Skip (coral, right) ends it.
+## Four parts (23 Dec 2026, tutorial-parts-20261223 checks stopping, going on and old saves): the
+## part list comes after each part and at the end, and this run keeps going each time.
 ## With graphics (no --headless) it also saves views in this folder (see shot() calls).
 ## Writes profile saves: isolated HOME, refuses to run when saves exist:
 ## HOME=<scratch>/home VT_FOCUS=all VT_SPAWN=none godot --headless --path . --script res://docs/evidence/tutorial-polish-20261118/verify.gd
@@ -252,15 +254,22 @@ func replay() -> void:
 	await shot("replay-wake")
 	await skip_confirm()
 
-## The act marker: "Part n of 3" (UI-07).
+## The part marker: "Part n of 4" (UI-07).
 func check_progress(n: int) -> void:
-	var text := phrase("tutorial.progress", {"n": n, "total": 3})
-	check(tutorial.progress_text() == text and tutorial._progress_label.text == text, "the act marker says '%s' (%s)" % [text, tutorial._progress_label.text])
+	var text := phrase("tutorial.progress", {"n": n, "total": 4})
+	check(tutorial.progress_text() == text and tutorial._progress_pill.text == text, "the part marker says '%s' (%s)" % [text, tutorial._progress_pill.text])
+
+## The part list after part `n` (`mode` "break", "end" after the last): answered with its main button.
+func keep_going(n: int, mode := "break") -> void:
+	var list: Node = main.parts_panel
+	check(await wait_until(func() -> bool: return list.visible, 30.0) and list.mode == mode and list.done == n, "the part list comes after part %d (%s, %d done)" % [n, list.mode, list.done])
+	if list.visible:
+		list.buttons[list.DONE if mode == "end" else list.GO].pressed.emit()
 
 ## Skip asks first (UI-07): Stay keeps the tutorial where it was, Skip ends it.
 func skip_confirm() -> void:
 	var panel: Node = main.shop_panel
-	check(await wait_until(func() -> bool: return tutorial._skip_button.visible, 10.0) and tutorial._progress_pill.visible, "the Skip button and the act marker show at the replay")
+	check(await wait_until(func() -> bool: return tutorial._skip_button.visible, 10.0) and tutorial._progress_pill.visible, "the Skip button and the part marker show at the replay")
 	check_progress(1)
 	var line: Dictionary = panel.current_line()
 	var step: Dictionary = tutorial.step
@@ -398,6 +407,7 @@ func act_house() -> void:
 	check(filter.call(Interactable.on(tutorial.actors.guide)), "BonBon can be talked to")
 	var site: Node3D = tutorial._space("home")
 	await teleport(site.to_global(Vector3(-1.4, 0.0, 6.2)), site.global_basis * Vector3(-1, 0, 0))
+	await keep_going(1)
 	# Consecutive lines: a click moves the first on, the next comes after the gap.
 	check(await wait_line("tutorial.meet_friends"), "BonBon: I want you to meet my friends")
 	var meet_at := Time.get_ticks_msec()
@@ -426,8 +436,11 @@ func act_house() -> void:
 	check(await wait_until(func() -> bool: return not is_instance_valid(reveal) or reveal.skippable, 120.0), "it says 'Click or tap to skip' once ready")
 	check(main.pending_units.is_empty(), "every building is in by then (%d left)" % main.pending_units.size())
 	var skipped_at := Time.get_ticks_msec()
+	fast = false
 	reveal.skip_requested.emit()
 	check(await wait_until(func() -> bool: return not is_instance_valid(tutorial._cutscene) or tutorial._cutscene != reveal, 3.0), "a click skips the reveal (%.1f s)" % ((Time.get_ticks_msec() - skipped_at) / 1000.0))
+	fast = true
+	await keep_going(2)
 
 ## The hunt: the bedroom friend first (either order), hints, doors, then the curtain with E.
 func find_friends(site: Node3D) -> void:
@@ -529,8 +542,8 @@ func find_friends(site: Node3D) -> void:
 # --- Act 2 -----------------------------------------------------------------------------------
 
 func act_market() -> void:
-	check(await wait_until(func() -> bool: return tutorial.act == 1 and shown() == phrase("tutorial.picnic"), 30.0), "the market act opens at the supermarket with the picnic idea")
-	check_progress(2)
+	check(await wait_until(func() -> bool: return tutorial.act == 2 and shown() == phrase("tutorial.picnic"), 30.0), "the market act opens at the supermarket with the picnic idea")
+	check_progress(3)
 	fast = false
 	# The cast stands behind the player (user, 18 Nov 2026) and stays put the whole act.
 	var ahead: Vector3 = -main.player.global_basis.z
@@ -689,12 +702,13 @@ func act_market() -> void:
 		var pos: Vector3 = tutorial.actors[role].global_position
 		var want: Array = after_shop.get(role, {}).get("at", [0.0, 0.0, 0.0])
 		check(Vector2(pos.x, pos.z).distance_to(Vector2(want[0], want[2])) < 0.05, "%s waits at its after-shop spot outside the store (%s)" % [role, pos])
+	await keep_going(3)
 
 # --- Act 3 -----------------------------------------------------------------------------------
 
 func act_park() -> void:
-	check(await wait_until(func() -> bool: return tutorial.act == 2 and shown() == phrase("tutorial.look_over_there"), 30.0), "the park act: look over there")
-	check_progress(3)
+	check(await wait_until(func() -> bool: return tutorial.act == 3 and shown() == phrase("tutorial.look_over_there"), 30.0), "the park act: look over there")
+	check_progress(4)
 	await wait_until(func() -> bool: return str(tutorial.step.get("for", "")) == "study")
 	check(tutorial.strip.text == phrase("tutorial.ui_click_statue"), "the strip: click the statue")
 	var statue: Node3D = main.apartment.get_node("WashingtonStatue")
@@ -734,6 +748,7 @@ func act_park() -> void:
 		main.camera.make_current()
 		look.queue_free()
 	check(await wait_line("tutorial.goodbye", {}, 20.0), "BonBon's goodbye")
+	await keep_going(4, "end")
 
 ## The journal button, cropped and enlarged.
 func book_icon() -> void:

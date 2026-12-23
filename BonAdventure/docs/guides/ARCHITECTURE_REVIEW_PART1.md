@@ -1496,6 +1496,39 @@ Bon Adventure" is played once per profile after the town loads (`app.gd` `_on_to
 `data/tutorial.json`; checks and tools that load `main.tscn` directly have no profile and never
 see it.
 
+### The four parts
+
+**Since 23 Dec 2026 (user).** The three acts (house, market, park) are now four parts, each with a
+name and one goal. This wins over "act 1 to 3" in the dated notes below. The fifth proposed part
+(Learn and play, at school) was declined.
+
+| Part | Goal | Plays | `acts` id |
+| --- | --- | --- | --- |
+| 1 Move around | Get up, look around and walk to the living room | waking up to BonBon by the chair | `move` |
+| 2 Talk and use things | Find the two friends | the hunt, the front door, the town reveal | `friends` |
+| 3 Buy something | Buy fruit at the supermarket | the shopping trip | `market` |
+| 4 Learn a word | Find a new word and see it in your journal | the statue, the journal, the picnic | `park` |
+
+- **The list** (`scripts/ui/tour_parts_panel.gd`, `Main.parts_panel`): every part with its goal, a tick
+  when finished, a blue edge on the one that is on or next. It opens after each part (Keep going / Stop
+  for now), at the end (Explore), and from the "Part n of 4" pill beside Skip, where the steps and the
+  line being read wait until it closes (`show_list()`, `_holding()`); the line's box is see-through
+  meanwhile (`_ask_parts()`), so its answer button never shows behind the list.
+- **Stop for now** (`stop_here()`): the screen dims, the rest of the town loads, and the player goes on
+  freely from where they stand. When the game is opened again the town comes first, then the list with
+  Keep going / Not now (`app.gd` `offer_tour()`); Settings' tour button says "Go on with the welcome tour"
+  meanwhile. That button hides while the player drives.
+- **Saved** in the profile: `"tutorial": {"act", "parts", "done", "stopped"}`. `act` is the part
+  (from 0), saved when it starts and again as soon as the one before it ends. `parts` is 4; a save
+  without it is from the three acts and is mapped by `saved_part()`: house → part 1, market → part 3,
+  park → part 4. The house starts again from waking up, as it did before. `done` stays true while a
+  finished tutorial is replayed. `ProfileManager.plays_tutorial()` is the one test for "plays on opening".
+- **Data:** an entry of `acts` has `name`, `goal` (phrase ids) and `indoors` (parts 1 and 2: no building
+  is added meanwhile). A part must begin with a `place` step for the player and the whole cast (after
+  `door` steps at most), so it can be opened alone.
+- **Checks:** `tutorial` (all parts in one go), `tutorial_parts_saves`, `_home`, `_market`, `_park`
+  ([record](../evidence/tutorial-parts-20261223/README.md)).
+
 | Part | Where |
 | --- | --- |
 | Acts and steps (place, say, hint, wait for stand / view / move / near / door / use / study / journal, door, walk, cutscene, shop, words, lock, confine; since 17 Nov 2026 also controls, strip, pause, find and a `place` with a `picnic`) | `data/tutorial.json` (its `about` explains the fields); spaces are a unit's site (`home`, town units) or `world` (metres) |
@@ -1508,10 +1541,10 @@ see it.
 | Word cards (clicking a plain object to learn its word) | Off from the start (`interaction_controller.gd` `word_cards`) until the park act's `words` step, just before the statue (user, 13 Nov 2026); interactables and the shop cart's pick hook still work; `_stop()` turns them back on. Since 14 Nov 2026 (user) a card opened during the tutorial closes by itself after `card_seconds` (3.5 s, `data/tutorial.json` → `interaction_controller.gd` `card_seconds`; 0 = stays until dismissed, the default outside the tutorial) |
 | Hidden props | `data/tutorial.json` `hide` (node paths under the town): the mahjong table with its players (user, 14 Nov 2026) is hidden, not solid and its seats and talker are off while the tutorial runs (`tutorial.gd` `_hide()`, as for the house twins); its render-batched copies are shrunk away and back with `render_culling.gd` `show_batched()` (hiding the node alone leaves the merged copy drawn). Back when the tutorial ends or is skipped |
 | Talking to BonBon | The guide's standing plush is a TALK [interactable](#interaction-system) (`_make_guide_talker()`, the same settings as a minigame host's talker; no "!"). While a `wait` step runs, E, a click or a tap on her says that step's `where` line (`data/tutorial.json`; `where_line()`); in the shop act the trip's phase decides (`tutorial_shop.gd` `where()`: fruit, till, walk out). Not offered while a line with a Next button, the cashier's request, a fade or the cutscene is up (13 Nov 2026) |
-| Progress | The profile's `"tutorial": {"act", "done"}` (`profile_manager.gd` `update()`), saved at the start of each act (each act begins with a `place` step, so it can resume there) |
-| Skip / Replay | Since 25 Nov 2026 (UI-07) Skip asks first: `ask_skip()` opens the dialogue panel's shared quit card (`shop_order_panel.gd` `show_quit()`) with `tutorial.skip_confirm`, Stay (`skip_stay`, green, left) and Skip (`skip_yes`, coral, right); while it is up (`asking_skip`) `until()` holds every step, the player is held (`_apply_gate()`) and clicks do not move a line on; Stay carries on where it was. Beside the button an act marker pill (`progress_text()`, `tutorial.progress`: "Part 1 of 3", the act count from `data/tutorial.json`), shown and hidden with it ([views](../evidence/tutorial-progress-20261125/README.md); checked by `tutorial`). The "Skip tutorial" button (`tutorial.skip`, says what it skips since 14 Nov 2026; it widens to its text; top centre, below the clock, hidden behind the journal, map, help and Settings; a BonStyle soft blue pill since 18 Nov 2026, restyled only when the window scale changes) ends it and places the player at `skip_to` outside the home; Settings' "Replay the welcome tour" (`app.gd` `replay_tutorial()`) restarts it in the running town |
+| Progress | The profile's `"tutorial"` entry (`profile_manager.gd` `update()`), saved at the start of each part ([the four parts](#the-four-parts)) |
+| Skip / Replay | Since 25 Nov 2026 (UI-07) Skip asks first: `ask_skip()` opens the dialogue panel's shared quit card (`shop_order_panel.gd` `show_quit()`) with `tutorial.skip_confirm`, Stay (`skip_stay`, green, left) and Skip (`skip_yes`, coral, right); while it is up (`asking_skip`) `until()` holds every step, the player is held (`_apply_gate()`) and clicks do not move a line on; Stay carries on where it was. Beside the button a part marker pill (`progress_text()`, `tutorial.progress`: "Part 1 of 4", the count from `data/tutorial.json`; since 23 Dec 2026 it opens the part list), shown and hidden with it ([views](../evidence/tutorial-progress-20261125/README.md); checked by `tutorial`). The "Skip tutorial" button (`tutorial.skip`, says what it skips since 14 Nov 2026; it widens to its text; top centre, below the clock, hidden behind the journal, map, help and Settings; a BonStyle soft blue pill since 18 Nov 2026, restyled only when the window scale changes) ends it and places the player at `skip_to` outside the home; Settings' "Replay the welcome tour" (`app.gd` `replay_tutorial()`) restarts it in the running town |
 | Start behind the loading screen (17 Nov 2026, user: the first dialogue boxes in the house lagged on the web; a longer first load is fine if the bar shows real progress) | `app.gd` `_on_town_ready()` starts the tutorial with `Tutorial.begin(main, false, true)` (`covered`) while the loading screen is still up: the cast is built one plush per frame (`cast_built` / `cast_total` move the bar), the act's first `place` step puts the player and the cast in place without a fade and the director holds there (`prepared`; only `place`, `door`, `lock`, `confine`, `words` steps run while covered). The warm-up then looks round from the bed and draws every view the act shows up to its cutscene (`warm_views()`: each cast member's face close-up, then four headings from each spot of the act's place, walk and wait steps, 1.8 m up, spots closer than 1.5 m merged) and the dialogue box once (`warm_dialogue()`), so their shaders compile behind the screen; then `release()` and the `open_on` close-up starts. The loading bar: scene file 0–15 % (read in the background where threads exist), town build steps to 55 % (weighted, `main.gd` `LOADING_STEP_WEIGHTS`), cast to 70 %, one share per warm-up view to 100 %. Measured: [tutorial-lag-20261117](../evidence/tutorial-lag-20261117/README.md) |
-| Cutscene | The loading screen's town pictures with the title (`loading_screen.gd` `show_title()`). Since 16 Nov 2026 (user: the house act lagged) it is also the loading screen for the buildings not loaded yet: `app.gd` `_load_rest()` adds none during the house act and all of them, one after another, while the cutscene is up; it stays at least `cutscene_seconds` (7 s) and until they are in, at most `cutscene_max_seconds` (60 s), with the progress bar under the title ([staged loading](MODULAR_TOWN.md#units-added-while-the-game-runs-home-first--13-november-2026)) |
+| Cutscene | The loading screen's town pictures with the title (`loading_screen.gd` `show_title()`). Since 16 Nov 2026 (user: the house act lagged) it is also the loading screen for the buildings not loaded yet: `app.gd` `_load_rest()` adds none during the house parts and all of them, one after another, while the cutscene is up; it stays at least `cutscene_seconds` (7 s) and until they are in, at most `cutscene_max_seconds` (60 s), with the progress bar under the title ([staged loading](MODULAR_TOWN.md#units-added-while-the-game-runs-home-first--13-november-2026)) |
 
 **Review 2, 21 Nov 2026 (user).** Where this disagrees with the notes below, this wins. Checked
 from the market act on (64 checks, 0 failures, with views):

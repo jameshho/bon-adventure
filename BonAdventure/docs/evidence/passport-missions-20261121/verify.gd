@@ -37,6 +37,11 @@ func run() -> void:
 	var passport = game.passport
 	check(passport != null and passport.corner_button.visible, "the Passport corner button shows")
 	check(missions.slots.map(func(s): return s.game) == Missions.START, "a new profile starts with %s" % [Missions.START])
+	# Missions a beginner can do (23 Dec 2026, user), each on its easiest level.
+	check(Missions.START == ["shop_supermarket", "family_dr_li", "mystery_luna"], "the first missions are Grocery Run, Who's Who? and Mystery Doors")
+	var levels = preload("res://scripts/learning/game_progress.gd").shared()
+	for id in Missions.START:
+		check(levels.count(id) > 1 and levels.level(id) == 1 and missions.candidates().has(id), "%s starts on its easiest level" % id)
 	for id in missions.candidates():
 		check(UiText.has("missions." + id) and UiText.has("missions_desc." + id), "mission text for " + id)
 	for id in tracker.order:
@@ -47,9 +52,9 @@ func run() -> void:
 	await shot("missions-new")
 	# A mission is done when its game finishes (here: the board's ended signal).
 	game.passport.close()
-	preload("res://scripts/learning/activity_board.gd").shared().ended.emit("library_rosa", {"completed": true, "rounds": 3, "target": 3})
-	check(missions.is_done(1), "finishing Library Helper completes its mission")
-	check(tracker.is_unlocked("mission_1") and tracker.is_unlocked("game.library_rosa"), "first mission and first game achievements unlock")
+	preload("res://scripts/learning/activity_board.gd").shared().ended.emit("family_dr_li", {"completed": true, "rounds": 3, "target": 3})
+	check(missions.is_done(1), "finishing Who's Who? completes its mission")
+	check(tracker.is_unlocked("mission_1") and tracker.is_unlocked("game.family_dr_li"), "first mission and first game achievements unlock")
 	check(tracker.xp() == 30 + 10 + 10, "XP: mission 30 + mission_1 10 + game 10 (got %d)" % tracker.xp())
 	check(missions.seconds_left(1) > 590, "a new mission in about 10 minutes (%d s)" % missions.seconds_left(1))
 	passport.open()
@@ -59,8 +64,18 @@ func run() -> void:
 	await shot("missions-one-done")
 	missions.clock_offset = 601
 	missions.refresh()
-	check(not missions.is_done(1) and missions.slots[1].game != "library_rosa" and missions.slots[1].game not in [missions.slots[0].game, missions.slots[2].game], "after 10 minutes a different game fills the slot (%s)" % missions.slots[1].game)
+	check(not missions.is_done(1) and missions.slots[1].game != "family_dr_li" and missions.slots[1].game not in [missions.slots[0].game, missions.slots[2].game], "after 10 minutes a different game fills the slot (%s)" % missions.slots[1].game)
 	missions.clock_offset = 0
+	# A profile that already has missions keeps them (the first three before 23 Dec 2026).
+	var kept: Array = missions.slots.duplicate(true)
+	var old := ["lineup_rocco", "library_rosa", "grammar_lana"]
+	missions.slots = old.map(func(id): return {"game": id, "since": missions.now(), "done_at": 0})
+	missions.save()
+	var again = Missions.new()
+	again.load_saved()
+	check(again.slots.map(func(s): return s.game) == old, "a profile with missions keeps them (%s)" % [again.slots.map(func(s): return s.game)])
+	missions.slots = kept
+	missions.save()
 	# Go there: the guide arrow points at the mission's game.
 	var target: String = missions.slots[0].game
 	passport.go_there(target)

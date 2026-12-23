@@ -10,7 +10,7 @@ Player-facing summary: [game guide](../game/playing.md#passport-missions-stamps-
 | Topic | Decision | Status |
 | --- | --- | --- |
 | Missions | Three at a time, each points at one minigame in character-driven words ("Help Officer Rocco catch a suspect!") | Built |
-| New player | Spot the Suspect, Library Helper, Desk Dash | Built |
+| New player | Grocery Run, Who's Who?, Mystery Doors, each on level 1 (23 Dec 2026, user: missions a beginner can do; before: Spot the Suspect, Library Helper, Desk Dash). A profile that has missions keeps them | Built |
 | After a mission | Its card turns grey with a check and "A new mission in 9:59", counting down; 10 real minutes later a new one fills the slot | Built |
 | Daily reset | The mockup's "Resets in 14 h" was **not** adopted: the 10-minute rule replaces it (assumed; the question went unanswered) | Built as assumed |
 | Optional | Any order, or none; every game still plays from its NPC and the ▶ picker | Built |

@@ -108,7 +108,7 @@ Written 22 Dec 2026 from the code and data at commit fdd6f252. Everything here w
 
 8. **Playing on earns nothing.** A better star result, a new level or newly known words give no XP or anything else. XP is only added at `achievements.gd:147` and `missions.gd:149`.
 
-9. **Nobody points the way.** The tutorial ends with "The whole town is now yours to explore." The first three missions are Spot the Suspect, Library Helper and Desk Dash (`missions.gd:27`). The course proposal puts those in its milestones 6, 4 and 4, so a beginner is sent to the later material first.
+9. **Nobody points the way.** The tutorial ends with "The whole town is now yours to explore." Since 23 Dec 2026 a new player's first three missions are ones a beginner can do: Grocery Run, Who's Who? and Mystery Doors, each on level 1 (`missions.gd` `START`; the course proposal's milestones 2, 1 and 1). Before, they were Spot the Suspect, Library Helper and Desk Dash (milestones 6, 4 and 4). After those three, nothing chooses the next step yet.
 
 10. **598 of the 810 words are never tested in Spanish.** That includes 91 of the 164 starter words, among them *door, hand, eye, chair, table, bed, school, kitchen, left, morning, night, hot, cold, to go* and *to open*. No game tests clothes, furniture, places or building parts.
 
