@@ -135,5 +135,5 @@ file lists buildings or `spawn=`.
   local bundle `vocabulary-town-full-history-20261116.bundle` (it was in the old workspace root; it was
   not found after the workspace moved to `~/Documents/Projects` on 15 Dec 2026).
 - **Commit finished, tested work without asking** (user, 24 Dec 2026), small, with a clear message, and tell the user afterwards.
-  Uncommitted edits you did not make are the user's or another session's: list them and never mix them in. Pushing and publishing need an explicit yes.
+  Uncommitted edits you did not make are the user's or another session's: list them and never mix them in. Never push, publish, rewrite history or change branches without an explicit yes.
 - Commit one finished, verified piece of work at a time, not every small edit.
