@@ -1,6 +1,11 @@
 extends SceneTree
 ## Words, click areas, bodies and seats of the base and playground scenes, before and after.
 ## godot --headless --path . --script res://docs/evidence/soft-outdoors-20261223/verify.gd -- <folder with the old base.scn and playground.scn>
+## Seats and beds are found by the game's own rules (scripts/player/seating_controller.gd).
+class Seats extends "res://scripts/player/seating_controller.gd":
+	func make_interactables() -> void:
+		pass
+
 func town_place(root: Node, node: Node) -> Transform3D:
 	var t := Transform3D.IDENTITY
 	while node != root and node != null:
@@ -24,18 +29,25 @@ func read(path: String) -> Dictionary:
 			var box: AABB = at * node.shape.get_debug_mesh().get_aabb()
 			var line := "%s at %.2f %.2f %.2f size %.2f %.2f %.2f" % [title, box.position.x, box.position.y, box.position.z, box.size.x, box.size.y, box.size.z]
 			found["areas" if node.get_parent() is Area3D else "bodies"][line] = true
-		if node.has_meta("seat") or node.has_meta("seat_kind") or node.is_in_group("seats"):
-			found.seats["%s at %s" % [title, place]] = true
 		if node.get_script() != null:
 			found.scripts["%s %s at %s" % [title, node.get_script().resource_path, place]] = true
+	get_root().add_child(root)
+	await process_frame
+	var seating := Seats.new()
+	seating.add_seats(root)
+	for seat in seating.seats:
+		found.seats["%s at %.1f %.1f %.1f facing %.1f %.1f" % [seat.label, seat.point.x, seat.point.y, seat.point.z, seat.forward.x + 0.0, seat.forward.z + 0.0]] = true
+	seating.free()
 	root.free()
 	return found
 
-func _init() -> void:
+func _initialize() -> void:
 	var folder: String = OS.get_cmdline_user_args()[0]
 	for unit in ["base", "playground"]:
-		var old := read("%s/%s.scn" % [folder, unit])
-		var now := read("res://scenes/town/%s.scn" % unit)
+		if not FileAccess.file_exists("%s/%s.scn" % [folder, unit]):
+			continue
+		var old := await read("%s/%s.scn" % [folder, unit])
+		var now := await read("res://scenes/town/%s.scn" % unit)
 		for kind in old:
 			var gone: Array = old[kind].keys().filter(func(k): return not now[kind].has(k))
 			var added: Array = now[kind].keys().filter(func(k): return not old[kind].has(k))

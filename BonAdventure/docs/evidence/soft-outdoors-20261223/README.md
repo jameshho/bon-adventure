@@ -9,6 +9,7 @@ Not yet reviewed by the user. Before is left, after is right.
 - [Gazebo](gazebo.jpg): tiled roof, round posts with blue feet, planked floor.
 - [Paths](paths.jpg), seen from above: walks from the street to the home, the three piers, the airport, the barn and the hen house. The furniture lot joins the sports lot instead of cutting across the lawn. The zoo paths that ended at a fence are gone.
 - [Forecourts](forecourts.jpg): Pizza and Burger's paving no longer covers its parking bays, and the loose strips beside the supermarket and the bank are gone. These come with the later steps `light_outdoors` (base) and `joined_paths` (bank, supermarket).
+- [East gate and burger forecourt](east-gate.jpg): the crossing that ended at the zoo fence now joins the park's east gate, with a walk on to the supermarket's door. The birch in the way moved 2 m. The wedge of grass across the ring road near the bakery is closed.
 
 Code: `scripts/buildings/soft_outdoors.gd`, `joined_paths.gd`, `light_outdoors.gd`, `town_roofs.gd` (the two shops' strips).
 
@@ -52,4 +53,6 @@ Start of the round to the lighter base step, measured before the park rebuild. T
 base.scn 15,091,943 → 15,397,896 bytes; playground.scn 167,025 → 446,628 bytes.
 
 ## Checks
-`verify.gd` compares words, click areas and bodies with older scenes (pass a folder that holds them). Base: 1240 of 1240 words, 621 of 621 click areas; one crosswalk stripe and two hedges moved. Playground: all the same. It found no seats in either version, so it says nothing about seats.
+`verify.gd` compares words, click areas and bodies with older scenes (pass a folder that holds them). Base: 1240 of 1240 words, 621 of 621 click areas; one crosswalk stripe and two hedges moved, later nine crosswalk stripes and one birch. Playground: all the same. Seats are counted with the game's own rules: 43 of 43 in the base.
+
+The lighter step on the finished park (24 Dec, 39 views): triangles 1 to 34% lower in all but one view (inside the zoo +3.3%, moving animals); draws equal or lower except zoo inside +6 and plaza +2. base.scn 12,309,632 → 12,255,757 bytes.

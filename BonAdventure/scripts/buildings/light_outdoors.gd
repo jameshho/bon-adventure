@@ -6,6 +6,8 @@ const Kit := preload("res://scripts/world/soft_kit.gd")
 const Soft := preload("res://scripts/buildings/soft_outdoors.gd")
 const Roofs := preload("res://scripts/buildings/soft_roofs.gd")
 const Palette := preload("res://scripts/core/game_palette.gd")
+const Joined := preload("res://scripts/buildings/joined_paths.gd")
+const EAST_GATE := 139.0                       # z of the park's east gate walk
 const LIGHT := Palette.TRIM
 const PENS := {"SAVANNA": "d8c987", "FOREST": "8bb068", "BAMBOO GROVE": "a3cb74", "WILDLIFE PLAINS": "b3c978"}
 const KEEP := {"Island beaches": .55, "Coastal shallows": .5}   # share of the triangles kept
@@ -13,6 +15,7 @@ const KEEP := {"Island beaches": .55, "Coastal shallows": .5}   # share of the t
 static func build(town: Node3D) -> void:
 	var before := _triangles(town)
 	_forecourts(town)
+	_road_seam(town)
 	_join_paving(town)
 	_pens(town)
 	_ponds(town)
@@ -47,7 +50,8 @@ static func _hang(parent: Node, title: String, points: PackedVector3Array, norma
 
 ## Pizza and Burger's forecourt lay over its parking bays and stopped short of the wall: it now runs
 ## from the wall to the bays (user, 24 Dec 2026: no odd paths). The strip north of the supermarket's
-## door led nowhere: gone.
+## door led nowhere: it is now a walk from the pavement at the park's east gate to that door, and the
+## crossing that ended at the zoo's fence has moved 13 m to the gate.
 static func _forecourts(town: Node3D) -> void:
 	var pad := town.get_node("OutdoorDressing/Forecourt paving10") as MeshInstance3D
 	var box := BoxMesh.new()
@@ -57,6 +61,52 @@ static func _forecourts(town: Node3D) -> void:
 	var strip := town.get_node("OutdoorDressing/Forecourt paving8")
 	strip.get_parent().remove_child(strip)
 	strip.free()
+	var bank := town.get_node("Bank entrance connection") as MeshInstance3D
+	var parts := {"points": PackedVector3Array(), "ids": PackedInt32Array()}
+	var line := PackedVector3Array([Vector3(-119.4, 0, EAST_GATE), Vector3(-130.1, 0, EAST_GATE)])
+	Joined._strip(parts, line, 2.4, .06)
+	Joined._strip(parts, PackedVector3Array([Vector3(-128.9, 0, EAST_GATE - 1.2), Vector3(-128.9, 0, 127.5)]), 2.4, .06)
+	var walk := Joined._view(town, "Supermarket walk", parts)
+	walk.material_override = bank.material_override
+	walk.set_meta("map_kind", "ribbon")
+	walk.set_meta("map_color", bank.get_meta("map_color"))
+	walk.set_meta("map_ribbon_points", PackedVector3Array([line[0], Vector3(-128.9, 0, EAST_GATE), Vector3(-128.9, 0, 127.5)]))
+	walk.set_meta("map_ribbon_width", 2.4)
+	var moved := 0
+	for i in range(64, 73):
+		var stripe := town.get_node("Reference crossing%d" % i) as Node3D
+		assert(absf(stripe.position.z - 126.0) < .1 and stripe.position.x < -100.0, "light_outdoors: not the zoo crossing")
+		stripe.position.z = EAST_GATE
+		moved += 1
+	# The birch that stood on the new walk moves 2 m.
+	for node in town.get_node("OutdoorDressing").get_children():
+		if node is Node3D and node.has_meta("word_key") and Vector2(node.position.x + 124.2, node.position.z - EAST_GATE).length() < 2.6:
+			print("BASE light_outdoors: %s %s at %s moved off the walk" % [node.name, node.get_meta("word_key"), node.position])
+			node.position.z = EAST_GATE + 2.7
+	preload("res://scripts/buildings/road_markings.gd").build(town)
+	print("BASE light_outdoors: %d stripes now at the east gate" % moved)
+
+## Where the ring road's first and last pieces meet, a wedge of grass showed across half the road: the
+## first cross-section now starts on the last one's line.
+static func _road_seam(town: Node3D) -> void:
+	var moved := 0
+	for title in ["Loop road sidewalks", "Loop road curbs", "Curving neighborhood road"]:
+		var view := town.get_node(title) as MeshInstance3D
+		var old := view.mesh as ArrayMesh
+		var mesh := ArrayMesh.new()
+		mesh.resource_name = old.resource_name
+		for s in old.get_surface_count():
+			var arrays := old.surface_get_arrays(s)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for i in points.size():
+				if points[i].x > 103.0 and points[i].z > 184.1 and points[i].z < 184.4:
+					points[i].z = 184.0
+					moved += 1
+			arrays[Mesh.ARRAY_VERTEX] = points
+			mesh.add_surface_from_arrays(old.surface_get_primitive_type(s), arrays, [], {}, old.surface_get_format(s) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+			mesh.surface_set_material(s, old.surface_get_material(s))
+		view.mesh = mesh
+	print("BASE light_outdoors: %d corners closed the road's seam" % moved)
 
 # --- Paving --------------------------------------------------------------------------------------
 
@@ -85,7 +135,7 @@ static func _join_paving(town: Node3D) -> void:
 	var count := 0
 	for node in town.get_children() + holder.get_children():
 		var view := node as MeshInstance3D
-		if view == null or view.mesh == null or not view.material_override in [paving, stone] or view.get_child_count() > 0:
+		if view == null or view.mesh == null or not view.material_override in [paving, stone] or view.get_child_count() > 0 or view.has_meta("range_trimmed"):
 			continue
 		var place: Transform3D = town.global_transform.affine_inverse() * view.global_transform
 		var area := _area(place * view.mesh.get_aabb().get_center())

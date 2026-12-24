@@ -4,7 +4,7 @@ extends RefCounted
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bakery
 ## Never rename or remove a baked step (add a new one that undoes it).
 ## Record: docs/guides/TOWN_DESIGN_BRIEF.md "Supermarket product art — 8 November 2026" (reuse).
-const STEPS := ["shop_products", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "table_meals", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "chair_seats", "counter_collision", "counter_collision_2", "soft_chairs", "soft_cafe"]
+const STEPS := ["shop_products", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "table_meals", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "chair_seats", "counter_collision", "counter_collision_2", "soft_chairs", "soft_cafe", "soft_roof"]
 const Products = preload("res://scripts/buildings/supermarket_products.gd")
 const INTERIOR := "Buildings/BakeryCafe/Interior"
 ## Plain bottles in the drinks fridge by colour, and the three drink words, as product models.
@@ -245,3 +245,7 @@ func soft_chairs(town: Node3D, _game) -> void:
 ## The café redrawn in cream, rose and sea green (user, 23 Dec 2026: scripts/buildings/cafe_room.gd).
 func soft_cafe(town: Node3D, game) -> void:
 	preload("res://scripts/buildings/cafe_room.gd").new().build(town, game)
+
+## Soft tiled roof in the town's roof colours (24 Dec 2026; scripts/buildings/town_roofs.gd).
+func soft_roof(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/town_roofs.gd").unit(town, "bakery")
