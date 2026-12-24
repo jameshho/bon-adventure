@@ -285,6 +285,9 @@ started from it **record practice** like any other (the practice log is no longe
   new game or a changed character; since 24 Dec 2026), else its icon (`ICONS` in `game_launcher.gd`, drawn by `ui_icons.gd`), its short
   name (`games.<id>`, [names](#minigame-index)) and who and where (`games_host.<id>`). A tap
   selects it; tiles are at least 52 px tall, and the window fits and centres on the shown tab.
+- Under the chosen game (24 Dec 2026): what its level holds and, in grey, what the next closed level adds
+  (`games_level.<id>_<level>` in `data/phrases.json`: change the line together with the level in `data/activities.json`;
+  [views and check](../evidence/level-brings-20261224/README.md)). While the game cannot start, the reason stands there instead.
 - The detail bar under the tiles: the selected game's name, host line, what it practises
   (`games_learn.<id>`), the rounds stepper (1–30, starting at the data's number; "No rounds"
   for Radar Patrol, the electrical box, the library cart and, since 15 Nov 2026, mahjong:

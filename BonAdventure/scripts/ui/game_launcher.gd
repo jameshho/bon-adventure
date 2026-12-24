@@ -44,6 +44,7 @@ const ROW_HOVER := BonStyle.RIM
 const TEXT := BonStyle.INK
 const MUTED := BonStyle.INK_SOFT
 const GOLD := BonStyle.GREEN_BOTTOM
+const CLOSED := Color(BonStyle.INK, 0.6)
 ## Each game's face: FACES + <game id> + ".webp".
 const FACES := "res://assets/ui/games/"
 ## Each game's line icon (ui_icons.gd: the map's chips, the Passport, a game without a face); "play"
@@ -99,6 +100,10 @@ var minus: Button
 var plus: Button
 var count: Label
 var _d_level: VBoxContainer
+## The line under it: why the game cannot start, else what the chosen level brings and in grey the next closed one (24 Dec 2026).
+var _d_brings: HBoxContainer
+var _d_now: Label
+var _d_next: Label
 var _d_level_label: Label
 var level_minus: Button
 var level_plus: Button
@@ -174,7 +179,17 @@ func _build_detail() -> void:
 	_detail.add_theme_stylebox_override("panel", _card(ROW, LINE, 18))
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 14)
-	_detail.add_child(line)
+	var rows := VBoxContainer.new()
+	_detail.add_child(rows)
+	rows.add_child(line)
+	_d_brings = HBoxContainer.new()
+	_d_brings.name = "Level brings"
+	rows.add_child(_d_brings)
+	_d_now = _label(TEXT)
+	_d_next = _label(CLOSED)
+	_d_status = _label(GOLD)
+	for label in [_d_status, _d_now, _d_next]:
+		_d_brings.add_child(label)
 	_d_icon = _icon_rect()
 	line.add_child(_d_icon)
 	var info := VBoxContainer.new()
@@ -186,10 +201,10 @@ func _build_detail() -> void:
 	_d_host = _label(MUTED)
 	_d_learn = _label(TEXT)
 	# One line (a wrapping label reports a tall size before its first layout).
-	_d_learn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_d_learn.custom_minimum_size = Vector2(1, 0)
-	_d_status = _label(GOLD)
-	for label in [_d_name, _d_host, _d_learn, _d_status]:
+	for label in [_d_host, _d_learn]:
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.custom_minimum_size = Vector2(1, 0)
+	for label in [_d_name, _d_host, _d_learn]:
 		info.add_child(label)
 	_d_rounds = VBoxContainer.new()
 	_d_rounds.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -368,6 +383,11 @@ func _step_level(id: String, by: int) -> void:
 			_fill_badge(row)
 	_update()
 
+## "Level 2: also: next to" ("" past the last level).
+func brings(id: String, n: int) -> String:
+	var phrase := "games_level.%s_%d" % [id, n]
+	return UiText.t("launcher.brings", {"n": n, "what": UiText.t(phrase)}) if n <= Progress.shared().count(id) and UiText.has(phrase) else ""
+
 func _show_tab(kind: String) -> void:
 	_tab = kind
 	for k in KINDS:
@@ -440,7 +460,12 @@ func _update() -> void:
 	count.text = str(rounds(id))
 	var progress = Progress.shared()
 	_d_level.visible = progress.has_levels(id)
+	_d_brings.visible = _d_level.visible or why != ""
+	_d_now.visible = _d_level.visible and why == ""
+	_d_next.visible = _d_now.visible
 	if _d_level.visible:
+		_d_now.text = brings(id, progress.level(id))
+		_d_next.text = brings(id, progress.unlocked(id) + 1)
 		level_count.text = str(progress.level(id))
 		level_minus.disabled = progress.level(id) <= 1
 		level_plus.disabled = progress.level(id) >= progress.unlocked(id)
@@ -542,7 +567,11 @@ func _layout() -> void:
 	(window.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(roundf(20.0 * f))
 	(_detail.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(roundf(12.0 * f))
 	window.get_child(0).add_theme_constant_override("separation", roundi(12 * f))
-	_detail.get_child(0).add_theme_constant_override("separation", roundi(16 * f))
+	_detail.get_child(0).add_theme_constant_override("separation", roundi(4 * f))
+	_detail.get_child(0).get_child(0).add_theme_constant_override("separation", roundi(16 * f))
+	_d_brings.add_theme_constant_override("separation", roundi(28 * f))
+	for label in [_d_now, _d_next]:
+		label.add_theme_font_size_override("font_size", BonStyle.text_size(18, f))
 	_title.add_theme_font_size_override("font_size", BonStyle.text_size(32, f, 18.0))
 	# Finger-sized at any window size (touch UI, 9 Nov 2026).
 	for button in [_close, minus, plus, level_minus, level_plus]:
