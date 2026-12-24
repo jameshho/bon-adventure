@@ -385,3 +385,63 @@ static func _flatten(view: MeshInstance3D, share: float) -> void:
 		to += thin.size() / 3
 	view.mesh = made
 	print("BASE light_outdoors: %s %d triangles, was %d" % [view.name, to, from])
+
+# --- Park fence ----------------------------------------------------------------------------------
+
+## The park's west fence ran one bay too far, onto the pavement where the ring road bends (24 Dec 2026):
+## its last bay is gone and the end post stands where that bay began.
+static func fence_corner(town: Node3D) -> void:
+	const BAY := 2.5
+	const KEEP_TO := 186.1                     # z where the last bay began
+	var garden := town.get_node("PublicGarden")
+	var cut := 0
+	var moved := 0
+	for view: MeshInstance3D in garden.find_children("Garden walks*", "MeshInstance3D", true, false):
+		var place: Transform3D = town.global_transform.affine_inverse() * view.global_transform
+		var reach: AABB = place * view.mesh.get_aabb()
+		if reach.end.x < 94.0 or reach.position.x > 94.2 or reach.end.z < 188.0 or reach.position.z > 188.0:
+			continue
+		var old := view.mesh as ArrayMesh
+		var mesh := ArrayMesh.new()
+		mesh.resource_name = old.resource_name
+		for s in old.get_surface_count():
+			var arrays := old.surface_get_arrays(s)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var ids: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
+			var kept := PackedInt32Array()
+			for i in range(0, ids.size(), 3):
+				var low := INF
+				var high := -INF
+				var near := true
+				for k in 3:
+					var p: Vector3 = place * points[ids[i + k]]
+					low = minf(low, p.z)
+					high = maxf(high, p.z)
+					near = near and absf(p.x - 94.1) < .36
+				if near and low > KEEP_TO - .1 and high < 188.95 and ((high > KEEP_TO + .12 and low < 188.24) or (low < KEEP_TO + .1 and high > 188.4)):
+					cut += 1
+				else:
+					kept.append_array([ids[i], ids[i + 1], ids[i + 2]])
+			for i in points.size():
+				var p: Vector3 = place * points[i]
+				if absf(p.x - 94.1) < .37 and p.z > 188.24 and p.z < 188.96:
+					points[i] = place.affine_inverse() * (p - Vector3(0, 0, BAY))
+					moved += 1
+			arrays[Mesh.ARRAY_VERTEX] = points
+			arrays[Mesh.ARRAY_INDEX] = kept
+			mesh.add_surface_from_arrays(old.surface_get_primitive_type(s), arrays, [], {}, old.surface_get_format(s) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+			mesh.surface_set_material(s, old.surface_get_material(s))
+		view.mesh = mesh
+	var solids := 0
+	for shape: CollisionShape3D in garden.get_node("Garden iron solid").find_children("*", "CollisionShape3D", true, false):
+		var at: Vector3 = town.global_transform.affine_inverse() * shape.global_position
+		if absf(at.x - 94.1) > .05:
+			continue
+		if absf(at.z - (KEEP_TO + BAY * .5)) < .05:
+			shape.get_parent().remove_child(shape)
+			shape.free()
+			solids += 1
+		elif absf(at.z - (KEEP_TO + BAY)) < .05:
+			shape.global_position = town.global_transform * (at - Vector3(0, 0, BAY))
+			solids += 1
+	print("BASE fence_corner: %d triangles gone, %d corners moved, %d solids changed" % [cut, moved, solids])

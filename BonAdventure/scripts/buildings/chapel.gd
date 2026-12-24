@@ -17,7 +17,7 @@ extends RefCounted
 ## the exterior word "church" and carry no collision except the tower's RoofSolid
 ## (docs/evidence/town-checks/check_map_facades.gd); the front wall's collision is a thin body in the site, behind
 ## the glass, so a street ray still picks the facade.
-const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rebuild", "grand_chapel", "inner_ladder", "palette_snap", "closed_entrance", "closed_entrance_2", "pew_seats", "soft_rooms"]
+const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rebuild", "grand_chapel", "inner_ladder", "palette_snap", "closed_entrance", "closed_entrance_2", "pew_seats", "soft_rooms", "soft_roof"]
 
 const Geo := preload("res://scripts/buildings/mystery.gd")
 const SITE := "RelocatedSites/Chapel"
@@ -1129,3 +1129,7 @@ func pew_seats(town: Node3D, _game) -> void:
 ## The chapel's pews, glass, altar, organ and walls redrawn (23 Dec 2026: scripts/buildings/chapel_rooms.gd).
 func soft_rooms(town: Node3D, main) -> void:
 	preload("res://scripts/buildings/chapel_rooms.gd").new().build(town, main)
+
+## Soft tiled roof in the town's roof colours (24 Dec 2026; scripts/buildings/town_roofs.gd).
+func soft_roof(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/town_roofs.gd").unit(town, "chapel")

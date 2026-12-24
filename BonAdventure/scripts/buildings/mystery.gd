@@ -14,7 +14,7 @@ extends RefCounted
 ## -X): local x runs south (+x = town -Z), local z runs west (+z = town +X). Shell x -12..12,
 ## z -15 (front) .. 15 (rear); floor top FLOOR. Hall z -15..-5; mystery room z -5..15 with the
 ## door wall at z DOOR_WALL and the three alcoves behind it.
-const STEPS := ["build_house", "endless_hall", "hinges_right", "zodiac_signs", "door_faces", "room_ceiling", "room_twin", "coplanar_gaps", "coplanar_gaps_2", "entry_ramp", "interaction_metas", "palette_snap", "closed_entrance", "lighter_flowers", "soft_rooms"]
+const STEPS := ["build_house", "endless_hall", "hinges_right", "zodiac_signs", "door_faces", "room_ceiling", "room_twin", "coplanar_gaps", "coplanar_gaps_2", "entry_ramp", "interaction_metas", "palette_snap", "closed_entrance", "lighter_flowers", "soft_rooms", "soft_roof"]
 
 const ROOT := "MysteryHouse"
 ## Town position of the house centre and its turn (local -Z -> town -X, toward the road).
@@ -1787,3 +1787,7 @@ func lighter_flowers(town: Node3D, _game) -> void:
 ## The Mystery House's hall and star room redrawn (23 Dec 2026: scripts/buildings/mystery_rooms.gd).
 func soft_rooms(town: Node3D, main) -> void:
 	preload("res://scripts/buildings/mystery_rooms.gd").new().build(town, main)
+
+## Soft tiled roof in the town's roof colours (24 Dec 2026; scripts/buildings/town_roofs.gd).
+func soft_roof(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/town_roofs.gd").unit(town, "mystery")

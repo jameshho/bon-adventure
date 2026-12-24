@@ -45,10 +45,10 @@ const TOWN := {
 	"restaurants": {"part": "Map facades/FINE DINING", "above": 4.38, "paint": {"2e241e": "a8694f", "1f1c19": "8f5642"}, "slopes": true,
 		"fields": []},
 	"mystery": {"part": "MysteryHouse", "above": 5.9, "paint": {"7d4cc6": "a08fc4", "5b3399": "8573ad", "11173d": "5d5c8f"}, "slopes": true, "fields": []},
-	"barn": {"part": "Barn", "above": 3.3, "paint": {"5b6670": "93a5a6", "33454d": "78898c"}, "fields": []},
+	"barn": {"part": "Barn", "above": 3.0, "slopes": true, "paint": {"5b6670": "93a5a6", "33454d": "78898c"}, "fields": []},
 	"chapel": {"part": "RelocatedSites/Chapel", "above": 4.4, "paint": {"5b6670": "8fa3b5", "435268": "768a9e"}, "fields": []},
-	"warehouse": {"part": "Warehouse", "above": 4.3, "paint": {"9aa1a8": "c3b49a"},
-		"fields": [[-51.0, 221.1, -28.2, 235.1, 8.32, "c3b49a"], [-57.8, 221.1, -51.6, 235.1, 4.47, "c3b49a"]],
+	"warehouse": {"part": "Warehouse", "above": 4.3, "paint": {"9aa1a8": "d0ad82"},
+		"fields": [[-51.0, 221.1, -28.2, 235.1, 8.32, "d0ad82"], [-57.8, 221.1, -51.6, 235.1, 4.47, "d0ad82"]],
 		"lights": [[-45, 8.32, 224.6], [-34, 8.32, 224.6], [-45, 8.32, 231.6], [-34, 8.32, 231.6]]},
 }
 
@@ -62,6 +62,8 @@ static func unit(town: Node3D, title: String) -> void:
 				return false
 		return true
 	var merged := Seaside.paint_merged(town, part, plan.paint, _over_the_wall if title == "restaurants" else high, ["shell", "room", "area"] if plan.has("slopes") else ["shell", "room"])
+	if title == "barn":   # the hen house is one mesh of its own, not marked as merged
+		merged += Seaside.paint_merged(town, part.get_node("Hen house/Coop/Coop floor"), plan.paint, high, [""])
 	var pieces := 0
 	for view: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
 		if view.mesh == null or view.has_meta("baked_merge") or (plan.has("only") and not str(part.get_path_to(view)).contains(plan.only)):

@@ -5,7 +5,7 @@ extends RefCounted
 ## 12 x 9 foundation. Barn frame: town units (Apartment scale 1.3 applies), door on local -Z,
 ## walls centred on x +-6 and z +-4.5. The constants were moved here from the deleted startup
 ## pass barn_interior.gd (6 Nov 2026); docs/evidence/barn-20261101/verify.gd uses them.
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "hen_house", "walk_in_hen_house", "roomier_hen_house", "hen_house_flock", "palette_snap", "smaller_flock", "tack_and_feed", "soft_rooms"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "hen_house", "walk_in_hen_house", "roomier_hen_house", "hen_house_flock", "palette_snap", "smaller_flock", "tack_and_feed", "soft_rooms", "soft_roof"]
 
 const W2 := 6.0
 const D2 := 4.5
@@ -808,3 +808,7 @@ func tack_and_feed(town: Node3D, game) -> void:
 ## The barn and hen house redrawn inside (23 Dec 2026: scripts/buildings/barn_rooms.gd).
 func soft_rooms(town: Node3D, main) -> void:
     preload("res://scripts/buildings/barn_rooms.gd").new().build(town, main)
+
+## Soft tiled roof in the town's roof colours (24 Dec 2026; scripts/buildings/town_roofs.gd).
+func soft_roof(town: Node3D, _game) -> void:
+    preload("res://scripts/buildings/town_roofs.gd").unit(town, "barn")

@@ -3,7 +3,7 @@ extends RefCounted
 ## bank unit (scenes/town/bank.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bank
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "queue_solids", "sofa_facing", "entrance_mat_pick", "sofa_collision_root", "sofa_collision_root_2", "teller_chair_cushions", "seaside_front", "soft_chairs", "bank_redraw"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "queue_solids", "sofa_facing", "entrance_mat_pick", "sofa_collision_root", "sofa_collision_root_2", "teller_chair_cushions", "seaside_front", "soft_chairs", "bank_redraw", "soft_roof", "joined_paths"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -985,3 +985,11 @@ func soft_chairs(town: Node3D, _game) -> void:
 ## brass-and-blue vault (23 Dec 2026, scripts/buildings/bank_redraw.gd).
 func bank_redraw(town: Node3D, game) -> void:
 	preload("res://scripts/buildings/bank_redraw.gd").new().build(town, game)
+
+## Soft tiled roof in the town's roof colours (24 Dec 2026; scripts/buildings/town_roofs.gd).
+func soft_roof(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/town_roofs.gd").unit(town, "bank")
+
+## A loose paving strip outside, tidied (user, 24 Dec 2026: no odd paths; scripts/buildings/town_roofs.gd).
+func joined_paths(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/town_roofs.gd").bank_paths(town)

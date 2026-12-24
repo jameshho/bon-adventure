@@ -3,7 +3,7 @@ extends RefCounted
 ## airport unit (scenes/town/airport.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- airport
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign", "exterior_pass", "shared_doors", "terminal_finish", "remove_travel_hub", "rail_solids", "gate_desk_clear", "claim_belt_picks", "seaside_front", "sign_clear", "soft_chairs", "soft_office_chairs", "airport_redraw"]
+const STEPS := ["solid_roofs", "move_pilot_awoo", "restrooms", "remove_pilot_awoo", "toilet_flush_control", "radar_patrol_screens", "coplanar_gaps", "coplanar_gaps_2", "widen_tower_elevator", "remove_tower_void_guard", "glass_windows", "tower_deck", "glass_windows_2", "interaction_metas", "tower_deck_floors", "tower_hatch_carpet", "tower_stair_rails", "palette_snap", "driver_outside", "one_front_sign", "exterior_pass", "shared_doors", "terminal_finish", "remove_travel_hub", "rail_solids", "gate_desk_clear", "claim_belt_picks", "seaside_front", "sign_clear", "soft_chairs", "soft_office_chairs", "airport_redraw", "soft_roof"]
 const BathFixtures := preload("res://scripts/world/bath_fixtures.gd")
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
@@ -1227,3 +1227,7 @@ func soft_office_chairs(town: Node3D, _game) -> void:
 ## (23 Dec 2026, scripts/buildings/airport_redraw.gd).
 func airport_redraw(town: Node3D, game) -> void:
 	preload("res://scripts/buildings/airport_redraw.gd").new().build(town, game)
+
+## Soft tiled roof in the town's roof colours (24 Dec 2026; scripts/buildings/town_roofs.gd).
+func soft_roof(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/town_roofs.gd").unit(town, "airport")

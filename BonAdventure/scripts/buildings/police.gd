@@ -13,7 +13,7 @@ extends RefCounted
 ## the checks in docs/police-*/ use them.
 const STEPS := ["solid_roofs", "evidence_poster_words", "evidence_shelf_objects", "lobby_layout", "reception_officer_chairs",
 	"interiors_polish",
-	"coplanar_gaps", "coplanar_gaps_2", "glass_windows", "real_windows", "two_lockers", "door_sounds", "palette_snap", "exterior_pass", "shared_doors", "exterior_sides", "rail_solids", "station_seats", "offices_sign_back", "entrance_mat_pick", "cell_pillow_drop", "soft_chairs", "police_redraw"]
+	"coplanar_gaps", "coplanar_gaps_2", "glass_windows", "real_windows", "two_lockers", "door_sounds", "palette_snap", "exterior_pass", "shared_doors", "exterior_sides", "rail_solids", "station_seats", "offices_sign_back", "entrance_mat_pick", "cell_pillow_drop", "soft_chairs", "police_redraw", "soft_roof"]
 
 const LEFT := 33.12
 const RIGHT := 52.88
@@ -936,3 +936,7 @@ func soft_chairs(town: Node3D, _game) -> void:
 ## cabinets and lamps (23 Dec 2026, scripts/buildings/police_redraw.gd).
 func police_redraw(town: Node3D, game) -> void:
 	preload("res://scripts/buildings/police_redraw.gd").new().build(town, game)
+
+## Soft tiled roof in the town's roof colours (24 Dec 2026; scripts/buildings/town_roofs.gd).
+func soft_roof(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/town_roofs.gd").unit(town, "police")
