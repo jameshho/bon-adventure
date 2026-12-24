@@ -7,7 +7,7 @@ extends RefCounted
 ## islands and the salesperson.
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- furniture
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["showroom_tidy", "coplanar_gaps", "coplanar_gaps_2", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "showroom_seats", "showroom_seat_words", "sofa_pick_box"]
+const STEPS := ["showroom_tidy", "coplanar_gaps", "coplanar_gaps_2", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "showroom_seats", "showroom_seat_words", "sofa_pick_box", "soft_office_chairs"]
 
 const Y0 := .03
 const FIGURE_LAYER: int = preload("res://scripts/characters/house_characters.gd").FIGURE_LAYER
@@ -261,3 +261,7 @@ func sofa_pick_box(town: Node3D, _game) -> void:
 	shape.shape = box
 	shape.global_position = centre
 	print("furniture sofa_pick_box: top now %.2f (town)" % town.to_local(shape.to_global(Vector3(0, box.size.y * 0.5, 0))).y)
+
+## One family of soft furniture in every room (user, 23 Dec 2026: scripts/buildings/soft_seats.gd).
+func soft_office_chairs(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/soft_seats.gd").new(town).furniture()

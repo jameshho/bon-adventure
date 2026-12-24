@@ -4,7 +4,7 @@ extends RefCounted
 ## steps are in scripts/buildings/restaurants.gd).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- burger
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["exterior_base", "diner_finish", "far_dining", "seaside_parking"]
+const STEPS := ["exterior_base", "diner_finish", "far_dining", "seaside_parking", "soft_chairs"]
 const Trim := preload("res://scripts/buildings/exterior_trim.gd")
 
 ## One base and one roof edge (exterior pass, 15 Dec 2026; BUILDING_DESIGN_BLUEPRINT.md
@@ -220,3 +220,7 @@ func seaside_parking(town: Node3D, _game) -> void:
 	assert(like.material_override is ShaderMaterial, "seaside_parking: no road paint next door")
 	lot.material_override = like.material_override
 	print("BURGER seaside_parking: ", like.material_override.get_shader_parameter("base_color"))
+
+## One family of soft furniture in every room (user, 23 Dec 2026: scripts/buildings/soft_seats.gd).
+func soft_chairs(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/soft_seats.gd").new(town).burger()

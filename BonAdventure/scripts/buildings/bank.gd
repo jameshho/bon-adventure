@@ -3,7 +3,7 @@ extends RefCounted
 ## bank unit (scenes/town/bank.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- bank
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "queue_solids", "sofa_facing", "entrance_mat_pick", "sofa_collision_root", "sofa_collision_root_2", "teller_chair_cushions", "seaside_front"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "palette_interior", "shared_doors", "door_labels", "atm_art", "vault_art", "chair_backs", "vault_safe", "rear_annex", "deposit_boxes", "staff_door", "heavy_vault_door", "teller_side_monitor", "coplanar_gaps_3", "wider_staff_door", "teller_seats", "door_sounds", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "queue_solids", "sofa_facing", "entrance_mat_pick", "sofa_collision_root", "sofa_collision_root_2", "teller_chair_cushions", "seaside_front", "soft_chairs"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -976,3 +976,7 @@ func teller_chair_cushions(town: Node3D, _game) -> void:
 ## (scripts/buildings/seaside_fronts.gd).
 func seaside_front(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/seaside_fronts.gd").new().bank(town)
+
+## One family of soft furniture in every room (user, 23 Dec 2026: scripts/buildings/soft_seats.gd).
+func soft_chairs(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/soft_seats.gd").new(town).bank()

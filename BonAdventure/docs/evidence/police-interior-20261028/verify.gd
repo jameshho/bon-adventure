@@ -86,7 +86,7 @@ func run() -> void:
         var low:=0.0
         if node!=null:
             for child in node.get_children():
-                if child is MeshInstance3D and child.mesh!=null: low=minf(low,child.mesh.get_aabb().position.y)
+                if child is MeshInstance3D and child.mesh!=null: low=minf(low,(child.transform*child.mesh.get_aabb()).position.y)
         check(low<-.44,"chair has legs to the floor: "+chair)
     check(station.find_child("Chair back*",true,false)==null,"old chair back boxes gone")
     var window_node:=station.get_node_or_null("Lineup observation window")

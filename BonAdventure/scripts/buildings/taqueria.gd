@@ -4,7 +4,7 @@ extends RefCounted
 ## steps are in scripts/buildings/restaurants.gd).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- taqueria
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["outside_walls", "facade_cleanup", "chair_seats"]
+const STEPS := ["outside_walls", "facade_cleanup", "chair_seats", "soft_chairs"]
 const Trim := preload("res://scripts/buildings/exterior_trim.gd")
 
 ## The side and rear walls take the town's single outside style (15 Dec 2026;
@@ -90,3 +90,7 @@ func chair_seats(town: Node3D, _game) -> void:
 			if absf(entry[0] - node.global_position.y) < absf(best[0] - node.global_position.y): best = entry
 		node.set_meta("sit_position", node.to_local(node.global_position + Vector3.UP * float(best[1])))
 	print("taqueria chair_seats: ", empty.size(), " seats from ", tops.size(), " with a top")
+
+## One family of soft furniture in every room (user, 23 Dec 2026: scripts/buildings/soft_seats.gd).
+func soft_chairs(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/soft_seats.gd").new(town).taqueria()
