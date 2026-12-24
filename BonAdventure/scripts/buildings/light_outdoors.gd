@@ -12,6 +12,7 @@ const KEEP := {"Island beaches": .55, "Coastal shallows": .5}   # share of the t
 
 static func build(town: Node3D) -> void:
 	var before := _triangles(town)
+	_forecourts(town)
 	_join_paving(town)
 	_pens(town)
 	_ponds(town)
@@ -43,6 +44,19 @@ static func _hang(parent: Node, title: String, points: PackedVector3Array, norma
 	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(view, true)
 	return view
+
+## Pizza and Burger's forecourt lay over its parking bays and stopped short of the wall: it now runs
+## from the wall to the bays (user, 24 Dec 2026: no odd paths). The strip north of the supermarket's
+## door led nowhere: gone.
+static func _forecourts(town: Node3D) -> void:
+	var pad := town.get_node("OutdoorDressing/Forecourt paving10") as MeshInstance3D
+	var box := BoxMesh.new()
+	box.size = Vector3(20.0, .11, 7.1)
+	pad.mesh = box
+	pad.position = Vector3(-86.0, .03, 45.95)
+	var strip := town.get_node("OutdoorDressing/Forecourt paving8")
+	strip.get_parent().remove_child(strip)
+	strip.free()
 
 # --- Paving --------------------------------------------------------------------------------------
 
