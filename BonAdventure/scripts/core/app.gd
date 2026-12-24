@@ -43,6 +43,7 @@ const GameSettings := preload("res://scripts/core/game_settings.gd")
 const AppScreens := preload("res://scripts/ui/app_screens.gd")
 const LoadingScreen := preload("res://scripts/ui/loading_screen.gd")
 const Sound := preload("res://scripts/core/sound.gd")
+const FrameLimit := preload("res://scripts/core/frame_limit.gd")
 const Tutorial := preload("res://scripts/learning/tutorial.gd")
 const Lexicon := preload("res://scripts/language/lexicon.gd")
 const WebResume := preload("res://scripts/core/web_resume.gd")
@@ -191,10 +192,9 @@ func _on_town_ready() -> void:
 			await get_tree().process_frame
 	# Nobody walks behind the loading screen: the phone's frame limit only made it wait
 	# (24 Dec 2026, speed-20261223).
-	var frame_limit := Engine.max_fps
-	Engine.max_fps = 0
+	FrameLimit.lift(loading)
 	await _warm_up(director)
-	Engine.max_fps = frame_limit
+	FrameLimit.restore(loading)
 	loading.finish()
 	loading = null
 	Sound.shared().play_town()

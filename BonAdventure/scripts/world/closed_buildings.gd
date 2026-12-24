@@ -8,7 +8,7 @@ extends Node
 ##   inside     boxes [x0, z0, x1, z1, top y] of the building; a sixth number is the box's bottom, for
 ##              a part that is not on the ground (a tower cabin, a cellar): the player is in such a box
 ##              only between its bottom and its top;
-##   entrances  [{at, facing (outwards, x z), width, height, style, inside, outside, colour?}],
+##   entrances  [{at, facing (outwards, x z), width, height, style, inside, outside, colour?, look?}],
 ##              `inside` / `outside` = where the player stands after going through.
 ##
 ## The swap runs only with nearby loading (nearby_units.gd, the web). Where every unit is loaded at
@@ -23,6 +23,7 @@ const NearbyUnits := preload("res://scripts/world/nearby_units.gd")
 const RenderCulling := preload("res://scripts/world/render_culling.gd")
 const MinigameZone := preload("res://scripts/learning/minigame_zone.gd")
 const LoadingScreen := preload("res://scripts/ui/loading_screen.gd")
+const FrameLimit := preload("res://scripts/core/frame_limit.gd")
 const Lexicon := preload("res://scripts/language/lexicon.gd")
 const ENTRANCE := preload("res://scenes/props/loading_entrance.tscn")
 const CHECK_SECONDS := 0.5
@@ -77,7 +78,7 @@ func build(game: Node) -> void:
 func _add_entrance(key: String, spec: Dictionary) -> void:
 	var gate: Node3D = ENTRANCE.instantiate()
 	gate.name = "Entrance_%s_%d" % [key, entrances[key].size()]
-	for field in ["style", "width", "height", "sound"]:
+	for field in ["style", "width", "height", "sound", "look"]:
 		if spec.has(field):
 			gate.set(field, spec[field])
 	if spec.has("colour"):
@@ -197,8 +198,7 @@ func _screen() -> CanvasLayer:
 ## smoothly and takes the screen away. At the unit cap the farthest other buildings go first.
 func _load(key: String, screen: CanvasLayer, arrive := Callable()) -> void:
 	# No frame limit behind the loading screen (24 Dec 2026, as app.gd's start).
-	var frame_limit := Engine.max_fps
-	Engine.max_fps = 0
+	FrameLimit.lift(screen)
 	for frame in 2:
 		await get_tree().process_frame
 	while main._adding_unit:
@@ -226,7 +226,7 @@ func _load(key: String, screen: CanvasLayer, arrive := Callable()) -> void:
 		var now := Time.get_ticks_msec()
 		steady = steady + 1 if now - last < STEADY_SECONDS * 1000.0 else 0
 		last = now
-	Engine.max_fps = frame_limit
+	FrameLimit.restore(screen)
 	screen.set_progress(1.0)
 	screen.finish()
 

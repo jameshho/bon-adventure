@@ -1595,3 +1595,13 @@ busy Mac, not a phone).
   (`_free_slowly()`; nodes with a script go at once). Without `true` everything is freed in the call, as before.
 - Tried, not kept: a list of the words that have a sound (reading the folder costs 51 ms, a tap saves 4 ms).
 - Next: far plush meshes one per frame (25–48 ms frames now), and the zoo and farm's triangles.
+
+### Round 2: far plushes, far animals — 24 December 2026
+
+[Numbers](../../evidence/speed-2-20261224/README.md), phone settings on the Mac.
+
+- **Far plushes** save and load a few meshes per frame (`far_plush_meshes.gd` `BUDGET_USEC`): 21–65 ms → 4 ms at most.
+- **Clay animals have one lighter far version** in their mesh files, made by `tools/animal_far.gd`. **Run it again after rebuilding or lightening an animal** (a rebuilt file has
+  none). Farm 583k → 343k triangles, zoo 439k → 354k, download 0.45 MB smaller; the near animal is the same to the bit.
+- **Lifting the frame limit** only through `scripts/core/frame_limit.gd`, which gives it back when the loading screen goes, however it goes.
+- Next: the size of single building files (`nearby_units.gd prepare()`, 46–68 ms in one frame).

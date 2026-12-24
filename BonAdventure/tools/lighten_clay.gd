@@ -13,8 +13,8 @@ extends SceneTree
 const MESHES := "res://scenes/animals/clay_meshes/"
 const LIMIT := .0006
 const FINE_PARTS := ["eye", "face", "beak"]   # seen closest: half the limit
-const COLOUR_WEIGHT := .03                    # a colour step of 0.1 counts as a dent of 0.3 % of the height
-const NORMAL_WEIGHT := .006
+static var colour_weight := .03                    # a colour step of 0.1 counts as a dent of 0.3 % of the height
+static var normal_weight := .006
 const DIM := 9
 const TERMS := 56                             # 45 (upper triangle) + 9 + constant + area
 
@@ -67,7 +67,9 @@ func _animal(animal: String, limit: float, dry: bool) -> void:
 	print("LIGHTEN %s TOTAL: %d -> %d triangles, %d -> %d bytes" % [animal, before[0], after[0], before[1], after[1]])
 
 ## The surface `arrays` (triangles) thinned until the next collapse would err more than `limit` × `height`.
-static func thin(arrays: Array, limit: float, height: float) -> Array:
+## With `kept` (an empty array) it is filled with the triangles as places in the original vertices
+## (tools/animal_far.gd).
+static func thin(arrays: Array, limit: float, height: float, kept: Array = []) -> Array:
 	var raw_points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var raw_normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var has_colour: bool = arrays[Mesh.ARRAY_COLOR] != null
@@ -80,6 +82,7 @@ static func thin(arrays: Array, limit: float, height: float) -> Array:
 	var weld := {}
 	var places := {}
 	var remap := PackedInt32Array()
+	var first := PackedInt32Array()
 	remap.resize(raw_points.size())
 	for i in raw_points.size():
 		var place := Vector3i((raw_points[i] / height * 100000.0).round())
@@ -88,6 +91,7 @@ static func thin(arrays: Array, limit: float, height: float) -> Array:
 			weld[key] = points.size()
 			places.get_or_add(place, []).append(points.size())
 			points.append(raw_points[i])
+			first.append(i)
 			normals.append(raw_normals[i])
 			if has_colour: colours.append(raw_colours[i])
 		remap[i] = weld[key]
@@ -109,12 +113,12 @@ static func thin(arrays: Array, limit: float, height: float) -> Array:
 	x.resize(count * DIM)
 	for v in count:
 		var p := points[v] / height
-		var n := normals[v] * NORMAL_WEIGHT
+		var n := normals[v] * normal_weight
 		var k := v * DIM
 		x[k] = p.x; x[k + 1] = p.y; x[k + 2] = p.z
 		x[k + 6] = n.x; x[k + 7] = n.y; x[k + 8] = n.z
 		if has_colour:
-			x[k + 3] = colours[v].r * COLOUR_WEIGHT; x[k + 4] = colours[v].g * COLOUR_WEIGHT; x[k + 5] = colours[v].b * COLOUR_WEIGHT
+			x[k + 3] = colours[v].r * colour_weight; x[k + 4] = colours[v].g * colour_weight; x[k + 5] = colours[v].b * colour_weight
 	var q := PackedFloat64Array()
 	q.resize(count * TERMS)
 	for t in range(0, tri.size(), 3):
@@ -182,6 +186,7 @@ static func thin(arrays: Array, limit: float, height: float) -> Array:
 		if alive[t] == 0: continue
 		for j in 3:
 			var v := tri[t * 3 + j]
+			kept.append(first[v])
 			if not seat.has(v):
 				seat[v] = out_points.size()
 				out_points.append(points[v])

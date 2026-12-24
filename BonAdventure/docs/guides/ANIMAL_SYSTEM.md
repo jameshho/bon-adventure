@@ -1331,8 +1331,11 @@ animal's mesh files in place, colour-safe. Run it again after rebuilding one of 
 hen 116,476 → 36,446 triangles, chick 141,684 → 23,362, rooster 137,632 → 43,714, monkey 91,897 → 28,471
 ([side by side](../evidence/lighter-animals-20261222/README.md)). The other animals are unchanged.
 
-Not done, on purpose:
-- **No LODs.** `ImporterMesh.generate_lods` halves the zebra body (286k → 143k triangles at
+**One lighter far version (24 Dec 2026):** `tools/animal_far.gd` is the colour-safe LOD that was open below: one level per mesh, over the same points.
+**Run it again after rebuilding or lightening an animal** ([pictures at the swap, numbers](../evidence/speed-2-20261224/README.md)).
+
+Not done, on purpose (16 Nov 2026):
+- **No LODs from Godot's own simplifier.** `ImporterMesh.generate_lods` halves the zebra body (286k → 143k triangles at
   0.05% geometric error), but it ignores vertex colours: its levels moved the zebra's stripe
   edges and left dark pinhole specks even in the eye close-up (0.2–0.8% of pixels changed per
   animal, against 0.01% without LODs; `lod-trial-zebra-brow-original.png`,

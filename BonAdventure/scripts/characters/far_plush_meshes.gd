@@ -6,8 +6,8 @@ extends Node
 ## and costumes stay) and gets them back (SculptCache.unstrip()) once within RESTORE_RADIUS, or
 ## sooner when the player moves fast (look-ahead). Plushes are drawn only to 45 m
 ## (render_culling.gd PLUSH_RANGE), so one coming back is ready well before it shows.
-## At most one plush is stripped per CHECK_SECONDS and one restored per frame (a restore loads
-## its meshes from user://far_meshes/, a few ms). Made by app.gd next to NearbyUnits.
+## One plush at a time, a few meshes per frame (24 Dec 2026: a whole one in a frame took 25 to 48 ms).
+## Restored from user://far_meshes/. Made by app.gd next to NearbyUnits.
 const SculptCache := preload("res://scripts/characters/sculpt_cache.gd")
 
 ## Metres (world).
@@ -16,6 +16,10 @@ const RESTORE_RADIUS := 60.0
 ## Seconds of movement the restore radius looks ahead (cars reach 45 m/s, flying more).
 const LOOK_AHEAD := 1.5
 const CHECK_SECONDS := 0.25
+## Nearer than this (metres) a plush comes back in one frame: they are drawn to 45 m.
+const AT_ONCE := 50.0
+## Loading or saving stops for this frame after so long (one mesh can take longer).
+const BUDGET_USEC := 2500
 
 var main: Node
 var _timer := 0.0
@@ -23,6 +27,9 @@ var _last_spot := Vector3.INF
 var _speed := 0.0
 ## Plushes whose meshes could not be saved (strip() false): not tried again.
 var _failed := {}
+## The plush whose meshes are being saved, and the meshes loaded so far for the one coming back.
+var _leaving: Node3D = null
+var _ready_meshes := {}
 
 func setup(game: Node) -> void:
 	main = game
@@ -46,9 +53,17 @@ func _characters() -> Array:
 func _process(delta: float) -> void:
 	if not is_instance_valid(main) or not is_instance_valid(main.player):
 		return
+	_timer += delta
+	var due := _timer >= CHECK_SECONDS
+	if due:
+		var spot: Vector3 = main.player.global_position
+		_speed = 0.0 if not _last_spot.is_finite() else spot.distance_to(_last_spot) / _timer
+		_last_spot = spot
+		_timer = 0.0
 	var characters := _characters()
 	var reach := RESTORE_RADIUS + _speed * LOOK_AHEAD
-	# Restore first, nearest, one per frame.
+	var started := Time.get_ticks_usec()
+	# Restore first, nearest.
 	var nearest: Node3D = null
 	var nearest_distance := reach
 	for node: Node3D in characters:
@@ -58,15 +73,27 @@ func _process(delta: float) -> void:
 				nearest = node
 				nearest_distance = d
 	if nearest != null:
+		# A few meshes per frame; all at once when it is nearly in sight (a jump across town).
+		while nearest_distance > AT_ONCE and SculptCache.load_next(nearest, _ready_meshes):
+			if Time.get_ticks_usec() - started > BUDGET_USEC:
+				return
 		SculptCache.unstrip(nearest)
+		_ready_meshes.clear()
 		return
-	_timer += delta
-	if _timer < CHECK_SECONDS:
+	_ready_meshes.clear()
+	# The one chosen below gives up its meshes: saved a few per frame, then dropped together.
+	if is_instance_valid(_leaving):
+		if not _leaving.is_inside_tree() or _distance(_leaving) <= STRIP_RADIUS:
+			_leaving = null
+		else:
+			while SculptCache.save_next(_leaving):
+				if Time.get_ticks_usec() - started > BUDGET_USEC:
+					return
+			if not SculptCache.strip(_leaving):
+				_failed[_leaving.get_instance_id()] = true
+			_leaving = null
+	if not due:
 		return
-	var spot: Vector3 = main.player.global_position
-	_speed = 0.0 if not _last_spot.is_finite() else spot.distance_to(_last_spot) / _timer
-	_last_spot = spot
-	_timer = 0.0
 	# Strip the farthest beyond STRIP_RADIUS (and beyond the look-ahead reach).
 	var farthest: Node3D = null
 	var farthest_distance := maxf(STRIP_RADIUS, reach + 10.0)
@@ -76,5 +103,4 @@ func _process(delta: float) -> void:
 			if d > farthest_distance:
 				farthest = node
 				farthest_distance = d
-	if farthest != null and not SculptCache.strip(farthest):
-		_failed[farthest.get_instance_id()] = true
+	_leaving = farthest

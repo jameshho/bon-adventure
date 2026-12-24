@@ -540,14 +540,7 @@ static func strip(root: Node3D) -> bool:
 	var id := root.get_instance_id()
 	if _stripped.has(id):
 		return false
-	if _next_file == 0:
-		_next_file = 1
-		# Also the old web folder in user://, from builds before 1 Dec 2026 (kept in IndexedDB).
-		for folder in [STRIP_FOLDER, strip_folder()]:
-			if DirAccess.dir_exists_absolute(folder):
-				for file in DirAccess.get_files_at(folder):
-					DirAccess.remove_absolute(folder + file)
-		DirAccess.make_dir_recursive_absolute(strip_folder())
+	_open_folder()
 	var files := {}
 	var nodes: Array = root.find_children("*", "MeshInstance3D", true, false)
 	for node: MeshInstance3D in nodes:
@@ -567,6 +560,29 @@ static func strip(root: Node3D) -> bool:
 	_drop_unused()
 	_drop_files()
 	return true
+
+## strip() and unstrip() a mesh at a time (24 Dec 2026, docs/evidence/speed-2-20261224: a whole
+## character in one frame took 25 to 48 ms while walking); far_plush_meshes.gd calls them.
+## Saves one mesh of `root` that strip() will need; false when none is left to save, so strip() is quick now.
+static func save_next(root: Node3D) -> bool:
+	if _stripped.has(root.get_instance_id()):
+		return false
+	_open_folder()
+	for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if node.mesh == null or _saved_file(node.mesh) != "":
+			continue
+		# A mesh that cannot be saved: strip() finds that out and gives up on the character.
+		return _file_of(node.mesh) != ""
+	return false
+
+## Loads one mesh that unstrip() will need and holds it in `ready` (file -> mesh); false when all are there.
+static func load_next(root: Node3D, ready: Dictionary) -> bool:
+	for file: String in _stripped.get(root.get_instance_id(), {}).values():
+		if not ready.has(file):
+			# null (it cannot be loaded) is remembered too: unstrip() leaves that piece out, as before.
+			ready[file] = _mesh_from(file)
+			return true
+	return false
 
 ## The folder strip() saves to (see STRIP_FOLDER).
 static func strip_folder() -> String:
@@ -612,9 +628,9 @@ static func unstrip(root: Node3D) -> bool:
 
 ## STRIP_FOLDER file holding `mesh` (saved on first use); "" when it cannot be saved.
 static func _file_of(mesh: Mesh) -> String:
-	var known: Array = _mesh_files.get(mesh.get_instance_id(), [])
-	if not known.is_empty() and (known[0] as WeakRef).get_ref() == mesh:
-		return known[1]
+	var known := _saved_file(mesh)
+	if known != "":
+		return known
 	var file := strip_folder() + str(_next_file) + ".res"
 	_next_file += 1
 	if ResourceSaver.save(mesh, file, ResourceSaver.FLAG_COMPRESS) != OK:
@@ -622,6 +638,23 @@ static func _file_of(mesh: Mesh) -> String:
 	_mesh_files[mesh.get_instance_id()] = [weakref(mesh), file]
 	_file_meshes[file] = weakref(mesh)
 	return file
+
+## The file `mesh` is saved in already, or "".
+static func _saved_file(mesh: Mesh) -> String:
+	var known: Array = _mesh_files.get(mesh.get_instance_id(), [])
+	return known[1] if not known.is_empty() and (known[0] as WeakRef).get_ref() == mesh else ""
+
+## Empties and makes the strip folder, once per launch.
+static func _open_folder() -> void:
+	if _next_file != 0:
+		return
+	_next_file = 1
+	# Also the old web folder in user://, from builds before 1 Dec 2026 (kept in IndexedDB).
+	for folder in [STRIP_FOLDER, strip_folder()]:
+		if DirAccess.dir_exists_absolute(folder):
+			for file in DirAccess.get_files_at(folder):
+				DirAccess.remove_absolute(folder + file)
+	DirAccess.make_dir_recursive_absolute(strip_folder())
 
 static func _mesh_from(file: String) -> Mesh:
 	var alive: Mesh = (_file_meshes[file] as WeakRef).get_ref() if _file_meshes.has(file) else null
