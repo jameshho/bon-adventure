@@ -59,11 +59,11 @@ func run():
 	var panel = game.mahjong_panel
 	var g = session.game
 	check(g != null and panel.visible, "a game started")
-	# Play (the player claims what the NPC logic would) until an exposed set or 30 turns, and stop
-	# on another player's turn so the hand is not needed.
+	# Play (the player claims what the NPC logic would) 8 turns, and stop on another player's turn so
+	# the hand is not needed. Waiting longer for an exposed set let another player win the hand first.
 	session.set_process(false)
 	for i in 3000:
-		if g.phase == "over" or (g.turns_played >= 8 and (not g.melds[0].is_empty() or g.turns_played >= 30) and g.phase == "turn" and g.turn != 0):
+		if g.phase == "over" or (g.turns_played >= 8 and g.phase == "turn" and g.turn != 0):
 			break
 		_player_move()
 		session._process(0.5)
