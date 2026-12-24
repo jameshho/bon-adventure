@@ -4,29 +4,18 @@ extends Control
 ## player can move; everything they do goes through the same InputMap actions as the keys
 ## (project.godot, phase 2), so the player, vehicles, swan boats, swings and swivel chairs need
 ## no touch code of their own:
-##   joystick (left side)    move_forward / back / left / right, with strength. Floating (user,
-##                           13 Nov 2026: modern and smooth) and, since 14 Nov 2026 (user: do
-##                           it the way Roblox does), modelled on Roblox's DynamicThumbstick:
-##                           a finger anywhere in the left 40% of the screen (not on the
-##                           minimap or the dialogue box) starts the stick exactly where it
-##                           landed (Roblox's start area is 40% wide; it is not moved in from
-##                           the screen edge). The throw is short: nothing
-##                           inside DEAD_ZONE, full speed from FULL_SPEED of the drawn radius
-##                           (Roblox: 2 and 20 points), evenly in between, and the player
-##                           keeps that strength (player_controller.gd movement_direction()).
-##                           The ring is small (STICK_SIZE), so its edge is close to full
-##                           speed. Unlike Roblox (user, 14 Nov 2026: do it if it controls
-##                           better), a finger that goes past the ring's edge pulls the
-##                           stick along behind it, so turning round never takes more than
-##                           one ring of travel; inside the ring the stick stays put. The
-##                           pull stops at the screen edges (21 Nov 2026, user: dragged left
-##                           it went off the phone's edge): the ring is never pulled past
-##                           STICK_EDGE from an edge, or past where the finger first landed if
-##                           that was nearer (the start is never moved, so a touch never walks).
-##                           The knob is drawn under the finger, but never past the ring. On release the stick glides
-##                           back to its resting place bottom left (dimmed). A finger that
-##                           lifts without having moved (_tap_slop()) clicks there, like a
-##                           tap on the world.
+##   joystick (bottom left)  move_forward / back / left / right, with strength. It stays in one
+##                           fixed spot (24 Dec 2026, user: it must not wander over the
+##                           screen; from 13 Nov until then it started under the finger and was
+##                           pulled along behind it) and is big (STICK_SIZE). A finger on or
+##                           just beside the ring (STICK_GRAB) takes it, and pushes from the
+##                           ring's middle: nothing inside DEAD_ZONE, full speed from
+##                           FULL_SPEED of the radius, evenly in between, and the player keeps
+##                           that strength (player_controller.gd movement_direction()). The
+##                           finger may go anywhere while it holds the stick: the knob stops at
+##                           the ring. A tap on the ring never clicks the world behind it.
+##                           Driving a road vehicle or a swan boat it is a steering wheel with
+##                           a remembered gear (drive_input()).
 ##   E button               "use" (the same as the E key; the focused interactable, standing up,
 ##                           leaving a vehicle)
 ##   jump button            "jump" (also brakes a car); while flying it gives way to the ▲ / ▼
@@ -52,14 +41,14 @@ extends Control
 ##   - A touch index is the browser's Touch.identifier: on iOS it is not 0 for the first finger.
 ##     The finger that owns the emulated mouse is the first one down (_mouse_finger), as in
 ##     Godot's Input; never test for index 0.
-##   - The stick's zone is the whole left 40%, so a thumb there never becomes a view drag.
+##   - A finger that takes the stick keeps it until it lifts, so it never becomes a view drag.
 ## The dialogue box always wins (14 Nov 2026, user): a finger on it (or on the quit question or
 ## the cart) is the GUI's, never the stick's or a button's, so the player can always go on or
 ## leave a conversation; the E and jump buttons move up above the box if it reaches them. While the
 ## box waits for an answer (it has choices) the player is locked (Main.sync_player_controls()),
 ## so these controls hide and the player stands still.
 ## The word card wins too (16 Nov 2026, user: closing it sometimes started the stick instead):
-## it is centred and reaches into the stick zone, so a finger on it (_on_card()) is never the
+## it is centred and can reach the stick, so a finger on it (_on_card()) is never the
 ## stick's or a view drag; it closes the card on release. Any other finger that lands while the
 ## card shows closes it on release as well (a stick finger even after a wiggle that neither
 ## tapped nor walked; walking closes it anyway); if the card closed meanwhile (walking, the
@@ -107,27 +96,31 @@ const GOLD := Color("fff1c5")
 const HYPER := Color("00BFFF")
 ## Group of panels that hide these controls while they are visible (see the header).
 const TOUCH_HIDE := "touch_hide"
-## Joystick: the left part of the screen that starts it (fraction of the window: 0.4, as
-## Roblox's DynamicThumbstick start frame in landscape, Roblox/Core-Scripts
-## DynamicThumbstick.lua; 0.5 until 14 Nov 2026, user: too much of the screen), the ring's
-## radius (fraction of a corner button's side; 0.95 until 14 Nov 2026, when half the ring did
-## nothing; 0.78 since 23 Nov 2026, user: 30% bigger), its dead zone and where full speed starts (fractions of the drawn radius; about 2
-## and 20 points on a phone, Roblox's values), and how fast the drawn stick goes home (per second).
-const STICK_ZONE_WIDTH := 0.4
-const STICK_SIZE := 0.78
-## Where the stick rests: its centre this many radii in from the left and bottom edges (plus
-## 28 px; 1.1 and 1.1 until 23 Nov 2026, user: higher and further right, off the corner; 2.2 / 1.95 earlier that day).
-const STICK_HOME_X := 1.74
-const STICK_HOME_Y := 1.44
-const DEAD_ZONE := 0.06
-const FULL_SPEED := 0.7
+## Joystick: the ring's radius (fraction of a corner button's side; 1.1 since 24 Dec 2026, user:
+## big enough to use; 0.78 before) and how far from its middle a finger still takes it (radii).
+const STICK_SIZE := 1.1
+const STICK_GRAB := 1.3
+## Where the stick stands: its middle this many button sides in from the left and bottom edges
+## (plus 28 px): the same spot as since 23 Nov 2026 (user: off the corner).
+const STICK_HOME := Vector2(1.36, 1.12)
+## Its dead zone and where full speed starts (fractions of the radius), and how fast the drawn
+## knob goes back to the middle (per second).
+const DEAD_ZONE := 0.12
+const FULL_SPEED := 0.65
 const STICK_RETURN := 10.0
-## How close to a screen edge the pulled ring may come (pixels).
-const STICK_EDGE := 6.0
+## Driving (24 Dec 2026, user: the car could not decide between forward and reverse when he
+## steered to the side): the gear only changes when the finger is clearly on the other side of
+## the level line, by these angles (radians). Straight to the side keeps the gear and turns.
+const TO_REVERSE := deg_to_rad(35.0)
+const TO_FORWARD := deg_to_rad(20.0)
+## How much gas is left with the wheel pushed straight to the side (1 = as much as straight ahead).
+const SIDE_GAS := 0.55
+## Sideways part of a push that does not steer yet, so straight ahead is easy to hold.
+const STRAIGHT := 0.12
 ## Finger travel below which a touch is a tap, not a drag: at least this many pixels, and
 ## TAP_SHARE of the stick's radius (about 10 points on a phone; 14 raw pixels were under 5).
 const TAP_PIXELS := 14.0
-const TAP_SHARE := 0.33
+const TAP_SHARE := 0.234
 ## Touch drag to view turn, relative to the mouse orbit's sensitivity.
 const LOOK_SPEED := 1.4
 ## Camera distance per pixel of pinch.
@@ -139,11 +132,9 @@ var hud: Node
 ## Shown on a touch screen or after the first touch.
 var touch_mode := false
 
-## Where the stick is now (follows the finger), and its resting place.
+## The middle of the stick.
 var _stick_center := Vector2.ZERO
-var _stick_home := Vector2.ZERO
-## Drawn positions, eased towards the real ones every frame.
-var _drawn_center := Vector2.ZERO
+## The drawn knob, eased back to the middle after a release.
 var _drawn_knob := Vector2.ZERO
 var _stick_radius := 90.0
 var _stick_finger := -1
@@ -151,8 +142,9 @@ var _stick_vector := Vector2.ZERO
 ## Where the stick finger is and how far it has travelled (under TAP_PIXELS: a tap).
 var _stick_at := Vector2.ZERO
 var _stick_travel := 0.0
-## Where the stick finger landed (the pulled ring stays on screen, or no further out than this).
-var _stick_start := Vector2.ZERO
+## Driving: the gear the stick holds (1 forward, -1 reverse, 0 none yet), and whether it drove last frame.
+var _gear := 0
+var _drove := false
 var _use_rect := Rect2()
 var _jump_rect := Rect2()
 var _hyper_rect := Rect2()
@@ -230,17 +222,19 @@ func _process(delta: float) -> void:
 			_release_all()
 	if visible:
 		_layout()
-		if _stick_finger < 0:
-			_stick_center = _stick_home
+		# In or out of a vehicle with a finger on the stick: it means the new thing at once.
+		if _driving() != _drove:
+			_drove = not _drove
+			_gear = 0
+			if _stick_finger >= 0:
+				_move_stick(_stick_at)
 		# Held: exactly under the finger (easing lagged it at a phone's frame rate). Released:
-		# it glides home.
+		# the knob glides back.
 		var follow := 1.0 if _stick_finger >= 0 else 1.0 - exp(-STICK_RETURN * delta)
-		_drawn_center = _drawn_center.lerp(_stick_center, follow)
 		_drawn_knob = _drawn_knob.lerp(_stick_vector.limit_length(1.0) * _stick_radius, follow)
-		if _stick_finger < 0 and _drawn_center.distance_to(_stick_center) < 0.5 and _drawn_knob.length() < 0.5:
-			_drawn_center = _stick_center
+		if _stick_finger < 0 and _drawn_knob.length() < 0.5:
 			_drawn_knob = Vector2.ZERO
-		var state: Array = [_drawn_center, _drawn_knob, _stick_radius, _stick_finger >= 0, _use_rect, _jump_rect, _button_fingers.values(), player.hyper_enabled]
+		var state: Array = [_stick_center, _drawn_knob, _stick_radius, _stick_finger >= 0, _use_rect, _jump_rect, _button_fingers.values(), player.hyper_enabled]
 		if state != _drawn:
 			_drawn = state
 			queue_redraw()
@@ -286,12 +280,10 @@ func _layout() -> void:
 	if _flying():
 		_jump_rect = Rect2()
 	_stick_radius = side * STICK_SIZE
-	_stick_home = Vector2(28.0 + _stick_radius * STICK_HOME_X, view.y - 28.0 - _stick_radius * STICK_HOME_Y)
-	if _drawn_center == Vector2.ZERO:
-		_drawn_center = _stick_home
+	_stick_center = Vector2(28.0 + side * STICK_HOME.x, view.y - 28.0 - side * STICK_HOME.y)
 	# The HUD's "SPRINT" / "HYPER SPEED" line sits bottom left, under the joystick: lift it
 	# above the stick while the controls show (the HUD lays it out again on a resize).
-	hud.movement_label.position.y = _stick_home.y - _stick_radius * 1.1 - 36.0
+	hud.movement_label.position.y = _stick_center.y - _stick_radius * 1.1 - 36.0
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
@@ -538,17 +530,16 @@ func _find_button(node: Node, at: Vector2) -> BaseButton:
 			return child
 	return null
 
-## The left 40% of the screen, where a finger starts the joystick (not on a button, a real
-## Button, the dialogue box, the word card, or the minimap in the top left corner, which keeps
-## its own tap).
+## Whether a finger there takes the joystick: on the ring or just beside it (not on a button, a
+## real Button, the dialogue box, the word card, or the minimap in the top left corner, which
+## keeps its own tap).
 func _in_stick_zone(at: Vector2) -> bool:
-	var view := get_viewport_rect().size
 	if _button_at(at) != "" or _on_dialogue(at) or _on_card(at) or _gui_button_at(at) != null:
 		return false
 	var map_side: float = hud.minimap_side
 	if map_side > 0.0 and at.x <= 16.0 + map_side and at.y <= 16.0 + map_side:
 		return false
-	return at.x <= view.x * STICK_ZONE_WIDTH or at.distance_to(_stick_home) <= _stick_radius * 1.25
+	return at.distance_to(_stick_center) <= _stick_radius * STICK_GRAB
 
 func _touch(event: InputEventScreenTouch) -> void:
 	var index := event.index
@@ -565,13 +556,10 @@ func _touch(event: InputEventScreenTouch) -> void:
 				return
 		if _stick_finger < 0 and _in_stick_zone(event.position):
 			_stick_finger = index
-			# The stick starts exactly under the finger and stays there.
-			_stick_center = event.position
-			_drawn_center = _stick_center
 			_stick_at = event.position
-			_stick_start = event.position
 			_stick_travel = 0.0
-			_move_stick(_stick_center)
+			_gear = 0
+			_move_stick(event.position)
 		elif _button_at(event.position) != "":
 			var action := _button_at(event.position)
 			_button_fingers[index] = action
@@ -601,8 +589,7 @@ func _touch(event: InputEventScreenTouch) -> void:
 	if index == _stick_finger:
 		_stick_finger = -1
 		_move_stick(_stick_center)
-		_stick_center = _stick_home
-		if (card_open and card_finger) or (_stick_travel < _tap_slop() and not card_finger):
+		if card_open and (card_finger or _stick_travel < _tap_slop()):
 			_click(event.position)
 	elif _button_fingers.has(index):
 		_fire(_button_fingers[index], false)
@@ -626,10 +613,6 @@ func _drag(event: InputEventScreenDrag) -> void:
 	if index == _stick_finger:
 		_stick_travel += event.position.distance_to(_stick_at)
 		_stick_at = event.position
-		# Past the ring's edge the stick is pulled along, one radius behind the finger.
-		var offset: Vector2 = event.position - _stick_center
-		if offset.length() > _stick_radius:
-			_stick_center = _on_screen(event.position - offset.normalized() * _stick_radius)
 		_move_stick(event.position)
 	elif _world.has(index):
 		# Not event.relative: see the header (wrong on the web with two fingers down).
@@ -675,25 +658,47 @@ func _pinch_distance() -> float:
 	var points: Array = _world.values()
 	return points[0].distance_to(points[1]) if points.size() >= 2 else 0.0
 
-## The joystick: the four move actions with strength, from where the finger is relative to
-## where it started: 0 inside the dead zone, rising evenly to 1 at FULL_SPEED of the radius.
-## A pulled stick centre kept on screen: its ring STICK_EDGE inside every edge, or no further
-## out than where the finger landed (a start near the edge is never moved in).
-func _on_screen(center: Vector2) -> Vector2:
-	var view := get_viewport_rect().size
-	var inset := _stick_radius + STICK_EDGE
-	var low := Vector2(minf(inset, _stick_start.x), minf(inset, _stick_start.y))
-	var high := Vector2(maxf(view.x - inset, _stick_start.x), maxf(view.y - inset, _stick_start.y))
-	return center.clamp(low, high.max(low))
-
+## The joystick: the four move actions with strength, from where the finger is relative to the
+## ring's middle: 0 inside the dead zone, rising evenly to 1 at FULL_SPEED of the radius.
 func _move_stick(at: Vector2) -> void:
 	_stick_vector = (at - _stick_center) / _stick_radius
 	var reach := clampf((_stick_vector.length() - DEAD_ZONE) / (FULL_SPEED - DEAD_ZONE), 0.0, 1.0)
 	var amount := _stick_vector.normalized() * reach if reach > 0.0 else Vector2.ZERO
+	if _driving():
+		amount = drive_input(amount)
 	_set_action("move_right", maxf(amount.x, 0.0))
 	_set_action("move_left", maxf(-amount.x, 0.0))
 	_set_action("move_back", maxf(amount.y, 0.0))
 	_set_action("move_forward", maxf(-amount.y, 0.0))
+
+## Whether the stick steers something with a gear: a road vehicle or a swan boat (aircraft use the
+## stick's up and down for more than a gear and keep it as it is).
+func _driving() -> bool:
+	var vehicle: Variant = main.get("active_vehicle") if main != null else null
+	if is_instance_valid(vehicle):
+		return not vehicle.is_aircraft()
+	var seating: Variant = main.get("seating") if main != null else null
+	if seating == null or not is_instance_valid(player) or not player.seated:
+		return false
+	var seat: Variant = seating.current.get("node")
+	return is_instance_valid(seat) and str(seat.get_meta("sit_message", "")) == "seats.swan_message"
+
+## A push as a driver means it (x: steering, y: gas, negative forward). The direction it goes is
+## remembered in _gear: near the level line, where a thumb wobbles between up and down, nothing
+## changes, so steering hard never brakes or reverses. A push that starts sideways goes forward.
+## Gas follows how far the stick is pushed, a little less when steering hard.
+func drive_input(push: Vector2) -> Vector2:
+	var reach := push.length()
+	if reach <= 0.0:
+		return Vector2.ZERO
+	var up := asin(clampf(-push.y / reach, -1.0, 1.0))
+	if up < -TO_REVERSE:
+		_gear = -1
+	elif up > TO_FORWARD or _gear == 0:
+		_gear = 1
+	var side := absf(push.x) / reach
+	var steer := signf(push.x) * clampf((side - STRAIGHT) / (1.0 - STRAIGHT), 0.0, 1.0) * reach
+	return Vector2(steer, -_gear * reach * lerpf(1.0, SIDE_GAS, side * side))
 
 func _set_action(action: String, strength: float) -> void:
 	if strength > 0.0:
@@ -713,7 +718,6 @@ func _release_all() -> void:
 	if _stick_finger >= 0 or _stick_vector != Vector2.ZERO:
 		_stick_finger = -1
 		_move_stick(_stick_center)
-		_stick_center = _stick_home
 	for index in _button_fingers:
 		_fire(_button_fingers[index], false)
 	_button_fingers.clear()
@@ -722,17 +726,17 @@ func _release_all() -> void:
 	_card_fingers.clear()
 
 func _draw() -> void:
-	if _drawn_center == Vector2.ZERO:
+	if _stick_center == Vector2.ZERO:
 		return
 	# Dimmed at rest, full while a finger holds it.
 	var active := 1.0 if _stick_finger >= 0 or _highlight else 0.6
-	draw_circle(_drawn_center, _stick_radius, Color(FILL, FILL.a * active))
-	draw_arc(_drawn_center, _stick_radius, 0.0, TAU, 64, Color(EDGE, active), 2.0, true)
-	draw_circle(_drawn_center + _drawn_knob, _stick_radius * 0.5, Color(KNOB, KNOB.a * active))
+	draw_circle(_stick_center, _stick_radius, Color(FILL, FILL.a * active))
+	draw_arc(_stick_center, _stick_radius, 0.0, TAU, 64, Color(EDGE, active), 2.0, true)
+	draw_circle(_stick_center + _drawn_knob, _stick_radius * 0.5, Color(KNOB, KNOB.a * active))
 	if _highlight and _stick_finger < 0:
 		# A gold ring swells out of the stick and fades (the tutorial's cue).
 		var pulse := fmod(Time.get_ticks_msec() / 1100.0, 1.0)
-		draw_arc(_drawn_center, _stick_radius * (1.08 + 0.45 * pulse), 0.0, TAU, 64, Color(GOLD, 1.0 - pulse), maxf(3.0, _stick_radius * 0.09), true)
+		draw_arc(_stick_center, _stick_radius * (1.08 + 0.45 * pulse), 0.0, TAU, 64, Color(GOLD, 1.0 - pulse), maxf(3.0, _stick_radius * 0.09), true)
 	for spec in [[_use_rect, "use"], [_jump_rect, "jump"], [_hyper_rect, "debug_hyper"]]:
 		if spec[0].size == Vector2.ZERO:
 			continue

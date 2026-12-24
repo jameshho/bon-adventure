@@ -1,7 +1,7 @@
 # Winter evening, a festival week (23 December 2026)
 
 User: "only build it if it doesn't cost too much lag on phone. remember i want no lag." The look follows
-[theme E](../themes-20261222/README.md). Dates, colours and places are in `data/festivals.json`: **24 to 30 December**,
+[theme E](../themes-20261222/README.md). Dates, colours and places are in `data/festivals.json`: **24 to 30 December** (since 24 Dec 2026, user: all year for now),
 every year, by the date of the device, read when the game starts. Try it with `?festival=winter`; `?festival=none` is the plain town.
 
 - [phone-graphics.jpg](phone-graphics.jpg): plain day and winter evening with `?phone=1`; [desktop.jpg](desktop.jpg): computer graphics.
