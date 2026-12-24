@@ -3,7 +3,7 @@ extends RefCounted
 ## clothing unit (scenes/town/clothing.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- clothing
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "calm_ceiling"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "calm_ceiling", "boutique"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -94,3 +94,7 @@ func facade_cleanup(town: Node3D, game) -> void:
 ## The same cream ceiling and wood as the other shops (user, 23 Dec 2026: scripts/buildings/soft_seats.gd).
 func calm_ceiling(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/soft_seats.gd").new(town).clothing()
+
+## A boutique round velvet-curtained fitting rooms (23 Dec 2026: clothing_boutique.gd).
+func boutique(town: Node3D, game) -> void:
+	preload("res://scripts/buildings/clothing_boutique.gd").new().build(town, game)

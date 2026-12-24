@@ -3,7 +3,7 @@ extends RefCounted
 ## electronics unit (scenes/town/electronics.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- electronics
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "clay_makeover", "bigger_products", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup"]
+const STEPS := ["coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "clay_makeover", "bigger_products", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "cinema_wall"]
 
 ## Faces that shared a plane and flickered are set apart (10 Nov 2026,
 ## scripts/buildings/coplanar_gaps.gd).
@@ -103,3 +103,7 @@ func exterior_sides(town: Node3D, game) -> void:
 func facade_cleanup(town: Node3D, _game) -> void:
 	var fix := preload("res://scripts/buildings/facade_cleanup.gd")
 	print("electronics facade_cleanup: ", fix.match_glazing(town, "Map facades/ELECTRONICS", "Shop window glazing/Glass"))
+
+## A home-cinema wall, a kitchen corner for the appliances, fluted islands (23 Dec 2026: electronics_studio.gd).
+func cinema_wall(town: Node3D, game) -> void:
+	preload("res://scripts/buildings/electronics_studio.gd").new().build(town, game)

@@ -95,6 +95,7 @@ the street from inside ([views](../evidence/real-windows-20261118/after-supermar
 [sign readability](../guides/BUILDING_DESIGN_BLUEPRINT.md#sign-readability)
 
 Since 15 Dec the outside is finished all round: the two sides and the back have high windows over a pale blue band; at the back a closed service door, a lamp, a meter box and a bin store. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-supermarket.jpg), [after](../evidence/exterior-sides-20261215/after-supermarket.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
+Since 24 Dec the inside is a market hall: bakery, butcher and fishmonger as little shopfronts with striped awnings, timber fruit stalls, a quiet stone floor ([before and after](../evidence/shops-20261223/supermarket-shopfronts.jpg), [numbers](../evidence/shops-20261223/README.md), not yet reviewed).
 
 ## Library
 
@@ -175,6 +176,7 @@ sports item is clickable. Plush salespeople.
 Since 18 Nov its storefront is in the shared [shop-row look](../guides/TOWN_DESIGN_BRIEF.md#game-palette-and-shop-row--18-november-2026) (cream walls, meadow green, with new striped window awnings accents; [outside view](../evidence/shop-row-20261118/after-sports.png)).
 
 Since 15 Dec the outside is finished all round: the two sides have high windows over a pale green band; at the back a closed service door, a lamp, a meter box and a bin store. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-sports.jpg), [after](../evidence/exterior-sides-20261215/after-sports.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
+Since 24 Dec: a maple floor with a clay track, oak shelves and a mountain lodge wall for winter sports ([before and after](../evidence/shops-20261223/sports-winter-wall.jpg), [numbers](../evidence/shops-20261223/README.md), not yet reviewed).
 
 ## Clothing store
 
@@ -194,6 +196,7 @@ changes out of a hat ([after](../evidence/outfit-fur-20261215/after_4_lion_teach
 [fix](../guides/TOWN_DESIGN_BRIEF.md#fitting-room-outfit-picker--9-november-2026)).
 
 Since 15 Dec the outside is finished all round: the back has a closed service door, a lamp, a meter box, a bin store and two high windows. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-clothing.jpg), [after](../evidence/exterior-sides-20261215/after-clothing.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
+Since 24 Dec the room is a boutique round velvet-curtained fitting rooms; the clothes are unchanged ([before and after](../evidence/shops-20261223/clothing-fitting-rooms.jpg), [numbers](../evidence/shops-20261223/README.md), not yet reviewed).
 
 ## Electronics store
 
@@ -213,6 +216,7 @@ Since 23 Nov the small products are 20% bigger and the small appliances are word
 [record](../guides/TOWN_DESIGN_BRIEF.md#bigger-products-and-appliance-words--23-november-2026)).
 
 Since 15 Dec the outside is finished all round: the back has a closed service door, a lamp, a meter box, a bin store and two high windows. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-electronics.jpg), [after](../evidence/exterior-sides-20261215/after-electronics.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
+Since 24 Dec: a timber home-cinema wall, a tiled kitchen corner for the appliances and fluted islands ([before and after](../evidence/shops-20261223/electronics-cinema.jpg), [numbers](../evidence/shops-20261223/README.md), not yet reviewed).
 
 ## Furniture store
 
@@ -226,6 +230,7 @@ and blankets are clickable too.
 Since 18 Nov its storefront is in the shared [shop-row look](../guides/TOWN_DESIGN_BRIEF.md#game-palette-and-shop-row--18-november-2026) (cream walls, teal accents; [outside view](../evidence/shop-row-20261118/after-furniture.png)).
 
 Since 15 Dec the outside is finished all round: the two sides have high windows over a pale teal band; at the back a closed service door, a lamp, a meter box and a bin store. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-furniture.jpg), [after](../evidence/exterior-sides-20261215/after-furniture.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
+Since 24 Dec: real rooms with an oak floor, a library wall with a window seat and lamps of different shapes ([before and after](../evidence/shops-20261223/furniture-library.jpg), [numbers](../evidence/shops-20261223/README.md), not yet reviewed).
 
 ## Bank
 

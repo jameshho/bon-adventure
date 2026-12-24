@@ -4,7 +4,7 @@ extends RefCounted
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- supermarket
 ## Never rename or remove a baked step (add a new one that undoes it).
 ## Record: docs/guides/TOWN_DESIGN_BRIEF.md "Supermarket product art — 8 November 2026".
-const STEPS := ["product_models", "fixture_finish", "checkout_props", "seafood_ice", "surface_gaps", "coplanar_gaps", "coplanar_gaps_2", "coplanar_envelope", "glass_windows", "tutorial_fruit", "world_signs", "clear_sections", "compact_layout", "clay_products", "real_windows", "price_sign", "storage_room", "palette_snap", "clerk_inside", "exterior_pass", "exterior_sides", "market_plaque", "market_plaque_2", "market_plaque_3"]
+const STEPS := ["product_models", "fixture_finish", "checkout_props", "seafood_ice", "surface_gaps", "coplanar_gaps", "coplanar_gaps_2", "coplanar_envelope", "glass_windows", "tutorial_fruit", "world_signs", "clear_sections", "compact_layout", "clay_products", "real_windows", "price_sign", "storage_room", "palette_snap", "clerk_inside", "exterior_pass", "exterior_sides", "market_plaque", "market_plaque_2", "market_plaque_3", "market_hall"]
 const Products = preload("res://scripts/buildings/supermarket_products.gd")
 const WorldSign = preload("res://scripts/world/world_sign.gd")
 const INTERIOR := "RelocatedSites/Supermarket/MarketInterior"
@@ -1163,3 +1163,7 @@ func market_plaque_3(town: Node3D, _game) -> void:
 	plaque.global_position = town.to_global(PLAQUE_WAS)
 	label.global_position = town.to_global(PLAQUE_WAS + Vector3(0.05, 0, 0))
 	print("supermarket market_plaque_3: plate ", town.to_local(plaque.global_position).snappedf(.01), " label ", town.to_local(label.global_position).snappedf(.01))
+
+## Three shopfronts, timber stalls, oak shelves and a quiet floor (23 Dec 2026: supermarket_market.gd).
+func market_hall(town: Node3D, game) -> void:
+	preload("res://scripts/buildings/supermarket_market.gd").new().build(town, game)
