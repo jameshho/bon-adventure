@@ -50,10 +50,8 @@ func run():
         check(game.hud.current_spanish==game.vocabulary[node.get_meta("word_key")],"animal study card "+key)
     check(animal_sizes.Tiger.y/animal_sizes.Giraffe.y>.38 and animal_sizes.Tiger.y/animal_sizes.Giraffe.y<.5,"tiger/giraffe proportions")
     check(animal_sizes["Field Mouse"].y<=animal_sizes.Cat.y+.001 and animal_sizes.Cat.y<animal_sizes.Dog.y,"minimum-height small species stay below dog")
-    var snake: Node3D=town.get_node("ParkZoo/Snake")
-    var body: MeshInstance3D=snake.get_node("ContinuousBodyMesh")
-    check(body.visible and body.mesh.get_surface_count()==1,"snake continuous single-surface mesh")
-    check(not snake.get_node("BodyContinuousCoil").visible,"broken CSG disabled")
+    var bodies: Array=town.get_node("ParkZoo/Snake/ClaySnake").find_children("*","MeshInstance3D",true,false).filter(func(m: MeshInstance3D): return m.visible and not "Eye" in m.name)
+    check(bodies.size()==1 and bodies[0].mesh.get_surface_count()==1,"snake continuous single-surface mesh")
     var statue: Node3D=town.get_node("WashingtonStatue")
     check(statue.has_node("WashingtonFigure"),"rider silhouette detail")
     # Leave parked vehicles registered, but move them off the route for clearance queries.

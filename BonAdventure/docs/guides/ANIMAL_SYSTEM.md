@@ -199,7 +199,7 @@ and saved scene overrides; restart Main to apply them once.
 | `scripts/world/park_animals.gd` | Shared movement state and configurable `PROFILES`, cached obstacle queries; self-setup of the `ParkZoo` animals (lawn habitat, slope following from the saved park ground); species display sizes `ANIMAL_HEIGHTS`, `SMALL_ANIMAL_LENGTHS`, `MIN_ANIMAL_WORLD_HEIGHT` (checked by `docs/evidence/part2/verify.gd`). |
 | `scripts/world/reference_world_layout.gd` | Was the initial habitat relocation (deleted 6 Nov 2026; result saved). |
 | `scripts/world/park_terrain.gd` (deleted 6 Nov 2026) | Built the park ground and gave animals whose roam touches a slope a `ground` callback (a lambda), which a scene cannot save. Fixed 6 Nov 2026: `park_animals.gd` sets `ground` itself from the saved ground mesh ([verification](#verification--6-november-2026)). |
-| `scripts/world/crab.gd`; coast in `scenes/town/base.scn` (`scripts/buildings/base.gd`) | Crab mesh and scuttle; the coast/island and crab placement are baked in the base scene (their builder `coast.gd` was deleted 6 Nov 2026). |
+| `scripts/world/crab.gd`; coast in `scenes/town/base.scn` (`scripts/buildings/base.gd`) | Crab scuttle (its mesh is a file since 24 Dec 2026); the coast/island and crab placement are baked in the base scene (their builder `coast.gd` was deleted 6 Nov 2026). |
 | `scenes/player/bonbon_player.tscn`, `scenes/characters/BonBon.tscn` | Playable character/model scale reference. |
 | `docs/evidence/town-checks/check_animals.gd` | Minimum, all instance measurements, picking, movement, obstacle, containment, captures and timing. |
 
@@ -1576,7 +1576,7 @@ triangles; thinning it further is the first saving). The 11 piece-built animals 
 ## Clay cat, rabbit and field mouse (24 Dec 2026)
 
 User: "build the model for the cat and also few other alien looking animals that hasn't been
-upgraded". The last animals made of balls with stick legs got clay models designed in the project
+upgraded". The three animals made of balls with stick legs got clay models designed in the project
 (no blueprint). Numbers, pictures and the check: [evidence](../evidence/clay-small-animals-20261224/README.md).
 
 - **Source:** `scripts/characters/small_clay.gd` (shared: shapes, painting by a function, soft shade in
@@ -1592,3 +1592,22 @@ upgraded". The last animals made of balls with stick legs got clay models design
 - **Movement:** `clay_animator.gd` as it was. The cat and mouse walk; the rabbit hops (`hop`), its ears
   swinging a little; the cat's and mouse's tails are three-bone chains.
 - The old `cat.tscn`, `rabbit.tscn` and `field_mouse.tscn` are deleted (git history).
+
+## Clay turtle, snake, fish and crab (24 Dec 2026)
+
+The last four animals made of parts got clay models designed in the project. Numbers, pictures and the check:
+[evidence](../evidence/clay-water-animals-20261224/README.md).
+
+- **Source and build:** `tools/build_water_animals_clay.gd -- turtle snake fish crab` (shapes, colours and bones, on the
+  sculptor `tools/clay_sdf.gd`: smooth joins, painted lines, eyes), then `tools/animal_far.gd -- turtle_rig snake_rig
+  fish_rig crab`. Writes `scenes/animals/<animal>_clay_rigged.scn` with `clay_meshes/<animal>_rig/`, and
+  `clay_meshes/crab/crab.res`. A rebuilt animal reaches the town without a bake as long as its size and part names stay.
+- **Town:** base step `turtle_snake_fish_clay` (helper `_rigged_roamer()`): same names, words, homes and shown heights
+  (turtle and fish through their length, `TURTLE_LENGTH`, `FISH_LENGTH`). The turtle lies `TURTLE_DIP` (0.235) lower,
+  in the lagoon up to its belly instead of standing on it. The fish keeps its depth (`fish_under_water`).
+- **Crabs:** `scripts/world/crab.gd` shows the mesh; scuttle, word, click area and size as before. All ten change with it.
+- **Movement:** `clay_animator.gd` as it was: the turtle walks its legs, the fish swings its tail and fins, the snake sways
+  its neck and tail tip; all three blink.
+- **Fish colours:** stronger than the other clay animals and lit 1.5 × (`F_BRIGHT`), because the water covers over half of it.
+- The old `turtle.tscn`, `snake.tscn`, `fish.tscn` and eight `scenes/animals/shared/` files only they used are
+  deleted (git history). `crab.tscn` stays: it carries `crab.gd`.

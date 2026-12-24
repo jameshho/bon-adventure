@@ -49,6 +49,8 @@ func run() -> void:
 	var game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	for i in range(40): await process_frame
+	game.day_night.set_time(11.0 * 60.0)
+	game.day_night.pause()
 	game.player.set_physics_process(false)
 	game.interaction.set_physics_process(false)
 	var town: Node3D = game.apartment
@@ -84,10 +86,11 @@ func compare(game, all: Dictionary, now: Dictionary) -> void:
 		var n: Dictionary = now[key]
 		check(n.word == b.word and n.index == int(b.index) and n.blocker == b.blocker, "same word, place in the scene and blocking " + key)
 		check(absf(n.home[0] - b.home[0]) < .01 and absf(n.home[2] - b.home[2]) < .01, "same home " + key)
-		check(absf(n.sole - b.sole) < .02 or key == "Fish", "feet at the same height %s %.3f %.3f" % [key, n.sole, b.sole])
-		if key in ZOO.slice(0, 3) or key == "Snake":
+		# The old turtle stood on the lagoon's surface; the clay one lies TURTLE_DIP (.235) lower, in it up to the belly.
+		check(absf(n.sole - b.sole + (.235 if key == "Turtle" else 0.0)) < .02 or key == "Fish", "feet at the same height %s %.3f %.3f" % [key, n.sole, b.sole])
+		if key in ZOO:
 			check(absf(n.size[1] - b.size[1]) < .02, "same shown height %s %.3f %.3f" % [key, n.size[1], b.size[1]])
-		else:
+		if not key in ZOO or key == "Fish":   # the others go by height; the old turtle was a short dome, .83 long
 			check(maxf(n.size[0], n.size[2]) > maxf(b.size[0], b.size[2]) * .85 and maxf(n.size[0], n.size[2]) < maxf(b.size[0], b.size[2]) * 1.2, "about as long as before %s %s %s" % [key, n.size, b.size])
 		check(n.draws <= b.draws, "no more pieces to draw %s %d %d" % [key, n.draws, b.draws])
 		check(node.find_children("Part0*", "", true, false).is_empty() and node.find_children("*CSG*", "", true, false).is_empty(), "old balls gone " + key)
@@ -134,14 +137,14 @@ func beside(game, zoo: Node3D, file: String) -> void:
 	physics_interpolation = false
 	game.player.get_node("Visual").hide()
 	for layer in game.find_children("*", "CanvasLayer", true, false): layer.hide()
-	var rows := [["Dog", "Cat", "Red Panda", "Rabbit", "Capybara", "Field Mouse", "Pig"], ["Sheep", "Turtle", "Duck", "Snake", "Hen", "../Coast/Crab", "Bear Cub"]]
+	var rows := [["Dog", "Cat", "Red Panda", "Rabbit", "Capybara", "Field Mouse", "Pig"], ["Sheep", "Turtle", "Duck", "Snake", "Fish", "../Coast/Crab"]]
 	var sole: float = zoo.get_node("Capybara").home.y + bounds(zoo.get_node("Capybara")).position.y * zoo.get_node("Capybara").scale.y
 	for node in zoo.get_children():
 		if "home" in node and "state" in node:
 			node.set_process(false)
 			node.visible = false
 	for r in 2:
-		for i in 7:
+		for i in rows[r].size():
 			var node: Node3D = zoo.get_node(rows[r][i])
 			node.set_process(false)
 			node.visible = true
@@ -152,7 +155,7 @@ func beside(game, zoo: Node3D, file: String) -> void:
 	var cam := Camera3D.new()
 	game.add_child(cam)
 	cam.current = true
-	cam.fov = 48
+	cam.fov = 56
 	cam.global_position = zoo.to_global(Vector3(-65, 3.3, 124.6))
 	cam.look_at(zoo.to_global(Vector3(-65, .35, 118.4)))
 	for i in 40: await process_frame

@@ -10,9 +10,10 @@ extends SceneTree
 ## which ignores vertex colours and moved the zebra's stripes.
 const Lighten := preload("res://tools/lighten_clay.gd")
 const MESHES := "res://scenes/animals/clay_meshes/"
-const PLAIN := ["hen", "chick", "rooster", "monkey"]
-## Allowed error as a share of the animal's height.
+const PLAIN := ["hen", "chick", "rooster", "monkey", "crab"]
+## Allowed error as a share of the animal's height; the crab, light already, needs more to save half.
 const LIMIT := .01
+const LIMITS := {"crab": .02}
 const SAFETY := 3.0
 ## Seen small, a wrong colour or shade shows sooner than a wrong shape: stricter than when lightening.
 const COLOUR_WEIGHT := .1
@@ -38,7 +39,7 @@ func _initialize() -> void:
 		folders = Array(DirAccess.get_directories_at(MESHES)).filter(func(f: String) -> bool: return f.ends_with("_rig") or f in PLAIN)
 	var sum := [0, 0, 0, 0]
 	for folder: String in folders:
-		var one := _animal(folder, limit, args.has("--dry"))
+		var one := _animal(folder, limit if limit != LIMIT else float(LIMITS.get(folder, LIMIT)), args.has("--dry"))
 		for k in 4: sum[k] += one[k]
 	print("FAR all: %d -> %d triangles, %d -> %d bytes" % sum)
 	quit()

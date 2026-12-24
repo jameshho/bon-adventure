@@ -482,7 +482,8 @@ ride (E to sit, W/S to kick).
   16 Nov the 17 clay animals walk with moving legs, breathe, look around and blink
   ([each one walking](../evidence/zoo-walk-20261116/walkers.png)); since 24 Dec (not
   yet reviewed) the cat, the rabbit and the field mouse in the park are clay animals too: the cat an orange
-  tabby, the rabbit hops ([before and after](../evidence/clay-small-animals-20261224/before-after.jpg)). Since 17 Nov the zoo's tiger is the new
+  tabby, the rabbit hops. The turtle in the lagoon, the snake, the fish and the ten beach crabs are new clay
+  models as well ([before and after](../evidence/clay-small-animals-20261224/before-after.jpg)). Since 17 Nov the zoo's tiger is the new
   clay tiger, a sleepy-eyed cub that walks and blinks like the others
   ([in the zoo](../evidence/tiger-anim-20261117/zoo-close.png),
   [walking](../evidence/tiger-anim-20261117/zoo-walk.png)), and the farm's horse is the new
