@@ -29,6 +29,7 @@ sharp cardboard boxes. That mismatch, more than any single model, is what reads 
 | --- | --- |
 | Walls / trim / base band | `f2e6cf` / `fbf5ea` / `c9b79c` |
 | Wood / dark wood / iron / flat roof | `b97f4a` / `7a4a22` / `33454d` / `5b6670` |
+| Street lamps, bins, bench feet (23 Dec 2026) | `2c62b0` |
 | Coral (light, main, deep) | `ffc2b5` `e0614f` `b8463a` |
 | Rose | `f9c6cf` `e07a96` `b44a6a` |
 | Sky | `a9d8f5` `3d93d6` `2a6aa8` |

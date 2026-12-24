@@ -29,7 +29,7 @@ and minimap are hidden for now.
 Outside the loop road the car parks have stone kerbs and hedges, the shop and civic fronts have
 paved forecourts with bollards, blank side walls have planting beds, and the lawns have street
 trees, small tree groups, benches with litter bins and post lamps (they glow at night). Since 22 Dec
-the 16 benches have wooden slats on iron feet
+the 16 benches have wooden slats
 ([before and after](../evidence/soft-furniture-20261222/README.md), not yet reviewed). You can
 sit on the benches; trees, hedges, shrubs, rose bushes and benches are words, as elsewhere. Built
 15 Dec, not yet reviewed. The gazebo's round under-roof became an eight-sided cream eave
@@ -37,6 +37,12 @@ sit on the benches; trees, hedges, shrubs, rose bushes and benches are words, as
 [after](../evidence/outdoor-dressing-20261215/after-gazebo-eave.jpg)).
 [Record](../guides/TOWN_DESIGN_BRIEF.md#outdoor-dressing-between-the-buildings--15-december-2026) ·
 [views and cost](../evidence/outdoor-dressing-20261215/NOTES.md)
+
+<img src="../evidence/outdoors-20261223/lemon-trees.jpg" width="560" alt="Lemon trees in blue pots, before and after">
+
+Since 23 Dec lamps, bins and bench feet are the blue of the doors, 26 lemon trees in blue pots stand by the car parks
+(click: tree, lemon, flowerpot) and 28 patches of wildflowers grow on the empty lawns (click: flower). Not yet reviewed.
+[Pictures and cost](../evidence/outdoors-20261223/README.md)
 
 <img src="../evidence/road-lines-20261216/after-road-air-east.jpg" width="560" alt="Lined road by the electronics store">
 
@@ -427,6 +433,8 @@ ride (E to sit, W/S to kick).
 
 - **Public garden:** lawns, flower borders, fountains, a pond with swan boats and a bridge, and
   the horse-and-rider statue. [Garden guide](../guides/public-garden/README.md)
+- **Horizon:** since 23 Dec soft blue mountains across the sea and three sailing boats off the south beach
+  ([before and after](../evidence/outdoors-20261223/horizon.jpg)); not yet reviewed.
 - **Zoo:** four fenced zones round a cherry-tree plaza: Savanna, Forest, Bamboo Grove and
   Wildlife Plains, with Spanish signs; since 23 Nov the gate opens away from you (inward from
   outside, outward from inside) and the green welcome board outside is gone; the clay-style animals were added 11–12 Nov. Since

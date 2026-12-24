@@ -418,7 +418,7 @@ var mesh: ArrayMesh = kit.finish("Stool")
 | `puff_box(centre, size, tint, finish, turn, roundness)` | cushions (.85), table tops (.7) | 108 |
 | `taper_leg(x, z, height, width, tint)` | legs, wider at the top | 32 |
 | `slats(centre, size, count, gap, tint)` | planks side by side | 44 each |
-| `dress_bench(seat, back, feet)` | turns a street bench of plain boxes into slats on iron feet | 524 a bench |
+| `dress_bench(seat, back, feet)` | turns a street bench of plain boxes into slats on cobalt feet (dark iron until 23 Dec 2026) | 524 a bench |
 
 Rules:
 
@@ -432,4 +432,7 @@ Rules:
 
 Users: `chair.tscn` and `desk.tscn` (parts in `furniture_props.gd`, written by
 `tools/build_furniture_props.gd -- chair desk`) and the 16 street benches (base step `soft_benches`).
+Since 23 Dec 2026 also the seats of 12 buildings through `scripts/buildings/soft_seats.gd`: `chair`, `office`, `gate_seat`
+and `cushion` in one set of color families (`look()`), and `chairs()`, which replaces old chairs and cuts their triangles
+out of the merged room meshes. Use it for a new room's seats. [Pictures, cost, checks](../evidence/soft-interiors-20261223/README.md).
 Evidence and check: `docs/evidence/soft-furniture-20261222/`.

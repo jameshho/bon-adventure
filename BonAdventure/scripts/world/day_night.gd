@@ -595,7 +595,7 @@ func _apply() -> void:
 	_apply_fill()
 	for material in cloud_materials:
 		_write(material, "albedo_color", s.clouds)
-	sky_decor.paint(s.clouds, s.sky_horizon.lerp(s.sky_top, .5), s.lamps if s.sun_energy < .25 else 0.0)
+	sky_decor.paint(s.clouds, s.sky_horizon.lerp(s.sky_top, .5), s.lamps if s.sun_energy < .25 else 0.0, s.fog_color)
 	# Window glass reflects this hour's sky (P3-20, 25 Nov 2026): one global shader parameter
 	# for every glass material, written only when it changes. GLASS_SKY_MIX of the way from the
 	# horizon to the top gives the old fixed reflection colour at noon.

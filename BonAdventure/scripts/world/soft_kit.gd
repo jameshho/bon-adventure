@@ -79,13 +79,13 @@ func bench_back() -> void:
 	for k in 2:
 		soft_box(Vector3(0, -.13 + k * .285, .0 + k * .034), Vector3(2.0, .23, .09), hex(Palette.WOOD), MATTE, Vector3(LEAN, 0, 0), .7)
 	for x in [-.7, .7]:
-		soft_box(Vector3(x, -.12, .07), Vector3(.1, .76, .07), hex(Palette.IRON), MATTE, Vector3(LEAN, 0, 0), .6)
+		soft_box(Vector3(x, -.12, .07), Vector3(.1, .76, .07), hex(Palette.COBALT), MATTE, Vector3(LEAN, 0, 0), .6)
 
 ## One iron foot (box .12 x .46 x .5): a bar under the planks on two legs.
 func bench_foot() -> void:
-	soft_box(Vector3(0, .215, 0), Vector3(.12, .08, .54), hex(Palette.IRON), MATTE, Vector3.ZERO, .6)
+	soft_box(Vector3(0, .215, 0), Vector3(.12, .08, .54), hex(Palette.COBALT), MATTE, Vector3.ZERO, .6)
 	for z in [-.18, .18]:
-		soft_box(Vector3(0, -.02, z), Vector3(.12, .42, .11), hex(Palette.IRON), MATTE, Vector3.ZERO, .6)
+		soft_box(Vector3(0, -.02, z), Vector3(.12, .42, .11), hex(Palette.COBALT), MATTE, Vector3.ZERO, .6)
 
 ## Gives a bench of plain boxes (Main.box() roots) these meshes; every bench shares the same three.
 func dress_bench(seat: Node3D, back: Node3D, feet: Array) -> void:
