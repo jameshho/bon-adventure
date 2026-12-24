@@ -1028,7 +1028,7 @@ func _draw_card(card: Button, id: String) -> void:
 	(card.get_node("Badge/Icon") as TextureRect).texture = UiIcons.texture(str(PLACE_ICONS.get(id, "map")), 64)
 	(card.get_node("Badge/Icon") as TextureRect).modulate = GOLD if pocket else BonStyle.INK
 	# A place with nothing found yet is greyed (no visit tracking: nothing found = not visited).
-	card.modulate = Color(1, 1, 1, 0.6) if count[0] == 0 and not pocket else Color.WHITE
+	card.modulate = Color(1, 1, 1, 0.78) if count[0] == 0 and not pocket else Color.WHITE
 
 func _draw_sticker(sticker: Button, key: String) -> void:
 	sticker.name = "Sticker " + key
@@ -1265,8 +1265,11 @@ func _place_card(card: Button) -> void:
 	var s := card.size
 	var pad := 10.0 * factor
 	var badge: Panel = card.get_node("Badge")
+	# A short card (landscape phone) has the icon and the count in one row over the name; the name
+	# used to run into the count there (24 Dec 2026).
+	var short := s.y < 76.0 * BonStyle.density()
 	var side := minf(s.y * 0.3, 56.0 * factor)
-	_put(badge, Vector2((s.x - side) * 0.5, pad), Vector2.ONE * side)
+	_put(badge, Vector2(pad * 1.6 if short else (s.x - side) * 0.5, pad), Vector2.ONE * side)
 	# New boxes only when the card's size or the window scale changes.
 	var look_id := "%s@%s" % [side, factor]
 	var restyle: bool = card.get_meta("look", "") != look_id
@@ -1284,7 +1287,12 @@ func _place_card(card: Button) -> void:
 	var title: Label = card.get_node("Name")
 	_fit_lines(title, str(title.get_meta("raw", "")), s.x - pad * 2.0, 19.0, 12.0)
 	var top := badge.position.y + side
-	_put(title, Vector2(pad, top), Vector2(s.x - pad * 2.0, maxf(1.0, count.position.y - top)))
+	var under := count.position.y
+	if short:
+		under = bar.position.y
+		_put(count, Vector2(badge.position.x + side, pad), Vector2(s.x - badge.position.x - side - pad, side))
+	title.add_theme_constant_override("line_spacing", -roundi(4.0 * factor) if short else 0)
+	_put(title, Vector2(pad, top), Vector2(s.x - pad * 2.0, maxf(1.0, under - top)))
 	if not restyle:
 		return
 	var look := BonStyle.flat(STICKER, roundi(18 * factor), roundi(5 * factor))

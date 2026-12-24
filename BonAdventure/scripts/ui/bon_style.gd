@@ -62,6 +62,15 @@ static func factor(view: Vector2, low := 0.5, high := 3.0) -> float:
 	var d := density()
 	return clampf(minf(view.y / 800.0, view.x / 1100.0), low * d, high * d)
 
+## A finger-sized side for a button of `base` px at f = 1: never under 44 CSS px.
+static func tap(base: float, f: float) -> float:
+	return roundf(maxf(base * f, TOUCH_PX * density()))
+
+## A font size for `size` px at f = 1 that stays readable on a landscape phone: never under
+## `floor_px` CSS px.
+static func text_size(size: float, f: float, floor_px := 11.0) -> int:
+	return roundi(maxf(size * f, minf(size, floor_px) * density()))
+
 ## Device pixels per CSS pixel: the browser's devicePixelRatio in the web build (3 on most
 ## phones, 2 on a Retina laptop), 1 everywhere else (a desktop window is sized in pixels).
 ## `VT_UI_DENSITY` sets it for captures that draw a phone's real pixel size.

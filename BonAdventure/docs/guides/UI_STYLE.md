@@ -92,6 +92,10 @@ detective and mystery cards, `guide_arrow`) and the HUD's `maxf(f, 0.75)` status
 density-aware yet ([list](../evidence/dialogue-readability-20261215/NOTES.md#callers-checked)). The HUD's status texts (FPS, flight, sprint, noclip, quest
 toast) scale with `maxf(f, 0.75)` so they stay readable on a phone (UI-06), and so does the F1
 controls guide (UI-04), which pages its cards instead of shrinking them further.
+Since 24 Dec 2026 `BonStyle.tap(base, f)` gives a button's side (never under 44 CSS px) and
+`BonStyle.text_size(size, f)` a font size that never goes under 11 CSS px; Settings, the Passport,
+the game picker and the map use them. On a landscape phone these windows grow wider, not taller,
+and Settings has two columns ([before and after](../evidence/map-and-screens-20261223/README.md)).
 
 ## Parts
 

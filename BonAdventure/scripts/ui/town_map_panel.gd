@@ -5,11 +5,13 @@ extends Control
 ## tools/bake_town_map.gd (assets/maps/town_map.png, loaded only while the map is open) and the
 ## names, entrances and minigame spots come from data/town_map.json.
 ##
-## Left: the picture, each building's name in a small pill, a "you are here" dot with the view's
-## direction (moved 5 times a second while open). A tap anywhere on the picture picks the nearest
-## place. Right: the picked place, its minigames (a tap guides to that game) and a green
-## "Go there", which starts the guide arrow (guide_arrow.gd) and closes the map; "Stop guide"
-## while one runs; ✕ (and M, Esc, moving) closes.
+## Since 23 Dec 2026 the picture is a drawn map with each building's own little picture.
+##
+## Left: the picture, each building's name in a small pill under it, a "you are here" dot with the
+## view's direction (moved 5 times a second while open). A tap on a building, its name or near its
+## entrance picks it (a green dot then marks the entrance). Right: the picked place, its minigames
+## (a tap guides to that game) and a green "Go there", which starts the guide arrow (guide_arrow.gd)
+## and closes the map; "Stop guide" while one runs; ✕ (and M, Esc, moving) closes.
 ## Missions (21 Nov 2026, missions.gd): a gold star marks each active mission's game on the
 ## picture, and its chip in the side column has a star icon.
 const UiText := preload("res://scripts/language/ui_text.gd")
@@ -40,6 +42,8 @@ var frame: Dictionary
 var places: Array = []
 ## Place index -> game ids nearest that place.
 var games_at: Dictionary = {}
+## Place name -> its building's little picture [left, top, width, height] on the map, 0 to 1.
+var pictures: Dictionary = {}
 ## Game id -> its spot [x, z] in town metres (data/town_map.json "games").
 var game_spots: Dictionary = {}
 var picked := -1
@@ -63,6 +67,7 @@ func setup(game, arrow) -> void:
 	var data: Dictionary = GuideArrow.data()
 	frame = data.get("frame", {})
 	places = data.get("places", [])
+	pictures = data.get("pictures", {})
 	var games: Dictionary = data.get("games", {})
 	game_spots = games
 	for id in games:
@@ -82,6 +87,9 @@ func setup(game, arrow) -> void:
 	card.name = "Map card"
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(card)
+	# The side column changes with the picked place, and its wrapped labels know their height only
+	# once they have a width.
+	card.minimum_size_changed.connect(func() -> void: _fit_card.call_deferred())
 	var row := HBoxContainer.new()
 	card.add_child(row)
 	map_view = Control.new()
@@ -197,7 +205,10 @@ func _update_dot() -> void:
 	var heading := _heading
 	if camera != null:
 		var ahead: Vector3 = main.apartment.global_basis.inverse() * -camera.global_basis.z
-		var flat := Vector2(-ahead.x, -ahead.z)
+		# North-south is drawn shorter than east-west (the ground is seen at an angle).
+		var tall := _shown.size.y / (float(frame.north) - float(frame.south))
+		var wide := _shown.size.x / (float(frame.west) - float(frame.east))
+		var flat := Vector2(-ahead.x * wide, -ahead.z * tall)
 		if flat.length_squared() > 0.0001:
 			heading = flat.normalized()
 	if dot.distance_to(_dot) > 0.5 or heading.angle_to(_heading) > 0.03:
@@ -205,43 +216,96 @@ func _update_dot() -> void:
 		_heading = heading
 		map_view.queue_redraw()
 
+## A building's little picture in map_view pixels (no size: it has none).
+func picture_rect(name: String) -> Rect2:
+	var r: Array = pictures.get(name, [])
+	return Rect2() if r.is_empty() else Rect2(_shown.position + Vector2(r[0], r[1]) * _shown.size, Vector2(r[2], r[3]) * _shown.size)
+
+func _name_size() -> int:
+	return maxi(roundi(BonStyle.css(12)), roundi(16 * _factor))
+
+## Puts each name under (else over or beside) its building, clear of the other names, the other
+## buildings, the mission stars and the player.
 func _place_pills() -> void:
 	_pills.clear()
 	var font := BonStyle.font(600)
-	var size := maxi(11, roundi(15 * _factor))
+	var size := _name_size()
+	var gap := maxf(3.0 * _factor, 2.0)
 	var taken: Array = []
+	var busy: Array = []
+	for id in Missions.shared().active_games():
+		if game_spots.has(id):
+			busy.append(_around(to_view(float(game_spots[id][0]), float(game_spots[id][1])), _star_size()))
+	if _dot != Vector2.INF:
+		busy.append(_around(_dot, _dot_size()))
 	for i in range(places.size()):
 		var p: Dictionary = places[i]
 		var at := to_view(float(p.door[0]), float(p.door[1]))
 		var text := UiText.t("places." + str(p.name))
-		var box := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size) + Vector2(14, 6) * maxf(_factor, 0.6)
-		var best := Rect2(at - Vector2(box.x * 0.5, box.y + 6.0 * _factor), box)
+		var box := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size) + Vector2(16, 5) * maxf(_factor, 0.6)
+		var own := picture_rect(str(p.name))
+		var home := own if own.has_area() else _around(at, gap)
+		var middle := home.get_center()
+		var best := Rect2(middle - box * 0.5, box)
 		var best_score := INF
-		for offset in [Vector2(0, -1), Vector2(0, 1), Vector2(1, 0), Vector2(-1, 0), Vector2(0, -2), Vector2(0, 2), Vector2(1.2, -1), Vector2(-1.2, -1), Vector2(1.2, 1), Vector2(-1.2, 1)]:
-			var centre: Vector2 = at + Vector2(offset.x * (box.x * 0.5 + 8.0 * _factor), offset.y * (box.y * 0.5 + 6.0 * _factor))
-			var rect := Rect2(centre - box * 0.5, box)
-			rect.position = rect.position.clamp(_shown.position, _shown.end - box)
-			var score: float = centre.distance_to(at)
-			for other in taken:
-				if rect.grow(2).intersects(other):
-					score += 1000.0
-			if score < best_score:
-				best_score = score
-				best = rect
+		for side in [Vector2(0, 1), Vector2(0, -1), Vector2(-0.35, 1), Vector2(0.35, 1), Vector2(-0.35, -1), Vector2(0.35, -1), Vector2(1, 0.5), Vector2(-1, 0.5), Vector2(1, 0), Vector2(-1, 0), Vector2(0, 0.7), Vector2(0, 0.4)]:
+			for step in [0.0, 0.5, 1.0]:
+				var reach: Vector2 = home.size * 0.5 + box * 0.5
+				var centre: Vector2 = middle + Vector2(side.x * (reach.x + gap), side.y * (reach.y - box.y * 0.35 + step * box.y))
+				var rect := Rect2(centre - box * 0.5, box)
+				rect.position = rect.position.clamp(_shown.position + Vector2(gap, gap), _shown.end - box - Vector2(gap, gap))
+				var score: float = 1.5 * centre.distance_to(middle + Vector2(0, reach.y)) / box.y
+				for other: Rect2 in taken:
+					score += 100.0 * rect.grow(gap * 0.5).intersection(other).get_area() / box.y
+				for other: Rect2 in busy:
+					score += 1.5 * rect.intersection(other).get_area() / box.y
+				for name: String in pictures:
+					if name != str(p.name):
+						score += 0.3 * rect.intersection(picture_rect(name)).get_area() / box.y
+				score += 0.09 * rect.intersection(own).get_area() / box.y
+				if score < best_score:
+					best_score = score
+					best = rect
 		taken.append(best)
-		_pills.append({"rect": best, "text": text, "at": at})
+		_pills.append({"rect": best, "text": text, "at": at, "picture": own})
+
+func _around(at: Vector2, r: float) -> Rect2:
+	return Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0)
+
+func _star_size() -> float:
+	return maxf(14.0 * _factor, BonStyle.css(9.0))
+
+func _dot_size() -> float:
+	return maxf(11.0 * _factor, BonStyle.css(8.0))
 
 func _draw_map() -> void:
-	map_view.draw_rect(Rect2(Vector2.ZERO, map_view.size), BonStyle.SKY_BOTTOM)
+	var radius := 22.0 * _factor
 	if picture != null:
-		map_view.draw_texture_rect(picture, _shown, false)
+		# The picture with round corners, in a white rim.
+		var outline := PackedVector2Array()
+		var spots := PackedVector2Array()
+		for corner in 4:
+			var inner := _shown.grow(-radius)
+			var middle: Vector2 = [inner.position, Vector2(inner.end.x, inner.position.y), inner.end, Vector2(inner.position.x, inner.end.y)][corner]
+			for i in 9:
+				var point := middle + Vector2.from_angle(PI + (corner + i / 8.0) * PI * 0.5) * radius
+				outline.append(point)
+				spots.append((point - _shown.position) / _shown.size)
+		map_view.draw_colored_polygon(outline, Color.WHITE, spots, picture)
+	var edge: StyleBoxFlat = BonStyle.flat(BonStyle.SKY, roundi(radius), maxi(2, roundi(4 * _factor)), false)
+	edge.draw_center = false
+	map_view.draw_style_box(edge, _shown)
 	var font := BonStyle.font(600)
-	var size := maxi(11, roundi(15 * _factor))
+	var size := _name_size()
 	for i in range(_pills.size()):
 		var pill: Dictionary = _pills[i]
 		var on := i == picked
-		map_view.draw_circle(pill.at, maxf(4.0 * _factor, 3.0), BonStyle.GREEN_BOTTOM if on else BonStyle.INK)
+		if on:
+			var r := maxf(6.0 * _factor, BonStyle.css(4.0))
+			map_view.draw_circle(pill.at, r * 1.5, BonStyle.RIM, true, -1.0, true)
+			map_view.draw_circle(pill.at, r, BonStyle.GREEN_BOTTOM, true, -1.0, true)
 		var look: StyleBoxFlat = BonStyle.flat(BonStyle.GREEN_BOTTOM if on else BonStyle.CREAM, roundi(pill.rect.size.y * 0.5), maxi(1, roundi(2 * _factor)), false)
+		BonStyle.lift(look, 3.0 * _factor, 1.5 * _factor)
 		map_view.draw_style_box(look, pill.rect)
 		var base: Vector2 = pill.rect.position + Vector2((pill.rect.size.x - font.get_string_size(pill.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) * 0.5, (pill.rect.size.y - font.get_height(size)) * 0.5 + font.get_ascent(size))
 		map_view.draw_string(font, base, pill.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color.WHITE if on else BonStyle.INK)
@@ -249,9 +313,9 @@ func _draw_map() -> void:
 	for id in Missions.shared().active_games():
 		if game_spots.has(id):
 			var spot: Array = game_spots[id]
-			draw_star(map_view, to_view(float(spot[0]), float(spot[1])), maxf(15.0 * _factor, 11.0))
+			draw_star(map_view, to_view(float(spot[0]), float(spot[1])), _star_size())
 	if _dot != Vector2.INF and _shown.grow(8).has_point(_dot):
-		var r := maxf(11.0 * _factor, 8.0)
+		var r := _dot_size()
 		var ahead := _heading
 		var across := Vector2(-ahead.y, ahead.x)
 		map_view.draw_circle(_dot, r * 1.6, Color(BonStyle.CORAL_BOTTOM, 0.25))
@@ -297,12 +361,20 @@ func pick_nearest(at: Vector2) -> void:
 	var best := -1
 	var best_d := INF
 	for i in range(_pills.size()):
-		# A tap on a name pill picks it; otherwise the nearest entrance dot.
-		var d: float = 0.0 if (_pills[i].rect as Rect2).grow(6).has_point(at) else at.distance_to(_pills[i].at)
+		# A tap on a name picks it, then right on an entrance, then on a building's picture;
+		# otherwise the nearest entrance.
+		var house: Rect2 = _pills[i].picture
+		var d: float = at.distance_to(_pills[i].at) + 2.0
+		if d < 2.0 + BonStyle.css(8.0):
+			d = 0.5 + d * 0.01
+		if (_pills[i].rect as Rect2).grow(6).has_point(at):
+			d = 0.0
+		elif house.has_point(at):
+			d = minf(d, 1.0 + at.distance_to(house.get_center()) / house.size.length())
 		if d < best_d:
 			best_d = d
 			best = i
-	if best >= 0 and best_d < 120.0 * _factor:
+	if best >= 0 and best_d < maxf(120.0 * _factor, BonStyle.css(80.0)):
 		pick(best)
 
 func pick(index: int) -> void:
@@ -339,6 +411,7 @@ func _refresh_side() -> void:
 		chip.icon = UiIcons.texture("star" if Missions.shared().active_games().has(str(id)) else icon, 64)
 		chip.expand_icon = true
 		BonStyle.style_button(chip, "soft", f, 20.0)
+		chip.add_theme_font_size_override("font_size", BonStyle.text_size(20, f, 12.0))
 		chip.add_theme_constant_override("icon_max_width", roundi(28 * f))
 		chip.custom_minimum_size = Vector2(0, maxf(56.0 * f, 44.0))
 		chip.pressed.connect(func() -> void:
@@ -368,13 +441,13 @@ func _layout() -> void:
 	var aspect := float(pixels[0]) / float(pixels[1])
 	var map_width := minf(height * aspect, view.x - 2.0 * maxf(12.0, 20.0 * f) - 2.0 * pad - side_width - 16.0 * f)
 	var map_height := minf(height, map_width / aspect)
-	map_view.custom_minimum_size = Vector2(map_width, height)
-	_shown = Rect2(Vector2(0.0, (height - map_height) * 0.5), Vector2(map_width, map_height))
+	map_view.custom_minimum_size = Vector2(map_width, map_height)
+	_shown = Rect2(Vector2.ZERO, Vector2(map_width, map_height))
 	side.custom_minimum_size = Vector2(side_width, 0)
-	title_label.add_theme_font_size_override("font_size", roundi(30 * f))
-	place_title.add_theme_font_size_override("font_size", roundi(28 * f))
+	title_label.add_theme_font_size_override("font_size", BonStyle.text_size(30, f, 17.0))
+	place_title.add_theme_font_size_override("font_size", BonStyle.text_size(28, f, 16.0))
 	place_title.add_theme_color_override("font_color", BonStyle.INK)
-	place_hint.add_theme_font_size_override("font_size", roundi(18 * f))
+	place_hint.add_theme_font_size_override("font_size", BonStyle.text_size(18, f, 12.0))
 	var tap := maxf(56.0 * f, 44.0)
 	close_button.custom_minimum_size = Vector2(tap, tap)
 	close_button.add_theme_constant_override("icon_max_width", roundi(tap * 0.45))
@@ -383,12 +456,13 @@ func _layout() -> void:
 	BonStyle.style_button(stop_button, "minor", f, 22.0)
 	go_button.custom_minimum_size = Vector2(0, maxf(72.0 * f, 52.0))
 	stop_button.custom_minimum_size = Vector2(0, maxf(60.0 * f, 48.0))
-	card.size = Vector2.ZERO
-	card.reset_size()
-	var card_size := card.get_combined_minimum_size()
-	card.size = card_size
-	card.position = ((view - card_size) * 0.5).round()
+	_fit_card()
 	_place_pills()
 	_update_dot()
 	_refresh_side()
 	map_view.queue_redraw()
+
+## The card hugs its contents, in the middle of the window.
+func _fit_card() -> void:
+	card.reset_size()
+	card.position = ((size - card.size) * 0.5).round()

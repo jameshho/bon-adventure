@@ -229,11 +229,6 @@ func _build_detail() -> void:
 	line.add_child(go)
 	play = _button("", "play", func() -> void: launch(_selected()))
 	play.name = "Play"
-	play.add_theme_stylebox_override("normal", _card(BonStyle.GREEN_BOTTOM, LINE, 18))
-	play.add_theme_stylebox_override("hover", _card(BonStyle.GREEN_BOTTOM.lightened(0.1), LINE, 18))
-	play.add_theme_stylebox_override("pressed", _card(BonStyle.GREEN_BOTTOM.darkened(0.1), LINE, 18))
-	for name in ["font_color", "font_hover_color", "font_pressed_color", "icon_normal_color", "icon_hover_color", "icon_pressed_color"]:
-		play.add_theme_color_override(name, Color.WHITE)
 	line.add_child(play)
 
 # --- Opening and closing -------------------------------------------------------------------
@@ -363,7 +358,7 @@ func _show_tab(kind: String) -> void:
 	for k in KINDS:
 		_grids[k].visible = k == kind
 		var on: bool = k == kind
-		_tabs[k].add_theme_stylebox_override("normal", _card(Color("c9ecb4") if on else BonStyle.SKY_TOP, GOLD if on else LINE, 16))
+		_style_pill(_tabs[k], "choice_on" if on else "soft", 19, 54.0)
 	_style_tiles()
 	_update()
 	_layout()
@@ -525,18 +520,24 @@ func _layout() -> void:
 	# Top right, left of the journal under the gear row (14 Nov 2026, user; was in the
 	# bottom-right cluster since 10 Nov 2026).
 	main.hud.size_corner_button(corner_button, main.hud.top_slot(1))
-	var width := minf(1040.0 * f, view.x - 32.0)
+	# A phone held sideways has room at the sides, not above.
+	var width := minf(1040.0 * maxf(f, minf(view.x / 1100.0, f * 1.5)), view.x - 32.0)
 	window.custom_minimum_size = Vector2(width, 0)
 	window.size = Vector2(width, 0)
-	_title.add_theme_font_size_override("font_size", roundi(30 * f))
-	# Finger-sized at any window size (touch UI, 9 Nov 2026): never under 52 px, as the corner button.
-	var tap := func(base: float) -> float: return maxf(base * f, 52.0)
-	_close.custom_minimum_size = Vector2(tap.call(56.0), tap.call(56.0))
-	for tab in _tabs.values() + [lessons_button]:
-		tab.custom_minimum_size = Vector2(0, tap.call(56.0))
-		tab.add_theme_font_size_override("font_size", roundi(19 * f))
-		tab.add_theme_constant_override("h_separation", 0)
-	var tile_height: float = tap.call(84.0)
+	(window.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(roundf(20.0 * f))
+	(_detail.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(roundf(12.0 * f))
+	window.get_child(0).add_theme_constant_override("separation", roundi(12 * f))
+	_detail.get_child(0).add_theme_constant_override("separation", roundi(16 * f))
+	_title.add_theme_font_size_override("font_size", BonStyle.text_size(32, f, 18.0))
+	# Finger-sized at any window size (touch UI, 9 Nov 2026).
+	for button in [_close, minus, plus, level_minus, level_plus]:
+		_style_pill(button, "soft_quiet", 26, 56.0)
+		button.custom_minimum_size.x = button.custom_minimum_size.y
+		button.add_theme_constant_override("icon_max_width", roundi(button.custom_minimum_size.y * 0.45))
+	_style_pill(lessons_button, "soft", 19, 54.0)
+	for kind in KINDS:
+		_style_pill(_tabs[kind], "choice_on" if kind == _tab else "soft", 19, 54.0)
+	var tile_height: float = BonStyle.tap(84.0, f)
 	var gap := roundf(10 * f)
 	for grid in _grids.values():
 		grid.add_theme_constant_override("h_separation", gap)
@@ -552,33 +553,28 @@ func _layout() -> void:
 		row.line.offset_bottom = 0
 		row.line.add_theme_constant_override("separation", roundi(12 * f))
 		row.icon.custom_minimum_size = Vector2(40, 40) * f
-		row.title.add_theme_font_size_override("font_size", roundi(21 * f))
-		row.host.add_theme_font_size_override("font_size", roundi(15 * f))
+		row.title.add_theme_font_size_override("font_size", BonStyle.text_size(21, f))
+		row.host.add_theme_font_size_override("font_size", BonStyle.text_size(15, f))
 		if row.has("badge"):
-			row.level.add_theme_font_size_override("font_size", roundi(15 * f))
+			row.level.add_theme_font_size_override("font_size", BonStyle.text_size(15, f))
 			for star in row.stars.get_children():
 				star.custom_minimum_size = Vector2(18, 18) * f
 	_d_icon.custom_minimum_size = Vector2(64, 64) * f
-	_d_name.add_theme_font_size_override("font_size", roundi(26 * f))
-	_d_host.add_theme_font_size_override("font_size", roundi(16 * f))
-	_d_learn.add_theme_font_size_override("font_size", roundi(18 * f))
-	_d_status.add_theme_font_size_override("font_size", roundi(16 * f))
-	_d_rounds_label.add_theme_font_size_override("font_size", roundi(15 * f))
-	_d_level_label.add_theme_font_size_override("font_size", roundi(15 * f))
-	level_count.add_theme_font_size_override("font_size", roundi(26 * f))
+	_d_name.add_theme_font_size_override("font_size", BonStyle.text_size(26, f))
+	_d_host.add_theme_font_size_override("font_size", BonStyle.text_size(16, f))
+	_d_learn.add_theme_font_size_override("font_size", BonStyle.text_size(18, f))
+	_d_status.add_theme_font_size_override("font_size", BonStyle.text_size(16, f))
+	_d_rounds_label.add_theme_font_size_override("font_size", BonStyle.text_size(15, f))
+	_d_level_label.add_theme_font_size_override("font_size", BonStyle.text_size(15, f))
+	level_count.add_theme_font_size_override("font_size", BonStyle.text_size(26, f))
 	level_count.custom_minimum_size = Vector2(44 * f, 0)
-	_d_endless.add_theme_font_size_override("font_size", roundi(16 * f))
+	_d_endless.add_theme_font_size_override("font_size", BonStyle.text_size(16, f))
 	_d_endless.custom_minimum_size = Vector2(200 * f, 0)
-	count.add_theme_font_size_override("font_size", roundi(26 * f))
+	count.add_theme_font_size_override("font_size", BonStyle.text_size(26, f))
 	count.custom_minimum_size = Vector2(44 * f, 0)
-	for button in [minus, plus, level_minus, level_plus]:
-		button.custom_minimum_size = Vector2(tap.call(56.0), tap.call(56.0))
-	play.custom_minimum_size = Vector2(170 * f, tap.call(72.0))
-	go.custom_minimum_size = Vector2(0, tap.call(72.0))
-	go.add_theme_font_size_override("font_size", roundi(20 * f))
-	go.add_theme_constant_override("icon_max_width", roundi(26 * f))
-	play.add_theme_font_size_override("font_size", roundi(24 * f))
-	play.add_theme_constant_override("icon_max_width", roundi(30 * f))
+	_style_pill(go, "soft", 20, 68.0)
+	_style_pill(play, "primary", 25, 68.0)
+	play.custom_minimum_size.x = 170 * f
 	_place.call_deferred()
 
 ## Fits the window to its content and centres it (it fits a 1280 x 720 window with no scroll
@@ -589,6 +585,13 @@ func _place() -> void:
 	if absf(window.size.y - need) > 0.5:
 		window.size = Vector2(window.size.x, need)
 	window.position = Vector2(roundf((view.x - window.size.x) * 0.5), maxf(12.0, roundf((view.y - need) * 0.5)))
+
+## A candy pill or round button of the style guide, finger-sized and readable on a phone.
+func _style_pill(button: Button, kind: String, size: float, height: float) -> void:
+	BonStyle.style_button(button, kind, _factor, size)
+	button.add_theme_font_size_override("font_size", BonStyle.text_size(size, _factor, 12.0))
+	button.add_theme_constant_override("icon_max_width", BonStyle.text_size(size * 1.25, _factor, 14.0))
+	button.custom_minimum_size = Vector2(0, BonStyle.tap(height, _factor))
 
 ## A square icon that scales with its minimum size.
 func _icon_rect() -> TextureRect:
@@ -622,19 +625,5 @@ func _button(text: String, icon: String, handler: Callable) -> Button:
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if icon != "":
 		button.icon = UiIcons.texture(icon, 64)
-	button.expand_icon = true
-	button.add_theme_constant_override("icon_max_width", 26)
-	button.add_theme_color_override("font_color", TEXT)
-	button.add_theme_color_override("icon_normal_color", TEXT)
-	button.add_theme_color_override("font_disabled_color", Color(TEXT, 0.4))
-	button.add_theme_color_override("icon_disabled_color", Color(TEXT, 0.4))
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		var fill: Color = BonStyle.SKY_TOP if state != "hover" else BonStyle.RIM
-		if state == "pressed":
-			fill = BonStyle.SKY.darkened(0.08)
-		if state == "disabled":
-			fill = BonStyle.SKY.lerp(Color(0.86, 0.88, 0.88), 0.6)
-		button.add_theme_stylebox_override(state, _card(fill, LINE, 16))
-	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	button.pressed.connect(handler)
 	return button

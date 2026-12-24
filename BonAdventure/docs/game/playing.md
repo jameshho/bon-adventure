@@ -238,9 +238,8 @@ first two felt better on the user's phone, the others are not yet tried there).
 
 *Screenshot 18 Nov; also [guide arrow](../evidence/wayfinding-20261118/guide.png),
 [picker](../evidence/wayfinding-20261118/picker_go.png) and [phone](../evidence/wayfinding-20261118/map_phone.png).
-Current (15 Dec): [map](../evidence/ui-views-20261215/map-1280x800.jpg),
-[map on a phone](../evidence/ui-views-20261215/map-844x390.jpg),
-[game picker](../evidence/ui-views-20261215/game-picker-1280x800.jpg).*
+Current (24 Dec, right-hand side): [map](../evidence/map-and-screens-20261223/map-before-after.jpg),
+[game picker](../evidence/map-and-screens-20261223/picker-before-after.jpg).*
 
 **M** or the map button (top right, left of ▶) opens a picture of the whole town, north up, with
 every building's name and a coral "you are here" dot showing where you look. Tap a place: its

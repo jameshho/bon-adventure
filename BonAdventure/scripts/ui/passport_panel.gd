@@ -101,7 +101,11 @@ func setup(game) -> void:
 	main.hud.ui_root.add_child(corner_button)
 	# Its name under it for touch players (P3-16, 25 Nov 2026).
 	main.hud.add_name_tag(corner_button, "passport.title")
-	get_viewport().size_changed.connect(_layout)
+	get_viewport().size_changed.connect(func() -> void:
+		if visible:
+			_rebuild()
+		else:
+			_layout())
 	var missions = Missions.shared()
 	missions.changed.connect(func() -> void:
 		if visible:
@@ -119,6 +123,8 @@ func open(page := "") -> void:
 	if page != "":
 		_page = page
 	Missions.shared().refresh()
+	# Above the clock and the HUD buttons.
+	get_parent().move_child(self, -1)
 	visible = true
 	_rebuild()
 	main.sync_player_controls()
@@ -161,6 +167,7 @@ func _process(delta: float) -> void:
 # --- Pages ------------------------------------------------------------------------------------
 
 func _rebuild() -> void:
+	_factor = BonStyle.factor(get_viewport().get_visible_rect().size)
 	_countdowns.clear()
 	for child in _body.get_children():
 		_body.remove_child(child)
@@ -239,7 +246,8 @@ func _build_missions() -> void:
 		else:
 			var go := BonStyle.button(UiText.t("map.go"), "primary", "next", f, 22.0, Vector2(200, 60))
 			go.name = "Go " + game
-			go.custom_minimum_size.y = maxf(60.0 * f, 52.0)
+			go.custom_minimum_size.y = BonStyle.tap(60.0, f)
+			go.add_theme_font_size_override("font_size", BonStyle.text_size(22, f, 13.0))
 			go.pressed.connect(func() -> void: go_there(game))
 			side.add_child(go)
 
@@ -359,8 +367,6 @@ func _build_log() -> void:
 		tab.text = label
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_style_choice(tab, page == _log_page)
-		tab.custom_minimum_size = Vector2(0, maxf(52.0 * f, 52.0))
-		tab.add_theme_font_size_override("font_size", roundi(18 * f))
 		bar.add_child(tab)
 	if _log_page == "diary":
 		_build_diary()
@@ -453,18 +459,22 @@ func _layout() -> void:
 	var f := _factor
 	# Top right, left of the map button (the HUD's second row: journal, picker, map, passport).
 	main.hud.size_corner_button(corner_button, main.hud.top_slot(3))
-	var width := minf(1040.0 * f, view.x - 32.0)
+	# A phone held sideways has room at the sides, not above.
+	var width := minf(1040.0 * maxf(f, minf(view.x / 1100.0, f * 1.5)), view.x - 32.0)
 	window.custom_minimum_size = Vector2(width, 0)
 	window.size = Vector2(width, 0)
+	var card: StyleBoxFlat = window.get_theme_stylebox("panel")
+	card.set_content_margin_all(roundf(22.0 * f))
+	_title.get_parent().add_theme_constant_override("separation", roundi(12 * f))
+	for part in [_body, _body.get_parent()]:
+		part.add_theme_constant_override("separation", roundi(12 * f))
 	_shade.position = Vector2.ZERO
 	_shade.size = view
-	_title.add_theme_font_size_override("font_size", roundi(30 * f))
-	_xp.add_theme_font_size_override("font_size", roundi(20 * f))
-	var tap := maxf(56.0 * f, 52.0)
-	_close.custom_minimum_size = Vector2(tap, tap)
-	for tab in _tabs.values():
-		tab.custom_minimum_size = Vector2(0, tap)
-		tab.add_theme_font_size_override("font_size", roundi(19 * f))
+	_title.add_theme_font_size_override("font_size", BonStyle.text_size(32, f, 18.0))
+	_xp.add_theme_font_size_override("font_size", BonStyle.text_size(20, f, 13.0))
+	BonStyle.style_button(_close, "soft_quiet", f, 26)
+	_close.custom_minimum_size = Vector2.ONE * BonStyle.tap(56.0, f)
+	_close.add_theme_constant_override("icon_max_width", roundi(BonStyle.tap(56.0, f) * 0.45))
 	_place.call_deferred()
 
 ## Fits the window to its content and centres it.
@@ -525,7 +535,7 @@ func _label(color: Color, size := 0) -> Label:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	BonStyle.use_font(label, 700 if size >= 20 else 600)
 	if size > 0:
-		label.add_theme_font_size_override("font_size", roundi(size * _factor))
+		label.add_theme_font_size_override("font_size", BonStyle.text_size(size, _factor))
 	return label
 
 func _button(text: String, icon: String, handler: Callable) -> Button:
@@ -535,12 +545,11 @@ func _button(text: String, icon: String, handler: Callable) -> Button:
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if icon != "":
 		button.icon = UiIcons.texture(icon, 64)
-		button.expand_icon = true
-		button.add_theme_constant_override("icon_max_width", 26)
-	BonStyle.flat_button(button, ROW, 16, TEXT)
 	button.pressed.connect(handler)
 	return button
 
-## A tab: green with white words when chosen (UI_STYLE.md toggles), the soft row colour otherwise.
+## A tab: a green pill with white words when chosen (UI_STYLE.md toggles), a soft one otherwise.
 func _style_choice(button: Button, chosen: bool) -> void:
-	BonStyle.flat_button(button, BonStyle.GREEN_BOTTOM if chosen else ROW, 16, Color.WHITE if chosen else TEXT)
+	BonStyle.style_button(button, "choice_on" if chosen else "soft", _factor, 19)
+	button.add_theme_font_size_override("font_size", BonStyle.text_size(19, _factor, 12.0))
+	button.custom_minimum_size = Vector2(0, BonStyle.tap(54.0, _factor))

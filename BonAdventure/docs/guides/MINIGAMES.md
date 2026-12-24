@@ -329,18 +329,25 @@ Wayfinding (user, 18 Nov 2026). The live minimap and full map were switched off 
 because they redrew the town from its meshes (8.4 → 64 ms a frame while turning,
 [hidden features](../../README.md#hidden-features)); the user chose a baked map plus a guide arrow.
 
-- **Baked picture:** `tools/bake_town_map.gd` (needs a window) renders the whole town once from
-  straight above (orthographic, noon, no fog, sun disc and clouds hidden) into
-  `assets/maps/town_map.png` (1400 × 1138, imported lossy) and writes `data/town_map.json`:
-  the picture's frame in town coordinates (north up, +X west on the left), each building's
-  entrance (`at`, `door`, from `Main.ENTRANCES`) and each minigame's NPC (or box) spot. **Run it
-  again after a building, an entrance, a roof or ground colour or a minigame NPC changes** (last baked 23 Dec 2026), then reimport
-  (`godot --headless --path . --import`) so the game loads the new picture.
+- **Drawn picture** (24 Dec 2026; before that a photo from straight above): `tools/bake_town_map.gd`
+  (needs a window) reads the real town and draws it as an illustrated island into
+  `assets/maps/town_map.png` (1400 × 932, imported lossy): ground, roads, park, water and beach
+  from the town's own meshes in flat soft colours (`town_map_ground.gdshader`), drawn trees and
+  waves, and each building photographed at an angle from its front with a pale outline
+  (`town_map_sticker.gdshader`). The tool's `PICTURES` table holds each building's front side and
+  its width on the map in metres; `THINGS` the animals, plane, boat and statue. North–south is
+  drawn 0.78 as long as east–west; positions stay exact because the panel scales each axis itself.
+  It writes `data/town_map.json`: the picture's frame in town coordinates (north up, +X west on the
+  left), each building's entrance (`at`, `door`, from `Main.ENTRANCES`), each minigame's NPC (or
+  box) spot and each building's picture (`pictures`, 0 to 1). **Run it again after a building, an
+  entrance, a roof or ground colour or a minigame NPC changes** (last run 24 Dec 2026), then reimport
+  (`godot --headless --path . --import`) so the game loads the new picture. A new building needs a
+  row in `PICTURES`. Before and after, and checks: [evidence](../evidence/map-and-screens-20261223/README.md).
 - **Map** (`scripts/ui/town_map_panel.gd`, in `hud.map_overlay`; M, the map button in the
   second top-right row left of ▶, its ✕, Esc or moving close it): the picture, a name pill per
   building (placed once on open, no overlaps), a "you are here" dot with the view direction
-  (moved 5 times a second, only while open). A tap picks the place whose pill or entrance is
-  nearest; the side column lists its games (tap: guide to that game) and a green **Go there**;
+  (moved 5 times a second, only while open). A tap picks the place whose pill, picture or
+  entrance is nearest; the side column lists its games (tap: guide to that game) and a green **Go there**;
   **Stop guiding** while a guide runs. The picture is loaded on open and let go on close.
   Hidden during minigames and the welcome tutorial (`tutorial_hidden.map`). Since 21 Nov 2026 a
   gold star marks each active mission's game spot, and that game's chip has a star icon

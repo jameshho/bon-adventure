@@ -361,10 +361,8 @@ func _ready() -> void:
     room_label.text = ""
     room_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     room_label.add_theme_font_size_override("font_size", 16)
-    room_label.add_theme_color_override("font_color", Color("fff2d8"))
-    room_label.add_theme_color_override("font_shadow_color", Color("2a414a"))
-    room_label.add_theme_constant_override("shadow_offset_x", 2)
-    room_label.add_theme_constant_override("shadow_offset_y", 2)
+    # A small soft pill, so it reads over sky, grass and walls (24 Dec 2026; was outlined text).
+    _style_line(room_label)
     room_label.add_to_group(GAME_HIDDEN_GROUP)
     ui_root.add_child(room_label)
 
@@ -408,10 +406,7 @@ func _ready() -> void:
     quest_toast = Label.new()
     quest_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     quest_toast.add_theme_font_size_override("font_size", 16)
-    quest_toast.add_theme_color_override("font_color", Color("fff3b2"))
-    quest_toast.add_theme_color_override("font_shadow_color", Color("182d33"))
-    quest_toast.add_theme_constant_override("shadow_offset_x", 2)
-    quest_toast.add_theme_constant_override("shadow_offset_y", 2)
+    _style_line(quest_toast)
     quest_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
     quest_toast.visible = false
     ui_root.add_child(quest_toast)
@@ -582,8 +577,8 @@ func _layout_hud() -> void:
     minimap_side = preload("res://scripts/ui/town_minimap.gd").side_for(viewport_size) if Features.MINIMAP else 0.0
     room_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
     room_label.position = Vector2(16, 16 + minimap_side + 6)
-    room_label.size = Vector2(maxf(minimap_side, 420.0), 28)
-    room_label.add_theme_font_size_override("font_size", roundi(16 * f))
+    room_label.add_theme_font_size_override("font_size", BonStyle.text_size(16, f, 12.0))
+    room_label.reset_size()
     # The status texts (FPS, flight line, sprint line, noclip, quest toast) scale with the window
     # too (UI-06, 25 Nov 2026; were fixed 15-18 px), never under 3/4 of their 1100 x 800 size so
     # they stay readable on a landscape phone. Sizes and offsets at f = 1 are the old ones.
@@ -595,8 +590,7 @@ func _layout_hud() -> void:
     movement_label.position = Vector2(18.0 * t, viewport_size.y - 132.0 * t)
     noclip_label.position = Vector2(18.0 * t, viewport_size.y - 104.0 * t)
     # The toast (flash_quest_message) sits below FPS on the right.
-    quest_toast.position = Vector2(maxf(8.0, viewport_size.x - 510.0 * t), top_slot(0).end.y + 12.0 * t)
-    quest_toast.size = Vector2(minf(490.0 * t, viewport_size.x - 20.0), 48.0 * t)
+    _fit_toast()
     journal_overlay.position = Vector2.ZERO
     journal_overlay.size = viewport_size
     # Wide, short windows (a phone held sideways) give the two-page album more width than the
@@ -754,6 +748,7 @@ func set_progress(room: String, count: int) -> void:
     room_count = count
     if room_label != null:
         room_label.text = UiText.t("hud.words_found", {"room": UiText.place(room), "count": count})
+        room_label.reset_size()
 
 func set_noclip(value: bool) -> void:
     set_help_state("noclip", value)
@@ -772,6 +767,23 @@ func is_map_open() -> bool:
 # Builds the word-card star, the top-right book button and the saved-words list.
 # All three stop mouse clicks/wheel so they never reach world picking or zoom,
 # and take no keyboard focus so Space/Enter keep driving the player.
+## The look of a short status line over the 3D scene: INK words on a small soft pill.
+func _style_line(label: Label) -> void:
+    BonStyle.use_font(label, 700)
+    label.add_theme_color_override("font_color", BonStyle.INK)
+    var look := BonStyle.flat(BonStyle.SKY, 15, 2, false)
+    look.content_margin_left = 12
+    look.content_margin_right = 12
+    look.content_margin_top = 3
+    look.content_margin_bottom = 4
+    label.add_theme_stylebox_override("normal", look)
+
+## The toast hugs its words, at the right under the top buttons.
+func _fit_toast() -> void:
+    var view: Vector2 = get_viewport().get_visible_rect().size
+    quest_toast.reset_size()
+    quest_toast.position = Vector2(maxf(8.0, view.x - quest_toast.size.x - 16.0), top_slot(0).end.y + 26.0 * maxf(BonStyle.factor(view), 0.75))
+
 func build_bookmarks() -> void:
     var words: Dictionary = preload("res://scripts/learning/word_data.gd").load_all()
     bookmark_vocabulary = words.vocabulary
@@ -1004,6 +1016,7 @@ func make_light_card(fill: Color, corners: int) -> StyleBoxFlat:
 
 func flash_quest_message(message: String) -> void:
     quest_toast.text = message
+    _fit_toast()
     quest_toast_time = 4.0
     quest_toast.visible = true
 

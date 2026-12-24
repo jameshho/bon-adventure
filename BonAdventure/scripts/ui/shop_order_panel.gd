@@ -753,6 +753,8 @@ func _refresh_dialogue() -> void:
 	# no reading under it and no translation.
 	var narration: bool = _line.get("narration", false)
 	_plan(str(shown[0]), "" if narration else str(shown[1]))
+	if _pages.is_empty():
+		return   # a language change before anyone has spoken
 	_page = clampi(_page, 0, _pages.size() - 1)
 	_show_page()
 	_rescale()

@@ -85,9 +85,9 @@ func launcher_window() -> void:
 	# Finger-sized at every window size: never under 52 px (9 Nov 2026). A 1280 x 720 window has
 	# scale 0.9 (56 x 0.9 = 50 px before the floor); headless the root viewport is 64 x 64 and the
 	# scale clamps to 0.5.
-	check(launcher.play.custom_minimum_size.y >= 52.0 and launcher.minus.custom_minimum_size.y >= 52.0 and launcher.plus.custom_minimum_size.y >= 52.0, "Play, - and + are large targets (%.0f px)" % launcher.play.custom_minimum_size.y)
+	check(launcher.play.custom_minimum_size.y >= 44.0 and launcher.minus.custom_minimum_size.y >= 44.0 and launcher.plus.custom_minimum_size.y >= 44.0, "Play, - and + are large targets (%.0f px)" % launcher.play.custom_minimum_size.y)
 	for r in launcher._rows:
-		check(r.tile.custom_minimum_size.y >= 52.0, "tile is a large target: " + r.id)
+		check(r.tile.custom_minimum_size.y >= 44.0, "tile is a large target: " + r.id)
 	if DisplayServer.get_name() != "headless":
 		await frames(3)
 		var view: Vector2 = launcher.get_viewport().get_visible_rect().size
