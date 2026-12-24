@@ -129,15 +129,6 @@ func mc(g: Array, a: Vector3, b: Vector3, ra: float, rb: float, col: Color, k :=
 	cone(g, a, b, ra * _px, rb * _px, col, k * _px)
 
 
-## A basis whose x points along `dir` (the others square to it, y as near up as it can be).
-static func _along(dir: Vector3) -> Basis:
-	var x := dir.normalized()
-	var z := x.cross(Vector3.UP)
-	if z.length() < 0.01: z = Vector3(0, 0, 1)
-	z = z.normalized()
-	return Basis(x, z.cross(x).normalized(), z)
-
-
 # --- Shape --------------------------------------------------------------------------------
 
 func _shape() -> void:

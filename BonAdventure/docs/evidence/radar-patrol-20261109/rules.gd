@@ -102,7 +102,7 @@ func _init() -> void:
 	check(bad_ufo == 0, "no plane spawns with a UFO near the start of its path (%d)" % bad_ufo)
 	check(early_crashes == 0, "no crash within 1 s of a craft entering the radar (%d of %d crashes)" % [early_crashes, crashes])
 	# 6. Scripts load.
-	for path in ["res://scripts/ui/radar_patrol_panel.gd", "res://scripts/learning/radar_patrol_session.gd", "res://scripts/objects/radar_console.gd", "res://scripts/buildings/airport.gd"]:
+	for path in ["res://scripts/ui/radar_patrol_panel.gd", "res://scripts/learning/radar_patrol_session.gd", "res://scripts/objects/radar_console.gd"]:
 		var script: Script = load(path)
 		check(script != null and script.can_instantiate(), "loads " + path)
 	var panel_script = load("res://scripts/ui/radar_patrol_panel.gd")

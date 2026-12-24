@@ -115,10 +115,6 @@ func use() -> bool:
 func facing() -> Vector3:
 	return (global_transform.basis * Vector3(0, 0, 1)).normalized()
 
-## The middle of the record (world space).
-func record_center() -> Vector3:
-	return to_global(Vector3(PLATTER_AT.x, STAND_TOP + PLINTH.y + 0.03, PLATTER_AT.y))
-
 ## Corners of the plinth's top (world space), for the panel's tap target.
 func plinth_corners() -> Array:
 	var y := STAND_TOP + PLINTH.y

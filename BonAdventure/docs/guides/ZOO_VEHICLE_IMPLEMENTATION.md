@@ -534,8 +534,7 @@ tight turns), `CORNER_DRAG` is 2 and two-wheelers coast at `LEAN_COAST` 0.35 m/s
 Tuning lives in the rider script's constants (`PAW_OFFSET` (zero here), `ARM_STRETCH`, `HUNCH`,
 `EXTRA_LEAN`, `ROCK_PER_ACCEL`, `MAX_ROCK`, `HIP`) and the vehicle's `BAR_STEER`/`MAX_LEAN`.
 Another open-seat vehicle needs only the same markers and tagged grips. The old
-`motorcycle.tscn` prefab is no longer placed in the town (*stale since 14 Nov 2026:* the parked
-motorcycles use it again, see [more parked vehicles](#more-parked-vehicles--14-november-2026)). Results:
+`motorcycle.tscn` prefab and `tools/merge_motorcycle.gd` were deleted on 24 Dec 2026: nothing used them any more. Results:
 [Final verification](FINAL_VERIFICATION.md#scooter-with-a-visible-rider--9-november-2026).
 
 ### Future models

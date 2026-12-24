@@ -3763,7 +3763,7 @@ Base step `lion_designs_removed` then took the other three designs (`LionBluepri
 removed too), `lion_blueprint.scn`, `lion_crawl.tscn`, `lion_mix.tscn`, their scripts in
 `scripts/characters/`, their `tools/build_*.gd` and the render folders `docs/lion-blueprint-20261110/`,
 `docs/lion-crawl-20261111/`, `docs/lion-mix-20261111/`. The baked steps that loaded them stay in
-`base.gd` (a baked step is never removed) and never run again.
+git history ([retired](MODULAR_TOWN.md#retiring-finished-steps)) and never run again.
 
 ## Clay animals join the zoo — 11 November 2026
 

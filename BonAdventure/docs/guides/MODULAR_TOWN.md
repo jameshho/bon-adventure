@@ -109,8 +109,8 @@ The unit scenes in `scenes/town/` are the source of truth. Two ways to change on
 
   The tool loads the whole modular town (every unit, whatever `dev_focus.txt` says), runs the
   steps the unit has not had yet, and saves only the named units. Applied steps are listed in
-  the unit's `applied_steps` meta; never rename or remove a baked step (add a new one that
-  undoes it). If it ends with `BAKE UNIT: STOPPED`, a piece got lost or two share a name: nothing was
+  the unit's `applied_steps` meta. To undo a step add a new one; a finished step's code is taken out
+  by a tool ([retiring finished steps](#retiring-finished-steps)). If it ends with `BAKE UNIT: STOPPED`, a piece got lost or two share a name: nothing was
   saved, and the message names them (`tools/bake_names.gd`, 24 Dec 2026). Doors, signs, node references and generated meshes are handled as in the
   one-time full bake (its helpers now live in `bake_unit.gd`). Map and layout data and the
   outdoor world belong to the base: [changing the base world](#changing-the-base-world).
@@ -153,6 +153,30 @@ The unit scenes in `scenes/town/` are the source of truth. Two ways to change on
   running one, re-bake every unit that places those prefabs (no steps) so stale overrides drop
   (9 Nov 2026, [record](TOWN_DESIGN_BRIEF.md#interiors-polish--9-november-2026),
   [clickability rules](ARCHITECTURE_REVIEW_PART1.md#clickable-word-items--9-november-2026)).
+
+### Retiring finished steps
+
+Since 24 Dec 2026 (user: "i want all old ugly code to be review and gone") `scripts/buildings/` holds
+only steps that still wait for a bake, values the game or a check reads (`home.gd`, `school.gd`, `mystery.gd`,
+`library.gd`, `police.gd`, `barn.gd`, `public_garden.gd`) and shared helpers. A baked step's result is the scene; its code is in git history.
+
+```sh
+python3 tools/retire_steps.py            # what would go
+python3 tools/retire_steps.py --write    # take it out
+```
+
+- **When:** after a bake is checked and its scene **and** script are committed, so git holds both.
+- **What goes:** steps listed in the scene's `applied_steps`, and everything only they used. What the game, a
+  tool, a registered check (`tools/run_checks.py`) or a waiting step uses stays, and so do the helpers in its `KEEP` list.
+- **Never twice, never missed:** the scene keeps its `applied_steps`, and the names go into
+  `tools/retired_steps.json`. A bake stops, saving nothing, when a scene lacks a retired step (an older scene) or
+  a new step takes a retired name.
+- **A unit without a script:** make `scripts/buildings/<unit>.gd` again with only the new step in `STEPS`.
+- **Going back to an older scene:** restore `scripts/buildings/`, `tools/retired_steps.json` and the scene from the same commit.
+  To read an old step: `git log -S"func <step>" -- scripts/buildings`.
+- Steps named in older records and evidence folders are in history; five old evidence scripts that preload
+  them no longer load (`hen-house-walkin-20261124`, `shop-row-20261118`, `shops-polish-20261123`,
+  `windows-20261112`, `zoo-zones-20261112`, `chapel-20261110` already failed).
 
 ### Changing the base world
 
@@ -243,10 +267,8 @@ meshes (`paint_merged`, on a copy of the mesh) and single pieces (`paint_pieces`
 `seaside_ground`, the home step `seaside_home` and `seaside_fronts.gd` (step `seaside_front` of hospital, airport and
 bank). The home's shutters share `materials/home/shutters.tres`, so their colour changes without a bake.
 
-Unused palette files are not deleted automatically. To prune after a building drops a look: a
-palette file that no `scenes/town/*.scn` depends on and nothing else references (`rg` over
-`scenes/` and `scripts/`). List a scene's palette files with
-`ResourceLoader.get_dependencies("res://scenes/town/<unit>.scn")` in a small headless script.
+Unused palette files are not deleted automatically: `tools/palette_prune.gd` lists the ones nothing uses, and
+`-- --delete` removes them (24 Dec 2026). Run it only when no one is baking in a copy.
 *Stale until 8 Nov 2026:* this said to `grep` the scenes for the path, but they are saved
 compressed (`RSCC`), so `grep` finds nothing and reports every palette file unused
 ([record](FINAL_VERIFICATION.md#supermarket-product-art--8-november-2026)). `compare_scenes.gd` compares

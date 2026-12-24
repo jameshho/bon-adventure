@@ -24,7 +24,7 @@ extends Node3D
 ## a full front wall with the number display centred above the door, a floor finish 3 cm above
 ## the collision floor (the tower's lobby floor crossed the car floor in the same plane and
 ## flickered); one steel cabin panel with round numbered buttons; no "choose a floor" card. The
-## control tower's shaft is wider (scripts/buildings/airport.gd widen_tower_elevator).
+## control tower's shaft is wider (airport step `widen_tower_elevator`).
 ## 12 Nov 2026 (interaction system, docs/guides/ARCHITECTURE_REVIEW_PART1.md#interaction-system): E,
 ## clicks and taps reach the landing and cabin buttons through their interactables; the
 ## landing hint card and this node's own E / click handling were removed. Keys 1-4 in the car stay.
@@ -67,7 +67,7 @@ const BUTTON_PITCH := .22
 const CABIN_PICK := Vector2(CABIN_BUTTON_R*2.8*1.5, minf(CABIN_BUTTON_R*2.8*1.5, BUTTON_PITCH-.004))
 ## Cabin buttons glow sky blue (landing buttons keep the amber of the old call lamps).
 const CABIN_GLOW := Color("3fb4ff")
-## Floor identity colours, then the roof; keep in sync with TINTS in tools/build_hospital_remodel.py.
+## Floor identity colours, then the roof; the hospital's floor signs use the same.
 const FLOOR_TINTS := [Color("2a9d8f"), Color("3d7fc1"), Color("e38b3c"), Color("6d8f9c")]
 const SHAFT := Color("f1ede4")
 const STEEL := Color("b4bfc2")
@@ -501,13 +501,6 @@ func _physics_process(delta: float) -> void:
     for status in status_labels: status.text = number
     for i in title_labels.size(): title_labels[i].text = stop_title(i)
     car_label.text = number
-
-func nearby_floor() -> int:
-    if not is_instance_valid(player): return -1
-    var p := to_local(player.global_position)
-    for i in range(floors()):
-        if absf(p.x)<hw() and p.z< -hd()+.1 and p.z> -hd()-1.9 and absf(p.y-floor_ys[i])<.5: return i
-    return -1
 
 func _input(event: InputEvent) -> void:
     if Engine.is_editor_hint() or not is_instance_valid(player) or not player.get("controls_enabled") or player.get("riding_vehicle")!=null or player.get("seated")==true: return

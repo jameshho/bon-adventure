@@ -95,9 +95,6 @@ func path_point(s: float) -> Vector3:
 func travel() -> float:
 	return opening_height + PI / 2 * curve_radius + .05
 
-func track_length() -> float:
-	return travel() + opening_height + .2
-
 func is_near(point: Vector3) -> bool:
 	var p := to_local(point)
 	return absf(p.x) < width / 2 + .6 and absf(p.z) < 2.4 and p.y < opening_height

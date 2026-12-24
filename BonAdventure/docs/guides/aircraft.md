@@ -115,7 +115,7 @@ pictures in [one graphics setting and the flight view](performance/README.md#one
 ## Ownership
 
 - `scenes/props/vehicles/turboprop.tscn` owns the airplane vocabulary root; the town scene saves
-  its primitive parts (made once by `build_model()` with Main's material/geometry helpers) and
+  its primitive parts (made once by a build function that is only in git history since 24 Dec 2026) and
   the exported part references.
 - `scripts/world/turboprop.gd` extends the existing `DriveableVehicle` contract.
   Main still owns E boarding and input blocking; existing swept body queries

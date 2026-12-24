@@ -60,7 +60,7 @@ func _ready() -> void:
 		_bind()
 	set_process(false)
 
-## Frees and builds the parts again (the style setter; bath_fixtures.gd rebuild_toilets).
+## Frees and builds the parts again (the style setter).
 func rebuild() -> void:
 	for child in [get_node_or_null("Model"), get_node_or_null("Solid")]:
 		if child != null:

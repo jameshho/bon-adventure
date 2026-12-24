@@ -35,9 +35,6 @@ const SCAN_ROOT := "res://scripts"
 ## Each is scheduled work, not a precedent; remove the entry when its text moves to data.
 const CODE_EXCEPTIONS := [
 	["res://scripts/world/room_names.gd", "Bakery & Café", "English place name, the lookup key of places.bakery_cafe (UiText.place translates it)"],
-	["res://scripts/buildings/restaurants.gd", "Map facades/TAQUERÍA", "node path of the saved facade (a scene node name, not shown text)"],
-	["res://scripts/buildings/taqueria.gd", "Map facades/TAQUERÍA", "the same node path, in the taquería's own script since December 2026"],
-	["res://scripts/buildings/taqueria_room.gd", "Map facades/TAQUERÍA", "the same node path, in the script that draws the taquería's room"],
 ]
 const NON_ENGLISH := "áéíóúüñÁÉÍÓÚÜÑ¿¡"
 

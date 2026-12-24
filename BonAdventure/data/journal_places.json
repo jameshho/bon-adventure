@@ -14,6 +14,7 @@
 		"april": ["school"],
 		"apron": ["bakery"],
 		"arm": ["hospital"],
+		"armchair": ["furniture"],
 		"arrival": ["airport"],
 		"at midnight": ["airport"],
 		"at night": ["airport"],
@@ -207,7 +208,7 @@
 		"dress": ["clothing"],
 		"dresser": ["home","furniture"],
 		"driver": ["airport"],
-		"driveway": ["coast"],
+		"driveway": ["home"],
 		"drum": ["school"],
 		"dryer": ["electronics","coast"],
 		"duck": ["farm"],
@@ -520,7 +521,7 @@
 		"rice": ["taqueria"],
 		"rice cooker": ["electronics"],
 		"right": ["school"],
-		"road": ["home","hospital","school","warehouse","furniture","sports","bakery","electronics","bank","clothing","supermarket","police","fine_dining","burger","airport","town_road"],
+		"road": ["hospital","school","warehouse","sports","bakery","electronics","bank","clothing","supermarket","police","fine_dining","burger","airport","town_road","coast"],
 		"roast lamb": ["fine_dining"],
 		"rock": ["central_park","coast"],
 		"rolling pin": ["bakery"],
@@ -566,7 +567,7 @@
 		"shovel": ["farm","school"],
 		"shower": ["school"],
 		"shrimp": ["supermarket","fine_dining"],
-		"shrub": ["playground","zoo","home","hospital","school","warehouse","sports","bakery","electronics","bank","clothing","supermarket","police","fine_dining","burger","airport","town_road","central_park","coast"],
+		"shrub": ["zoo","home","hospital","school","warehouse","sports","bakery","electronics","bank","clothing","supermarket","police","fine_dining","burger","airport","town_road","central_park","coast"],
 		"side table": ["furniture"],
 		"sideboard": ["furniture"],
 		"sidewalk": ["supermarket","town_road"],
@@ -596,7 +597,7 @@
 		"soccer": ["library"],
 		"soccer ball": ["hospital","school","sports"],
 		"soda": ["supermarket","burger"],
-		"sofa": ["school"],
+		"sofa": ["furniture"],
 		"soft": ["police"],
 		"soil": ["library"],
 		"son": ["library"],
@@ -766,6 +767,6 @@
 		"younger": ["school"],
 		"zebra": ["zoo"]
 	},
-	"from_games": ["airplane","bed","car","soccer","sofa","teacher","tennis","train"],
-	"not_findable": ["ambulance","armchair","banker","base","brown","bus","chair","creamy","crocodile","crunchy","dark","dry","electrical box","fire truck","fizzy","fresh","gate","helicopter","juicy","label","library","loud","medium","motorcycle","noisy","nurse","park","pilot","police car","quiet","radar","refreshing","school bus","shiny","shower curtain","station","street","street sign","taxi","ticket","to listen","to look at","truck","wet","wheelchair","with ice"]
+	"from_games": ["airplane","bed","car","soccer","teacher","tennis","train"],
+	"not_findable": ["ambulance","banker","base","brown","bus","chair","creamy","crocodile","crunchy","dark","dry","electrical box","fire truck","fizzy","fresh","gate","helicopter","juicy","label","library","loud","medium","motorcycle","noisy","nurse","park","pilot","police car","quiet","radar","refreshing","school bus","shiny","shower curtain","station","street","street sign","taxi","ticket","to listen","to look at","truck","wet","wheelchair","with ice"]
 }

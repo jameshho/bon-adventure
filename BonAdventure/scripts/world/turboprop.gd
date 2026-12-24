@@ -58,7 +58,7 @@ var flaps := .5
 var elevator := 0.0
 var aileron := 0.0
 var rudder := 0.0
-## Exported so a saved town (modular town, 6 Nov 2026) keeps the parts build_model() made.
+## Exported so a saved town (modular town, 6 Nov 2026) keeps its parts.
 @export var home_pose := Transform3D.IDENTITY
 @export var propeller: Node3D
 @export var prop_blur: Node3D
@@ -104,135 +104,6 @@ func add_flight_hulls() -> void:
         var shape:=BoxShape3D.new()
         shape.size=spec[1]*global_basis.get_scale().abs()
         flight_hulls.append({"shape":shape,"center":spec[0],"basis":Basis.IDENTITY})
-
-func build_model(scene) -> void:
-    game=scene
-    var white:=Color("eee8d5")
-    var blue:=Color("285c78")
-    var dark:=Color("26343d")
-    ellipsoid("Lower fuselage",Vector3(0,1.55,.1),Vector3(.96,.64,3.65),white)
-    ellipsoid("Tapered tail boom",Vector3(0,1.75,3.3),Vector3(.51,.46,2.4),white)
-    ellipsoid("Turbine cowling",Vector3(0,1.95,-3.0),Vector3(.72,.7,1.65),blue)
-    part("Belly stripe",Vector3(0,1.12,.2),Vector3(1.58,.14,5.7),blue)
-    part("Cabin floor",Vector3(0,1.5,-.8),Vector3(1.8,.12,3.5),white)
-    part("Cabin roof",Vector3(0,3.03,-.55),Vector3(1.93,.13,3.7),white)
-    for x in [-.92,.92]:
-        # The port sill stops at the door jamb; the lower door is the actual skin.
-        part("Cabin sill",Vector3(x,1.88,.375 if x<0 else -.6),Vector3(.11,.36,1.55 if x<0 else 3.5),blue)
-        for z in [-2.3,-.4,1.2]: part("Window pillar",Vector3(x,2.46,z),Vector3(.1,1.02,.11),white)
-        glass("Cabin glass",Vector3(x,2.47,.4),Vector3(.04,.95,1.45))
-    glass("Windshield",Vector3(0,2.45,-2.35),Vector3(1.73,1.0,.045))
-    glass("Pilot window",Vector3(.94,2.47,-1.35),Vector3(.04,.95,1.75))
-    cabin_door=Node3D.new()
-    cabin_door.set_script(VehicleDoors.Door)
-    cabin_door.open_angle=-1.3
-    cabin_door.name="CabinDoor"
-    add_child(cabin_door)
-    cabin_door.position=Vector3(-.97,1.87,-2.25)
-    cabin_door.seal_pose()
-    for spec in [[Vector3(0,0,.9),Vector3(.08,.4,1.75)],[Vector3(0,1.1,.9),Vector3(.08,.08,1.75)],[Vector3(0,.55,1.75),Vector3(.08,1.1,.08)]]:
-        var trim:=part("Door trim",spec[0],spec[1],white)
-        trim.reparent(cabin_door,false)
-    var window:=glass("Door window",Vector3(0,.58,.9),Vector3(.045,.9,1.65))
-    window.reparent(cabin_door,false)
-    part("Boarding step",Vector3(-1.35,.55,-1.1),Vector3(.8,.12,.85),dark)
-    part("Pilot seat cushion",Vector3(0,1.58,-1.1),Vector3(.83,.16,.7),dark)
-    part("Pilot seat back",Vector3(0,1.99,-.77),Vector3(.83,.85,.12),dark)
-    part("Instrument panel",Vector3(0,2.15,-2.02),Vector3(1.65,.42,.16),dark)
-    for x in [-.55,-.2,.2,.55]:
-        part("Flight display",Vector3(x,2.2,-1.92),Vector3(.23,.18,.025),Color("68bac4"))
-    part("Control yoke",Vector3(0,2.03,-1.68),Vector3(.58,.07,.08),dark)
-    for x in [-.7,.7]: rod("Turbine exhaust",Vector3(x,1.7,-2.9),Vector3(x*1.15,1.65,-2.5),.18,dark)
-    part("Engine air intake",Vector3(0,1.48,-4.1),Vector3(.55,.15,.18),dark)
-    var seat:=Marker3D.new()
-    seat.name="PilotSeat"
-    seat.position=Vector3(0,1.16,-1.2)
-    add_child(seat)
-    # High wing, visible separate control surfaces, bracing and fixed landing gear.
-    for side in [-1,1]:
-        var wing:=part("High wing",Vector3(side*3.7,3.16,.1),Vector3(5.8,.16,2.05),white)
-        wing.rotation.z=side*.025
-        part("Wingtip",Vector3(side*6.65,3.24,.1),Vector3(.22,.2,2.05),blue)
-        rod("Wing strut",Vector3(side*.8,1.25,.4),Vector3(side*4.1,3.12,.4),.09,white)
-        var flap:=part("Flap",Vector3(side*2.12,3.13,1.32),Vector3(2.1,.1,.38),blue)
-        flap_nodes.append(flap)
-        var control:=part("Aileron",Vector3(side*4.8,3.18,1.32),Vector3(2.8,.1,.38),blue)
-        if side<0: left_aileron=control
-        else: right_aileron=control
-        rod("Main gear leg",Vector3(side*.65,1.3,.35),Vector3(side*1.35,.35,.55),.13,dark)
-        wheel(Vector3(side*1.35,.34,.55),.34)
-        var lamp:=ellipsoid("Navigation light",Vector3(side*6.8,3.24,-.65),Vector3(.09,.09,.13),Color("cb493e") if side<0 else Color("4cba77"))
-        lamp.set_meta("navigation_light",true)
-    rod("Nose gear",Vector3(0,1.4,-3.1),Vector3(0,.28,-3.1),.11,dark)
-    wheel(Vector3(0,.28,-3.1),.28)
-    part("Horizontal stabilizer",Vector3(0,2.15,4.25),Vector3(4.1,.12,1.1),white)
-    tail_elevator=part("Elevator",Vector3(0,2.15,4.95),Vector3(4.1,.1,.3),blue)
-    part("Vertical stabilizer",Vector3(0,2.95,4.35),Vector3(.13,1.85,1.3),blue)
-    tail_rudder=part("Rudder",Vector3(0,2.95,5.13),Vector3(.11,1.75,.28),white)
-    propeller=Node3D.new()
-    propeller.name="Propeller"
-    propeller.position=Vector3(0,1.95,-4.55)
-    add_child(propeller)
-    for i in range(2):
-        var blade:=part("Propeller blade",Vector3.ZERO,Vector3(.17,2.95,.07),dark)
-        blade.reparent(propeller,false)
-        blade.rotation.z=i*PI/2
-    prop_blur=game.cylinder("Propeller blur",Vector3.ZERO,1.5,.015,Color("b8c9ce"),"",false)
-    prop_blur.reparent(propeller,false)
-    prop_blur.rotation.x=PI/2
-    var blur_material:=StandardMaterial3D.new()
-    blur_material.albedo_color=Color(.7,.8,.83,.12)
-    blur_material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-    blur_material.cull_mode=BaseMaterial3D.CULL_DISABLED
-    prop_blur.get_child(0).material_override=blur_material
-    prop_blur.hide()
-    var spinner:=ellipsoid("Spinner",Vector3(0,1.95,-4.7),Vector3(.29,.29,.45),white)
-    spinner.set_meta("engine_count",1)
-    # Reuse the vehicle's physical sweep helpers, with model envelopes in world scale.
-    add_flight_hulls()
-    for spec in HULLS:
-        var body:=StaticBody3D.new()
-        body.set_meta("root",self)
-        body.set_meta("word","airplane")
-        add_child(body)
-        body.position=spec[0]
-        var collider:=CollisionShape3D.new()
-        var local_shape:=BoxShape3D.new()
-        local_shape.size=spec[1]
-        collider.shape=local_shape
-        body.add_child(collider)
-        collision_exceptions.append(body.get_rid())
-    home_pose=global_transform
-
-func part(title: String, p: Vector3, size: Vector3, color: Color) -> Node3D:
-    var node: Node3D=game.box(title,p,size,color,"",false)
-    node.reparent(self,false)
-    return node
-
-func ellipsoid(title: String,p: Vector3,size: Vector3,color: Color) -> Node3D:
-    var node: Node3D=game.sphere(title,p,1,color,"",false)
-    node.reparent(self,false)
-    node.scale=size
-    return node
-
-func rod(title: String,a: Vector3,b: Vector3,width: float,color: Color) -> void:
-    var node:=part(title,(a+b)/2,Vector3(width,width,a.distance_to(b)),color)
-    node.basis=Basis.looking_at(b-a,Vector3.FORWARD if absf((b-a).normalized().y)>.95 else Vector3.UP)
-
-func glass(title: String,p: Vector3,size: Vector3) -> Node3D:
-    var node:=part(title,p,size,Color("8dbdc8"))
-    var material:=StandardMaterial3D.new()
-    material.albedo_color=Color(.46,.75,.83,.16)
-    material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-    material.cull_mode=BaseMaterial3D.CULL_DISABLED
-    node.get_child(0).material_override=material
-    return node
-
-func wheel(p: Vector3,radius: float) -> void:
-    var node: Node3D=game.cylinder("Landing wheel",p,radius,.24,Color("283138"),"",false)
-    node.reparent(self,false)
-    node.rotation.z=PI/2
-    wheels.append(node)
 
 func entrance_distance(point: Vector3) -> float:
     return point.distance_to(to_global(Vector3(-1.8,.7,-1.1)))

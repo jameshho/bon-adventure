@@ -13,7 +13,7 @@ buildings. Results: [verification record](FINAL_VERIFICATION.md#shared-glass-win
 | Shared glass (transparent, the default) | `materials/glass/window_glass.tres`, a `ShaderMaterial` with `materials/glass/window_glass.gdshader` (13 Nov 2026): one sheet, both faces drawn. Room face (and both faces when the window has no `outside`): `(0.66, 0.78, 0.86)`, alpha 0.30, slight reflection. Outdoors face: `(0.17, 0.20, 0.22)`, alpha 0.80, reflects a faked sky/ground gradient, more at grazing angles. No received shadows |
 | Shared opaque glass (fallback, and panes on a wall) | `materials/glass/window_glass_opaque.tres`: `(0.45, 0.56, 0.63)`, opaque |
 | Shared frame | `materials/glass/window_frame.tres` |
-| Migration of the 13 buildings (bake step `glass_windows`; airport, warehouse and restaurants also `glass_windows_2`) | `scripts/buildings/glass_windows.gd` (`PANES`, `SEE_THROUGH`, `migrate()`; `migrate_leftovers()` for auto-named transparent panes; `replace()`) |
+| Migration of the 13 buildings (bake step `glass_windows`; airport, warehouse and restaurants also `glass_windows_2`) | `scripts/buildings/glass_windows.gd` (`PANES`, `SEE_THROUGH`, `migrate()`; `migrate_leftovers()` for auto-named transparent panes; since 24 Dec 2026 only `replace()` and `real_window()` are left, the rest is in git history) |
 | Views and draw calls | `docs/evidence/windows-20261112/capture.gd` (sheets `<unit>.png` in that folder) |
 
 The `.tscn` file is in snake case like the other prefabs (`electrical_box.tscn`). It is not

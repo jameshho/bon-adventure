@@ -42,7 +42,6 @@ const R_MOUTH := Color("a85a18")
 const R_LEG := Color("f8b23e")
 const R_WING_LIGHT := Color("d87a40")
 const R_WING_1 := Color("c56a34")
-const R_WING_2 := Color("b05c2c")
 const R_WING_3 := Color("904a22")
 const R_WING_CREASE := Color("94502a")
 const R_TAIL := [Color("46646b"), Color("3e5a62"), Color("3a555c"), Color("365059"), Color("334b53")]

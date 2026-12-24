@@ -115,7 +115,7 @@ unchanged. README/report relative links were checked successfully.
 | Target | Files and reusable systems |
 | --- | --- |
 | Road connectivity | `reference_world_layout.gd::rebuild_ground_and_roads()`, `connect_sites()`, `ribbon()`; `natural_town_layout.gd` curve/mesh helpers; `reference_layout.json`; active saved road overrides and `reference_road_points`/`reference_road_width` metadata. Garden paths are in `public_garden.gd::path()`. |
-| Washington | `scenes/layout/washington_statue.tscn` is the base; `public_garden.gd::equestrian_statue()` and `statue_garden()` add/pose horse, rider and surroundings. Inspect the active `WashingtonStatue` instance overrides before changing the prefab. |
+| Washington | `scenes/landmarks/washington.tscn` picks the statue (elegant or soft) in one line; see [the park guide](public-garden/README.md). |
 | Snake | `scenes/animals/snake.tscn`; both saved reference and garden worlds contain `ParkZoo/Snake` overrides, including `BodyPath`, `BodyContinuousCoil`, materials and body details. Prefab edits alone may be masked. |
 | Animal scale | Inspect prefab dimensions, each saved animal transform and the parent 1.3 scale together. The active snake's local basis scale is about 0.499861. Keep feet at ground level, update collision/picking bounds as needed, and retain wandering origins and habitat clearance. |
 | General aesthetics | Reuse existing geometry/material helpers, terrain ribbons and garden batching. Preserve `word_key`, `vocabulary_root_path`, door metadata, collision bodies and map tags. Batches assume stationary primitive meshes and simple materials; reassess eligibility if new materials or animation are introduced. |

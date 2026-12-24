@@ -20,7 +20,6 @@ const GlassWindow := preload("res://scripts/world/glass_window.gd")
 const Trim := preload("res://scripts/buildings/exterior_trim.gd")
 const TEAL := Color("3a8f9e")
 
-
 static func match_glazing(town: Node3D, facade_path: String, glazing: String, colour := TEAL) -> String:
 	var facade := town.get_node(facade_path) as Node3D
 	var window := facade.get_node(glazing) as Node3D
@@ -40,7 +39,6 @@ static func match_glazing(town: Node3D, facade_path: String, glazing: String, co
 	copy.transform = Trim._to_town(town, window.get_parent()).affine_inverse() * pose
 	copy.owner = window.owner
 	return "%s: %d teal triangles removed, %s added at %s" % [facade_path, removed, copy.name, pose.origin]
-
 
 ## Fills the opening above a loading door. `span` = the opening's two edges along the wall,
 ## `wall` = [back, front] of the filling across the wall (the front is the outdoor face),
@@ -76,14 +74,12 @@ static func door_transom(town: Node3D, game, parent: Node3D, header: Node3D, spa
 	glass.owner = game.apartment
 	return "transom %.2f x %.2f over %s" % [length, top - bottom, at]
 
-
 static func _colour_of(node: Node) -> Color:
 	for mesh in node.find_children("*", "MeshInstance3D", true, false) + ([node] if node is MeshInstance3D else []):
 		var material = (mesh as MeshInstance3D).get_active_material(0)
 		if material is StandardMaterial3D:
 			return material.albedo_color
 	return Color("f2e6cf")
-
 
 ## Town-space box around the shell triangles of `colour` under `root`.
 static func _colour_box(town: Node3D, root: Node, colour: Color) -> AABB:

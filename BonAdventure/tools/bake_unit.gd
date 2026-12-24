@@ -14,7 +14,9 @@ extends SceneTree
 ##   const STEPS := ["add_bench", ...]          # applied in this order, each exactly once
 ##   func add_bench(town: Node3D, game) -> void # town = Main's Apartment, scale 1.3, town coords
 ## Applied step names are kept in the scene's `applied_steps` meta, so a step never runs
-## twice; never rename or remove a step that was baked. With no new steps a scene is simply
+## twice. A baked step's code is taken out by tools/retire_steps.py, never by hand: it lists the
+## name in tools/retired_steps.json, and a bake stops when a scene lacks a retired step (an older
+## scene: take the script from git too) or a new step uses a retired name. With no new steps a scene is simply
 ## re-saved (a round trip, used to check this tool).
 ## Base steps may also change the layout data in game.reference_layout (sites, site_bounds,
 ## roads, entries, details, spawn_point): it is saved as the base's `baked_layout` meta.
@@ -45,6 +47,7 @@ const BakeNames = preload("res://tools/bake_names.gd")
 const BUILDINGS := "res://scripts/buildings/"
 ## Name of the base world (scenes/town/base.scn, own script scripts/buildings/base.gd).
 const BASE := "base"
+const RETIRED := "res://tools/retired_steps.json"
 const RUNTIME_GROUPS := ["translated_signs"]
 var town: Node3D
 var old_owner: Node
@@ -75,6 +78,23 @@ func saved_steps(path: String) -> Array:
             return Array(state.get_node_property_value(0, i))
     return []
 
+## Why the retired steps (tools/retire_steps.py) forbid this bake, or "".
+func retired_problem(applied: Dictionary) -> String:
+    if not FileAccess.file_exists(RETIRED):
+        return ""
+    var retired: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RETIRED))
+    for key in applied:
+        var gone: Array = retired.get(key, [])
+        var missing := gone.filter(func(step): return not applied[key].has(step))
+        if not missing.is_empty():
+            return "the %s scene is older than its retired steps %s; restore scripts/buildings from git with it (docs/guides/MODULAR_TOWN.md, Retiring finished steps)" % [key, missing]
+        if ResourceLoader.exists(BUILDINGS + key + ".gd"):
+            var steps: Array = load(BUILDINGS + key + ".gd").new().STEPS
+            var reused := steps.filter(func(step): return gone.has(step))
+            if not reused.is_empty():
+                return "%s names a retired step again: %s; give the new step another name" % [key, reused]
+    return ""
+
 ## Part name -> `unit_index` of each part saved in a unit scene: a re-saved part keeps its place
 ## (the loader re-inserts parts in index order, so a part's index read back from the loaded town
 ## would drift with every bake that splits all units).
@@ -104,6 +124,11 @@ func run_units() -> void:
     var applied := {}
     for key in keys + ([BASE] if with_base else []):
         applied[key] = saved_steps(unit_path(key))
+    var problem := retired_problem(applied)
+    if problem != "":
+        printerr("BAKE UNIT: STOPPED, nothing was saved: ", problem)
+        quit(1)
+        return
     for key in (units.keys() if with_base else keys):
         unit_indices[key] = saved_indices(unit_path(key))
     var game = load("res://scenes/main.tscn").instantiate()

@@ -35,40 +35,6 @@ static func paint_merged(town: Node3D, part: Node, rules: Dictionary, where: Cal
 		changed += touched
 	return changed
 
-## Moves the corners of the merged meshes under `part` that lie in `box` (town coordinates): `to` gets a
-## corner and returns its new place. Returns the corners moved.
-static func move_merged(town: Node3D, part: Node, box: AABB, to: Callable, kinds := ["shell"]) -> int:
-	var to_town := town.global_transform.affine_inverse()
-	var moved := 0
-	for node: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
-		if not node.get_meta("baked_merge", "") in kinds or not node.mesh is ArrayMesh:
-			continue
-		var pose := to_town * node.global_transform
-		var back := pose.affine_inverse()
-		var mesh := node.mesh as ArrayMesh
-		var copy := ArrayMesh.new()
-		var here := 0
-		for s in mesh.get_surface_count():
-			var arrays := mesh.surface_get_arrays(s)
-			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			for i in points.size():
-				var at := pose * points[i]
-				if box.has_point(at):
-					points[i] = back * (to.call(at) as Vector3)
-					here += 1
-			arrays[Mesh.ARRAY_VERTEX] = points
-			copy.add_surface_from_arrays(mesh.surface_get_primitive_type(s), arrays, [], {}, mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
-			copy.surface_set_material(s, mesh.surface_get_material(s))
-		if here > 0:
-			var overrides := []
-			for s in node.get_surface_override_material_count():
-				overrides.append(node.get_surface_override_material(s))
-			node.mesh = copy
-			for s in overrides.size():
-				node.set_surface_override_material(s, overrides[s])
-			moved += here
-	return moved
-
 static func _paint(arrays: Array, pose: Transform3D, rules: Dictionary, where: Callable) -> int:
 	if arrays[Mesh.ARRAY_COLOR] == null:
 		return 0
@@ -149,28 +115,3 @@ static func _copy(material: Material, rules: Dictionary, copies: Dictionary) -> 
 			made.albedo_color = Color(target as Color, material.albedo_color.a)
 	copies[material] = made
 	return made
-
-## Ground shaders (road, paving): `rules` is {shader file: {old base colour: new}}, `extra` more
-## parameters for every changed material of that file.
-static func paint_ground(town: Node3D, rules: Dictionary, extra := {}) -> int:
-	var copies := {}
-	var changed := 0
-	for node: GeometryInstance3D in town.find_children("*", "GeometryInstance3D", true, false):
-		var material := node.material_override as ShaderMaterial
-		if material == null or material.shader == null:
-			continue
-		if not copies.has(material):
-			copies[material] = null
-			var file := material.shader.resource_path.get_file()
-			var base = material.get_shader_parameter("base_color")
-			var target: Variant = pick(base, rules.get(file, {})) if base is Color else null
-			if target != null:
-				var copy := material.duplicate() as ShaderMaterial
-				copy.set_shader_parameter("base_color", target)
-				for key in extra.get(file, {}):
-					copy.set_shader_parameter(key, extra[file][key])
-				copies[material] = copy
-		if copies[material] != null:
-			node.material_override = copies[material]
-			changed += 1
-	return changed
