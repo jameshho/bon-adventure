@@ -3,7 +3,7 @@ extends RefCounted
 ## home unit (scenes/town/home.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- home
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "bath_fixtures", "mahjong_table", "mahjong_chair_back", "toilet_flush_control", "electrical_box", "coplanar_gaps", "coplanar_gaps_2", "interaction_metas", "house_expansion", "house_furnishing", "door_heights", "family_bath_layout", "family_bath_window", "family_bath_door_inward", "clear_walkway_plants", "garage_bicycle_removed", "record_player", "palette_snap", "shared_doors", "rail_solids", "seaside_home", "welcome_home", "soft_dining", "light_floor"]
+const STEPS := ["solid_roofs", "bath_fixtures", "mahjong_table", "mahjong_chair_back", "toilet_flush_control", "electrical_box", "coplanar_gaps", "coplanar_gaps_2", "interaction_metas", "house_expansion", "house_furnishing", "door_heights", "family_bath_layout", "family_bath_window", "family_bath_door_inward", "clear_walkway_plants", "garage_bicycle_removed", "record_player", "palette_snap", "shared_doors", "rail_solids", "seaside_home", "welcome_home", "soft_dining", "light_floor", "soft_rooms"]
 ## The mahjong table in the front yard (user request, 9 Nov 2026; docs/guides/MAHJONG.md): its centre in
 ## town coordinates (west of the entry path, north of the front door, near the spawn point),
 ## sizes in town units. Seat 0 (the player's, Mei's until a game starts) is on the north side;
@@ -487,3 +487,7 @@ func soft_dining(town: Node3D, _game) -> void:
 ## A lighter plain wood floor (approved 23 Dec 2026: scripts/buildings/soft_seats.gd).
 func light_floor(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/soft_seats.gd").new(town).home_floor()
+
+## Kitchen, bathrooms, bedrooms, study and garage redrawn (23 Dec 2026: scripts/buildings/home_rooms.gd).
+func soft_rooms(town: Node3D, game) -> void:
+	preload("res://scripts/buildings/home_rooms.gd").new().build(town, game)

@@ -5075,3 +5075,13 @@ doors stay where they were. Code: `scripts/buildings/chef_kitchen.gd`;
 - **Focal point:** the cobalt cooker under a cream plaster hood, straight behind the chef and framed by the pass from the dining room.
 - **Colours:** sea-green cupboards, honey wood worktops, brass knobs, white glazed tiles, terracotta floor in one tone (no pattern).
 - **Open space:** the middle of the room stays empty; everything stands along the walls or on the island.
+
+## Home, school, chapel, Mystery House and barn interiors — 24 December 2026
+
+**User decision (23 Dec 2026):** all interiors upgraded "for consistency and better looks", calm floors, no lag. Built,
+**not yet reviewed**. Layouts, words, seats, doors and old colliders stay. Code: step `soft_rooms` in each unit, drawn by
+`scripts/buildings/{home,school,chapel,mystery,barn}_rooms.gd` with `homes_kit.gd`;
+[pictures, cost and checks](../evidence/homes-looks-20261223/README.md).
+
+- **Shared look:** oak and cream, one calm colour per room, boards or tiles to hip height, brass knobs, plain bordered rugs.
+- **Beds:** a mattress or blanket stays under 0.6 m in the world and the headboard is its own mesh, or the player lies on the headboard.

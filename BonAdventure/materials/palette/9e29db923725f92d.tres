@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+cull_mode = 2
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.5
+emission_enabled = true
+emission = Color(0.9647059, 0.8980392, 0.74509805, 1)
+emission_energy_multiplier = 0.2

@@ -72,6 +72,8 @@ the game's songs ([view](../evidence/record-player-20261125/room.png),
 [Reference home](../guides/REFERENCE_HOME.md) ·
 [14 Nov change](../guides/REFERENCE_HOME.md#fewer-plushes-and-clear-walkways--14-november-2026)
 
+Since 24 Dec (not yet reviewed) the kitchen, bathrooms, bedrooms and garage are redrawn in soft shapes and calm colours ([before/after](../evidence/homes-looks-20261223/home-kitchen.jpg), [notes](../evidence/homes-looks-20261223/README.md)).
+
 ## Supermarket
 
 <img src="../evidence/supermarket-layout-20261118/1-entrance.png" width="480" alt="Supermarket from the door">
@@ -361,6 +363,8 @@ outdoor pool with a shower hut; a bus stop, bike rack and flagpole out front. Ni
 [Grammar Classroom](../guides/GRAMMAR_CLASS.md) ·
 [layout](../guides/TOWN_DESIGN_BRIEF.md#one-school-building--14-december-2026)
 
+Since 24 Dec (not yet reviewed) its rooms have calm rugs, new work tables, lockers, nurse's beds and canteen counter ([before/after](../evidence/homes-looks-20261223/school-canteen.jpg), [notes](../evidence/homes-looks-20261223/README.md)).
+
 ## Hospital
 
 <img src="../evidence/interiors-polish-20261109/after-hospital-entrance.png" width="480" alt="Hospital reception">
@@ -400,6 +404,8 @@ ceiling and the mystery room where Madame Luna runs Mystery Doors. Since 14 Dec 
 shut and the inside loads on entering. [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
 [Design record](../guides/TOWN_DESIGN_BRIEF.md#mystery-house-and-mystery-doors--9-november-2026)
 
+Since 24 Dec (not yet reviewed) the hall and star room have plum boards, curtains, moon mirrors and a draped fortune table ([before/after](../evidence/homes-looks-20261223/mystery-room.jpg), [notes](../evidence/homes-looks-20261223/README.md)).
+
 ## Chapel
 
 <img src="../evidence/shared-doors-20261215/chapel_outside_three_quarter.jpg" width="480" alt="The chapel from the street">
@@ -412,6 +418,8 @@ Rebuilt 10–12 Nov; enlarged 21 Nov with a bell tower and a bell to ring. Since
 the entrance leads into the tower, where a ladder climbs through a hatch to the bell.
 [Design record](../guides/TOWN_DESIGN_BRIEF.md#chapel-rebuild--1012-november-2026),
 [ladder inside](../guides/TOWN_DESIGN_BRIEF.md#chapel-ladder-inside-the-tower--23-november-2026)
+
+Since 24 Dec (not yet reviewed) it has cushioned pews, sunrise stained glass and a new altar and organ; the runner is a soft rose ([before/after](../evidence/homes-looks-20261223/chapel-nave.jpg), [notes](../evidence/homes-looks-20261223/README.md)).
 
 ## Farm barn
 
@@ -435,6 +443,8 @@ little ladder, a roost, a hanging feeder, a waterer, a dust bath, hay and a lant
 Since 25 Nov eight hens, a rooster and five chicks (the chicks keep close to their mother hen)
 hop about the yard, peck and look around ([view](../evidence/farm-flock-20261125/chicks.png)).
 [Views](../evidence/hen-house-roomier-20261125/), [record](../guides/TOWN_DESIGN_BRIEF.md#roomier-hen-house-and-clay-hens--25-november-2026)
+
+Since 24 Dec (not yet reviewed) both are light boards inside instead of red ([before/after](../evidence/homes-looks-20261223/hen-house.jpg), [notes](../evidence/homes-looks-20261223/README.md)).
 
 ## Playground
 
