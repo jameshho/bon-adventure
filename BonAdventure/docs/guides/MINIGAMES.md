@@ -334,7 +334,7 @@ because they redrew the town from its meshes (8.4 → 64 ms a frame while turnin
   `assets/maps/town_map.png` (1400 × 1138, imported lossy) and writes `data/town_map.json`:
   the picture's frame in town coordinates (north up, +X west on the left), each building's
   entrance (`at`, `door`, from `Main.ENTRANCES`) and each minigame's NPC (or box) spot. **Run it
-  again after a building, an entrance or a minigame NPC moves**, then reimport
+  again after a building, an entrance, a roof or ground colour or a minigame NPC changes** (last baked 23 Dec 2026), then reimport
   (`godot --headless --path . --import`) so the game loads the new picture.
 - **Map** (`scripts/ui/town_map_panel.gd`, in `hud.map_overlay`; M, the map button in the
   second top-right row left of ▶, its ✕, Esc or moving close it): the picture, a name pill per

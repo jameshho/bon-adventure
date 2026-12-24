@@ -62,6 +62,7 @@ func run() -> void:
 	if main.day_night.environment != null:
 		main.day_night.environment.fog_enabled = false
 	# No sun disc or clouds over the picture.
+	main.day_night.sky_decor.visible = false
 	if main.day_night.sky_disc != null:
 		main.day_night.sky_disc.visible = false
 	for pattern in main.day_night.CLOUD_PATTERNS:
@@ -70,6 +71,12 @@ func run() -> void:
 	# Everything drawn whatever its distance (this run only; nothing is saved).
 	for node in town.find_children("*", "GeometryInstance3D", true, false):
 		(node as GeometryInstance3D).visibility_range_end = 0.0
+		# The real roofs, not the blocky far stand-ins (23 Dec 2026).
+		(node as GeometryInstance3D).visible = node.visible and str(node.name) != "Far stand-in"
+	for node in town.find_children("*", "Node3D", true, false):
+		(node as Node3D).visibility_parent = NodePath()
+	for roof in town.find_children("Home roof*", "Node3D", true, false):
+		(roof as Node3D).visible = true
 	# The frame: every unit's boxes plus a margin, north (+Z) up, west (+X) left.
 	var boxes: Dictionary = preload("res://scripts/world/nearby_units.gd").data().get("boxes", {})
 	var low := Vector2(INF, INF)

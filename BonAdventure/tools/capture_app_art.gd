@@ -7,8 +7,7 @@ extends SceneTree
 ## Needs graphics (not --headless) and an isolated HOME (Main runs):
 ## HOME=<scratch>/home VT_FOCUS=all VT_SPAWN=none godot --path . --always-on-top --resolution 1280x720 --script res://tools/capture_app_art.gd
 ## VT_ART=shots skips the portraits (town shots and backdrop only). Re-run after a plush or the
-## town around a shot changes; then let Godot import the files. The shots keep sun shadows and no
-## short view distance (capture_shots()). Frames are drawn with force_draw() and vsync
+## town around a shot changes; then let Godot import the files. Frames are drawn with force_draw() and vsync
 ## off, because a window behind others may stop drawing (--always-on-top helps too).
 const Portraits := preload("res://scripts/ui/plush_portraits.gd")
 const ProfileManager := preload("res://scripts/core/profile_manager.gd")
@@ -26,8 +25,9 @@ const SHOT_QUALITY := 0.5
 ## current town): home street, zoo gate, Washington statue garden, supermarket.
 const SHOTS := [
 	# Friends at the front-yard mahjong table with the town behind (user, 13 Nov 2026: replaces
-	# the outdated tiger model; this shot is also the title screen's blurred backdrop).
-	["shot_1", "Apartment/RelocatedSites/Home/MahjongTable", Vector3(7.0, 2.5, -3.0), 0.9],
+	# the outdated tiger model; this shot is also the title screen's blurred backdrop). From the street
+	# since 23 Dec 2026, so the home's new front shows.
+	["shot_1", "Apartment/RelocatedSites/Home/MahjongTable", Vector3(2.6, 2.4, 8.0), Vector3(1.6, 1.7, 0.0)],
 	# EL ZOOLÓGICO gate with the animals behind it.
 	["shot_2", "Apartment/ParkZoo/ZooEntranceGate", Vector3(0.0, 4.0, 16.0), 2.5],
 	# The Washington statue, tulip beds and lamps of the public garden, the farm barn behind.
@@ -70,9 +70,9 @@ func capture_portraits() -> void:
 		print("portrait ", id, " (", species, ")")
 	portraits.queue_free()
 
-## Town shots at midday, without the HUD. The game has one graphics setting since 23 Nov 2026
-## (no sun shadows, a 130 m fogged view); these pictures keep the fuller look the shots had (the
-## High setting until then): sun shadows and only a faint haze, set here for the shots alone.
+## Town shots at midday, without the HUD and the player, in the game's own light, fog and clouds
+## (23 Dec 2026; until then with sun shadows and no fog, which bleached the Seaside colours and showed
+## the blocky far stand-ins).
 func capture_shots() -> void:
 	var game: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
@@ -81,12 +81,12 @@ func capture_shots() -> void:
 	print("town ready")
 	game.day_night.set_time(11.5 * 60.0)
 	game.day_night.pause()
-	game.day_night.set_view_distance(0.0)
-	game.day_night.sun.shadow_enabled = true
+	game.player.visible = false
 	for layer in game.find_children("*", "CanvasLayer", true, false):
 		layer.visible = false
 	var camera := Camera3D.new()
 	camera.fov = 55.0
+	camera.far = game.player.camera.far
 	game.add_child(camera)
 	camera.make_current()
 	for spec in SHOTS:
