@@ -3,7 +3,7 @@ extends RefCounted
 ## hospital unit (scenes/town/hospital.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- hospital
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rename_doctor_plush", "palette_snap", "doctor_li_outside", "bed_meshes_once", "moved_west", "exterior_pass", "shared_doors", "facade_word", "side_windows", "therapy_bar_solids", "seaside_front"]
+const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "rename_doctor_plush", "palette_snap", "doctor_li_outside", "bed_meshes_once", "moved_west", "exterior_pass", "shared_doors", "facade_word", "side_windows", "therapy_bar_solids", "seaside_front", "hospital_redraw"]
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
 func solid_roofs(town: Node3D, _game) -> void:
@@ -242,3 +242,8 @@ func therapy_bar_solids(town: Node3D, _game) -> void:
 ## (scripts/buildings/seaside_fronts.gd).
 func seaside_front(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/seaside_fronts.gd").new().hospital(town)
+
+## The three floors redrawn inside: lower walls in each room's colour with a wooden handrail, quiet
+## floors, plain ceilings, cabinets and plants (23 Dec 2026, scripts/buildings/hospital_redraw.gd).
+func hospital_redraw(town: Node3D, game) -> void:
+	preload("res://scripts/buildings/hospital_redraw.gd").new().build(town, game)

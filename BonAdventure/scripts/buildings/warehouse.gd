@@ -2,7 +2,7 @@ extends RefCounted
 ## Warehouse own script (docs/guides/MODULAR_TOWN.md, "Changing a building"); saved in scenes/town/warehouse.scn.
 ## The hall and reception are built by scripts/world/warehouse.gd and the minigame scripts; this
 ## file only holds baked steps.
-const STEPS := ["drivable_truck", "coplanar_gaps", "coplanar_gaps_2", "entrance_ramp", "glass_windows", "glass_windows_2", "half_depth_redesign", "two_level_shelf", "openable_cabinet", "door_sounds", "palette_snap", "moved_east", "exterior_pass", "shared_doors", "exterior_sides", "paty_seat_point", "soft_chairs"]
+const STEPS := ["drivable_truck", "coplanar_gaps", "coplanar_gaps_2", "entrance_ramp", "glass_windows", "glass_windows_2", "half_depth_redesign", "two_level_shelf", "openable_cabinet", "door_sounds", "palette_snap", "moved_east", "exterior_pass", "shared_doors", "exterior_sides", "paty_seat_point", "soft_chairs", "warehouse_redraw"]
 const W := preload("res://scripts/world/warehouse.gd")
 
 ## The delivery truck (box_truck.tscn) became a DriveableVehicle on 8 Nov 2026. Its scene root now
@@ -548,3 +548,8 @@ func paty_seat_point(town: Node3D, _game) -> void:
 ## One family of soft furniture in every room (user, 23 Dec 2026: scripts/buildings/soft_seats.gd).
 func soft_chairs(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/soft_seats.gd").new(town).warehouse()
+
+## Warm walls, panelled lower walls, wooden beams, blue roller doors and a wooden reception desk
+## (23 Dec 2026, scripts/buildings/warehouse_redraw.gd).
+func warehouse_redraw(town: Node3D, game) -> void:
+	preload("res://scripts/buildings/warehouse_redraw.gd").new().build(town, game)
