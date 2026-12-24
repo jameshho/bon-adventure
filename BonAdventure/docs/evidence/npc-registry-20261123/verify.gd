@@ -171,7 +171,9 @@ func _check_town() -> void:
 			missing.append(id)
 			continue
 		if placement in ["scene", "registry"]:
-			var at := town.to_local(node.global_position)
+			# A seated registry NPC rests against the backrest: its seat is what the registry names.
+			var seated: bool = placement == "registry" and str(entry.get("pose", "")) == "sit"
+			var at := town.to_local(node.get_meta("seat_point") if seated else node.global_position)
 			var goal := Registry.point(entry.at)
 			var flat := Vector2(at.x - goal.x, at.z - goal.z).length()
 			var forward := -node.global_basis.z

@@ -9,7 +9,7 @@ extends RefCounted
 ##   every unit added later (staged loading), before word areas, seats and figure blockers. Baking
 ##   runs it too, so a baked unit saves the registry's spot.
 ## - spawn(town, roots): makes every "registry" NPC whose unit part is among `roots` (the barn
-##   farmer). Never while baking: these never enter a unit scene.
+##   farmer; seated ones, the friends in the cafés, on their chair). Never while baking: these never enter a unit scene.
 ## Load it with preload() (no class_name, like the other helpers headless checks use).
 
 const DATA := "res://data/npcs.json"
@@ -106,7 +106,8 @@ static func spawn(town: Node3D, roots: Array = []) -> Array:
 		var parent := town.get_node_or_null(str(entry.node).get_base_dir()) as Node3D
 		if parent == null or (not roots.is_empty() and not roots.any(func(r) -> bool: return r == parent or (r as Node).is_ancestor_of(parent))):
 			continue
-		var npc := make(town, entry, parent, str(entry.node).get_file())
+		var title := str(entry.node).get_file()
+		var npc := seat(town, entry, parent, title) if str(entry.get("pose", "")) == "sit" else make(town, entry, parent, title)
 		made.append(npc)
 	return made
 
@@ -124,6 +125,38 @@ static func make(town: Node3D, entry: Dictionary, parent: Node3D, title: String)
 	var look := town.global_basis.orthonormalized() * direction(entry.facing)
 	npc.global_transform = Transform3D(Basis.looking_at(Vector3(look.x, 0, look.z).normalized(), Vector3.UP), spot)
 	npc.global_position.y += spot.y - _lowest(npc)
+	_introduce(npc, entry)
+	return npc
+
+## A seated registry NPC (the friends in the cafés, 23 Dec 2026): `at` is the seat surface, `back`
+## an [x, z] point on the backrest. Meta seat_point marks the chair as taken (seating_controller.gd).
+static func seat(town: Node3D, entry: Dictionary, parent: Node3D, title: String) -> Node3D:
+	var spot := town.to_global(point(entry.at))
+	var look := town.global_basis.orthonormalized() * direction(entry.facing)
+	_pull_chair(town, parent, entry)
+	var back := town.to_global(Vector3(float(entry.back[0]), float(entry.at[1]), float(entry.back[1])))
+	# load(): house_characters.gd preloads this script.
+	var npc: Node3D = load("res://scripts/characters/house_characters.gd").new().seated(str(entry.scene), parent, title, spot, look, back)
+	npc.set_meta("seat_point", spot)
+	_introduce(npc, entry)
+	return npc
+
+## A plush is deeper than the gap between a chair and its table: its chair (standing `pull`
+## in front of `at`) is moved back by `pull` first. Before the seats, word areas and batches are made.
+static func _pull_chair(town: Node3D, parent: Node3D, entry: Dictionary) -> void:
+	var pull := float(entry.get("pull", 0.0))
+	if pull == 0.0:
+		return
+	var step := direction(entry.facing) * pull
+	var stood := point(entry.at) + step
+	for chair: Node3D in parent.find_children("*", "Node3D", true, false):
+		var at := town.to_local(chair.global_position)
+		if (chair.has_meta("sit_position") or str(chair.get_meta("word_key", "")) == "chair") and Vector2(at.x - stood.x, at.z - stood.z).length() < 0.3:
+			chair.global_position = town.to_global(at - step)
+			return
+	push_error("npc_registry: no chair for " + str(entry.get("id", "")))
+
+static func _introduce(npc: Node3D, entry: Dictionary) -> void:
 	if str(entry.get("costume", "")) != "":
 		PlushCostume.dress(npc, str(entry.costume))
 	npc.set_meta("npc_id", str(entry.id))
@@ -132,7 +165,6 @@ static func make(town: Node3D, entry: Dictionary, parent: Node3D, title: String)
 		npc.set_meta("character_species", str(entry.get("species", "")))
 	if str(entry.get("word", "")) != "":
 		npc.set_meta("word_key", str(entry.word))
-	return npc
 
 # The world height of the body's lowest vertex, tails and costumes excluded (as
 # house_characters.gd worker() measures it).
