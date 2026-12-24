@@ -85,9 +85,14 @@ func add_unit() -> void:
         var entry: Dictionary=saved.duplicate()
         entry.node=node
         entries.append(entry)
+    # A set: looking each one up in the list took 20 ms per building (24 Dec 2026).
+    var listed := {}
+    for node in details: listed[node]=true
     for path in state.details:
         var node: Node=town.get_node_or_null(path)
-        if node is Node3D and not details.has(node): details.append(node)
+        if node is Node3D and not listed.has(node):
+            listed[node]=true
+            details.append(node)
     _blur_pick()
     town.set_meta("reference_map_sites",entries)
     town.set_meta("reference_map_details",details)

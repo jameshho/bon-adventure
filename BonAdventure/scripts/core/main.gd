@@ -785,7 +785,8 @@ func unit_pin(key: String, near: float) -> String:
 ## the town-wide systems let go of it first, its minigame sessions are freed and wait for its
 ## return, its parts are freed, and it is pending again (add_unit() brings it back as new).
 ## False when it is not loaded, a unit is being added, or unit_pin() keeps it.
-func remove_unit(key: String, near := 0.0) -> bool:
+## `slowly` (while the player walks): the parts leave at once, but are freed over the next frames.
+func remove_unit(key: String, near := 0.0, slowly := false) -> bool:
 	if _adding_unit or pending_units.has(key) or unit_pin(key, near) != "":
 		return false
 	var parts := ModularTown.unit_parts(apartment, key)
@@ -824,14 +825,57 @@ func remove_unit(key: String, near := 0.0) -> bool:
 			if inside.call(coin.get("gate")):
 				coins.remove_child(coin)
 				coin.free()
-	ModularTown.remove_unit(apartment, key, parts)
+	ModularTown.remove_unit(apartment, key, parts, not slowly)
 	pending_units.append(key)
 	if reference_layout != null:
 		reference_layout.remove_unit()
 	register_driveable_vehicles()
-	preload("res://scripts/characters/sculpt_cache.gd").forget_freed()
+	if slowly:
+		_free_slowly(parts)
+	else:
+		SculptCache.forget_freed()
 	unit_removed.emit(key)
 	return true
+
+const SculptCache := preload("res://scripts/characters/sculpt_cache.gd")
+const FREE_BUDGET_USEC := 2000
+## Pieces of buildings that left the town and wait to be freed, parents before children.
+var _leaving: Array = []
+var _freeing := false
+
+## Frees `roots` (already out of the tree) a little per frame (24 Dec 2026, speed-20261223: a
+## building's few thousand nodes took 5 to 17 ms in one frame). Anything with a script goes at
+## once, so no waiting code wakes up outside the town; the plain pieces follow, children first.
+func _free_slowly(roots: Array) -> void:
+	var pending: Array = roots.duplicate()
+	while not pending.is_empty():
+		var node: Node = pending.pop_back()
+		if node.get_script() != null:
+			node.free()
+			continue
+		_leaving.append(node)
+		pending.append_array(node.get_children())
+	await get_tree().process_frame
+	SculptCache.forget_freed()
+	if _freeing:
+		return
+	_freeing = true
+	while not _leaving.is_empty():
+		await get_tree().process_frame
+		var started := Time.get_ticks_usec()
+		while not _leaving.is_empty() and Time.get_ticks_usec() - started < FREE_BUDGET_USEC:
+			_free_last()
+	_freeing = false
+
+func _free_last() -> void:
+	var node: Variant = _leaving.pop_back()
+	if is_instance_valid(node):
+		node.free()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		while not _leaving.is_empty():
+			_free_last()
 
 ## Adds building unit `key` now if it is still pending (await it), after any unit being added;
 ## nothing when it is loaded or not focused. Nearby loading (nearby_units.gd) uses it for the
@@ -861,6 +905,7 @@ func add_unit(key: String) -> void:
 	NpcRegistry.place(apartment, parts)
 	NpcRegistry.spawn(apartment, parts)
 	pending_units.erase(key)
+	await get_tree().process_frame
 	# The hook-up runs over several frames (17 Nov 2026, nearby loading stage 1: in one frame it
 	# took 60-130 ms natively, render batching and word areas the most; measured in
 	# docs/evidence/nearby-loading-20261117/time_add_unit.gd).
@@ -890,7 +935,7 @@ func add_unit(key: String) -> void:
 	if render_culling != null:
 		# The render trim's building-shell rays need the unit's collision in the physics space.
 		await get_tree().physics_frame
-		render_culling.add_parts(self, parts, key)
+		await render_culling.add_parts(self, parts, key)
 		if festival != null:
 			await get_tree().process_frame
 			for part in parts + [apartment.get_node_or_null("StaticRenderBatches")]:

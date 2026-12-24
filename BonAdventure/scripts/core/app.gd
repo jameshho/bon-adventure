@@ -189,7 +189,12 @@ func _on_town_ready() -> void:
 		while is_instance_valid(director) and director.running and not director.prepared and Time.get_ticks_msec() < ends:
 			loading.set_progress(lerpf(TOWN_SHARE, CAST_SHARE, float(director.cast_built) / maxf(director.cast_total, 1.0)))
 			await get_tree().process_frame
+	# Nobody walks behind the loading screen: the phone's frame limit only made it wait
+	# (24 Dec 2026, speed-20261223).
+	var frame_limit := Engine.max_fps
+	Engine.max_fps = 0
 	await _warm_up(director)
+	Engine.max_fps = frame_limit
 	loading.finish()
 	loading = null
 	Sound.shared().play_town()

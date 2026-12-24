@@ -157,7 +157,10 @@ func remove_unit_parts(parts: Array, batches: Node) -> void:
 			return true
 		if batches != null and batches.is_ancestor_of(node):
 			return true
-		return parts.any(func(part) -> bool: return part == node or (part as Node).is_ancestor_of(node))
+		for part: Node in parts:
+			if part == node or part.is_ancestor_of(node):
+				return true
+		return false
 	for i in _chunks.size():
 		var chunk: Dictionary = _chunks[i]
 		if chunk.node == null or not inside.call(chunk.node):

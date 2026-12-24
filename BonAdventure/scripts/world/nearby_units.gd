@@ -170,14 +170,14 @@ func _process(delta: float) -> void:
 	var far := _far_unit(spot)
 	if far == "" and _loaded().size() > max_units():
 		far = _farthest(spot, -INF)
-	if far != "" and main.remove_unit(far, _free_reach()):
+	if far != "" and main.remove_unit(far, _free_reach(), true):
 		_last_add = Time.get_ticks_msec()
 		return
 	var key := _next_unit(spot)
 	if key != "" and _loaded().size() >= max_units():
 		# At the cap: make room by freeing a farther unit (added at the next check), else wait.
 		var room := _farthest(spot, _distance(key, _points(spot)) + SWAP_MARGIN / _scale())
-		if room != "" and main.remove_unit(room, _free_reach()):
+		if room != "" and main.remove_unit(room, _free_reach(), true):
 			_last_add = Time.get_ticks_msec()
 		return
 	if key == "":

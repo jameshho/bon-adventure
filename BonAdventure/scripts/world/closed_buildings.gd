@@ -152,7 +152,13 @@ func go_through(key: String, gate: Node3D, spec: Dictionary) -> void:
 		return
 	busy = true
 	main.sync_player_controls()
-	await gate.open(entering)
+	# Into a building that is there, or out of one, the screen goes dark while the door still
+	# swings (24 Dec 2026, speed-20261223: they used to wait for each other).
+	if entering and not loaded(key):
+		await gate.open(entering)
+	else:
+		gate.open(entering)
+		await get_tree().create_timer(maxf(gate.SWING_SECONDS - _zone.FADE_SECONDS, 0.0)).timeout
 	var out := Vector3(spec.facing[0], 0, spec.facing[1]).normalized()
 	if entering and not loaded(key):
 		var screen := _screen()
@@ -190,6 +196,9 @@ func _screen() -> CanvasLayer:
 ## Loads building `key` behind `screen`, then `arrive` (puts the player inside), draws until it runs
 ## smoothly and takes the screen away. At the unit cap the farthest other buildings go first.
 func _load(key: String, screen: CanvasLayer, arrive := Callable()) -> void:
+	# No frame limit behind the loading screen (24 Dec 2026, as app.gd's start).
+	var frame_limit := Engine.max_fps
+	Engine.max_fps = 0
 	for frame in 2:
 		await get_tree().process_frame
 	while main._adding_unit:
@@ -217,13 +226,14 @@ func _load(key: String, screen: CanvasLayer, arrive := Callable()) -> void:
 		var now := Time.get_ticks_msec()
 		steady = steady + 1 if now - last < STEADY_SECONDS * 1000.0 else 0
 		last = now
+	Engine.max_fps = frame_limit
 	screen.set_progress(1.0)
 	screen.finish()
 
 
 ## Frees building `key` unless something holds it: Main.unit_pin(), or one of its vehicles that
 ## the player took out and left near (the roof helicopter).
-func _free(key: String) -> bool:
+func _free(key: String, slowly := false) -> bool:
 	if not loaded(key):
 		return true
 	var parts := ModularTown.unit_parts(main.apartment, key)
@@ -232,7 +242,7 @@ func _free(key: String) -> bool:
 				and not within(key, main.apartment.to_local(vehicle.global_position), 1.0) \
 				and vehicle.global_position.distance_to(main.player.global_position) < VEHICLE_NEAR:
 			return false
-	return main.remove_unit(key, 0.0)
+	return main.remove_unit(key, 0.0, slowly)
 
 
 func _process(delta: float) -> void:
@@ -248,7 +258,7 @@ func _process(delta: float) -> void:
 		var here := within(key, at, 0.0 if not loaded(key) else float(ModularTown.closed_units()[key].get("margin", 1.5)))
 		if loaded(key):
 			_away[key] = 0.0 if here else float(_away.get(key, 0.0)) + passed
-			if _away[key] >= GRACE and _free(key):
+			if _away[key] >= GRACE and _free(key, true):
 				_away[key] = 0.0
 		elif here and not is_instance_valid(main.active_vehicle):
 			busy = true

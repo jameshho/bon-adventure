@@ -183,16 +183,22 @@ static func unit_parts(town: Node, key: String) -> Array:
 ## unit (`<meta>` node references made by restore_node_refs()) turn back into `__ref` paths and
 ## wait in `pending_node_refs`, so add_unit() restores them when the unit returns. The caller
 ## has already told the town-wide systems.
-static func remove_unit(town: Node3D, key: String, parts: Array) -> void:
+## `free_parts` false: the parts only leave the town and the caller frees them.
+static func remove_unit(town: Node3D, key: String, parts: Array, free_parts := true) -> void:
 	var inside := func(node) -> bool:
-		return node is Node and is_instance_valid(node) and parts.any(func(part) -> bool: return part == node or (part as Node).is_ancestor_of(node))
+		if not is_instance_valid(node) or not node is Node:
+			return false
+		for part: Node in parts:
+			if part == node or part.is_ancestor_of(node):
+				return true
+		return false
 	var pending: Array = town.get_meta("pending_node_refs", [])
 	# The holders the bake listed (the base's `node_refs`; a unit's own links stay inside it).
-	var holders: Array = []
+	var holders := {}
 	for holder_path in town.get_meta("node_refs", []):
 		var holder := town.get_node_or_null(NodePath(holder_path))
-		if holder != null and not holders.has(holder):
-			holders.append(holder)
+		if holder != null:
+			holders[holder] = true
 	for holder: Node in holders:
 		if inside.call(holder):
 			continue
@@ -218,7 +224,8 @@ static func remove_unit(town: Node3D, key: String, parts: Array) -> void:
 	town.set_meta("pending_node_refs", pending)
 	for part: Node in parts:
 		part.get_parent().remove_child(part)
-		part.free()
+		if free_parts:
+			part.free()
 	var loaded: Array = town.get_meta("loaded_units", [])
 	loaded.erase(key)
 	town.set_meta("loaded_units", loaded)

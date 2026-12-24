@@ -1582,3 +1582,16 @@ Sidewalk planting (same day, step `sidewalk_planting`): 19 shrub, yew and hedge 
 beds' two greens with the plant draw distance, so they join the existing plant batches: **+0.7
 draw calls per view** (phone settings +0.5), at most +3.
 [Numbers](../../evidence/sidewalk-planting-20261216/NOTES.md#cost).
+
+## Doors, arriving buildings and the start — 24 December 2026
+
+Script changes only; draw calls, triangles and pictures unchanged ([numbers](../../evidence/speed-20261223/README.md), phone settings on a
+busy Mac, not a phone).
+
+- **No frame limit behind a loading screen**: `app.gd` and `closed_buildings.gd` set `Engine.max_fps` to 0 while one is up and put the phone's 30 back.
+- **Doors**: the fade runs during the door's swing (leaving 1.17 → 0.80 s). `loading_entrance.gd` `shut()` stops a swing still running.
+- **A building arriving**: `render_culling.gd` `add_parts()` now takes three frames, so `await` it; longest frame 33–47 → 18–29 ms.
+- **A building leaving while walking**: `Main.remove_unit(key, near, true)` takes it out of the town at once and frees its plain pieces 2 ms per frame
+  (`_free_slowly()`; nodes with a script go at once). Without `true` everything is freed in the call, as before.
+- Tried, not kept: a list of the words that have a sound (reading the folder costs 51 ms, a tap saves 4 ms).
+- Next: far plush meshes one per frame (25–48 ms frames now), and the zoo and farm's triangles.

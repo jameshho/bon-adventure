@@ -421,12 +421,18 @@ func add_parts(game: Node3D, parts: Array, key: String) -> void:
 		_trim(part, top.name in MID_ROOTS)
 		roots.append(part)
 	_apply_segments()
+	# Trim, batches and the rest each in their own frame (24 Dec 2026, speed-20261223: await it).
+	await game.get_tree().process_frame
+	if not is_instance_valid(game):
+		return
 	for part in parts:
 		for light in part.find_children("*", "Light3D", true, false):
 			_index_light(light)
 	var container := _batch_unit(game, roots, key)
-
 	if container == null:
+		return
+	await game.get_tree().process_frame
+	if not is_instance_valid(game):
 		return
 	for part in roots:
 		if is_instance_valid(part):
@@ -840,10 +846,16 @@ func remove_unit(game: Node3D, parts: Array, key: String) -> void:
 		(container as Node3D).visibility_parent = NodePath()
 		holder.remove_child(container)
 		container.free()
+	# A light is in many cells: look each one up once.
+	var stays := {}
 	for cell in _light_cells.keys():
 		var kept: Array = []
 		for light in _light_cells[cell]:
-			if is_instance_valid(light) and not parts.any(func(part) -> bool: return (part as Node).is_ancestor_of(light)):
+			if not is_instance_valid(light):
+				continue
+			if not stays.has(light):
+				stays[light] = not parts.any(func(part) -> bool: return (part as Node).is_ancestor_of(light))
+			if stays[light]:
 				kept.append(light)
 		if kept.is_empty():
 			_light_cells.erase(cell)

@@ -27,6 +27,8 @@ const DARK := Color("3a3230")
 
 signal used
 
+var _swing: Tween
+
 ## "single", "double" or "sliding" (a pair opening to both sides).
 @export_enum("single", "double", "sliding") var style := "double"
 @export var width := 1.8
@@ -206,7 +208,8 @@ func open(outside: bool) -> void:
 	for body in _bodies:
 		body.process_mode = Node.PROCESS_MODE_DISABLED
 	_play("open")
-	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_swing = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var tween := _swing
 	for leaf: Node3D in _leaves:
 		var state: Dictionary = _leaves[leaf]
 		if state.type == "slide":
@@ -219,6 +222,8 @@ func open(outside: bool) -> void:
 ## Shuts it in one frame (behind the loading screen or the fade).
 func shut() -> void:
 	_open = false
+	if _swing != null:
+		_swing.kill()
 	for leaf: Node3D in _leaves:
 		if _leaves[leaf].type == "slide":
 			leaf.position = _leaves[leaf].origin
