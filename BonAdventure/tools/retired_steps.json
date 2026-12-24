@@ -32,7 +32,8 @@
   "soft_chairs",
   "soft_office_chairs",
   "airport_redraw",
-  "soft_roof"
+  "soft_roof",
+  "civic_front"
  ],
  "bakery": [
   "shop_products",
@@ -86,7 +87,8 @@
   "soft_chairs",
   "bank_redraw",
   "soft_roof",
-  "joined_paths"
+  "joined_paths",
+  "civic_front"
  ],
  "barn": [
   "coplanar_gaps",
@@ -363,7 +365,8 @@
   "therapy_bar_solids",
   "seaside_front",
   "hospital_redraw",
-  "soft_roof"
+  "soft_roof",
+  "civic_front"
  ],
  "library": [],
  "mystery": [
@@ -416,7 +419,8 @@
   "cell_pillow_drop",
   "soft_chairs",
   "police_redraw",
-  "soft_roof"
+  "soft_roof",
+  "civic_front"
  ],
  "restaurants": [
   "solid_roofs",
@@ -492,7 +496,8 @@
   "soft_canteen",
   "soft_rooms",
   "soft_roof",
-  "unseen_faces"
+  "unseen_faces",
+  "civic_front"
  ],
  "sports": [
   "interior_refit",
@@ -567,6 +572,7 @@
   "paty_seat_point",
   "soft_chairs",
   "warehouse_redraw",
-  "soft_roof"
+  "soft_roof",
+  "civic_front"
  ]
 }

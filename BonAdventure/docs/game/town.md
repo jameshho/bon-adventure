@@ -270,6 +270,7 @@ wide enough for BonBon (it was narrower than BonBon) and the three teller chairs
 
 Since 15 Dec the outside is finished all round: each side of the main block has two tall windows; the vault annex stays windowless and gets a vent, a security lamp, a meter box and downpipes. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-bank.jpg), [after](../evidence/exterior-sides-20261215/after-bank.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
 Since 24 Dec redrawn inside: teller front with columns and arches, stone floor, wood lower walls, vault and office redrawn ([before and after](../evidence/civic-redraw-20261223/bank.jpg), [numbers](../evidence/civic-redraw-20261223/README.md), not yet reviewed).
+The outside, 24 Dec: cream walls, a porch on white columns with a small gable, a blue sign board and white display windows ([before and after](../evidence/civic-fronts-20261224/bank-front.jpg), [numbers](../evidence/civic-fronts-20261224/README.md), not yet reviewed).
 
 ## Police station
 
@@ -287,6 +288,7 @@ tap ([open](../evidence/civic-fixes-20261123/after-police-lockers-open.png)).
 
 Since 15 Dec the outside is finished all round: the two sides have high windows over a pale blue band; at the back a closed staff door, a lamp, a meter box and a bin store. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-police.jpg), [after](../evidence/exterior-sides-20261215/after-police.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
 Since 24 Dec redrawn inside: front desk with a shield, evidence counter, calm stone and plank floors, blue lower walls ([before and after](../evidence/civic-redraw-20261223/police.jpg), [numbers](../evidence/civic-redraw-20261223/README.md), not yet reviewed).
+The outside, 24 Dec: lavender walls, white posts and window frames, navy striped awnings and a small porch ([before and after](../evidence/civic-fronts-20261224/police-front.jpg), [numbers](../evidence/civic-fronts-20261224/README.md), not yet reviewed).
 
 ## Airport and control tower
 
@@ -310,6 +312,7 @@ bench, picture and notice board in the tower lobby; windows on the terminal's re
 [23 Nov fixes](../guides/TOWN_DESIGN_BRIEF.md#control-tower-deck-floor-hatch-and-stair-rails--23-november-2026)
 (deck floor, ladder from the top, new stair rails)
 Since 24 Dec redrawn inside: one calm floor, redrawn desks, kiosks and baggage carousel; the tower room has planks and wooden desks ([before and after](../evidence/civic-redraw-20261223/airport.jpg), [numbers](../evidence/civic-redraw-20261223/README.md), not yet reviewed).
+The outside, 24 Dec: bands of white-framed windows, a long roof on columns, planes on the sign and blue glazed doors; the tower has white edges, a glazed door and flowers ([before and after](../evidence/civic-fronts-20261224/airport-front.jpg), [numbers](../evidence/civic-fronts-20261224/README.md), not yet reviewed).
 
 ## School
 
@@ -372,6 +375,7 @@ outdoor pool with a shower hut; a bus stop, bike rack and flagpole out front. Ni
 [layout](../guides/TOWN_DESIGN_BRIEF.md#one-school-building--14-december-2026)
 
 Since 24 Dec (not yet reviewed) the library has a canopy nook and a wall of arched bookcases, the class a reading tent and a teacher's table, the corridor coat hooks and children's drawings, the music room a stage; nurse and canteen are redrawn too ([before/after](../evidence/school-rooms-20261224/music.jpg), [notes](../evidence/school-rooms-20261224/README.md)).
+The outside, 24 Dec: peach walls, white windows with brick-red awnings, a porch with a book on the sign and glazed doors ([before and after](../evidence/civic-fronts-20261224/school-front.jpg), [numbers](../evidence/civic-fronts-20261224/README.md), not yet reviewed).
 
 ## Hospital
 
@@ -386,6 +390,7 @@ shut: open it with E or a tap. On the web the whole hospital then loads behind a
 ([outside](../evidence/closed-buildings-20261214/hospital_2_front.jpg)). [How closed doors work](../guides/MODULAR_TOWN.md#closed-door-buildings--14-december-2026).
 [Hospital guide](../guides/HOSPITAL_THREE_FLOORS.md)
 Since 24 Dec redrawn inside: each room's colour on the lower wall, wooden rails, panelled reception, drawers and medicine cabinets ([before and after](../evidence/civic-redraw-20261223/hospital.jpg), [numbers](../evidence/civic-redraw-20261223/README.md), not yet reviewed).
+The outside, 24 Dec: pale mint walls, white windows with coral flower boxes, a round cross sign and coral glazed doors ([before and after](../evidence/civic-fronts-20261224/hospital-front.jpg), [numbers](../evidence/civic-fronts-20261224/README.md), not yet reviewed).
 
 ## Warehouse
 
@@ -401,6 +406,7 @@ is parked outside. Since 23 Nov the supply cabinet's doors open outside the game
 
 Since 15 Dec the outside is finished all round: the back of the reception has a closed staff door, a lamp and a meter box. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-warehouse.jpg), [after](../evidence/exterior-sides-20261215/after-warehouse.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
 Since 24 Dec redrawn inside: warm walls, wooden beams, blue roller doors, reception desk redrawn ([before and after](../evidence/civic-redraw-20261223/warehouse.jpg), [numbers](../evidence/civic-redraw-20261223/README.md), not yet reviewed).
+The outside, 24 Dec: sand walls with a teal band, a parcel on the sign, office windows with awnings and a white reception porch ([before and after](../evidence/civic-fronts-20261224/warehouse-front.jpg), [numbers](../evidence/civic-fronts-20261224/README.md), not yet reviewed).
 
 ## Mystery House
 
