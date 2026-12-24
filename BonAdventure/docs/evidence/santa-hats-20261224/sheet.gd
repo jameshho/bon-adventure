@@ -4,6 +4,7 @@ extends SceneTree
 ## One column per species; rows: front, front quarter, both sides, back, from above. A sheet is "bare" or an outfit.
 const SPECIES := ["pig", "lion", "bear", "cat", "samoyed", "sheep", "golden", "beagle", "crocodile"]
 const VIEWS := [Vector2(0, 0), Vector2(.7, .1), Vector2(PI * .5, 0), Vector2(-PI * .5, 0), Vector2(PI, .1), Vector2(.35, 1.1)]
+const SantaHat := preload("res://scripts/characters/santa_hat.gd")
 const STEP := 2.85
 var opt := {"out": "user://", "sheets": "bare", "cell": "250", "who": ""}
 
@@ -49,6 +50,8 @@ func run() -> void:
 				var plush: Node3D = load("res://scenes/characters/%s_plush.tscn" % who[col]).instantiate()
 				plush.position.y = -1.42
 				hold.add_child(plush)
+				# The hats of the others are off (NPCS): dress this one like the player.
+				SantaHat._put_on.call_deferred(weakref(plush))
 				if sheet != "bare":
 					load("res://scripts/characters/plush_costume.gd").dress(plush, sheet)
 		var camera := Camera3D.new()

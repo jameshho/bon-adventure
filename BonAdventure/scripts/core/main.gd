@@ -578,8 +578,9 @@ func make_player() -> void:
 	player.follow_camera = GameSettings.shared().follow_camera
 	player.follow_indoor = func() -> float: return day_night.indoor if day_night != null else 0.0
 	# The outfit kept in a fitting room (fitting_booth.gd) is put back on.
-	if GameSettings.shared().outfit != "":
-		preload("res://scripts/characters/plush_costume.gd").dress_player(player, GameSettings.shared().outfit)
+	var worn: String = GameSettings.shared().worn_outfit()
+	if worn != "":
+		preload("res://scripts/characters/plush_costume.gd").dress_player(player, worn)
 	camera = player.camera
 	preload("res://scripts/characters/house_characters.gd").new().build(self)
 

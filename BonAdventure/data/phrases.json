@@ -667,7 +667,8 @@
       "fortune_teller": {"es": "Adivino", "en": "Fortune teller", "zh": "占卜師"},
       "librarian": {"es": "Bibliotecario", "en": "Librarian", "zh": "圖書館管理員"},
       "zookeeper": {"es": "Cuidador del zoo", "en": "Zookeeper", "zh": "動物園管理員", "note": "The zookeeper outfit (Nico at the zoo food booth, 24 Nov 2026)."},
-      "farmer": {"es": "Granjero", "en": "Farmer", "zh": "農夫", "note": "The farmer outfit (barn farmer Tomás, 23 Nov 2026)."}
+      "farmer": {"es": "Granjero", "en": "Farmer", "zh": "農夫", "note": "The farmer outfit (barn farmer Tomás, 23 Nov 2026)."},
+      "santa": {"es": "Papá Noel", "en": "Santa", "zh": "聖誕老人", "note": "The winter town's outfit (24 Dec 2026)."}
     },
     "toast": {
       "walk_closer": {"es": "Acércate más.", "en": "Walk closer.", "zh": "走近一點。", "note": "A tap or click on something out of reach (interaction_controller.gd, P3-06, 25 Nov 2026)."},

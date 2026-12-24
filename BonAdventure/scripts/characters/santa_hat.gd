@@ -3,7 +3,7 @@ extends RefCounted
 ## the user and all NPCs"). sculpt_cache.gd calls refit() for each plush it builds or dresses, so whoever is
 ## made later gets one too. Nothing here runs with winter off (festival.gd today()).
 ##
-## No draw call of its own: the hat (about 670 triangles) is merged into the plush's nose, a tiny mesh that never moves
+## No draw call of its own: the hat is merged into the plush's nose, a tiny mesh that never moves
 ## on the face, with one material for both. It so follows every pose and is culled with the character. The nose
 ## mesh keeps its old bounds for whoever measures a character (talk camera, "!" height, seats, blockers); only
 ## the drawing knows the real size (custom_aabb of the node).

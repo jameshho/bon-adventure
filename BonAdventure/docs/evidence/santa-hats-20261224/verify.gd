@@ -1,4 +1,5 @@
 extends SceneTree
+## For when the townspeople get their hats: needs NPCS := true in santa_hat.gd (off since 24 Dec 2026).
 ## Santa hats (scripts/characters/santa_hat.gd): everybody in the whole town wears exactly one in the winter
 ## town, nobody otherwise; outfits, avatars, far characters and measurements keep working.
 ##   HOME=<scratch>/home VT_FOCUS=all VT_SPAWN=none VT_FESTIVAL=winter godot --headless --path . --script res://docs/evidence/santa-hats-20261224/verify.gd

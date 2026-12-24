@@ -40,6 +40,9 @@ var foreign := ""
 ## The outfit BonBon wears (data/plush_costumes.json id; "" = her own look), kept in a fitting
 ## room (outfit picker, 9 Nov 2026) and put back on at startup by Main.make_player().
 var outfit := ""
+## The outfit of the winter town, kept apart so `outfit` comes back when winter is off. Santa's
+## until another one is kept in a fitting room (user, 24 Dec 2026).
+var winter_outfit := "santa"
 ## True while the player holds L or the HUD peek button (user decision, 9 Nov 2026): world
 ## signs and labels show the native language until it is released. Never saved; the
 ## Display Mode, the dialogue and practice recording are unchanged.
@@ -66,6 +69,7 @@ func load_saved() -> void:
 	foreign = lexicon.foreign
 	display = DEFAULT_DISPLAY
 	outfit = ""
+	winter_outfit = "santa"
 	follow_camera = true
 	for group in VOLUME_ORDER:
 		volumes[group] = 1.0
@@ -85,6 +89,7 @@ func load_saved() -> void:
 	var worn := str(parsed.get("outfit", ""))
 	if preload("res://scripts/characters/plush_costume.gd").outfit_ids().has(worn):
 		outfit = worn
+	winter_outfit = str(parsed.get("winter_outfit", "santa"))
 	follow_camera = bool(parsed.get("follow_camera", true))
 	var saved_volumes: Variant = parsed.get("volumes", {})
 	if saved_volumes is Dictionary:
@@ -93,7 +98,7 @@ func load_saved() -> void:
 	apply_volumes()
 
 func save() -> void:
-	SaveStore.write_json(SaveStore.path(FILE), {"display": display, "native": native, "foreign": foreign, "outfit": outfit, "follow_camera": follow_camera, "volumes": volumes}, "  ")
+	SaveStore.write_json(SaveStore.path(FILE), {"display": display, "native": native, "foreign": foreign, "outfit": outfit, "winter_outfit": winter_outfit, "follow_camera": follow_camera, "volumes": volumes}, "  ")
 
 ## Hands the chosen languages to the shared Lexicon (every phrase and word reads them).
 func apply() -> void:
@@ -110,10 +115,22 @@ func set_display(value: int) -> void:
 
 ## A fitting room kept this outfit ("" = BonBon's own look).
 func set_outfit(id: String) -> void:
-	if id == outfit:
+	if id == worn_outfit():
 		return
-	outfit = id
+	if _winter():
+		winter_outfit = id
+	else:
+		outfit = id
 	save()
+
+## What the player wears today: the winter town has its own choice.
+func worn_outfit() -> String:
+	if not _winter():
+		return outfit
+	return winter_outfit if preload("res://scripts/characters/plush_costume.gd").outfit_ids().has(winter_outfit) else "santa"
+
+static func _winter() -> bool:
+	return preload("res://scripts/world/festival.gd").today() == "winter"
 
 ## The Settings checkbox "Camera follows me".
 func set_follow_camera(on: bool) -> void:

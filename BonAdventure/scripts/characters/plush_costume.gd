@@ -67,7 +67,10 @@ static func outfit_ids() -> Array:
 	var ids: Array = [""]
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	if data is Dictionary:
-		ids.append_array(data["outfits"].keys())
+		# An outfit of a festival is only there while the town keeps it.
+		var today: String = load("res://scripts/world/festival.gd").today()
+		ids.append_array(data["outfits"].keys().filter(func(id: String) -> bool:
+			return str(data["outfits"][id].get("festival", today)) == today))
 	return ids
 
 ## Dresses the player character (player_controller.gd: Visual/BonBon, animated Arm / Arm_2 and
@@ -499,7 +502,7 @@ func _panel(y0: float, y1: float, half_width: Callable, gap: float, material: Ma
 	return _merge(parts, material)
 
 # Open sleeve over the inner `share` of an arm, fitted to that arm's own mesh.
-func _sleeve(side: float, share: float, gap: float, material: Material, stripes: int = 0, stripe: Material = null, stripe_size: float = 0.012) -> ArrayMesh:
+func _sleeve(side: float, share: float, gap: float, material: Material, stripes: int = 0, stripe: Material = null, stripe_size: float = 0.012, fur: Material = null) -> ArrayMesh:
 	var shoulder := _anchor("shoulder", side)
 	var axis := _anchor("hand", side) - shoulder
 	var length := axis.length()
@@ -556,6 +559,12 @@ func _sleeve(side: float, share: float, gap: float, material: Material, stripes:
 			for i in range(sides + 1):
 				var theta := TAU * float(i) / float(sides)
 				cuff.append(center + across * cos(theta) * (size.x + 0.008) + depth * sin(theta) * (size.y + 0.008))
+			if fur != null:
+				var puffs: Array = []
+				for i in range(40):
+					var theta := TAU * float(i) / 40.0
+					puffs.append(center + across * cos(theta) * (size.x + 0.006) + depth * sin(theta) * (size.y + 0.006))
+				_add("SleeveFur", _fluff(puffs, 0.042, true, fur))
 			# Braid rings just above the cuff (the pilot's gold stripes).
 			for k in range(stripes):
 				var ring: Array = []
@@ -569,6 +578,37 @@ func _sleeve(side: float, share: float, gap: float, material: Material, stripes:
 			var k := (i + 1) % sides
 			tris.append_array(PackedInt32Array([j * sides + i, (j + 1) * sides + i, j * sides + k, j * sides + k, (j + 1) * sides + i, (j + 1) * sides + k]))
 	return _merge([_surface(verts, tris, material), _tube(cuff, _same(0.016, cuff.size()), material)], material)
+
+# A fluffy band along `path` (points close together): ten sides, its thickness puffing up and down.
+func _fluff(path: Array, radius: float, closed: bool, material: Material) -> ArrayMesh:
+	var sides := 10
+	var count := path.size()
+	var middle := Vector3.ZERO
+	for p in path:
+		middle += p / float(count)
+	var verts := PackedVector3Array()
+	var tris := PackedInt32Array()
+	for j in range(count):
+		var before: Vector3 = path[posmod(j - 1, count)] if closed else path[maxi(j - 1, 0)]
+		var after: Vector3 = path[(j + 1) % count] if closed else path[mini(j + 1, count - 1)]
+		var along := (after - before).normalized()
+		var out: Vector3 = path[j] - middle
+		if not closed:
+			out = Vector3(out.x, 0.0, path[j].z)
+		out = (out - along * out.dot(along)).normalized()
+		var side := along.cross(out)
+		for i in range(sides):
+			var theta := TAU * float(i) / float(sides)
+			var puff := radius * (1.0 + 0.10 * sin(float(j) * TAU / 6.0 + 1.3 * sin(theta)) + 0.05 * sin(float(j) * TAU / 3.4 + theta * 2.0))
+			verts.append(path[j] + (out * cos(theta) + side * sin(theta)) * puff)
+	for j in range(count if closed else count - 1):
+		for i in range(sides):
+			var a := j * sides + i
+			var b := j * sides + (i + 1) % sides
+			var c := (j + 1) % count * sides + i
+			var d := (j + 1) % count * sides + (i + 1) % sides
+			tris.append_array(PackedInt32Array([a, c, b, b, c, d]))
+	return _surface(verts, tris, material)
 
 # A thin padded patch (pocket, badge, tag) lying on the surface frame.
 func _patch(contour: PackedVector2Array, frame: Transform3D, thickness: float, material: Material, lift: float = 0.0) -> ArrayMesh:
@@ -606,8 +646,21 @@ func _shirt(piece: Dictionary) -> void:
 	if sleeve > 0.0:
 		var stripe: Material = _soft_mat(Color(str(piece.get("cuff_stripes", "e2bd4f"))), 0.6)
 		for side in [-1.0, 1.0]:
-			_add("Sleeve", _sleeve(side, sleeve, gap, cloth, int(piece.get("stripe_count", 2)) if piece.has("cuff_stripes") else 0, stripe, float(piece.get("stripe_size", 0.012))))
+			_add("Sleeve", _sleeve(side, sleeve, gap, cloth, int(piece.get("stripe_count", 2)) if piece.has("cuff_stripes") else 0, stripe, float(piece.get("stripe_size", 0.012)), _soft_mat(Color(str(piece["fur"])), 1.0) if piece.has("fur") else null))
 	var neck: float = top.call(FRONT)
+	if piece.has("fur"):
+		# Fluffy trim (Santa's coat): round the hem and the neck and down the front.
+		var fur := _soft_mat(Color(str(piece["fur"])), 1.0)
+		var hem: Array = []
+		var ruff: Array = []
+		for i in range(96):
+			var theta := BACK + TAU * float(i) / 96.0
+			hem.append(_shell(theta, bottom + 0.02, gap + 0.012))
+			ruff.append(_shell(theta, float(top.call(theta)) + 0.005, gap + 0.012))
+		var front: Array = []
+		for j in range(25):
+			front.append(_shell(FRONT, lerpf(bottom + 0.03, neck, float(j) / 24.0), gap - 0.004))
+		_add("Fur", _merge([_fluff(hem, 0.062, true, fur), _fluff(ruff, 0.056, true, fur), _fluff(front, 0.044, false, fur)], fur))
 	if piece.has("lapels"):
 		# Lapels fold back along both edges of a V front: widest at the shoulder,
 		# narrowing to the V's point, a shade darker than the cloth.
@@ -709,8 +762,18 @@ func _belt(piece: Dictionary) -> void:
 	var loop: Array = []
 	for i in range(97):
 		loop.append(_shell(BACK + TAU * float(i) / 96.0, y, gap + 0.012))
-	_add("Belt", _tube(loop, _same(0.03, loop.size()), _mat(Color(str(piece.get("color", "1b1c22"))))))
-	_add("Buckle", _patch(_rounded_rect(0.0, 0.0, 0.06, 0.045), _frame(FRONT, y, gap + 0.04), 0.02, _soft_mat(Color(str(piece.get("buckle", "c9ced6"))), 0.6)))
+	var thick := float(piece.get("thickness", 0.03))
+	var leather := _mat(Color(str(piece.get("color", "1b1c22"))))
+	_add("Belt", _tube(loop, _same(thick, loop.size()), leather))
+	# "buckle_size": a big square buckle with the belt showing through its middle.
+	var size := float(piece.get("buckle_size", 0.0))
+	var gold := _soft_mat(Color(str(piece.get("buckle", "c9ced6"))), 0.6)
+	if size > 0.0:
+		var plate := _frame(FRONT, y, gap + thick + 0.018)
+		_add("Buckle", _patch(_rounded_rect(0.0, 0.0, size * 1.15, size), plate, 0.034, gold))
+		_add("BuckleHole", _patch(_rounded_rect(0.0, 0.0, size * 0.72, size * 0.56), plate, 0.034, leather, 0.006))
+	else:
+		_add("Buckle", _patch(_rounded_rect(0.0, 0.0, 0.06, 0.045), _frame(FRONT, y, gap + 0.04), 0.02, gold))
 
 func _badge(piece: Dictionary) -> void:
 	# Five-point star in a round shield: reads as a police badge at any size.

@@ -85,7 +85,7 @@ func _picker() -> Control:
 
 func _enter() -> void:
     active = true
-    entered_in = GameSettings.shared().outfit
+    entered_in = GameSettings.shared().worn_outfit()
     trying = entered_in
     var panel := _picker()
     panel.picked.connect(try_on)

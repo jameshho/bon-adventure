@@ -127,6 +127,10 @@
       {"piece": "shirt", "color": "b8412f", "sleeve": 0.45, "bottom": 0.5, "collar": true},
       {"piece": "overalls", "color": "3f6a9e", "buttons": "d9a84a", "bib": 0.34},
       {"piece": "straw_hat", "color": "e3bd6e", "band": "a8432c", "brim": 0.92}
+    ]},
+    "santa": {"note": "The player's costume in the winter town (user, 24 Dec 2026): a red coat with fluffy white trim and a black belt with a big gold buckle. festival: only there while that festival is on. The hat is santa_hat.gd's.", "festival": "winter", "pieces": [
+      {"piece": "shirt", "color": "b5433e", "sleeve": 0.55, "bottom": 0.33, "dip": 0.03, "fur": "fffaf2"},
+      {"piece": "belt", "color": "26242a", "buckle": "e8b63f", "buckle_size": 0.1, "thickness": 0.045, "y": 0.64}
     ]}
   }
 }

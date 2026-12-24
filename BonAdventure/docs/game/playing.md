@@ -327,8 +327,9 @@ snow. It starts and stops by the date of the device, at the next start of the ga
 stays at 18:42 meanwhile (the usual changes of light every 15 minutes pause). Look at any time with `?festival=winter` in the web address; `?festival=none` gives the plain town. Dates:
 `data/festivals.json`. [Pictures and cost](../evidence/winter-festival-20261222/README.md)
 
-Since 24 Dec your character wears a Santa hat in the winter town, instead of a cap or straw hat if the outfit
-has one. The townspeople's hats are made but switched off for now (`NPCS` in `scripts/characters/santa_hat.gd`).
+Since 24 Dec your character is Santa in the winter town: a red coat with white fur, a black belt and the hat. A
+fitting room can change it (the hat stays on); the choice for winter is kept apart, so the outfit saved before
+comes back when winter is off. The townspeople's hats are made but switched off for now (`NPCS` in `scripts/characters/santa_hat.gd`).
 [Pictures](../evidence/santa-hats-20261224/README.md)
 
 ## Characters
