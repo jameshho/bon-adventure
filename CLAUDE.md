@@ -134,10 +134,6 @@ file lists buildings or `spawn=`.
   "in git history" from before that is in the private `jameshho/vocabulary-town` repository and the
   local bundle `vocabulary-town-full-history-20261116.bundle` (it was in the old workspace root; it was
   not found after the workspace moved to `~/Documents/Projects` on 15 Dec 2026).
-- **Always ask the user before every commit.** Show the changed files and the
-  proposed commit message, then wait for an explicit yes. Approval covers only
-  that one commit. Never push, rewrite history or change branches without asking.
-  Exception (user, 6 Nov 2026): during the
-  [modular town restructure](BonAdventure/docs/guides/MODULAR_TOWN.md), commit verified,
-  reasonably sized chunks without asking each time; ask when unsure.
+- **Commit finished, tested work without asking** (user, 24 Dec 2026), small, with a clear message, and tell the user afterwards.
+  Uncommitted edits you did not make are the user's or another session's: list them and never mix them in. Pushing and publishing need an explicit yes.
 - Commit one finished, verified piece of work at a time, not every small edit.
