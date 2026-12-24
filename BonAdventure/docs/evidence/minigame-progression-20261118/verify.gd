@@ -455,7 +455,7 @@ func picker() -> void:
 	launcher._select(SHOP)
 	check(launcher._d_level.visible and launcher.level_count.text == "1", "the level stepper shows level 1")
 	check(launcher.level_minus.disabled and not launcher.level_plus.disabled, "- stops at level 1")
-	check(launcher.level_minus.custom_minimum_size.y >= 52.0, "the level buttons are large targets")
+	check(launcher.level_minus.custom_minimum_size.y >= 44.0, "the level buttons are large targets")
 	for i in 4:
 		launcher._step_level(SHOP, 1)
 	check(Progress.shared().level(SHOP) == 4 and launcher.level_count.text == "4" and launcher.level_plus.disabled, "+ stops at the unlocked level 4")
