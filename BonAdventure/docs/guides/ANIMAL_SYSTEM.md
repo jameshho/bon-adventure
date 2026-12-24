@@ -194,8 +194,7 @@ and saved scene overrides; restart Main to apply them once.
 | --- | --- |
 | `scenes/main.tscn`, `scripts/core/main.gd` | Startup; Apartment scale 1.3; invokes guarded refinements before rendering/batching. |
 | `scenes/town/base.scn` | Active saved world since 6 Nov 2026 ([modular town](MODULAR_TOWN.md)): the zoo with its animals at their final sizes, habitats and overrides. (`town_public_garden.tscn`, the world before it, was deleted that day.) |
-| `scenes/world/park_zoo.tscn` | Animal instances, lawns, fences, picking ownership, zoo/farm layout. |
-| `scenes/animals/*.tscn` | Twenty reusable animal prefabs plus procedural crab prefab. |
+| `scenes/animals/*.tscn` | Reusable animal prefabs (the clay ones and their rigs), plus the procedural crab. |
 | `scripts/world/world_refinements.gd` (deleted 6 Nov 2026) | Was the pass that applied the sizes, snake repair, tiger primitive correction, fitted picking, habitat setup and crab scaling; its result is saved in `base.scn` (git history for the code). Its wander setup (`configure_animal_movement()`) is now done by `park_animals.gd` at load. |
 | `scripts/world/park_animals.gd` | Shared movement state and configurable `PROFILES`, cached obstacle queries; self-setup of the `ParkZoo` animals (lawn habitat, slope following from the saved park ground); species display sizes `ANIMAL_HEIGHTS`, `SMALL_ANIMAL_LENGTHS`, `MIN_ANIMAL_WORLD_HEIGHT` (checked by `docs/evidence/part2/verify.gd`). |
 | `scripts/world/reference_world_layout.gd` | Was the initial habitat relocation (deleted 6 Nov 2026; result saved). |
@@ -888,8 +887,8 @@ open east side and the cub beside the adult bear. It also moved the zebra a litt
 bear. Word data: nine Animals words in `data/words.json` (now 30 Animals words), with
 pinyin for 猩 犀 烈 鳥 in `data/pinyin_zh.json`. Mexican Spanish *venado* was chosen over
 *ciervo* (user). The old prefabs (`giraffe.tscn`, `bear.tscn`, `elephant.tscn`, `cow.tscn`,
-`pig.tscn`, `duck.tscn`, `dog.tscn`) stay on disk. They are no longer in the town, but the legacy
-`scenes/world/park_zoo.tscn` and `docs/evidence/town-checks/check_zoo_vehicles.py` still use them.
+`pig.tscn`, `duck.tscn`, `dog.tscn`) and the legacy `scenes/world/park_zoo.tscn` that used them were
+deleted on 23 Dec 2026.
 
 **Verification (11 Nov 2026, `dev_focus.txt` = all, isolated HOME, each run once).**
 `docs/evidence/clay-zoo-20261111/check.gd -- views` found **0 failures**. All 28 ParkZoo wanderers were

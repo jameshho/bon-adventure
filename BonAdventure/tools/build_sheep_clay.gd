@@ -5,8 +5,7 @@ extends SceneTree
 ##   scenes/animals/sheep_clay_rigged.scn    the walking sheep the zoo uses (clay_animator.gd)
 ##   godot --headless --path . --script res://tools/build_sheep_clay.gd
 ## The sculpt is 1 unit = 100 blueprint px with the sheep's left at +x; the game model faces -Z
-## with its feet on y = 0 and is SHEEP_HEIGHT tall. The first sheep (24 Nov 2026,
-## scripts/characters/sheep_clay.gd) is no longer built; its script stays as the record.
+## with its feet on y = 0 and is SHEEP_HEIGHT tall.
 const ClaySave := preload("res://tools/clay_save.gd")
 const Bake := preload("res://tools/clay_rig_bake.gd")
 const SOURCE := "res://docs/evidence/sheep-sdf-20261221/sheep_game.glb"

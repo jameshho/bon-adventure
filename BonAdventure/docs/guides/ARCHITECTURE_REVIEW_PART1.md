@@ -223,9 +223,8 @@ facade and should not be treated as today's appearance acceptance gate.
    baked-content guard. Play Main to check the actual result.
 2. Reuse a suitable existing prefab or Main's `box`, `sphere`, `cylinder`
    and cached materials. For terrain/paths use `natural_town_layout.gd`'s curve,
-   ribbon and surface helpers. Python authors can reuse `tools/scene_writer.py`;
-   the vocabulary generator has its own metadata/bounds-aware writer. Inspect
-   generators before invoking them: several overwrite inventories, data or scenes.
+   ribbon and surface helpers. Inspect
+   a `tools/build_*` generator before invoking it: it overwrites the files it makes.
 3. Keep model-local geometry beneath a stable object root. Moving that root must
    move mesh, collision and interaction together. Use descriptive names for new
    parts and existing snake_case filenames. Do not rename existing path-dependent
@@ -527,10 +526,8 @@ Spanish-specific, scheduled for later stages: HUD and journal text and the
 English/Spanish/Both language cycle (`vocabulary_hud.gd`), the word card's English line
 (built from the key in `interaction_controller.gd`), sign text (`data/sign_translations.json`
 and the lettering listed in `CODE_EXCEPTIONS`), and the derived `catalog` field name
-`spanish` (both readers keep it for existing checks). Old one-off generators
-(`tools/build_learning_assets.py`, `tools/expand_civic_wings.py`,
-`tools/add_vocabulary_articles.py`) still write the retired `"spanish"` field and must be
-updated before reuse. Non-Latin scripts would need a fallback font.
+`spanish` (both readers keep it for existing checks). The old one-off Python generators were
+deleted on 23 Dec 2026. Non-Latin scripts would need a fallback font.
 
 **`data/words.json` is the only word source** (28 October 2026). It replaced
 `vocabulary.json`, `vocabulary_categories.json`, `vocabulary_aliases.json` and
@@ -949,8 +946,8 @@ the previous layout; do not rebaseline their dated evidence to claim new passes.
 
 ### Hospital interior ownership — 26 October 2026
 
-`build_hospital_floors.py` now delegates hospital authoring to
-`build_hospital_remodel.py`; `--school` retains its previous behavior. The generated
+(The Python generators and the prefabs they wrote were deleted on 23 Dec 2026; the hospital is
+`scenes/town/hospital.scn`.) The generated
 hospital includes the aligned stair core, shaft controller and existing helipad
 instance. Only stale hospital floor/shell overrides were removed from the active
 saved world; wing/helipad/unrelated nodes were retained. Runtime

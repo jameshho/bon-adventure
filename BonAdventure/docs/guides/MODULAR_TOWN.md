@@ -38,7 +38,7 @@ how to change a building, and the verification.
 | Piece | Owner |
 | --- | --- |
 | Base world: ground, roads, garden, zoo, trees, vehicles, coast, street furniture | `scenes/town/base.scn` |
-| One unit per building (all its parts: site pivot, `Buildings/*` shell, map facade, staff) | `scenes/town/<unit>.scn` (binary: about 5× faster to load than text) + optional own script `scripts/buildings/<unit>.gd`. `scenes/buildings/` keeps the older prefabs the units instance |
+| One unit per building (all its parts: site pivot, `Buildings/*` shell, map facade, staff) | `scenes/town/<unit>.scn` (binary: about 5× faster to load than text) + optional own script `scripts/buildings/<unit>.gd`. (The older prefabs in `scenes/buildings/` were deleted on 23 Dec 2026: no unit instanced them.) |
 | Registry: unit id, focus name, its parts and their original parent paths | `data/buildings.json` |
 | Loading | `scripts/world/modular_town.gd` (called from `main.gd::build_world()`) loads the focused units into the base and puts every part back at its original node path, so existing code keeps its paths |
 | One-building bake (applies a building's own script, saves only that unit; `base` bakes the base world with `scripts/buildings/base.gd`) | `tools/bake_unit.gd` |

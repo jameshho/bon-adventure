@@ -15,7 +15,7 @@ const CLUSTER := 0.04
 const ON := 0.03
 const NEAR := PaletteSnap.LIMIT
 const TOP := 14
-const GROUND := ["grass", "paving", "road", "sand"]
+const GROUND := ["grass", "paving", "sand"]
 var targets := []
 var lines := []
 

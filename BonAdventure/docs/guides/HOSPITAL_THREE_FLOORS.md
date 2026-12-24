@@ -495,10 +495,8 @@ when distributing the adaptation. The source header records attribution.
 
 ### Ownership and preservation
 
-- `tools/build_hospital_floors.py` delegates hospital generation to
-  `tools/build_hospital_remodel.py`; its `--school` branch remains unchanged.
-  Regeneration overwrites `scenes/buildings/hospital.tscn`, including the retained
-  helipad instance at (-1,16.925,-1). Preserve editor changes before regenerating.
+- The hospital is `scenes/town/hospital.scn` ([changing a building](MODULAR_TOWN.md#changing-a-building)).
+  The Python generators and the prefab they wrote (`scenes/buildings/hospital.tscn`) were deleted on 23 Dec 2026.
 - The active `town_public_garden.tscn` had baked overrides masking the prefab.
   Only obsolete hospital floor/shell override blocks and their obsolete editable
   paths were removed. The hospital root, learning-wing and helipad override blocks,
@@ -572,7 +570,7 @@ Floor colors, overhead department arrows, stair directions and landing directori
 
 Stairs have visible treads, solid guards and handrails. Hidden continuous ramp collision underneath the treads allows the existing player controller to climb without step-handling or jumping. Floors leave the stair flights open, with half landings between storeys.
 
-`tools/build_hospital_floors.py` is the reproducible scene authoring source. Running it overwrites `hospital.tscn`; preserve any manual editor changes before regeneration. The old runtime hospital decoration pass is skipped for this scene to avoid duplicate interior objects.
+(Its generator, `tools/build_hospital_floors.py`, was deleted on 23 Dec 2026.) The old runtime hospital decoration pass is skipped for this scene to avoid duplicate interior objects.
 
 Validation: `docs/check_hospital_floors.gd` drives the actual player up both storeys, enters upper-floor rooms, checks floor labels, and descends to reception. Run with `--headless --fixed-fps 60`. Add `-- --capture --capture-only` in graphical Godot for screenshots in `docs/evidence/hospital-review/`. Existing civic-expansion tests cover the unchanged learning-wing connections and all 48 school/hospital displays.
 
