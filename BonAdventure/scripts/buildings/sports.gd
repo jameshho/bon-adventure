@@ -9,7 +9,7 @@ extends RefCounted
 ## with its own pick area; repeated items reuse the vocabulary prefabs (scenes/props/vocabulary,
 ## models in sports_props.gd); shelving and table blockers are on FIGURE_LAYER (they stop the
 ## player but not the pointer), so goods on and in fixtures can all be clicked.
-const STEPS := ["interior_refit", "second_pass", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "bench_seats", "sports_hall"]
+const STEPS := ["interior_refit", "second_pass", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "bench_seats", "sports_hall", "calm_front"]
 
 const Art := preload("res://scripts/buildings/supermarket_products.gd")
 const Props := preload("res://scripts/buildings/sports_props.gd")
@@ -972,3 +972,8 @@ func bench_seats(town: Node3D, _game) -> void:
 ## A calm wooden hall with a winter lodge at its end (23 Dec 2026: sports_showroom.gd).
 func sports_hall(town: Node3D, game) -> void:
 	preload("res://scripts/buildings/sports_showroom.gd").new().build(town, game)
+
+## A friendlier outside: tinted walls, awnings, display windows, an entrance roof (24 Dec 2026,
+## scripts/buildings/shop_fronts.gd).
+func calm_front(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/shop_fronts.gd").new().sports(town)

@@ -267,6 +267,11 @@ func words(word: String, where: AABB) -> Array:
 	return room.find_children("*", "Node3D", true, false).filter(func(node): return str(node.get_meta("word_key", "")) == word \
 		and where.has_point(town.global_transform.affine_inverse() * node.global_position))
 
+## The one word object standing in `where`, for a word that is not plain English.
+func word_at(where: AABB) -> Node3D:
+	return room.find_children("*", "Node3D", true, false).filter(func(node): return node.has_meta("word_key") \
+		and where.has_point(town.global_transform.affine_inverse() * node.global_position))[0]
+
 # ------------------------------------------------------------------------------------ surfaces
 
 ## Square floor tiles about `size` wide with cut corners in one quiet tone, over the old floor.

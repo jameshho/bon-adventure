@@ -21,6 +21,12 @@ const TreeSpecies = preload("res://scripts/objects/tree_species.gd")
     set(value):
         profile = value
         _rebuild()
+## A hedge's own drawing instead of the plain body and lobes (the shops' flower hedges,
+## scripts/buildings/shop_fronts.gd); its size for picking stays.
+@export var own_look: Mesh:
+    set(value):
+        own_look = value
+        _rebuild()
 ## Hedge section length along local X.
 @export_range(0.6, 8.0, 0.1) var length := 2.0:
     set(value):
@@ -120,6 +126,14 @@ func _shrub(body: Node3D) -> void:
         _lobe(body, Vector3(cos(a) * 0.4, 0.35 + _rng.randf_range(0.0, 0.25), sin(a) * 0.38), Vector3(0.7, 0.6, 0.65) * _rng.randf_range(0.85, 1.15), _pick(greens))
 
 func _hedge(body: Node3D) -> void:
+    if own_look != null:
+        var look := MeshInstance3D.new()
+        look.name = "Hedge body"
+        look.mesh = own_look
+        look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        body.add_child(look)
+        _bounds = AABB(Vector3(-length * 0.5 - 0.05, 0, -0.31), Vector3(length + 0.1, 0.86, 0.62))
+        return
     var greens: Array = [["4f7a40", "5c8749"], ["5c8749", "4f7a40"], ["5c8749", "6a9452"]][mini(profile, 2)]
     var core := MeshInstance3D.new()
     core.name = "Hedge body"

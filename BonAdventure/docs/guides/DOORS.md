@@ -13,6 +13,8 @@ bank (18 Nov, [record](TOWN_DESIGN_BRIEF.md#bank-interior-refresh--18-november-2
 and Burger entrance (23 Nov), and on 15 Dec the **police station (3), airport and tower (4),
 hospital (2), warehouse (2) and home (11)**. The entrances of the closed-door buildings are
 [loading entrances](#loading-entrance--14-december-2026), which wrap the same components.
+The supermarket, sports, clothing and electronics doors have their own drawing since 24 Dec
+(`"look": "shop"` in `data/buildings.json`, `scripts/world/shop_door.gd`).
 Checks, per-unit views and results of the 15 Dec pass:
 [docs/evidence/shared-doors-20261215/NOTES.md](../evidence/shared-doors-20261215/NOTES.md);
 all doors before and after: `docs/evidence/doors-20261113/before.png`, `after.png`.

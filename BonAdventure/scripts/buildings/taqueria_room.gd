@@ -225,7 +225,7 @@ func _party() -> void:
 				for side in [1.0, -1.0]:
 					_quad([c + Vector3(-.15, 0, side * .006), c + Vector3(0, -.11, side * .006), c + Vector3(.15, 0, side * .006), c + Vector3(0, .11, side * .006)], Vector3(0, 0, side), butter))
 	var bands := [coral, sun, sea_light, cream]
-	dress(words("piñata", bounds)[0], drawn("star pinata", func() -> void:
+	dress(word_at(zone(-61.5, -60.5, 3.0, 4.2, 34.7, 35.7)), drawn("star pinata", func() -> void:
 		frame = Transform3D.IDENTITY
 		ball(Vector3.ZERO, Vector3(.78, .78, .78), coral, 14)
 		for k in 7:

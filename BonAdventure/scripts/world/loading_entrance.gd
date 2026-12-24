@@ -20,6 +20,7 @@ const SCENES := {
 const Sound := preload("res://scripts/core/sound.gd")
 ## The tallest leaf (town units); a higher opening gets a fixed panel above it.
 const MAX_LEAF := 2.75
+const SHOP_LOOK := "res://scripts/world/shop_door.gd"
 const SWING_SECONDS := 0.45
 ## The dark space behind an open door while the inside is not loaded: this deep.
 const DARK_DEPTH := 1.9
@@ -36,6 +37,8 @@ var _swing: Tween
 @export var wall_thickness := 0.2
 @export var leaf_color := Color("7fb3a6")
 @export var frame_color := DoorPart.DEFAULT_FRAME
+## "" = the plain door, "shop" = rounded with tall panes and a brass handle (shop_door.gd).
+@export var look := ""
 ## Sound kind of the cues door.<kind>.open / .close ("" = room, or sliding).
 @export var sound := ""
 ## Whether it can be used now (true, false or a reason line); set by the owner.
@@ -97,6 +100,8 @@ func _build() -> void:
 			for body in leaf.find_children("*", "CollisionObject3D", true, false):
 				_bodies.append(body)
 			_merge(leaf)
+			if look == "shop":
+				_dress(leaf, door)
 	# The fixed parts: a slim frame inside the opening's edge, and the panel over the leaves.
 	var fixed := Node3D.new()
 	fixed.name = "Entrance frame"
@@ -121,6 +126,8 @@ func _build() -> void:
 		body.add_child(shape)
 		add_child(body)
 	_merge(fixed)
+	if look == "shop":
+		(fixed.get_node("Merged") as MeshInstance3D).mesh = load(SHOP_LOOK).frame(width, height, leaf_height, depth)
 	_dark = MeshInstance3D.new()
 	_dark.name = "Dark inside"
 	_dark.mesh = DoorPart.unit_box()
@@ -142,6 +149,15 @@ func _box(parent: Node3D, at: Vector3, size: Vector3, mat: Material) -> void:
 	node.transform = Transform3D(Basis.from_scale(size), at)
 	node.material_override = mat
 	parent.add_child(node)
+
+
+## The shop look for one merged leaf; its handle is on the side that meets the other leaf.
+func _dress(leaf: Node3D, door: Node3D) -> void:
+	var view := leaf.get_node("Merged") as MeshInstance3D
+	var body := leaf.get_node("Door body").get_child(0) as CollisionShape3D
+	var size: Vector3 = (body.shape as BoxShape3D).size
+	var latch := signf(body.position.x) if absf(body.position.x) > .01 else -signf(door.position.x)
+	view.mesh = load(SHOP_LOOK).leaf(AABB(body.position - size * .5, size), latch, leaf_color)
 
 
 ## Replaces `root`'s box meshes by one mesh with their colours in its vertices.

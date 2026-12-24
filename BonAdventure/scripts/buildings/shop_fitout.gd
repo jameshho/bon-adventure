@@ -302,6 +302,10 @@ func words(word: String) -> Array:
 	return room.find_children("*", "Node3D", true, false).filter(func(n): return str(n.get_meta("word_key", "")) == word) \
 		+ (room.get_parent().get_children().filter(func(n): return n != room and n is Node3D and str(n.get_meta("word_key", "")) == word))
 
+## The English source text of a sign, whatever language it shows at the moment.
+func sign_word(label: Label3D) -> String:
+	return str(label.get_meta("sign_source", label.get_meta("sign_english", label.text)))
+
 func town_at(node: Node3D) -> Vector3:
 	return to_town * node.global_position
 

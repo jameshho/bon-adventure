@@ -68,7 +68,7 @@ func _shell() -> void:
 	sweep([[114.05, .02, 237.85, 121.75, .3, 243.15, "7a4a22"], [114.05, .02, 246.55, 121.75, .3, 246.8, "7a4a22"]])
 
 func _signs() -> void:
-	var tints := {"SALA": sage, "DORMITORIO": rose, "COMEDOR": clay, "OFICINA": tone(cobalt, cream, .15), "ILUMINACIÓN": hexm(Palette.WOOD, Palette.SUN, .25), "LIVING ROOM": sage, "BEDROOM": rose, "DINING": clay, "OFFICE": tone(cobalt, cream, .15), "LIGHTING": hexm(Palette.WOOD, Palette.SUN, .25)}
+	var tints := {"LIVING ROOM": sage, "BEDROOM": rose, "DINING": clay, "OFFICE": tone(cobalt, cream, .15), "LIGHTING": hexm(Palette.WOOD, Palette.SUN, .25)}
 	var done := {}
 	var boards_at := []
 	for label: Label3D in room.find_children("*", "Label3D", true, false):
@@ -79,7 +79,7 @@ func _signs() -> void:
 		done[key] = true
 		var x := (121.3 if at.x < 121.5 else 121.6) if at.x < 126 else 130.7
 		var old := sweep([[x - .1, 3.25, at.z - 1.6, x + .1, 4.6, at.z + 1.6]])
-		boards_at.append([AABB(Vector3(x, 3.3, old.position.z), Vector3(0, .5, old.size.z)), tints.get(label.text, sage)])
+		boards_at.append([AABB(Vector3(x, 3.3, old.position.z), Vector3(0, .5, old.size.z)), tints.get(sign_word(label), sage)])
 	piece("Signs", func() -> void:
 		for b in boards_at:
 			sign_board(b[0], b[1]))

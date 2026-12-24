@@ -111,8 +111,7 @@ func _shell() -> void:
 					shade(Vector3(0, -.5, z), .34, 0, leaf))
 
 func _signs() -> void:
-	var tints := {"FRUTAS": leaf, "FRUIT": leaf, "VERDURAS": leaf, "VEGETABLES": leaf, "MARISCOS": fish, "SEAFOOD": fish, "CARNE": meat, "MEAT": meat, "PANADERÍA": bread, "BAKERY": bread,
-		"BOTANAS": bread, "SNACKS": bread, "CAJA": fish, "CHECKOUT": fish}
+	var tints := {"FRUIT": leaf, "VEGETABLES": leaf, "SEAFOOD": fish, "MEAT": meat, "BAKERY": bread, "SNACKS": bread, "CHECKOUT": fish}
 	var done := {}
 	var list := []
 	for label: Label3D in room.find_children("*", "Label3D", true, false):
@@ -134,7 +133,7 @@ func _signs() -> void:
 			push_error("Market hall: no board behind %s %s" % [label.text, old])
 			continue
 		var at_board := AABB(Vector3(old.get_center().x if not flat_z else old.position.x, at.y - .25, old.get_center().z if flat_z else old.position.z), Vector3(0.0 if not flat_z else wide, .5, 0.0 if flat_z else wide))
-		list.append([at_board, tints.get(label.text, tone(sea, iron, .35))])
+		list.append([at_board, tints.get(sign_word(label), tone(sea, iron, .35))])
 	piece("Market signs", func() -> void:
 		for b in list:
 			sign_board(b[0], b[1]))
