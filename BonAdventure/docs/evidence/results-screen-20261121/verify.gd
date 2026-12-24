@@ -134,6 +134,9 @@ func run() -> void:
 	# --- the shared flow (results_flow.gd) for other games
 	var board = preload("res://scripts/learning/activity_board.gd").shared()
 	var flow = game.results_flow
+	# Spot the Suspect is no starting mission since 23 Dec 2026 (missions.gd START): this profile gets it here.
+	var missions = preload("res://scripts/learning/missions.gd").shared()
+	missions.slots[0] = {"game": "lineup_rocco", "since": missions.now(), "done_at": 0}
 	board.started.emit("lineup_rocco")
 	board.ended.emit("lineup_rocco", {"completed": true})
 	await create_timer(1.2).timeout
@@ -159,6 +162,7 @@ func run() -> void:
 		check(screen.visible and screen.shown.rewards.filter(func(r): return r.kind == "stars").size() == 1 and screen.shown.rewards[0].amount == 3, label + ": on the results card")
 		check(_text(screen.card).contains(preload("res://scripts/language/ui_text.gd").t("progress.level_up", {"n": 2})), label + ": the level that opened")
 		check(not game.star_card.visible, label + ": no second card")
+		check(not screen.shown.rewards.any(func(r): return r.kind == "quest"), label + ": no quest line for a game that is no mission")
 		screen.close_requested.emit()
 		await process_frame
 	# A pastime with levels has no results card, and a game played again at once drops its own:

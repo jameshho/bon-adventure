@@ -201,6 +201,9 @@ func run() -> void:
 	check(host.line_id == "library.left_one", "one book left -> left_one (%s)" % host.line_id)
 	host.close_dialogue()
 	# --- the last book: the game ends by itself
+	# Library Helper is no starting mission since 23 Dec 2026 (missions.gd START): this profile gets it here.
+	var missions = preload("res://scripts/learning/missions.gd").shared()
+	missions.slots[0] = {"game": "library_rosa", "since": missions.now(), "done_at": 0}
 	var last: Node3D = books[books.size() - 1]
 	Interactable.on(last).activate()
 	var last_gap := _gap(session, str(last.get_meta("library_category")), true)
@@ -233,7 +236,8 @@ func run() -> void:
 	check(played.struggled.has(first_words[0]), "the wrong first try counts as struggled")
 	# With the stars on this card (22 Dec 2026) the quest has its own line and no bubble.
 	var quest_line: String = lexicon.phrase("missions.library_rosa", lexicon.native)
-	check(results.shown.rewards.any(func(r): return r.kind == "quest") and results.card.find_children("*", "Label", true, false).any(func(l): return l.text == quest_line), "Library Helper is a starting mission: Quest updated! (%s)" % [results.shown.rewards])
+	check(results.shown.rewards.any(func(r): return r.kind == "quest") and results.card.find_children("*", "Label", true, false).any(func(l): return l.text == quest_line), "Library Helper is an active mission: Quest updated! (%s)" % [results.shown.rewards])
+	check(missions.is_done(0), "its mission is done")
 	check(results.shown.stats.get("new", -1) == played.new.size() and results.shown.shown_words.size() <= 4 and results.shown.shown_words[0] in played.struggled, "stats and highlights (%s, %s)" % [results.shown.stats, results.shown.shown_words])
 	if graphics:
 		await shot("results")
