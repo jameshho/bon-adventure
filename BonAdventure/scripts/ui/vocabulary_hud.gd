@@ -22,6 +22,7 @@ const UiIcons := preload("res://scripts/ui/ui_icons.gd")
 const BonStyle := preload("res://scripts/ui/bon_style.gd")
 ## Switched-off features (minimap, full map, hyper speed; README.md#hidden-features).
 const Features := preload("res://scripts/core/features.gd")
+const PhoneMenu := preload("res://scripts/ui/phone_menu.gd")
 ## Interface text in the native language (data/phrases.json; UI Stage 3, 4 Nov 2026).
 const UiText := preload("res://scripts/language/ui_text.gd")
 var settings_button: Button
@@ -154,6 +155,14 @@ const TOP_INSET := 30.0
 const TOP_INSET_MIN := 20.0
 var map_button: Button
 var help_button: Button
+## Touch screens (24 Dec 2026, user): one menu button in the gear's place instead of the five
+## buttons of MENU, which open from it as big pictures (phone_menu.gd). A keyboard, a minigame
+## (only the gear is left then) and the tutorial before the journal keep the gear itself.
+var menu_button: Button
+var phone_menu: PhoneMenu
+## The folded buttons in reading order: [name in tutorial_hidden, name tag phrase, picture].
+const MENU := [["passport", "passport.title", "passport_color"], ["map", "hud.name_map", "map_color"],
+        ["picker", "hud.name_games", "gamepad"], ["journal", "hud.name_journal", "journal"], ["settings", "hud.name_settings", "gear_color"]]
 ## The minimap's side in px (town_minimap.gd side_for()), for what sits under it.
 var minimap_side := 208.0
 ## What covers the lower screen now (Main: the NPC dialogue box's rect, empty when it is not
@@ -340,6 +349,12 @@ func _ready() -> void:
     ui_root.add_child(settings_button)
     add_key_hint(settings_button, "back")
     add_name_tag(settings_button, "hud.name_settings")
+    phone_menu = PhoneMenu.new()
+    menu_button = _cluster_button("Menu button", "menu", phone_menu.toggle)
+    menu_button.visible = false
+    add_name_tag(menu_button, "hud.name_menu")
+    ui_root.add_child(phone_menu)
+    phone_menu.setup(self)
     peek_button = Button.new()
     peek_button.name = "Peek native"
     peek_button.focus_mode = Control.FOCUS_NONE
@@ -501,6 +516,7 @@ func refresh_language() -> void:
         if is_instance_valid(node):
             node.set("text", UiText.t(phrase_labels[node]))
     settings_button.tooltip_text = UiText.t("settings.open")
+    menu_button.tooltip_text = UiText.t("hud.name_menu")
     peek_button.text = GameSettings.shared().native_badge()
     peek_button.tooltip_text = UiText.t("hud.peek")
     bookmark_button.tooltip_text = UiText.t("bookmarks.open")
@@ -561,8 +577,10 @@ func _layout_hud() -> void:
     var right: float = top_right_inset()
     settings_button.position = Vector2(viewport_size.x - corner - right, 10.0)
     peek_button.position = Vector2(settings_button.position.x - corner - 10.0, 10.0)
-    for button in [settings_button, peek_button]:
+    menu_button.position = settings_button.position
+    for button in [settings_button, peek_button, menu_button]:
         size_corner_button(button, Rect2(button.position, Vector2(corner, corner)))
+    phone_menu.layout()
     size_corner_button(bookmark_button, top_slot(0))
     # The second top-right row, left of the minigame picker (wayfinding, 18 Nov 2026; it was in
     # the bottom-right cluster, where the touch jump button sits since 14 Nov 2026).
@@ -631,12 +649,22 @@ func _process(delta: float) -> void:
     map_button.visible = Features.FULL_MAP and not covered and not cluster_hidden(map_button) and not tutorial_hidden.get("map", false)
     # Hidden (14 Nov 2026, user): F1 opens the guide; its ✕ closes it.
     help_button.visible = false
-    settings_button.visible = not covered
+    var folded := menu_folded()
+    settings_button.visible = not covered and not folded
+    menu_button.visible = not covered and folded
+    if phone_menu.visible and not menu_button.visible:
+        phone_menu.close()
     # Native mode already shows the native language, so there is nothing to peek at.
     peek_button.visible = not covered and mode != GameSettings.NATIVE and not tutorial_hidden.get("peek", false)
     _pulse_time += delta
     for entry in [["peek", peek_button], ["journal", bookmark_button]]:
         _pulse(entry[1], tutorial_pulse.get(entry[0], false))
+    # Folded away, the button the tutorial asks for is in the menu: the menu button pulses, then
+    # its picture in the open menu.
+    _pulse(menu_button, folded and not phone_menu.visible and MENU.any(func(entry: Array) -> bool: return tutorial_pulse.get(entry[0], false)))
+    for id in phone_menu.tiles:
+        if tutorial_pulse.get(id, false):
+            _pulse(phone_menu.tiles[id], true)
     # The peek ends when neither L nor the button is held (a release eaten by a popup,
     # the window losing focus or the button hiding cannot leave it stuck on).
     if GameSettings.shared().peeking and not Input.is_physical_key_pressed(KEY_L) and not (peek_button.visible and peek_button.is_pressed()):
@@ -782,7 +810,8 @@ func _style_line(label: Label) -> void:
 func _fit_toast() -> void:
     var view: Vector2 = get_viewport().get_visible_rect().size
     quest_toast.reset_size()
-    quest_toast.position = Vector2(maxf(8.0, view.x - quest_toast.size.x - 16.0), top_slot(0).end.y + 26.0 * maxf(BonStyle.factor(view), 0.75))
+    var row_end: float = menu_button.get_rect().end.y if menu_folded() else top_slot(0).end.y
+    quest_toast.position = Vector2(maxf(8.0, view.x - quest_toast.size.x - 16.0), row_end + 26.0 * maxf(BonStyle.factor(view), 0.75))
 
 func build_bookmarks() -> void:
     var words: Dictionary = preload("res://scripts/learning/word_data.gd").load_all()
@@ -934,10 +963,26 @@ func _pulse(button: Control, on: bool) -> void:
     button.scale = Vector2.ONE * (1.0 + 0.12 * wave)
     button.self_modulate = Color.WHITE.lerp(PULSE_TINT, wave)
 
+## Whether the MENU buttons are folded into the menu button now (see menu_button).
+func menu_folded() -> bool:
+    return touch_mode and not keyboard_hints and not game_buttons_hidden() \
+            and (tutorial_hidden.is_empty() or MENU.any(func(entry: Array) -> bool: return entry[0] != "settings" and not tutorial_hidden.get(entry[0], false)))
+
+## The menu's pictures: [{name, title, picture, button}] for each folded button the player has now.
+func menu_items() -> Array:
+    var items: Array = []
+    for entry in MENU:
+        if tutorial_hidden.get(entry[0], false) or (entry[0] == "map" and not Features.FULL_MAP):
+            continue
+        for tag in name_tags:
+            if is_instance_valid(tag) and tag.get_meta("phrase") == entry[1]:
+                items.append({"name": entry[0], "title": UiText.t(entry[1]), "picture": entry[2], "button": tag.get_parent()})
+    return items
+
 ## Any hide_for_game() reason counts too (23 Nov 2026, user: the journal and ▶ buttons showed
 ## on top of Mei's mahjong lesson card, which hides the HUD with hide_for_game()).
 func cluster_hidden(button: Control) -> bool:
-    if game_buttons_hidden():
+    if game_buttons_hidden() or menu_folded():
         return true
     if not cluster_cover.is_valid():
         return false
@@ -1087,6 +1132,7 @@ const TOUCH_CHIPS := {
     "games": ["hud", "play", ""],
     "passport": ["hud", "passport", ""],
     "gear": ["hud", "gear", ""],
+    "menu": ["hud", "menu", ""],
     "badge": ["badge", "", ""],
 }
 
@@ -1155,6 +1201,7 @@ func touch_help_sections() -> Array:
             [["tap"], "help.t_study"],
             [["E"], "help.use"],
             [["drop"], "help.drop"],
+            [["menu"], "help.t_menu"],
             [["journal"], "help.journal"],
             [["map"], "help.map"] if Features.FULL_MAP else [],
             [["games"], "launcher.open"],
@@ -1729,6 +1776,9 @@ func set_keyboard_hints(on: bool) -> void:
             tag.visible = not on
 
 func _input(event: InputEvent) -> void:
+    if phone_menu.visible and event.is_action_pressed("back"):
+        phone_menu.close()
+        get_viewport().set_input_as_handled()
     if event is InputEventKey and event.pressed and not keyboard_hints:
         set_keyboard_hints(true)
     elif (event is InputEventScreenTouch or event is InputEventScreenDrag) and keyboard_hints:

@@ -27,6 +27,7 @@ const UiIcons := preload("res://scripts/ui/ui_icons.gd")
 const BonStyle := preload("res://scripts/ui/bon_style.gd")
 const Sound := preload("res://scripts/core/sound.gd")
 const WordPictures := preload("res://scripts/ui/word_pictures.gd")
+const MapPicture := preload("res://scripts/ui/map_picture.gd")
 const GameSettings := preload("res://scripts/core/game_settings.gd")
 const WordMemory := preload("res://scripts/learning/word_memory.gd")
 
@@ -47,15 +48,17 @@ const SWIPE := 70.0
 ## 0.5 (touch UI, CLAUDE.md): no button under TAP px high, no text under MIN_TEXT px.
 const TAP := 44.0
 const MIN_TEXT := 11
-## Line icons of the contents cards (ui_icons.gd) until places get drawn icons; "map" otherwise.
-const PLACE_ICONS := {
-	AROUND: "map", POCKET: "star", "supermarket": "cart", "library": "book", "police": "police",
-	"home": "door", "airport": "takeoff", "control_tower": "radar", "school": "pencil",
-	"hospital": "plus", "bank": "money", "bakery": "cloche", "fine_dining": "cloche",
-	"burger": "cloche", "taqueria": "cloche", "electronics": "screen", "clothing": "person",
-	"warehouse": "lift", "mystery_house": "question", "church": "bell", "farm": "sun",
-	"central_park": "sun", "zoo": "look", "playground": "play", "sports": "play",
-	"furniture": "box", "town_road": "map", "coast": "moon", "gazebo": "sun",
+## The contents cards' pictures: pieces of the drawn town map (map_picture.gd, 24 Dec 2026). A place
+## with a building shows it (data/town_map.json "pictures" under another name where listed here);
+## the others a spot, [x, z, width] in town metres. Pocket keeps its star.
+const PLACE_BUILDINGS := {
+	"police": "police_station", "church": "chapel", "fine_dining": "restaurants", "bakery": "bakery_cafe",
+	"electronics": "electronics_store", "clothing": "clothing_store", "sports": "sports_store",
+	"furniture": "furniture_store", "farm": "farm_barn",
+}
+const PLACE_SPOTS := {
+	AROUND: [-4.5, 150.0, 398.0], "library": [24.0, 233.0, 34.0], "central_park": [-20.0, 142.0, 56.0], "zoo": [-78.0, 105.0, 50.0],
+	"gazebo": [-95.0, 156.0, 24.0], "town_road": [-103.0, 71.0, 44.0], "coast": [-29.0, 304.0, 34.0],
 }
 const GOLD := Color("e9a91f")
 const TEXT := Color("3d5560")
@@ -404,7 +407,7 @@ func _make_sticker(index: int) -> Button:
 	sticker.add_child(pin)
 	return sticker
 
-## One contents card: a round icon badge, the place's name, "12 of 28" and a small bar.
+## One contents card: the place's picture (Pocket: a star), the place's name, "12 of 28" and a small bar.
 func _make_card(index: int) -> Button:
 	var card := Button.new()
 	card.name = "Card %d" % index
@@ -415,9 +418,8 @@ func _make_card(index: int) -> Button:
 	card.pressed.connect(func() -> void:
 		if not _swiped:
 			open_chapter(str(card.get_meta("chapter", ""))))
-	var badge := Panel.new()
+	var badge := MapPicture.new()
 	badge.name = "Badge"
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(badge)
 	var icon := TextureRect.new()
 	icon.name = "Icon"
@@ -1023,12 +1025,35 @@ func _draw_card(card: Button, id: String) -> void:
 	card.get_node("Name").set_meta("raw", place_name(id))
 	(card.get_node("Count") as Label).text = UiText.t("journal.word_count", {"n": count[1]}) if pocket else UiText.t("journal.place_count", {"found": count[0], "total": count[1]})
 	var bar: MiniBar = card.get_node("Bar")
-	bar.visible = not pocket
 	bar.value = float(count[0]) / maxf(1.0, float(count[1]))
-	(card.get_node("Badge/Icon") as TextureRect).texture = UiIcons.texture(str(PLACE_ICONS.get(id, "map")), 64)
-	(card.get_node("Badge/Icon") as TextureRect).modulate = GOLD if pocket else BonStyle.INK
+	(card.get_node("Badge") as MapPicture).show_part(null if pocket else _town_map(), place_part(id))
+	var icon: TextureRect = card.get_node("Badge/Icon")
+	icon.visible = pocket
+	if pocket:
+		icon.texture = BonStyle.icon_texture("star_on", 96)
 	# A place with nothing found yet is greyed (no visit tracking: nothing found = not visited).
 	card.modulate = Color(1, 1, 1, 0.78) if count[0] == 0 and not pocket else Color.WHITE
+	# Its picture keeps its colours.
+	(card.get_node("Badge") as MapPicture).modulate.a = 1.0 / card.modulate.a
+
+## The town map picture, loaded for the contents page and let go when the journal closes.
+var _map: Texture2D
+func _town_map() -> Texture2D:
+	if _map == null and is_visible_in_tree() and ResourceLoader.exists(MapPicture.IMAGE):
+		_map = load(MapPicture.IMAGE)
+	return _map
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and _map != null and not is_visible_in_tree():
+		_map = null
+		for card in cards:
+			(card.get_node("Badge") as MapPicture).show_part(null, Rect2())
+
+## The piece of the map a place's card shows (0 to 1 on the map).
+static func place_part(id: String) -> Rect2:
+	if PLACE_SPOTS.has(id):
+		return MapPicture.spot(PLACE_SPOTS[id])
+	return MapPicture.building(str(PLACE_BUILDINGS.get(id, id)))
 
 func _draw_sticker(sticker: Button, key: String) -> void:
 	sticker.name = "Sticker " + key
@@ -1264,33 +1289,44 @@ func _fit_lines(label: Label, text: String, width: float, big: float, small: flo
 func _place_card(card: Button) -> void:
 	var s := card.size
 	var pad := 10.0 * factor
-	var badge: Panel = card.get_node("Badge")
-	# A short card (landscape phone) has the icon and the count in one row over the name; the name
+	var badge: MapPicture = card.get_node("Badge")
+	# A short card (landscape phone) has the picture and the count in one row over the name; the name
 	# used to run into the count there (24 Dec 2026).
 	var short := s.y < 76.0 * BonStyle.density()
-	var side := minf(s.y * 0.3, 56.0 * factor)
-	_put(badge, Vector2(pad * 1.6 if short else (s.x - side) * 0.5, pad), Vector2.ONE * side)
 	# New boxes only when the card's size or the window scale changes.
-	var look_id := "%s@%s" % [side, factor]
+	var look_id := "%s@%s" % [s, factor]
 	var restyle: bool = card.get_meta("look", "") != look_id
 	if restyle:
 		card.set_meta("look", look_id)
-		badge.add_theme_stylebox_override("panel", BonStyle.flat(BonStyle.SKY, roundi(side * 0.5), roundi(3 * factor), false))
-	var icon: TextureRect = badge.get_node("Icon")
-	_put(icon, Vector2.ONE * side * 0.2, Vector2.ONE * side * 0.6)
 	var bar: MiniBar = card.get_node("Bar")
 	bar.f = factor
 	_put(bar, Vector2(pad * 2.0, s.y - pad - 10.0 * factor), Vector2(s.x - pad * 4.0, 10.0 * factor))
 	var count: Label = card.get_node("Count")
 	_font(count, 16)
-	_put(count, Vector2(pad, bar.position.y - 26.0 * factor), Vector2(s.x - pad * 2.0, 22.0 * factor))
 	var title: Label = card.get_node("Name")
 	_fit_lines(title, str(title.get_meta("raw", "")), s.x - pad * 2.0, 19.0, 12.0)
-	var top := badge.position.y + side
-	var under := count.position.y
+	var under := bar.position.y
+	if not short:
+		_put(count, Vector2(pad, bar.position.y - 26.0 * factor), Vector2(s.x - pad * 2.0, 22.0 * factor))
+		under = count.position.y
+	# The picture takes what the name leaves; a two-line name on a short card also takes the bar's
+	# place (the count says the same).
+	var name_lines := title.text.count("\n") + 1
+	var icon: TextureRect = badge.get_node("Icon")
+	bar.visible = not icon.visible and not (short and name_lines > 1)
+	if short and name_lines > 1:
+		under = s.y - pad * 0.7
+	var name_tall := name_lines * title.get_theme_font_size("font_size") * (1.15 if short else 1.4)
+	var tall := clampf(under - pad - name_tall, s.y * 0.28, s.y * 0.5)
+	var count_wide := count.get_theme_font("font").get_string_size(count.text, HORIZONTAL_ALIGNMENT_LEFT, -1, count.get_theme_font_size("font_size")).x
+	var wide := minf(tall * 1.6, s.x - pad * 2.8 - count_wide) if short else s.x - pad * 2.0
+	badge.radius = (12.0 if short else 14.0) * factor
+	badge.rim = 2.0 * factor
+	_put(badge, Vector2(pad, pad), Vector2(wide, tall))
+	_put(icon, Vector2.ZERO, Vector2(wide, tall))
 	if short:
-		under = bar.position.y
-		_put(count, Vector2(badge.position.x + side, pad), Vector2(s.x - badge.position.x - side - pad, side))
+		_put(count, Vector2(pad + wide, pad), Vector2(s.x - pad * 1.6 - wide, tall))
+	var top := pad + tall
 	title.add_theme_constant_override("line_spacing", -roundi(4.0 * factor) if short else 0)
 	_put(title, Vector2(pad, top), Vector2(s.x - pad * 2.0, maxf(1.0, under - top)))
 	if not restyle:

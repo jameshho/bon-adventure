@@ -2194,6 +2194,8 @@ running minigame with its NPC's goodbye, and everything else re-renders.
   the top left is hidden (its node "Controls" stays and re-renders; the same keys are in F1),
   and the movement line shows only while sprinting or in hyper speed. A cluster button the NPC
   dialogue box overlaps hides while the box shows (`cluster_cover`, `cluster_hidden()`).
+  Since 24 Dec 2026, on touch without keyboard hints, the gear and the second row fold into one **Menu** button
+  (`menu_folded()`, `phone_menu.gd`; [views](../evidence/phone-menu-20261224/README.md)); a mouse keeps the five buttons.
 - Moving closes menus (user, 10 Nov 2026): W, A, S, D or Space (`Main.MOVE_KEYS`) closes the
   minigame picker, F1 help, the full map, the journal and Settings (`Main.close_menus()`); a
   running minigame's own panels stay. A focused text field (the journal's search) keeps its keys.

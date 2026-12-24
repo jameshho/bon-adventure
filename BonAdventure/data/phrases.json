@@ -372,6 +372,7 @@
       "name_settings": {"es": "Ajustes", "en": "Settings", "zh": "設定", "note": "Name tag under the HUD gear for touch players (no tooltips; P3-16, 25 Nov 2026). Keep it short: it fits under a square button."},
       "name_journal": {"es": "Diario", "en": "Journal", "zh": "日記", "note": "Name tag under the HUD journal button for touch players (P3-16). Short."},
       "name_map": {"es": "Mapa", "en": "Map", "zh": "地圖", "note": "Name tag under the HUD map button for touch players (P3-16). Short."},
+      "name_menu": {"es": "Menú", "en": "Menu", "zh": "選單", "note": "Name tag under the phone's one menu button (passport, map, games, journal, settings; 24 Dec 2026). Short."},
       "name_games": {"es": "Juegos", "en": "Games", "zh": "遊戲", "note": "Name tag under the HUD ▶ minigame picker button for touch players (P3-16). Short."},
       "run_button": {"es": "Correr", "en": "Run", "zh": "跑", "note": "The Run toggle button bottom right (lit while running is on)."},
       "jump_toggle": {"es": "Salto infinito: {state}  (I para cambiar)", "en": "Infinite jump: {state}  (I to toggle)", "zh": "無限跳躍：{state}  （按 I 切換）", "note": "{state} is hud.on or hud.off."},
@@ -549,6 +550,7 @@
       "t_run": {"es": "Correr: encender / apagar", "en": "Run on / off", "zh": "跑步：開／關"},
       "t_ladder": {"es": "Escalera: arriba / abajo; salta para bajarte", "en": "Ladder: push up / down; jump hops off", "zh": "梯子：向上／向下推；跳一下就下來"},
       "t_study": {"es": "Estudiar una palabra: toca la cosa", "en": "Study a word: tap the thing", "zh": "學習詞語：點按那件東西"},
+      "t_menu": {"es": "Menú: pasaporte, mapa, juegos, diario y ajustes", "en": "Menu: passport, map, games, journal and settings", "zh": "選單：護照、地圖、遊戲、日記和設定"},
       "t_passport": {"es": "Pasaporte: misiones y sellos", "en": "Passport: missions and stamps", "zh": "護照：任務和印章"},
       "t_settings": {"es": "Ajustes; su botón Controles abre esta guía", "en": "Settings; its Controls button opens this guide", "zh": "設定；裡面的「操作」按鈕會打開這個說明"},
       "t_drive": {"es": "Conducir y girar", "en": "Drive and steer", "zh": "駕駛和轉向"},
@@ -685,7 +687,11 @@
       "pick": {"es": "Toca un lugar del mapa", "en": "Tap a place on the map", "zh": "點選地圖上的地方"},
       "games_here": {"es": "Juegos aquí:", "en": "Games here:", "zh": "這裡的遊戲："},
       "arrived": {"es": "Has llegado: {place}", "en": "You're there: {place}", "zh": "已到達：{place}", "note": "Toast when the guide arrow reaches its place."},
-      "metres": {"es": "{n} m", "en": "{n} m", "zh": "{n} 米", "note": "Distance left to the guide arrow's place, in metres."}
+      "metres": {"es": "{n} m", "en": "{n} m", "zh": "{n} 米", "note": "Distance left to the guide arrow's place, in metres."},
+      "way_ahead": {"es": "todo recto", "en": "straight ahead", "zh": "一直走", "note": "way_*: which way to walk, on the guide arrow's card in the language being learned (hold EN for the native one); changes as the player turns (24 Dec 2026)."},
+      "way_right": {"es": "a la derecha", "en": "to the right", "zh": "在右邊"},
+      "way_left": {"es": "a la izquierda", "en": "to the left", "zh": "在左邊"},
+      "way_behind": {"es": "detrás de ti", "en": "behind you", "zh": "在你後面"}
     },
     "places": {
       "floor_n": {"es": "Planta {n}", "en": "Floor {n}", "zh": "{n}樓", "note": "A building floor; {n} counts from 1 at ground level."},
@@ -1465,7 +1471,7 @@
       "new_word": {"es": "¡Bien hecho! ¡Acabas de descubrir una palabra nueva!", "en": "Nice! You just discovered a new word!", "zh": "太棒了！你剛發現了一個新詞！"},
       "journal_intro": {"es": "Cada palabra que descubres se guarda en tu diario. ¡Vamos a verlo!", "en": "Every word you find goes into your journal. Let's have a look!", "zh": "你發現的每個詞都會記在日誌裡，我們來看看吧！", "note": "One line since 21 Nov 2026 (user; it was two, with take_a_look)."},
       "ui_open_journal": {"es": "Pulsa J o haz clic en el botón del libro para abrir tu diario.", "en": "Press J or click the book button to open your journal.", "zh": "按 J 或點一下書本按鈕，打開日誌。"},
-      "ui_open_journal_touch": {"es": "Toca el botón del libro para abrir tu diario.", "en": "Tap the book button to open your journal.", "zh": "輕觸書本按鈕，打開日誌。"},
+      "ui_open_journal_touch": {"es": "Toca Menú y luego Diario para abrir tu diario.", "en": "Tap Menu, then Journal to open your journal.", "zh": "輕觸「選單」，再選「日記」，打開日誌。"},
       "where_close_journal": {"es": "Cuando termines de mirar, cierra el diario.", "en": "When you're done looking, close the journal.", "zh": "看完以後，把日誌關起來。"},
       "picnic_spot": {"es": "¡Ahora sí, a hacer nuestro picnic!", "en": "Now, let's have our picnic!", "zh": "現在，我們來野餐吧！", "note": "The picnic that ends the tutorial (user, 17 Nov 2026: 'Add a simple picnic'; placeholder lines for the user to revise)."},
       "picnic_eat": {"es": "¡Aquí estamos! ¡A comer!", "en": "Here we are! Let's eat!", "zh": "到了！開動吧！"},

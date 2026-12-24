@@ -71,6 +71,8 @@ const SHAPES := {
 	"passport": '<rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="10.5" r="3.6"/><path d="M8.4 10.5h7.2M12 6.9c-1.3 1-1.3 6.2 0 7.2M12 6.9c1.3 1 1.3 6.2 0 7.2M9 17.5h6"/>',
 	"tiles": '<rect x="3.5" y="4" width="7.5" height="10.5" rx="1.5"/><rect x="13" y="9.5" width="7.5" height="10.5" rx="1.5"/><path d="M7.2 7.5v3.5M16.7 13v3.5M15 14.8h3.5"/>',
 	"radar": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6.4-6.4"/><circle cx="15.5" cy="15" r="1" fill="#ffffff"/>',
+	# The phone's menu button (vocabulary_hud.gd menu_button, 24 Dec 2026).
+	"menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
 	"map": '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
 	"bolt": '<path d="M13.5 2.5L5 13.5h6l-1.5 8 8.5-11h-6z"/>',
 	# The bank teller game (teller_session.gd, 21 Nov 2026): police (a badge shield with a star:

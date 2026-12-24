@@ -124,7 +124,8 @@ here if the user disagrees.
 - **Header (both tabs):** *(built 25 Nov 2026, without the tabs)* the journal icon and title, the total ("312 of 758 words found" and a
   bar), search, **★ Pocket**, ✕.
 - **Places tab, contents:** *(built 25 Nov 2026, without Practise)* one card per place (the [zones](../../data/zones.json)) with its
-  icon, "12 of 28" and a small bar; a place not visited yet is greyed. Shelves on the same page:
+  picture cut from the town map (`map_picture.gd`; since 24 Dec 2026, was an icon; a new zone needs a row in
+  `PLACE_BUILDINGS` or `PLACE_SPOTS` in `vocabulary_book.gd`), "12 of 28" and a small bar; a place not visited yet is greyed. Shelves on the same page:
   **Around town**, **★ Pocket**, and **Practise** with the number of words ready.
 - **Topics tab, contents:** the 12 chapters, each with its count; inside, shelves as chips.
 - **Chapter:** *(built 25 Nov 2026, without room sections)* a two-page spread of 8 stickers, big page arrows and a swipe. Long place chapters

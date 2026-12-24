@@ -281,7 +281,8 @@ The ▶ button in the HUD's top right (under the peek badge since 14 Nov 2026; i
 started from it **record practice** like any other (the practice log is no longer paused).
 
 - Two tabs by `kind`: **Learning games** and **Just for fun** (pastimes: no tested word).
-- A tile per game: its icon (`ICONS` in `game_launcher.gd`, drawn by `ui_icons.gd`), its short
+- A tile per game: who you play with (`assets/ui/games/<id>.webp`, drawn by `tools/bake_game_faces.gd`, run again for a
+  new game or a changed character; since 24 Dec 2026), else its icon (`ICONS` in `game_launcher.gd`, drawn by `ui_icons.gd`), its short
   name (`games.<id>`, [names](#minigame-index)) and who and where (`games_host.<id>`). A tap
   selects it; tiles are at least 52 px tall, and the window fits and centres on the shown tab.
 - The detail bar under the tiles: the selected game's name, host line, what it practises
@@ -354,7 +355,7 @@ because they redrew the town from its meshes (8.4 → 64 ms a frame while turnin
   ([Passport guide](ACHIEVEMENTS.md#missions)).
 - **Guide arrow** (`scripts/ui/guide_arrow.gd`, under the place line in the top left, below every
   window): a green dial whose arrow points to the target relative to the camera, the name, the
-  metres left and a ✕. It follows a live NPC node when its building is loaded, otherwise the baked
+  metres left, the way in the learned language (`map.way_*`: todo recto, a la derecha...; since 24 Dec 2026) and a ✕. It follows a live NPC node when its building is loaded, otherwise the baked
   spot; clears itself within 7 m (toast `map.arrived`) or when the target game starts; hidden,
   not cleared, while a minigame hides the HUD. Not processing while no target is set.
 - Text: `map.*` and `help.map` in `data/phrases.json`; place names `places.*`.

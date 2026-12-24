@@ -209,8 +209,8 @@ Topics tab ([design](../guides/JOURNAL.md)).
 The game also runs as an installable web app in landscape on phones and tablets. A floating
 joystick appears where the left thumb touches; buttons on the right jump, use (E) and run; drag
 to look, pinch to zoom, tap to use; a tap on something too far away says "Walk closer", and the
-round HUD buttons show their names (Settings, Journal, Map, Games, Passport) once you touch the
-screen (25 Nov, [view](../evidence/touch-fixes-20261125/README.md)). A phone held upright shows the landscape game turned 90°.
+HUD buttons show their names once you touch the screen (25 Nov, [view](../evidence/touch-fixes-20261125/README.md)).
+Since 24 Dec one **Menu** button holds passport, map, games, journal and settings there ([view](../evidence/phone-menu-20261224/menu-before-after.jpg)). A phone held upright shows the landscape game turned 90°.
 New builds load automatically (15 Nov). There is one graphics setting for every device since
 23 Nov: the phone-friendly look (no sun shadows, a fogged 130 m view that reaches up to 330 m
 when flying high). On the web, a returning player's town

@@ -4,7 +4,8 @@ extends Control
 ## a player feature since 10 Nov 2026 (user): it shows in release builds and games played from
 ## it count toward practice like any other.
 ##
-## Two tabs by "kind": learning games and pastimes ("Just for fun"). Each game is a tile (icon,
+## Two tabs by "kind": learning games and pastimes ("Just for fun"). Each game is a tile (the face
+## of the character it is with, baked by tools/bake_game_faces.gd, 24 Dec 2026; else its icon;
 ## its short name games.<id>, who and where games_host.<id>); a tap selects it and the detail
 ## bar below shows what it practises (games_learn.<id>), the rounds stepper (1–30, starting at
 ## the data's number; "no rounds" for endless games) and Play. Play closes the window, puts the
@@ -43,12 +44,15 @@ const ROW_HOVER := BonStyle.RIM
 const TEXT := BonStyle.INK
 const MUTED := BonStyle.INK_SOFT
 const GOLD := BonStyle.GREEN_BOTTOM
-## Each game's tile icon (ui_icons.gd); "play" for a game not listed.
+## Each game's face: FACES + <game id> + ".webp".
+const FACES := "res://assets/ui/games/"
+## Each game's line icon (ui_icons.gd: the map's chips, the Passport, a game without a face); "play"
+## for a game not listed.
 const ICONS := {
 	"shop_supermarket": "cart", "family_dr_li": "family",
 	"warehouse_ramon": "lift", "flight_bruno": "takeoff", "restaurant_twinkle": "cloche",
 	"grammar_lana": "pencil", "lineup_rocco": "look", "evidence_mimi": "squeeze",
-	"mystery_luna": "door", "library_rosa": "book", "teller_bank": "money", "mahjong_mei": "tiles", "radar_patrol": "radar", "electrical_box": "bolt",
+	"mystery_luna": "door", "library_rosa": "book", "teller_bank": "money", "mahjong_mei": "tiles", "radar_patrol": "radar", "electrical_box": "bolt", "feeding_nico": "hand",
 }
 ## Games with no rounds to choose (one endless game or one puzzle; the library's book sorting is
 ## one cart of 3-6 books, 13 Nov 2026): no stepper, and launch() sets no rounds, so the data
@@ -281,6 +285,17 @@ func refresh_display() -> void:
 			_picked[kind] = str(ids[0])
 	_show_tab(_tab)
 
+## A game's face, else its line icon (tint those: _has_face()).
+var _faces: Dictionary = {}
+func picture(id: String) -> Texture2D:
+	if not _faces.has(id):
+		var path := FACES + id + ".webp"
+		_faces[id] = load(path) if ResourceLoader.exists(path) else UiIcons.texture(str(ICONS.get(id, "play")), 128)
+	return _faces[id]
+
+func _has_face(id: String) -> bool:
+	return picture(id).resource_path.begins_with(FACES)
+
 ## One game's tile: icon, name and who / where. A tap selects it.
 func _tile(id: String, kind: String) -> Button:
 	var tile := Button.new()
@@ -295,7 +310,7 @@ func _tile(id: String, kind: String) -> Button:
 	line.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tile.add_child(line)
 	var icon := _icon_rect()
-	icon.texture = UiIcons.texture(str(ICONS.get(id, "play")), 96)
+	icon.texture = picture(id)
 	line.add_child(icon)
 	var names := VBoxContainer.new()
 	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -404,7 +419,7 @@ func _style_tiles() -> void:
 		row.tile.add_theme_stylebox_override("normal", _card(ROW_HOVER if on else ROW, GOLD if on else LINE, 12, 10))
 		row.tile.add_theme_stylebox_override("hover", _card(ROW_HOVER, GOLD if on else LINE, 12, 10))
 		row.tile.add_theme_stylebox_override("pressed", _card(ROW_HOVER, GOLD, 12, 10))
-		row.icon.modulate = GOLD if on else TEXT
+		row.icon.modulate = Color.WHITE if _has_face(row.id) else (GOLD if on else TEXT)
 
 ## The detail bar for the selected game (every frame while open: blocked / running changes).
 func _update() -> void:
@@ -412,8 +427,8 @@ func _update() -> void:
 	if id == "":
 		return
 	var why := blocked(id)
-	_d_icon.texture = UiIcons.texture(str(ICONS.get(id, "play")), 128)
-	_d_icon.modulate = GOLD
+	_d_icon.texture = picture(id)
+	_d_icon.modulate = Color.WHITE if _has_face(id) else GOLD
 	_d_name.text = UiText.t("games." + id)
 	_d_host.text = UiText.t("games_host." + id) if UiText.has("games_host." + id) else ""
 	_d_learn.text = UiText.t("games_learn." + id) if UiText.has("games_learn." + id) else ""
@@ -552,14 +567,14 @@ func _layout() -> void:
 		row.line.offset_top = 0
 		row.line.offset_bottom = 0
 		row.line.add_theme_constant_override("separation", roundi(12 * f))
-		row.icon.custom_minimum_size = Vector2(40, 40) * f
+		row.icon.custom_minimum_size = Vector2.ONE * minf(66.0 * f, tile_height - 8.0 * f)
 		row.title.add_theme_font_size_override("font_size", BonStyle.text_size(21, f))
 		row.host.add_theme_font_size_override("font_size", BonStyle.text_size(15, f))
 		if row.has("badge"):
 			row.level.add_theme_font_size_override("font_size", BonStyle.text_size(15, f))
 			for star in row.stars.get_children():
 				star.custom_minimum_size = Vector2(18, 18) * f
-	_d_icon.custom_minimum_size = Vector2(64, 64) * f
+	_d_icon.custom_minimum_size = Vector2(88, 88) * f
 	_d_name.add_theme_font_size_override("font_size", BonStyle.text_size(26, f))
 	_d_host.add_theme_font_size_override("font_size", BonStyle.text_size(16, f))
 	_d_learn.add_theme_font_size_override("font_size", BonStyle.text_size(18, f))
@@ -599,6 +614,8 @@ func _icon_rect() -> TextureRect:
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# The faces (192 px, mipmapped) stay smooth when drawn small.
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return rect
 
