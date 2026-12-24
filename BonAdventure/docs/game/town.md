@@ -371,7 +371,7 @@ outdoor pool with a shower hut; a bus stop, bike rack and flagpole out front. Ni
 [Grammar Classroom](../guides/GRAMMAR_CLASS.md) ·
 [layout](../guides/TOWN_DESIGN_BRIEF.md#one-school-building--14-december-2026)
 
-Since 24 Dec (not yet reviewed) its rooms have calm rugs, new work tables, lockers, nurse's beds and canteen counter ([before/after](../evidence/homes-looks-20261223/school-canteen.jpg), [notes](../evidence/homes-looks-20261223/README.md)).
+Since 24 Dec (not yet reviewed) the library has a canopy nook and a wall of arched bookcases, the class a reading tent and a teacher's table, the corridor coat hooks and children's drawings, the music room a stage; nurse and canteen are redrawn too ([before/after](../evidence/school-rooms-20261224/music.jpg), [notes](../evidence/school-rooms-20261224/README.md)).
 
 ## Hospital
 
@@ -480,8 +480,9 @@ ride (E to sit, W/S to kick).
   Wildlife Plains, with Spanish signs; since 23 Nov the gate opens away from you (inward from
   outside, outward from inside) and the green welcome board outside is gone; the clay-style animals were added 11–12 Nov. Since
   16 Nov the 17 clay animals walk with moving legs, breathe, look around and blink
-  ([each one walking](../evidence/zoo-walk-20261116/walkers.png)); the older piece-built
-  animals (cat, rabbit and others) still glide. Since 17 Nov the zoo's tiger is the new
+  ([each one walking](../evidence/zoo-walk-20261116/walkers.png)); since 24 Dec (not
+  yet reviewed) the cat, the rabbit and the field mouse in the park are clay animals too: the cat an orange
+  tabby, the rabbit hops ([before and after](../evidence/clay-small-animals-20261224/before-after.jpg)). Since 17 Nov the zoo's tiger is the new
   clay tiger, a sleepy-eyed cub that walks and blinks like the others
   ([in the zoo](../evidence/tiger-anim-20261117/zoo-close.png),
   [walking](../evidence/tiger-anim-20261117/zoo-walk.png)), and the farm's horse is the new

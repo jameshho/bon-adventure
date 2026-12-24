@@ -1572,3 +1572,23 @@ lawns from above). Frame time over the zoo with every rig on screen at once, 900
 Not checked: a web export or a phone (expect several times the M5 cost; the risks above list
 the savings), and the full check suite. The golden retriever rig is the heaviest (about 72k
 triangles; thinning it further is the first saving). The 11 piece-built animals still glide.
+
+## Clay cat, rabbit and field mouse (24 Dec 2026)
+
+User: "build the model for the cat and also few other alien looking animals that hasn't been
+upgraded". The last animals made of balls with stick legs got clay models designed in the project
+(no blueprint). Numbers, pictures and the check: [evidence](../evidence/clay-small-animals-20261224/README.md).
+
+- **Source:** `scripts/characters/small_clay.gd` (shared: shapes, painting by a function, soft shade in
+  the folds, eyes, face, rig spec) and one short file per animal with only its shapes, colours and bones:
+  `cat_clay.gd`, `rabbit_clay.gd`, `field_mouse_clay.gd`. A new small animal is one more such file.
+- **Build:** `tools/build_small_clay.gd -- cat rabbit field_mouse`, then `tools/animal_far.gd -- cat_rig
+  rabbit_rig field_mouse_rig`. It meshes, lightens and rigs in one go into
+  `scenes/animals/<animal>_clay_rigged.scn` and `clay_meshes/<animal>_rig/`; there is no still display.
+  The two materials (matte clay, glossy eyes) are files of the shared palette. A rebuilt animal reaches
+  the town without a bake as long as its height and part names stay the same.
+- **Town:** base step `cat_rabbit_mouse_walk`, helper `_rigged_roamer()` (use it for any further swap):
+  same name, word, metas, home, facing, child index and shown height; a pick area round the new shape.
+- **Movement:** `clay_animator.gd` as it was. The cat and mouse walk; the rabbit hops (`hop`), its ears
+  swinging a little; the cat's and mouse's tails are three-bone chains.
+- The old `cat.tscn`, `rabbit.tscn` and `field_mouse.tscn` are deleted (git history).

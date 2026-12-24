@@ -43,8 +43,7 @@ const GAITS := {
 ## length for the aquatic animals, with a fixed minimum world height measured from the snake.
 ## The zoo animals are saved at these sizes in scenes/town/base.scn (moved here from the
 ## deleted startup pass world_refinements.gd, 6 Nov 2026); docs/evidence/part2/verify.gd checks them.
-## Since 11 Nov 2026 every zoo animal except the tiger, monkey, snake, horse, sheep, hen, cat,
-## rabbit, field mouse, turtle and fish is a clay model (base steps lion_clay_roams, clay_animals_roam).
+## Every zoo animal is a clay model since 24 Dec 2026 (docs/guides/ANIMAL_SYSTEM.md).
 ## Do not give every species the same dimensions or rescale the mascot pigs.
 const ANIMAL_HEIGHTS = {
     "Lion":1.95, "Tiger":2.1, "Bear":2.2, "Elephant":3.15, "Giraffe":4.4,
