@@ -103,7 +103,7 @@ const GROUND := {
 	"walk": [["Loop road sidewalks", "Curving neighborhood road"], 5],
 	"road": [["Curving neighborhood road"], 4],
 	"yard": [["Hospital parking", "School parking", "East delivery parking", "Police parking", "Airport parking", "Sports parking", "Restaurant parking", "Pizza and Burger parking", "Furniture parking", "Electronics parking", "Clothing parking", "Bank parking", "Bakery parking", "Warehouse parking", "Home garage drive", "Driveway", "*entrance connection"], 9],
-	"path": [["PublicGarden/*walk", "PublicGarden/*connection", "PublicGarden/*entrance", "PublicGarden/*promenade", "PublicGarden/*access"], 3],
+	"path": [["PublicGarden/*walk", "PublicGarden/*connection", "PublicGarden/*entrance", "PublicGarden/*promenade", "PublicGarden/*access", "PublicGarden/Garden walks"], 3],
 	"plaza": [["Statue plaza", "ParkZoo/ZooZones/Zoo path", "ParkZoo/ZooZones/Zoo cross path", "ParkZoo/ZooZones/Zoo plaza", "ParkZoo/Visitor walk"], 3],
 	"water": [["PublicGarden/Public Garden lagoon", "RelocatedSites/Home/Swimming pool"], 6],
 	"isle": [["PublicGarden/Lagoon island"], 3],
