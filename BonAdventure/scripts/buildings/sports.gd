@@ -9,7 +9,7 @@ extends RefCounted
 ## with its own pick area; repeated items reuse the vocabulary prefabs (scenes/props/vocabulary,
 ## models in sports_props.gd); shelving and table blockers are on FIGURE_LAYER (they stop the
 ## player but not the pointer), so goods on and in fixtures can all be clicked.
-const STEPS := ["interior_refit", "second_pass", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "bench_seats", "sports_hall", "calm_front"]
+const STEPS := ["interior_refit", "second_pass", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "facade_cleanup", "bench_seats", "sports_hall", "calm_front", "soft_roof"]
 
 const Art := preload("res://scripts/buildings/supermarket_products.gd")
 const Props := preload("res://scripts/buildings/sports_props.gd")
@@ -977,3 +977,7 @@ func sports_hall(town: Node3D, game) -> void:
 ## scripts/buildings/shop_fronts.gd).
 func calm_front(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/shop_fronts.gd").new().sports(town)
+
+## Soft tiled roof in the town's roof colours (24 Dec 2026; scripts/buildings/town_roofs.gd).
+func soft_roof(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/town_roofs.gd").unit(town, "sports")

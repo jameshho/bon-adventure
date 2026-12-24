@@ -14,7 +14,7 @@ extends RefCounted
 ## plan (docs/guides/TOWN_DESIGN_BRIEF.md, "School"): outer walls x -27.5..27.5, z -12.08..60.3;
 ## the hall runs x -1.8..1.8 between the classrooms, a corridor z 5.68..9.0 crosses the building,
 ## and the library's interior is the room x 15.57..27.5, z 9..24.3 (its outside is gone).
-const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2", "interior_finish", "ser_estar_poster", "library_turn", "family_board_glass", "bus_stop_seat", "reading_seats", "bus_stop_merge", "rail_solids", "high_seats", "school_refresh", "soft_canteen", "soft_rooms"]
+const STEPS := ["grammar_classroom", "coplanar_gaps", "coplanar_gaps_2", "glass_windows", "bigger_board", "science_room", "palette_snap", "campus_wings", "campus_rooms", "campus_grounds", "campus_sports", "campus_finish", "campus_swings", "campus_restroom_colours", "one_building_rooms", "one_building_ring", "one_building_look", "bus_to_town", "one_building_finish", "lighter_rounds", "one_building_details", "open_front", "taller_ceilings", "sports_hall", "library_move", "ground_up", "open_plan", "open_plan_glass", "open_plan_glass_2", "interior_finish", "ser_estar_poster", "library_turn", "family_board_glass", "bus_stop_seat", "reading_seats", "bus_stop_merge", "rail_solids", "high_seats", "school_refresh", "soft_canteen", "soft_rooms", "soft_roof", "unseen_faces"]
 
 ## Lana, the sheep teacher, under Buildings/School.
 const LANA := "TeacherLana"
@@ -2970,3 +2970,14 @@ func soft_canteen(town: Node3D, _game) -> void:
 ## Library, classrooms, nurse, corridor and canteen redrawn (23 Dec 2026: scripts/buildings/school_rooms.gd).
 func soft_rooms(town: Node3D, game) -> void:
 	preload("res://scripts/buildings/school_rooms.gd").new().build(town, game)
+
+## Soft tiled roof in the town's roof colours (24 Dec 2026; scripts/buildings/town_roofs.gd).
+func soft_roof(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/town_roofs.gd").unit(town, "school")
+
+## Faces nobody can see go out of the merged pieces and small ones join up, which pays for the roof
+## (24 Dec 2026; scripts/buildings/unseen_faces.gd).
+func unseen_faces(town: Node3D, _game) -> void:
+	const Unseen := preload("res://scripts/buildings/unseen_faces.gd")
+	Unseen.trim(town, [town.get_node("Buildings/School")])
+	Unseen.gather(town, town.get_node("Buildings/School"))

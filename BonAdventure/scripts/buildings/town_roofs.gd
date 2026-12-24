@@ -9,28 +9,28 @@ const Seaside := preload("res://scripts/buildings/seaside.gd")
 
 ## part: where the new mesh hangs (Main's Apartment). fields: [x0, z0, x1, z1, top of the slab, tint].
 ## paint: old colour -> new for the pieces above `above`. lights: skylights [x, y, z].
-## chimneys: [x, y, z, tint].
+## chimneys: [x, y, z, tint]. tile: tile size where the usual one is too many.
 const TOWN := {
-	"school": {"part": "Buildings/School", "above": 2.4, "paint": {"7d2a3a": "c98a78"},
+	"school": {"part": "Buildings/School", "above": 2.4, "tile": 4.2, "paint": {"7d2a3a": "c98a78"},
 		"fields": [[-17.8, 220.8, 37.8, 242.3, 6.34, "c98a78"], [-17.8, 242.3, -3.4, 255.7, 6.34, "c98a78"],
 			[-17.8, 255.7, -3.4, 293.8, 8.84, "c17f6e"], [25.5, 242.3, 37.8, 277.0, 6.34, "c98a78"],
 			[-3.4, 265.1, 25.5, 277.0, 6.34, "c98a78"], [-3.4, 277.0, 37.8, 293.8, 8.84, "c17f6e"]],
-		"lights": [[0, 6.34, 227], [20, 6.34, 227], [10, 6.34, 236.5], [6, 8.84, 281.5], [28, 8.84, 281.5]]},
+		"lights": [[0, 6.34, 227], [20, 6.34, 227], [17, 8.84, 281.5]]},
 	"police": {"part": "RelocatedSites/Police", "above": 5.6, "paint": {"2f4a78": "7d9abb", "789fc1": "6484a8"},
 		"fields": [[-161.3, 69.7, -138.7, 90.3, 6.01, "7d9abb"]], "lights": [[-150, 6.01, 74], [-150, 6.01, 86]]},
-	"supermarket": {"part": "RelocatedSites/Supermarket", "above": 5.7, "paint": {"5b6670": "9db896"},
-		"fields": [[-159.3, 112.7, -132.7, 139.3, 6.01, "9db896"]],
+	"supermarket": {"part": "RelocatedSites/Supermarket", "above": 5.7, "paint": {"5b6670": "e4cd8c"},
+		"fields": [[-159.3, 112.7, -132.7, 139.3, 6.01, "e4cd8c"]],
 		"lights": [[-152, 6.01, 119], [-140, 6.01, 119], [-152, 6.01, 133], [-140, 6.01, 133]]},
-	"sports": {"part": "Buildings/SportsStore", "above": 4.5, "paint": {"2f8a3a": "8dbb8b"},
-		"fields": [[88.8, 229.8, 103.2, 254.1, 4.79, "8dbb8b"]], "lights": [[96, 4.79, 235.5], [96, 4.79, 248.5]]},
-	"furniture": {"part": "Buildings/FurnitureStore", "above": 4.55, "paint": {"16536a": "78aaa8"}, "only": "Roof",
-		"fields": [[114.3, 227.8, 137.7, 253.2, 4.79, "78aaa8"]], "lights": [[120, 4.79, 234], [132, 4.79, 234], [120, 4.79, 247], [132, 4.79, 247]]},
+	"sports": {"part": "Buildings/SportsStore", "above": 4.5, "paint": {"2f8a3a": "94c396"},
+		"fields": [[88.8, 229.8, 103.2, 254.1, 4.79, "94c396"]], "lights": [[96, 4.79, 235.5], [96, 4.79, 248.5]]},
+	"furniture": {"part": "Buildings/FurnitureStore", "above": 4.55, "paint": {"16536a": "80bab4"}, "only": "Roof", "tile": 2.9,
+		"fields": [[114.3, 227.8, 137.7, 253.2, 4.79, "80bab4"]], "lights": [[120, 4.79, 234], [132, 4.79, 247]]},
 	"bakery": {"part": "Buildings/BakeryCafe", "above": 4.5, "paint": {"b8463a": "dda184"},
 		"fields": [[125.8, 158.8, 148.1, 173.1, 4.79, "dda184"]], "chimneys": [[143, 4.7, 169.5, "c9735c"]]},
-	"clothing": {"part": "Buildings/ClothingStore", "above": 5.2, "paint": {"b44a6a": "d99bab"},
-		"fields": [[-144.9, 158.1, -129.1, 169.9, 5.45, "d99bab"]], "lights": [[-140.5, 5.45, 160.8]]},
-	"electronics": {"part": "Buildings/ElectronicsStore", "above": 5.2, "paint": {"2a6aa8": "76a5cd"},
-		"fields": [[125.0, 130.9, 141.0, 143.1, 5.5, "76a5cd"]], "lights": [[137, 5.5, 133.8]]},
+	"clothing": {"part": "Buildings/ClothingStore", "above": 5.2, "paint": {"b44a6a": "d794a6"},
+		"fields": [[-144.9, 158.1, -129.1, 169.9, 5.45, "d794a6"]], "lights": [[-140.5, 5.45, 160.8]]},
+	"electronics": {"part": "Buildings/ElectronicsStore", "above": 5.2, "paint": {"2a6aa8": "88b8dd"},
+		"fields": [[125.0, 130.9, 141.0, 143.1, 5.5, "88b8dd"]], "lights": [[137, 5.5, 133.8]]},
 	"hospital": {"part": "Buildings/Hospital", "above": 16.0, "paint": {"87a7a5": "a3c9bd", "ff9b8a": "e8a594"},
 		"fields": [[55.8, 220.8, 74.2, 225.6, 16.92, "a3c9bd"], [55.8, 238.8, 74.2, 253.3, 16.92, "a3c9bd"]]},
 	"airport": {"part": "Airport", "above": 6.9, "paint": {"3f7c9d": "86b4ca", "b8463a": "d07c66"}, "only": "none",
@@ -79,7 +79,7 @@ static func unit(town: Node3D, title: String) -> void:
 		kit.begin()
 		for f in plan.fields:
 			var field := Rect2(f[0], f[1], f[2] - f[0], f[3] - f[1])
-			var tile := 2.4 if field.get_area() > 300.0 else 1.9   # bigger tiles on the big slabs keep the files small
+			var tile: float = plan.get("tile", 2.4 if field.get_area() > 300.0 else 1.9)   # bigger tiles on the big slabs keep the files small
 			Roofs.tiles(kit, field, f[4] + .02, 0.0, Color(f[5]), tile, tile)
 		for l in plan.get("lights", []):
 			Roofs.skylight(kit, Vector3(l[0], l[1], l[2]))

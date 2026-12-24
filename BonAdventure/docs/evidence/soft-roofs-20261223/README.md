@@ -30,4 +30,12 @@ Runtime resources 633, rooftops 261, building access 501, compact layout 575, ma
 ## Baked in the repository, group by group (24 Dec 2026)
 - Alta Cocina, burger, taquería, bakery: committed with the lighter base step.
 - Chapel, mystery house, barn, bank, police, hospital, warehouse, airport, on their redrawn insides: 28 views, draws the same in 26 (one +1 and one +3, most likely moving things), triangles up to +1.8% (one view without a changed building read +2.8%).
-- Still to come: school, supermarket, electronics, sports, furniture, clothing.
+- Supermarket, electronics, sports, furniture, clothing and school, on their new fronts and rooms, in colours picked to go with the new walls: [shops](roofs-5.jpg), [shops and school](roofs-6.jpg). These replace the trial pictures of the same buildings in roofs-1 and roofs-2.
+
+## Last group: numbers (phone mode, scenes just before → with the roof)
+- From the air and the street, 12 views: draws the same or up to 10 fewer; triangles +0.2 to +1.3%.
+- Inside the five shops, 38 views: draws the same or fewer in 37 (`el7_high` +2); triangles at most +0.9%, except `fu9_front` (+0.5% in one run, +2.2% in the next). School, 14 views: draws the same or fewer in 12 (two +1), triangles at most +2.0%.
+- Furniture inside: `fu1` -1.2%, `fu2` -1.9%, `fu3` -1.0%, `fu6` -4.7%, `fu4` and `fu7` within 0.05%, `fu5` +0.1%. Against the time before the new fronts `fu1`, `fu3` and `fu6` are still 7 to 9% up; `fu2` is back under 5%.
+- Files: furniture 840,745 → 836,367, school 4,516,357 → 4,516,044; the other four grow 0.8 to 2.3%. `outside/school.scn` 654,594 → 748,847.
+- How furniture and school pay for it: `scripts/buildings/unseen_faces.gd` takes out faces nobody can see and joins small pieces of one material; the furniture front is a piece of its own, not drawn when it is behind you. Bigger tiles on both.
+- Checks: rooftops 255, building access 501, compact layout 574, runtime resources 568, map facades, seats and swan boats, building lookup, vehicle boarding 131: 0 failures; interaction passes. Sitting has the same 2 failures with and without the roofs ("blocked exits retain seated state"). Vocabulary categories cannot run: it looks for `scenes/buildings`, which is not there. `verify.gd`: only the supermarket's walkway changed.

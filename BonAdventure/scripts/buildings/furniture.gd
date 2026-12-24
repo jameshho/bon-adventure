@@ -7,7 +7,7 @@ extends RefCounted
 ## islands and the salesperson.
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- furniture
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["showroom_tidy", "coplanar_gaps", "coplanar_gaps_2", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "showroom_seats", "showroom_seat_words", "sofa_pick_box", "soft_office_chairs", "showroom_rooms", "calm_front"]
+const STEPS := ["showroom_tidy", "coplanar_gaps", "coplanar_gaps_2", "shop_row_style", "palette_snap", "exterior_pass", "exterior_sides", "showroom_seats", "showroom_seat_words", "sofa_pick_box", "soft_office_chairs", "showroom_rooms", "calm_front", "soft_roof", "unseen_faces"]
 
 const Y0 := .03
 const FIGURE_LAYER: int = preload("res://scripts/characters/house_characters.gd").FIGURE_LAYER
@@ -274,3 +274,18 @@ func showroom_rooms(town: Node3D, game) -> void:
 ## scripts/buildings/shop_fronts.gd).
 func calm_front(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/shop_fronts.gd").new().furniture(town)
+
+## Soft tiled roof in the town's roof colours (24 Dec 2026; scripts/buildings/town_roofs.gd).
+func soft_roof(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/town_roofs.gd").unit(town, "furniture")
+
+## Faces nobody can see go out of the merged pieces, and the street front becomes a piece of its own, so
+## it is not drawn behind the player: the roof adds nothing to the file or the rooms
+## (24 Dec 2026; scripts/buildings/unseen_faces.gd).
+func unseen_faces(town: Node3D, _game) -> void:
+	const Unseen := preload("res://scripts/buildings/unseen_faces.gd")
+	var store := town.get_node("Buildings/FurnitureStore") as Node3D
+	var front := town.get_node("Map facades/FURNITURE") as Node3D
+	Unseen.trim(town, [store, front])
+	Unseen.gather(town, store)
+	Unseen.split(town, front.find_child("Baked shell 2", true, false), 2, 228.4)

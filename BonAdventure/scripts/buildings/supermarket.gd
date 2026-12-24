@@ -4,7 +4,7 @@ extends RefCounted
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- supermarket
 ## Never rename or remove a baked step (add a new one that undoes it).
 ## Record: docs/guides/TOWN_DESIGN_BRIEF.md "Supermarket product art — 8 November 2026".
-const STEPS := ["product_models", "fixture_finish", "checkout_props", "seafood_ice", "surface_gaps", "coplanar_gaps", "coplanar_gaps_2", "coplanar_envelope", "glass_windows", "tutorial_fruit", "world_signs", "clear_sections", "compact_layout", "clay_products", "real_windows", "price_sign", "storage_room", "palette_snap", "clerk_inside", "exterior_pass", "exterior_sides", "market_plaque", "market_plaque_2", "market_plaque_3", "market_hall", "calm_front"]
+const STEPS := ["product_models", "fixture_finish", "checkout_props", "seafood_ice", "surface_gaps", "coplanar_gaps", "coplanar_gaps_2", "coplanar_envelope", "glass_windows", "tutorial_fruit", "world_signs", "clear_sections", "compact_layout", "clay_products", "real_windows", "price_sign", "storage_room", "palette_snap", "clerk_inside", "exterior_pass", "exterior_sides", "market_plaque", "market_plaque_2", "market_plaque_3", "market_hall", "calm_front", "soft_roof", "joined_paths"]
 const Products = preload("res://scripts/buildings/supermarket_products.gd")
 const WorldSign = preload("res://scripts/world/world_sign.gd")
 const INTERIOR := "RelocatedSites/Supermarket/MarketInterior"
@@ -1172,3 +1172,11 @@ func market_hall(town: Node3D, game) -> void:
 ## scripts/buildings/shop_fronts.gd).
 func calm_front(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/shop_fronts.gd").new().supermarket(town)
+
+## Soft tiled roof in the town's roof colours (24 Dec 2026; scripts/buildings/town_roofs.gd).
+func soft_roof(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/town_roofs.gd").unit(town, "supermarket")
+
+## A loose paving strip outside, tidied (user, 24 Dec 2026: no odd paths; scripts/buildings/town_roofs.gd).
+func joined_paths(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/town_roofs.gd").supermarket_paths(town)
