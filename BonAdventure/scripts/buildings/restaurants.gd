@@ -4,7 +4,7 @@ extends RefCounted
 ## Alta Cocina alone; Pizza and Burger and the taquería are the units `burger` and `taqueria`.
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- restaurants
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "dining_room_refresh", "pizza_burger_refit", "coplanar_gaps", "coplanar_gaps_2", "dining_game_tables", "glass_windows", "glass_windows_2", "fine_dining_dark_glass", "fine_dining_dark_glass_2", "fine_dining_real_windows", "fine_dining_real_windows_2", "fine_dining_real_windows_3", "fine_dining_single_glass", "fine_dining_single_glass_2", "facade_sign_padding", "pizza_burger_door", "taqueria_tray", "door_sounds", "palette_snap", "own_buildings", "exterior_base", "kitchen_and_outside_finish", "dining_chair_seats", "customer_chair", "soft_chairs", "chef_kitchen"]
+const STEPS := ["solid_roofs", "dining_room_refresh", "pizza_burger_refit", "coplanar_gaps", "coplanar_gaps_2", "dining_game_tables", "glass_windows", "glass_windows_2", "fine_dining_dark_glass", "fine_dining_dark_glass_2", "fine_dining_real_windows", "fine_dining_real_windows_2", "fine_dining_real_windows_3", "fine_dining_single_glass", "fine_dining_single_glass_2", "facade_sign_padding", "pizza_burger_door", "taqueria_tray", "door_sounds", "palette_snap", "own_buildings", "exterior_base", "kitchen_and_outside_finish", "dining_chair_seats", "customer_chair", "soft_chairs", "chef_kitchen", "dining_room_soft"]
 
 ## Alta Cocina dining room (Restaurants/Pizza, local frame): inside faces of the walls at
 ## x = ±14.70 and z = ±7.70, floor y .09, ceiling y 6.44. Front wall (entrance, z < 0) has the
@@ -1247,3 +1247,7 @@ func soft_chairs(town: Node3D, _game) -> void:
 ## The kitchen redrawn (user, 23 Dec 2026: scripts/buildings/chef_kitchen.gd).
 func chef_kitchen(town: Node3D, game) -> void:
 	preload("res://scripts/buildings/chef_kitchen.gd").new().build(town, game)
+
+## The dining room and the front in the kitchen's colours (user, 23 Dec 2026: scripts/buildings/alta_dining.gd).
+func dining_room_soft(town: Node3D, game) -> void:
+	preload("res://scripts/buildings/alta_dining.gd").new().build(town, game)

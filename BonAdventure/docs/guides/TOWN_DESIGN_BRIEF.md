@@ -5069,6 +5069,9 @@ same day, **not yet reviewed**. It replaces the kitchen row of the
 doors stay where they were. Code: `scripts/buildings/chef_kitchen.gd`;
 [pictures, cost and checks](../evidence/chef-kitchen-20261223/README.md).
 
+24 December 2026 (built, not yet reviewed): the three dining rooms, the café and their fronts follow the same look:
+[pictures, cost and checks](../evidence/eat-20261223/README.md).
+
 - **Focal point:** the cobalt cooker under a cream plaster hood, straight behind the chef and framed by the pass from the dining room.
 - **Colours:** sea-green cupboards, honey wood worktops, brass knobs, white glazed tiles, terracotta floor in one tone (no pattern).
 - **Open space:** the middle of the room stays empty; everything stands along the walls or on the island.

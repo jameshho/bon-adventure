@@ -143,6 +143,10 @@ pizza oven, a farm sink, a pantry, a plate dresser and a plain terracotta floor,
 23 Dec (not yet reviewed): Nina and Paco eat at Pizza and Burger, Tito and Clara at the taquería; say hello and they say what
 they are eating ([record](../evidence/cafe-friends-20261223/README.md)).
 
+24 Dec (not yet reviewed): the dining rooms and fronts of all three are redrawn to match the new kitchen: a sea-green bar with
+arched shelves in Alta Cocina, a coral counter and white pizza oven in Pizza and Burger, cream walls, papel picado and a tiled bar in
+the Taquería ([before/after and numbers](../evidence/eat-20261223/README.md)).
+
 [Alta Cocina](../guides/TOWN_DESIGN_BRIEF.md#alta-cocina-italian-remodel-and-plush-staff--1-november-2026) ·
 [Pizza and Burger](../guides/TOWN_DESIGN_BRIEF.md#restaurants-and-police-relocation--28-october-2026) ·
 [Taquería](../guides/TOWN_DESIGN_BRIEF.md#mexican-restaurant-taquería--28-october-2026)
@@ -163,6 +167,9 @@ Since 23 Nov the five table words (*breakfast*, *lunch*, *dinner*, *food*, *coff
 Since 15 Dec the outside is finished all round: the two sides have high windows over a pale coral band; at the back a closed kitchen door, a lamp, a vent, a meter box and a bin store. The windows are blind (dark glass) and the doors never open, so nothing looks into the building ([before](../evidence/exterior-sides-20261215/before-bakery.jpg), [after](../evidence/exterior-sides-20261215/after-bakery.jpg), [notes](../evidence/exterior-sides-20261215/NOTES.md); not yet reviewed).
 
 23 Dec (not yet reviewed): Lola and Hugo sit at the tables and say what they are eating ([record](../evidence/cafe-friends-20261223/README.md)).
+
+24 Dec (not yet reviewed): the room and front are redrawn: rose counter with arches, sea-green cupboards and coffee machine, wooden
+floor, rounded awnings ([before/after](../evidence/eat-20261223/cafe.jpg), [numbers](../evidence/eat-20261223/README.md)).
 
 ## Sports store
 
