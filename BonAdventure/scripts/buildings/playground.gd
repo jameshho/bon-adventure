@@ -3,7 +3,7 @@ extends RefCounted
 ## playground unit (scenes/town/playground.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- playground
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "palette_snap"]
+const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "palette_snap", "sunny_ground"]
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
 func solid_roofs(town: Node3D, _game) -> void:
@@ -30,3 +30,11 @@ func coplanar_gaps_2(town: Node3D, _game) -> void:
 ## docs/evidence/pastel-20261125/).
 func palette_snap(town: Node3D, _game) -> void:
 	preload("res://scripts/buildings/palette_snap.gd").snap(town, "playground")
+
+## Warm play sand instead of dark brown bark, so the swings and slides stand out (23 Dec 2026). Colours only.
+func sunny_ground(town: Node3D, _game) -> void:
+	var ground := town.get_node("RelocatedSites/Playground/Playground equipment/Playground safety surface") as MeshInstance3D
+	var sand := ground.material_override.duplicate() as ShaderMaterial
+	for paint in [["base_color", "f0cf93"], ["light_color", "f7deae"], ["shade_color", "dfb87a"]]:
+		sand.set_shader_parameter(paint[0], Color(paint[1]))
+	ground.material_override = sand

@@ -35,6 +35,40 @@ static func paint_merged(town: Node3D, part: Node, rules: Dictionary, where: Cal
 		changed += touched
 	return changed
 
+## Moves the corners of the merged meshes under `part` that lie in `box` (town coordinates): `to` gets a
+## corner and returns its new place. Returns the corners moved.
+static func move_merged(town: Node3D, part: Node, box: AABB, to: Callable, kinds := ["shell"]) -> int:
+	var to_town := town.global_transform.affine_inverse()
+	var moved := 0
+	for node: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
+		if not node.get_meta("baked_merge", "") in kinds or not node.mesh is ArrayMesh:
+			continue
+		var pose := to_town * node.global_transform
+		var back := pose.affine_inverse()
+		var mesh := node.mesh as ArrayMesh
+		var copy := ArrayMesh.new()
+		var here := 0
+		for s in mesh.get_surface_count():
+			var arrays := mesh.surface_get_arrays(s)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for i in points.size():
+				var at := pose * points[i]
+				if box.has_point(at):
+					points[i] = back * (to.call(at) as Vector3)
+					here += 1
+			arrays[Mesh.ARRAY_VERTEX] = points
+			copy.add_surface_from_arrays(mesh.surface_get_primitive_type(s), arrays, [], {}, mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+			copy.surface_set_material(s, mesh.surface_get_material(s))
+		if here > 0:
+			var overrides := []
+			for s in node.get_surface_override_material_count():
+				overrides.append(node.get_surface_override_material(s))
+			node.mesh = copy
+			for s in overrides.size():
+				node.set_surface_override_material(s, overrides[s])
+			moved += here
+	return moved
+
 static func _paint(arrays: Array, pose: Transform3D, rules: Dictionary, where: Callable) -> int:
 	if arrays[Mesh.ARRAY_COLOR] == null:
 		return 0

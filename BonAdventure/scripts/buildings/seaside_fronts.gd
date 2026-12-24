@@ -118,6 +118,22 @@ func airport(town: Node3D) -> void:
 	finish("Airport entrance roof")
 	roof_solid(Vector3(low_x + 1.0, 4.3, 231.3), Vector3(width - 2.0, .85, depth))
 
+## The arched roof hid the airport's name from the car park (23 Dec 2026): the arch is flatter now, and the
+## one odd teal window has the colour of the other panes.
+func airport_sign_clear(town: Node3D) -> void:
+	const EAVE := 4.31
+	var front: Node3D = town.get_node("Map facades/AIRPORT")
+	var n := Seaside.move_merged(town, front, AABB(Vector3(-99.6, EAVE, 231.1), Vector3(7.2, 1.2, 4.7)),
+			func(at: Vector3) -> Vector3: return Vector3(at.x, EAVE + (at.y - EAVE) * .3, at.z), ["shell", "room"])
+	assert(n > 0, "airport_sign_clear: no roof found")
+	paint(town, "Map facades/AIRPORT", {"3a8f9e": Color(.45, .56, .63)})
+	holder = front.get_node("Seaside entrance")
+	var old := holder.get_node("RoofSolid")
+	holder.remove_child(old)
+	old.free()
+	roof_solid(Vector3(-98.4, 4.2, 231.3), Vector3(4.8, .38, 4.4))
+	print("seaside_fronts: airport arch lowered, %d corners" % n)
+
 func bank(town: Node3D) -> void:
 	var front := start(town, "Map facades/BANK")
 	var walls := outside([Rect2(126.5, 101.98, 23.3, 12.04)])
