@@ -2,7 +2,7 @@
 extends Node3D
 ## Stylized low-poly tree, one scene per species under scenes/props/nature/species/.
 ## Most foliage uses shared SphereMesh/BoxMesh resources for garden batching.
-## Willow strands use three static ArrayMeshes; wood cylinders draw directly.
+## All willows share two static ArrayMeshes; wood cylinders draw directly.
 ## Geometry is rebuilt in _ready and never saved into the scene (no owner).
 ## Nominal heights are about 7 town units; callers scale the root uniformly.
 
@@ -30,6 +30,7 @@ const BARK := Color("7a5a43")
 static var _materials := {}
 static var _spheres := {}
 static var _woods := {}
+static var _willow_parts := []      # [wood mesh, leaf mesh, their material]
 var _rng := RandomNumberGenerator.new()
 var _crown := AABB()
 
@@ -274,104 +275,108 @@ func _palm(body: Node3D) -> void:
         var basis := Basis(Vector3.UP, -a) * Basis(Vector3.FORWARD, -droop)
         _leaf(body, top + basis * Vector3(1.4, 0, 0), Vector3(3.0, 0.08, 1.0), Color(greens[i % 2]), basis)
 
+## The big willow of the Public Garden (user, 23 Dec 2026): a sturdy trunk that leans towards +X (the
+## water; public_garden.gd turns it), a round crown and long curtains of leaves that end just above the
+## water on that side and above head height on the other. Two meshes for all willows together (wood and
+## leaves, colours in the vertices), so each tree is two instanced draws.
 func _willow(body: Node3D) -> void:
-    # Sunlit lime domes of fat drooping strands over a forked trunk; [0] tints inner tiers.
-    var greens: Array = [["4f7f2c", "6fa23a", "8bbb47"], ["4a782a", "679a37", "82b343"], ["568631", "78a940", "94c24f"]][profile]
-    var sides: int = [6, 5, 7][profile]
-    _trunk(body, 3.3, 0.42)
-    var fork := Vector3(0, 3.0, 0)
-    # [centre, dome radius, lowest hem height]; one crown cluster plus a ring of side clusters.
-    var clusters: Array = [[Vector3(0.2, 6.7, -0.1), 1.6, 3.4]]
-    for i in range(sides):
-        var a := TAU * i / sides + _rng.randf_range(-.25, .25)
-        var reach := _rng.randf_range(2.4, 3.1)
-        clusters.append([Vector3(cos(a) * reach, _rng.randf_range(4.8, 6.1), sin(a) * reach), _rng.randf_range(1.3, 1.65), _rng.randf_range(1.0, 2.4)])
-    # One static mesh per shade: no per-leaf nodes, transparency or processing.
-    var tools: Array[SurfaceTool] = []
-    var counts := [0, 0, 0]
-    for shade in range(3):
-        tools.append(SurfaceTool.new())
-        tools[shade].begin(Mesh.PRIMITIVE_TRIANGLES)
-    for cluster in clusters:
-        var centre: Vector3 = cluster[0]
-        var radius: float = cluster[1]
-        var bottom: float = cluster[2]
-        var elbow := fork.lerp(centre, .5) + Vector3(0, .35, 0)
-        _wood(body, fork, elbow, .2, BARK, .8)
-        _wood(body, elbow, centre - Vector3(0, radius * .3, 0), .16, BARK, .55)
-        var outward := Vector3(centre.x, 0, centre.z)
-        var tilt := Basis() if outward.length() < .5 else Basis(Vector3.UP.cross(outward).normalized(), .22)
-        # Shallow cap hides where the strands meet at the top of each dome.
-        _lobe(body, centre + tilt * Vector3(0, radius * .58, 0), Vector3(1.2, .5, 1.2) * radius, Color(greens[2]), tilt.get_euler() * 180.0 / PI)
-        var strands := int(radius * 7.5)
-        # Outer tier forms the dome and long curtain; a shorter, darker inner tier fills gaps.
-        for tier in range(2):
-            var n := strands if tier == 0 else strands / 2
-            for f in range(n):
-                var a := TAU * (f + .5 * tier) / n + _rng.randf_range(-.08, .08)
-                var radial := Vector3(cos(a), 0, sin(a))
-                var shrink := 1.0 if tier == 0 else .7
-                var start := deg_to_rad(_rng.randf_range(8, 22) if tier == 0 else _rng.randf_range(35, 45))
-                var bend := deg_to_rad(_rng.randf_range(100, 116) if tier == 0 else 80.0)
-                var shade := 0 if tier == 1 else _rng.randi_range(1, 2)
-                var path := PackedVector3Array()
-                for k in range(7):
-                    var phi := lerpf(start, bend, k / 6.0)
-                    path.append(radial * sin(phi) * radius * shrink + Vector3.UP * cos(phi) * radius * .7)
-                var rim := path[6]
-                var hang := maxf(.6, (centre.y + rim.y - bottom - tier * .6) * _rng.randf_range(.6, 1.0))
-                # Strands facing the trunk stay short so limbs show between clusters.
-                if outward.length() > .5 and radial.dot(-outward.normalized()) > .3: hang *= .4
-                for k in range(1, 9):
-                    var s := k / 8.0
-                    path.append(rim + radial * radius * .18 * s + Vector3.DOWN * hang * s)
-                for k in range(path.size()):
-                    path[k] = centre + tilt * path[k]
-                counts[shade] = _willow_strand(tools[shade], counts[shade], path, tilt * Vector3(-sin(a), 0, cos(a)), radius * _rng.randf_range(.24, .29))
-    for shade in range(3):
-        var foliage := MeshInstance3D.new()
-        foliage.name = "Hanging strands " + str(shade)
-        foliage.mesh = tools[shade].commit()
-        foliage.material_override = shared_material(Color(greens[shade]))
-        body.add_child(foliage)
+    if _willow_parts.is_empty(): _build_willow()
+    var trunk := Node3D.new()
+    trunk.name = "Trunk"
+    trunk.set_meta("word_key", "tree")
+    body.add_child(trunk)
+    var solid := StaticBody3D.new()
+    solid.name = "Body"
+    solid.collision_layer = 1
+    solid.collision_mask = 0
+    var shape := CollisionShape3D.new()
+    var cylinder := CylinderShape3D.new()
+    cylinder.radius = 0.38
+    cylinder.height = 3.2
+    shape.shape = cylinder
+    shape.transform = Transform3D(Basis(Vector3.BACK, -0.32), Vector3(0.5, 1.5, 0))
+    solid.add_child(shape)
+    trunk.add_child(solid)
+    for entry in [["Wood", trunk, 0], ["Hanging strands", body, 1]]:
+        var view := MeshInstance3D.new()
+        view.name = entry[0]
+        view.mesh = _willow_parts[entry[2]]
+        view.material_override = _willow_parts[2]
+        entry[1].add_child(view)
+    _crown = (_willow_parts[1] as ArrayMesh).get_aabb()
 
-## Smooth, slightly flattened tube along path with rounded ends; returns the new vertex count.
-func _willow_strand(st: SurfaceTool, base: int, path: PackedVector3Array, side: Vector3, width: float) -> int:
-    var centres: Array[Vector3] = []
-    var radii: Array[float] = []
-    var caps: Array[float] = []
-    var head := (path[0] - path[1]).normalized()
-    var tail := (path[-1] - path[-2]).normalized()
-    for c in range(3, 0, -1):
-        centres.append(path[0] + head * width * .5 * sin(c * PI / 6.0))
-        radii.append(width * .75 * cos(c * PI / 6.0))
-        caps.append(-sin(c * PI / 6.0))
-    for k in range(path.size()):
-        centres.append(path[k])
-        var t := k / float(path.size() - 1)
-        radii.append(width * (.75 + .25 * sin(minf(t * 3.0, 1.0) * PI * .5)) * (1.0 - .25 * t * t))
-        caps.append(0.0)
-    for c in range(1, 4):
-        centres.append(path[-1] + tail * width * .7 * sin(c * PI / 6.0))
-        radii.append(width * .75 * cos(c * PI / 6.0))
-        caps.append(sin(c * PI / 6.0))
-    for j in range(centres.size()):
-        var tangent := (centres[mini(j + 1, centres.size() - 1)] - centres[maxi(j - 1, 0)]).normalized()
+static func _build_willow() -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 41
+    var look := StandardMaterial3D.new()
+    look.vertex_color_use_as_albedo = true
+    look.vertex_color_is_srgb = true
+    look.roughness = 0.9
+    var wood = load("res://scripts/buildings/monument_plaza.gd").Geo.new()
+    wood.color = BARK
+    var fork := Vector3(0.95, 2.9, 0)
+    wood.loft([Vector3(0, -0.15, 0), Vector3(0.05, 0.25, 0), Vector3(0.22, 0.9, 0), Vector3(0.55, 1.9, 0), fork, Vector3(1.2, 3.5, 0)],
+        [Vector2(0.6, 0.6), Vector2(0.45, 0.45), Vector2(0.36, 0.36), Vector2(0.32, 0.32), Vector2(0.33, 0.33), Vector2(0.2, 0.2)], Vector3.RIGHT, 10)
+    for i in 5:
+        var a := TAU * i / 5.0 + 0.4
+        var out := Vector3(cos(a), 0, sin(a))
+        wood.loft([out * 0.25 + Vector3.UP * 0.35, out * 0.6 + Vector3.UP * 0.08, out * 0.95 + Vector3.DOWN * 0.08], [Vector2(0.17, 0.2), Vector2(0.13, 0.12), Vector2(0.05, 0.05)], Vector3.UP, 6)
+    for i in 6:
+        var a := TAU * i / 6.0 + 0.2
+        var out := Vector3(cos(a), 0, sin(a))
+        wood.loft([fork + Vector3.DOWN * 0.15, fork + out * 0.7 + Vector3.UP * 0.75, fork + out * 1.7 + Vector3.UP * 1.5], [Vector2(0.18, 0.18), Vector2(0.13, 0.13), Vector2(0.07, 0.07)], Vector3.BACK, 6)
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var count := 0
+    var middle := Vector3(1.0, 4.1, 0)
+    # [strands, dome size, top, first colour (crown), second (middle), third (tips), thickness, first angle]
+    for tier in [[40, 3.25, 2.65, "a3c853", "7fae3f", "a9cc5c", 0.30, 12.0], [30, 2.75, 2.35, "86b244", "659638", "8ab84a", 0.30, 20.0], [16, 1.9, 1.9, "6f9f3c", "527f32", "638f38", 0.34, 20.0]]:
+        for i in tier[0]:
+            var a: float = TAU * (i + rng.randf_range(-0.2, 0.2)) / tier[0]
+            var out := Vector3(cos(a), 0, sin(a))
+            var wave := 1.0 + 0.09 * sin(a * 5.0 + 0.8) + rng.randf_range(-0.04, 0.04)
+            var reach: float = tier[1] * wave
+            var start := deg_to_rad(tier[7] + rng.randf_range(-6.0, 10.0))
+            var path := PackedVector3Array()
+            for k in 6:
+                var phi := lerpf(start, PI * 0.5, k / 5.0)
+                path.append(middle + out * sin(phi) * reach + Vector3.UP * cos(phi) * tier[2] * wave)
+            # The water side hangs almost to the water, the land side stays above head height.
+            var low := smoothstep(-0.1, 0.55, cos(a))
+            var hem := lerpf(rng.randf_range(2.1, 2.9), rng.randf_range(0.3, 1.1), low)
+            var rim := path[-1]
+            for k in range(1, 7):
+                var t := k / 6.0
+                path.append(rim + out * (0.22 * sin(t * PI * 0.6)) + Vector3.DOWN * (rim.y - hem) * t)
+            count = _willow_strand(st, count, path, Vector3(-sin(a), 0, cos(a)), tier[6] * rng.randf_range(0.88, 1.1),
+                [Color(tier[3]), Color(tier[4]), Color(tier[5])], rng.randf_range(-0.05, 0.05), middle)
+    _willow_parts = [wood.commit(), st.commit(), look]
+
+## Smooth, slightly flat lock of leaves along path, thick at the crown and thin at its tip; the shading
+## leans to the crown's own roundness so that neighbours flow together. Returns the new vertex count.
+static func _willow_strand(st: SurfaceTool, base: int, path: PackedVector3Array, side: Vector3, width: float, tints: Array, tone: float, middle: Vector3) -> int:
+    const SIDES := 6
+    var last := path.size() - 1
+    for k in path.size():
+        var t := k / float(last)
+        var tangent := (path[mini(k + 1, last)] - path[maxi(k - 1, 0)]).normalized()
         var out := side.cross(tangent).normalized()
-        var cap := head if caps[j] < 0 else tail
-        for q in range(8):
-            var angle := TAU * q / 8.0
-            var around := (side * cos(angle) + out * sin(angle) / .7).normalized()
-            st.set_normal((around * cos(asin(absf(caps[j]))) + cap * absf(caps[j])).normalized())
-            st.add_vertex(centres[j] + (side * cos(angle) + out * sin(angle) * .7) * radii[j])
-        _grow_crown(AABB(centres[j] - Vector3.ONE * radii[j], Vector3.ONE * radii[j] * 2.0))
-    for j in range(centres.size() - 1):
-        for q in range(8):
-            var a := base + j * 8 + q
-            var b := base + j * 8 + (q + 1) % 8
-            for index in [a, b, a + 8, b, b + 8, a + 8]:
-                st.add_index(index)
-    return base + centres.size() * 8
+        var r := width * (0.45 if k == 0 else 1.0) * (1.0 - 0.45 * smoothstep(0.35, 0.95, t)) * (0.12 if k == last else 1.0)
+        var tint: Color = (tints[0] as Color).lerp(tints[1], smoothstep(0.1, 0.55, t)).lerp(tints[2], smoothstep(0.6, 1.0, t))
+        tint = tint.lightened(tone) if tone > 0.0 else tint.darkened(-tone)
+        var dome := Vector3(path[k].x - middle.x, maxf(path[k].y - middle.y, 0.0) * 1.5, path[k].z - middle.z).normalized()
+        for q in SIDES:
+            var angle := TAU * q / SIDES
+            var around := (side * cos(angle) + out * sin(angle)).normalized()
+            st.set_color(tint)
+            st.set_normal((around * 0.75 + dome * 0.6).normalized())
+            st.add_vertex(path[k] + (side * cos(angle) + out * sin(angle) * 0.7) * r)
+    for k in last:
+        for q in SIDES:
+            var a := base + k * SIDES + q
+            var b := base + k * SIDES + (q + 1) % SIDES
+            for index in [a, b, a + SIDES, b, b + SIDES, a + SIDES]: st.add_index(index)
+    return base + path.size() * SIDES
 
 func _cherry(body: Node3D) -> void:
     var pinks: Array = [["f2b8c6", "e79bb0", "fbd3dc"], ["f6c7d2", "eeadbf", "fde0e6"], ["e9a3b7", "de8aa3", "f6c2cf"]][profile]

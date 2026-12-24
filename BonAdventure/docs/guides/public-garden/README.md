@@ -6,7 +6,13 @@
 > and the saved-snapshot, `public_garden.gd` and bake instructions below describe the deleted
 > old world. The design records (layout, bridge, willows, monument) still describe what was built.
 
-**Current monument layout and terrain:** [4 November photographic revision](#boston-inspired-garden--4-november-2026), with the [5 November monument refinement](#washington-monument-refinement--5-november-2026) superseding its bushes, beds and fountain design and the [5 November trail cleanup](#monument-trail-cleanup--5-november-2026) superseding its trail network. Earlier dated layouts below are historical.
+**Current layout since 24 December 2026:** the park follows Boston's Public Garden on one plan: axis, two small fountains,
+one joined walk network, bedding, lamps, iron fence, big willows and the new Washington
+([record, plan and numbers](../../evidence/boston-garden-20261223/README.md)). Change it in `scripts/buildings/public_garden.gd`
+(walks `ROUTES` and `ENDS`, beds `SCHEMES`, trees, benches); which statue stands there is one line in
+`scenes/landmarks/washington.tscn`. The terrain, lagoon, bridge and boats below are unchanged.
+
+**Until 24 December 2026, monument layout; terrain still current:** [4 November photographic revision](#boston-inspired-garden--4-november-2026), with the [5 November monument refinement](#washington-monument-refinement--5-november-2026) superseding its bushes, beds and fountain design and the [5 November trail cleanup](#monument-trail-cleanup--5-november-2026) superseding its trail network. Earlier dated layouts below are historical.
 
 *Historical (until 6 Nov 2026):* the main scene then opened `scenes/world/town_public_garden.tscn`, an editable snapshot; it was deleted when the [modular town](../MODULAR_TOWN.md) (`scenes/town/base.scn`) replaced it. The original `town_reference.tscn` and its buildings remain available. All work stays in the existing low-poly style; no downloaded assets are required.
 

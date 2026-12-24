@@ -452,8 +452,8 @@ ride (E to sit, W/S to kick).
 
 *Zoo, 12 Nov.*
 
-- **Public garden:** lawns, flower borders, fountains, a pond with swan boats and a bridge, and
-  the horse-and-rider statue. [Garden guide](../guides/public-garden/README.md)
+- **Public garden:** laid out like Boston's: a straight walk from the gate past the horse-and-rider
+  statue to the bridge, flower beds, two small fountains, willows and swan boats on the pond. [Garden guide](../guides/public-garden/README.md)
 - **Horizon:** since 23 Dec soft blue mountains across the sea and three sailing boats off the south beach
   ([before and after](../evidence/outdoors-20261223/horizon.jpg)); not yet reviewed.
 - **Zoo:** four fenced zones round a cherry-tree plaza: Savanna, Forest, Bamboo Grove and

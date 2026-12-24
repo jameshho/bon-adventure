@@ -55,7 +55,7 @@ func run():
     check(body.visible and body.mesh.get_surface_count()==1,"snake continuous single-surface mesh")
     check(not snake.get_node("BodyContinuousCoil").visible,"broken CSG disabled")
     var statue: Node3D=town.get_node("WashingtonStatue")
-    check(statue.has_node("SculptureDetails/Tricorn brim"),"rider silhouette detail")
+    check(statue.has_node("WashingtonFigure"),"rider silhouette detail")
     # Leave parked vehicles registered, but move them off the route for clearance queries.
     for vehicle in game.driveable_vehicles:
         vehicle.set_physics_process(false)

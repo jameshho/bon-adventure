@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+; The statue on the park's plaza. To put the other one there, change the name in the next line:
+; washington_elegant.scn or washington_soft.scn. Nothing has to be baked again.
+[ext_resource type="PackedScene" path="res://scenes/landmarks/washington_elegant.scn" id="1"]
+[ext_resource type="Script" path="res://scripts/objects/landmark.gd" id="2"]
+
+[node name="WashingtonFigure" instance=ExtResource("1")]
+script = ExtResource("2")

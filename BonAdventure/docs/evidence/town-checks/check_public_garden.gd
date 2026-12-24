@@ -31,17 +31,18 @@ func run():
             topiary+=1
             check(node.get_meta("word_key","")=="shrub" and node.has_node("StudyArea"),"topiary retains shrub vocabulary picking")
     check(fountains==2,"two entrance-side fountains")
-    # 28 = public_garden.gd YEW_SPOTS (pass deleted 6 Nov 2026).
+    # 28 = YEWS_AXIS and YEWS_CROSS in scripts/buildings/public_garden.gd.
     check(topiary==28,"sheared yews line the monument walks")
     for parent in [garden,town.get_node("Trees"),town]:
         for node in parent.get_children():
             if not node is Node3D or not "tree" in String(node.name).to_lower(): continue
             var p: Vector3=town.to_local(node.global_position)
-            for center in [Vector2(77,125),Vector2(77,153)]:
+            for center in [Vector2(79,127.5),Vector2(79,150.5)]:
                 check(Vector2(p.x,p.z).distance_to(center)>=8,"tree clears fountain "+String(node.name))
     var statue=town.get_node("WashingtonStatue")
-    var horse_direction: Vector3=statue.get_node("Washington horse head").global_position-statue.get_node("Washington bronze horse body").global_position
-    check(horse_direction.dot(game.reference_layout.world_point(Vector3(-1,0,0)))>1,"Washington horse faces west away from pond")
+    # The new statues (24 Dec 2026) are one mesh modelled with the horse facing their +X: town west.
+    check(statue.has_node("WashingtonFigure") and statue.global_basis.x.normalized().dot(town.global_basis.x.normalized())>.99,"Washington horse faces west away from pond")
+    check(statue.get_meta("word_key","")=="statue","statue keeps its word")
     for n in garden.get_children():
         if n.has_meta("word_key"):
             check(game.vocabulary.has(n.get_meta("word_key")),"known word "+str(n.get_meta("word_key")))
@@ -54,7 +55,7 @@ func run():
         for p in curve:
             var canonical: Vector3=game.reference_layout.world_point(p)
             check(canonical.x>= -100 and canonical.x<=108 and canonical.z>=35 and canonical.z<=220,"central trails stay inside main road")
-    check(closed_loops==4,"island, lagoon and two fountain loops")
+    check(closed_loops==5,"statue ring, lagoon, east circle and two fountain loops")
     # Monument trails join cleanly: no two walks run side by side (shared or wedge-shaped
     # stretches). Crossings and T-joins stay under 7.5 units within 2.4 of each other.
     # Scope: canonical x < -2 (statue garden); older east-bank overlaps are not covered.
@@ -75,7 +76,7 @@ func run():
     var relief=load("res://docs/evidence/town-checks/park_ground.gd").new(town)
     # Compare junctions at their actual terrain elevation, not the former flat datum.
     # Shared loop junctions must remain paved, including both bridge mouths.
-    for pair in [[-91,139],[-53,166],[-53,112],[-28,139],[-9,139],[49,139],[9,91],[27,182]]:
+    for pair in [[-91,139],[-53,165.6],[-53,111.9],[-28,139],[-9,139],[49,139],[9,91],[59,139],[78.5,139]]:
         var junction: Vector3=game.reference_layout.world_point(Vector3(pair[0],0,pair[1]))
         junction.y=relief.height_at(junction)
         var touching := 0

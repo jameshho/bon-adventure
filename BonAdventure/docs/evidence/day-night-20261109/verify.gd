@@ -60,8 +60,9 @@ func run() -> void:
 	# chandelier bulbs (chapel.gd night_lights, 11-12 Nov 2026) and its bell-tower lantern
 	# (chapel.gd "Tower lamp", 23 Nov 2026): 48 heads, one glow material per
 	# original material (4). 15 Dec 2026: 15 post lamps of the outdoor dressing: 63 heads, 5 materials.
+	# 24 Dec 2026: the park's new lamps are three merged pieces: 66 heads, still 5 materials.
 	var glowing: Array = game.apartment.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.has_meta("night_glow"))
-	check(glowing.size() == 63, "63 lamp heads glow at night (found %d)" % glowing.size())
+	check(glowing.size() == 66, "66 lamp heads glow at night (found %d)" % glowing.size())
 	check(cycle.lamp_materials.size() >= 1 and cycle.lamp_materials.size() <= 5, "lamps share %d glow material(s)" % cycle.lamp_materials.size())
 	var batched_glow := 0
 	for batch in game.apartment.find_children("*", "MultiMeshInstance3D", true, false):
@@ -76,7 +77,7 @@ func run() -> void:
 			if piece.mesh.surface_get_material(i) in cycle.lamp_materials:
 				batched_glow += piece.get_meta("merged_sources").filter(func(m): return is_instance_valid(m) and m.has_meta("night_glow") and m.material_override == piece.mesh.surface_get_material(i)).size()
 	var unbatched_glow := glowing.filter(func(m): return m.is_visible_in_tree()).size()
-	check(batched_glow + unbatched_glow == 63, "every lamp head is drawn with a glow material (batched %d, own %d)" % [batched_glow, unbatched_glow])
+	check(batched_glow + unbatched_glow == 66, "every lamp head is drawn with a glow material (batched %d, own %d)" % [batched_glow, unbatched_glow])
 
 	# Noon: the original daylight, softened; shadows on, lamps off.
 	cycle.pause()
