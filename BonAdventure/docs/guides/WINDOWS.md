@@ -61,6 +61,10 @@ so a unit scene stores only the window root and its exports.
   none. Its "reflection" is a sky/ground colour gradient chosen by the reflected view direction
   and lit like the rest of the surface (it dims at night): no screen texture, reflection probe,
   refraction or per-frame code. It uses only built-ins of the Compatibility renderer (web).
+- **Lit windows at night (23 Dec 2026).** With the street lamps, window glass seen from outside glows warm: the glass shader
+  through the global shader parameter `windows_lit`, opaque "Window glass…" materials through `scripts/world/window_light.gd`
+  (one write per shared material). It fades out while you are indoors. A pane whose mesh is merged into the building shell
+  under another material name stays dark.
 - **The sky in the glass follows the hour (P3-20, 25 Nov 2026).** The reflected sky colour is the
   global shader parameter `glass_sky_colour` (declared in `project.godot` `[shader_globals]`,
   default the old noon colour). `day_night.gd` sets it from the hour's sky (30% of the way from

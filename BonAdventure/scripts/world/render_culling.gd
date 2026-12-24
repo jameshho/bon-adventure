@@ -620,6 +620,8 @@ func _tint(material: Material) -> Array:
 				shared.vertex_color_use_as_albedo = true
 				shared.vertex_color_is_srgb = true
 				_finishes[signature] = shared
+				# Batched window panes light up at night like the single ones.
+				preload("res://scripts/world/window_light.gd").keep(shared)
 			var colour := base.albedo_color.srgb_to_linear()
 			found = [_finishes[signature], colour, base.vertex_color_use_as_albedo, base.vertex_color_is_srgb]
 	_tints[material] = found

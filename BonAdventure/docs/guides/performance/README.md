@@ -118,6 +118,10 @@ baseline, made slightly softer (sun 0.62 → 0.56, ambient 0.50 → 0.54).
   puffs share one unshaded material tinted by the `clouds` value: peach at dawn, pink at
   dusk, blue-grey at night. Neither adds a light or a draw call. Put a node in the group
   `sky_clouds` before `bind_town()` to tint it with the clouds.
+- **Storybook clouds and stars (23 Dec 2026).** `scripts/world/sky_decor.gd` adds 9 rounded clouds and, at night, 130
+  twinkling stars (`shaders/sky_decor.gdshader`, no fog). The vertex shader keeps them round the camera inside its far
+  limit, so phones have clouds too. One draw by day, two at night, no script per frame. `day_night.gd` passes the hour's
+  `clouds` colour and the view distance.
 - The 19 streetlight heads and the 8 bridge globe lamps get a shared emissive copy of
   their material before batching (2 materials). One write per material turns all of them
   on. `garden_rendering.gd` skips them (`night_glow` meta) so `render_culling.gd` batches

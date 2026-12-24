@@ -21,6 +21,8 @@ uniform float outside_reflection : hint_range(0.0, 1.0) = 0.38;
 // with one write as the hours pass (P3-20, 25 Nov 2026), so every glass material, the shared
 // file and its per-tint copies alike, takes the dawn, dusk and night sky. Default: the noon sky.
 global uniform vec4 glass_sky_colour;
+// 0 by day, 1 at night: a lit room behind the pane (scripts/world/window_light.gd).
+global uniform float windows_lit;
 uniform vec3 ground_colour : source_color = vec3(0.36, 0.40, 0.38);
 
 void fragment() {
@@ -36,6 +38,9 @@ void fragment() {
 	ALBEDO = mix(tint.rgb, env, k);
 	// Glass grows more mirror-like at grazing angles.
 	ALPHA = clamp(tint.a + (1.0 - tint.a) * max(fresnel * 0.6, k * 0.5), 0.0, 1.0);
+	if (outdoors) {
+		EMISSION = vec3(1.0, 0.62, 0.22) * 0.75 * windows_lit;
+	}
 	ROUGHNESS = 0.12;
 	SPECULAR = 0.6;
 	METALLIC = 0.0;

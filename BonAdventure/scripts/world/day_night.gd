@@ -48,6 +48,8 @@ signal time_changed(minute: int)
 signal paused_changed(paused: bool)
 
 const DATA_PATH := "res://data/day_night.json"
+const SkyDecor := preload("res://scripts/world/sky_decor.gd")
+const WindowLight := preload("res://scripts/world/window_light.gd")
 const GameClock := preload("res://scripts/learning/game_clock.gd")
 const DAY_MINUTES := 1440.0
 ## Seconds of real time between lighting refreshes while the clock runs. At the default 48-minute
@@ -182,6 +184,9 @@ var sky_material: ProceduralSkyMaterial
 var lamp_materials: Array[StandardMaterial3D] = []
 ## The sun/moon disc (moved out of the town) and the clouds' shared tinted material(s).
 var sky_disc: MeshInstance3D
+## Clouds near and far for every view distance, and the stars (sky_decor.gd).
+var sky_decor: SkyDecor
+var _windows := Vector2(-1.0, -1.0)
 var disc_material: ShaderMaterial
 var cloud_materials: Array[StandardMaterial3D] = []
 ## 0 outdoors, 1 under a roof (blended).
@@ -257,6 +262,8 @@ func setup(game: Node) -> void:
 	environment.adjustment_brightness = 0.9
 	world.environment = environment
 	game.add_child(world)
+	sky_decor = SkyDecor.new()
+	add_child(sky_decor)
 	# Fixed looks: start on the look in force at the shared "now".
 	var start := float(GameClock.shared().now)
 	set_time(looks[look_at(start)] * 60.0 if not looks.is_empty() else start)
@@ -283,6 +290,8 @@ func bind_town(town: Node3D, player: Node3D) -> void:
 ## the app's staged loading, 13 Nov 2026, before render_culling.gd batches it). `every_group`:
 ## every NIGHT_LIGHT_GROUP member, also outside `root` (bind_town()).
 func bind_lamps(root: Node, every_group := false) -> void:
+	WindowLight.bind(root)
+	_windows.x = -1.0
 	var name_filter := RegEx.create_from_string(LAMP_NAME)
 	var lamps: Array = []
 	for pattern in LAMP_PATTERNS:
@@ -386,6 +395,7 @@ func _process(delta: float) -> void:
 		if indoor != _indoor_target:
 			indoor = move_toward(indoor, _indoor_target, delta * INDOOR_BLEND_SPEED)
 			_apply_fill()
+			_light_windows(maxf(_windows.x, 0.0))
 
 
 ## Jumps to a time of day (minutes after midnight, wrapped) and applies it at once.
@@ -585,6 +595,7 @@ func _apply() -> void:
 	_apply_fill()
 	for material in cloud_materials:
 		_write(material, "albedo_color", s.clouds)
+	sky_decor.paint(s.clouds, s.sky_horizon.lerp(s.sky_top, .5), s.lamps if s.sun_energy < .25 else 0.0)
 	# Window glass reflects this hour's sky (P3-20, 25 Nov 2026): one global shader parameter
 	# for every glass material, written only when it changes. GLASS_SKY_MIX of the way from the
 	# horizon to the top gives the old fixed reflection colour at noon.
@@ -609,10 +620,19 @@ func _apply() -> void:
 		_lamp_level = level
 		for material in lamp_materials:
 			material.emission_energy_multiplier = level * _lamp_energy
+	_light_windows(level)
 	var minute := shown_minute()
 	if minute != _shown_minute:
 		_shown_minute = minute
 		time_changed.emit(minute)
+
+
+## Windows follow the lamps (window_light.gd); written only when something changed.
+func _light_windows(level: float) -> void:
+	var now := Vector2(level, snappedf(indoor, .1))
+	if not now.is_equal_approx(_windows):
+		_windows = now
+		WindowLight.show(now.x, now.y)
 
 
 ## The indoor fill probes: ambient colour only. They capture nothing (cull mask 0) and add no
@@ -670,6 +690,8 @@ func _apply_fill() -> void:
 func set_view_distance(distance: float) -> void:
 	var switched := (distance > 0.0) != (view_distance > 0.0)
 	view_distance = distance
+	if sky_decor != null:
+		sky_decor.set_reach(distance if distance > 0.0 else 400.0)
 	var high := snappedf(clampf((distance - FLIGHT_SKY_FROM) / FLIGHT_SKY_RANGE, 0.0, 1.0), 1.0 / FLIGHT_SKY_STEPS)
 	if high != flight_sky:
 		flight_sky = high
