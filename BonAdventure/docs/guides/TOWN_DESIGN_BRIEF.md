@@ -5060,3 +5060,15 @@ Code: `scripts/buildings/soft_seats.gd`; [pictures, cost and checks](../evidence
   one (`look()`). New rooms use the same kit and families.
 - **Home:** plain light wood floor (`HOME_FLOOR`), dark skirting kept.
 - **Clothing store:** cream ceiling inside like the other shops, pink rear wall; the roof stays pink outside.
+
+## Alta Cocina's kitchen — 23 December 2026
+
+**User decision (Judgment, 23 Dec 2026):** "not only the floor, this kitchen needs a major upgrade aesthetically". Built the
+same day, **not yet reviewed**. It replaces the kitchen row of the
+[15 December finish](#restaurant-barn-and-airport-finish--15-december-2026). Words, click areas, old colliders, the chef and the
+doors stay where they were. Code: `scripts/buildings/chef_kitchen.gd`;
+[pictures, cost and checks](../evidence/chef-kitchen-20261223/README.md).
+
+- **Focal point:** the cobalt cooker under a cream plaster hood, straight behind the chef and framed by the pass from the dining room.
+- **Colours:** sea-green cupboards, honey wood worktops, brass knobs, white glazed tiles, terracotta floor in one tone (no pattern).
+- **Open space:** the middle of the room stays empty; everything stands along the walls or on the island.

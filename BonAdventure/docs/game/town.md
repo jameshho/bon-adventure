@@ -135,6 +135,10 @@ side and rear walls of all three have windows, service doors, lamps and downpipe
 ([Alta Cocina rear](../evidence/interiors-restaurants-barn-airport-20261215/after_out_alta_rear.jpg), [taquería rear](../evidence/interiors-restaurants-barn-airport-20261215/after_out_taqueria_rear.jpg),
 [record](../guides/TOWN_DESIGN_BRIEF.md#restaurant-barn-and-airport-finish--15-december-2026)).
 
+23 Dec (not yet reviewed): Alta Cocina's kitchen is redrawn: sea-green cupboards, a blue cooker under a big plaster hood, a white
+pizza oven, a farm sink, a pantry, a plate dresser and a plain terracotta floor, replacing the 15 Dec tiles and pot rack
+([before/after](../evidence/chef-kitchen-20261223/kitchen.jpg), [record](../evidence/chef-kitchen-20261223/README.md)).
+
 23 Dec (not yet reviewed): Nina and Paco eat at Pizza and Burger, Tito and Clara at the taquería; say hello and they say what
 they are eating ([record](../evidence/cafe-friends-20261223/README.md)).
 
