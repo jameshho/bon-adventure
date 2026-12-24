@@ -33,6 +33,7 @@ extends RefCounted
 ##
 ## Shaders: each character used to make its own Shader objects with identical code, and every
 ## copy is compiled on the first frame (about 0.9 s). shared_shader() keeps one per code.
+const SantaHat := preload("res://scripts/characters/santa_hat.gd")
 const FOLDER := "user://sculpt_cache/"
 ## Part of every key: raise it when the stored layout changes, so old entries are not read.
 const FORMAT := "5"
@@ -84,6 +85,7 @@ static func shared_shader(code: String) -> Shader:
 
 ## Builds `sculpt` (its _build()) or restores its meshes from the cache.
 static func build(sculpt: Node3D) -> void:
+	SantaHat.refit(sculpt)
 	if not enabled() and not sharing():
 		sculpt.call("_build")
 		return
@@ -93,11 +95,19 @@ static func build(sculpt: Node3D) -> void:
 ## Builds `costume` (its _build()) or restores its pieces and wearer changes from the cache.
 static func dress(costume: Node3D) -> void:
 	var wearer := costume.get_parent() as Node3D
+	_refit_hat(wearer)
 	if (not enabled() and not sharing()) or wearer == null:
 		costume.call("_build")
 		return
 	var key := _costume_key(costume, wearer)
 	_finish(wearer, costume, key, func() -> void: costume.call("_build"))
+
+## Dressed bare-headed: the winter town's hat comes off first and goes on again after (santa_hat.gd).
+static func _refit_hat(wearer: Node3D) -> void:
+	if wearer != null and SantaHat.wears(wearer):
+		unstrip(wearer)
+	if wearer != null:
+		SantaHat.refit(wearer)
 
 static func _finish(root: Node3D, costume: Node3D, key: String, make: Callable) -> void:
 	if _stripped.has(root.get_instance_id()):
@@ -530,6 +540,7 @@ static func built_entry(root: Node3D) -> Dictionary:
 	return _built.get(root.get_instance_id(), {}).duplicate()
 
 static func set_built_entry(root: Node3D, entry: Dictionary) -> void:
+	_refit_hat(root)
 	if entry.is_empty():
 		_built.erase(root.get_instance_id())
 	else:

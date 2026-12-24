@@ -302,6 +302,10 @@ CHECKS = [
     # line when its game is not on offer, the barn farmer. Headless writes no PNGs; isolated HOME.
     dict(id="npc_registry", script="res://docs/evidence/npc-registry-20261123/verify.gd", suites=["full"],
          summary=r"NPC REGISTRY: \d+ checks, (?P<n>\d+) failures"),
+    # Santa hats (24 Dec 2026): in this plain-town run nobody wears one; run it by hand with
+    # VT_FESTIVAL=winter for everybody's hat. Headless writes no pictures.
+    dict(id="santa_hats", script="res://docs/evidence/santa-hats-20261224/verify.gd", suites=["full"],
+         summary=r"santa hats, festival '\w*': \d+ checks, (?P<n>\d+) failures"),
     # Hen house and eggs at the farm: the roomier walk-in coop with clay hens (25 Nov 2026), no
     # flickering faces, laying odds, carry to the crate (arrow), Drop button, dropping off the farm
     # (the earlier coops' checks, hen-house-20261124/ and hen-house-walkin-20261124/, are kept as
