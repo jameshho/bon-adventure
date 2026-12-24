@@ -3,7 +3,7 @@ extends RefCounted
 ## playground unit (scenes/town/playground.scn).
 ## Bake:  godot --headless --path . --script res://tools/bake_unit.gd -- playground
 ## Never rename or remove a baked step (add a new one that undoes it).
-const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "palette_snap", "sunny_ground"]
+const STEPS := ["solid_roofs", "coplanar_gaps", "coplanar_gaps_2", "palette_snap", "sunny_ground", "soft_play"]
 
 ## Collision for the decorative roofs and canopies (7 Nov 2026; scripts/buildings/roof_solids.gd).
 func solid_roofs(town: Node3D, _game) -> void:
@@ -38,3 +38,8 @@ func sunny_ground(town: Node3D, _game) -> void:
 	for paint in [["base_color", "f0cf93"], ["light_color", "f7deae"], ["shade_color", "dfb87a"]]:
 		sand.set_shader_parameter(paint[0], Color(paint[1]))
 	ground.material_override = sand
+
+## Rounded wood, rope and seaside colours for all the equipment, a sandbox with a castle, a striped tent and
+## calmer sand (24 Dec 2026; scripts/buildings/soft_outdoors.gd, docs/evidence/soft-outdoors-20261223/).
+func soft_play(town: Node3D, _game) -> void:
+	preload("res://scripts/buildings/soft_outdoors.gd").playground(town)
