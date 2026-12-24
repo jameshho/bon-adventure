@@ -34,11 +34,14 @@ extends SceneTree
 ## Meshes: then exact copies in the scene are pointed at one mesh (tools/mesh_share.gd, 17 Nov 2026),
 ## so the scene and the GPU hold it once. Before that, meshes lose repeated vertices and store
 ## positions in 16 bits (tools/mesh_shrink.gd, 13 Dec 2026).
+## Names: tools/bake_names.gd keeps new nodes from taking a saved node's name; if a piece still drops
+## out, the bake stops with "BAKE UNIT: STOPPED" and writes nothing.
 const SignLanguage = preload("res://scripts/world/sign_language.gd")
 const ModularTown = preload("res://scripts/world/modular_town.gd")
 const MaterialPalette = preload("res://tools/material_palette.gd")
 const MeshShare = preload("res://tools/mesh_share.gd")
 const MeshShrink = preload("res://tools/mesh_shrink.gd")
+const BakeNames = preload("res://tools/bake_names.gd")
 const BUILDINGS := "res://scripts/buildings/"
 ## Name of the base world (scenes/town/base.scn, own script scripts/buildings/base.gd).
 const BASE := "base"
@@ -50,6 +53,7 @@ var unit_indices := {}
 var palette := MaterialPalette.new()
 var mesh_share := MeshShare.new()
 var mesh_shrink := MeshShrink.new()
+var guard := BakeNames.new()
 
 func _initialize() -> void:
     run_units.call_deferred()
@@ -111,6 +115,10 @@ func run_units() -> void:
     # The loader gives every saved node an owner, so what is ownerless now was built by a script
     # at runtime (and is built again at every load): recorded before the steps add their nodes.
     var runtime_built := ownerless(town)
+    BakeNames.start(town)
+    for key in keys:
+        guard.compare_saved(town, unit_path(key), units[key].parts)
+    watch_pieces(keys, units, with_base)
     for key in ([BASE] if with_base else []) + keys:
         var own_path: String = BUILDINGS + key + ".gd"
         if not ResourceLoader.exists(own_path):
@@ -135,6 +143,7 @@ func run_units() -> void:
     keep_doors(game)
     keep_signs()
     # Closed-door buildings also get an always-loaded outside (tools/outside_bake.gd, 14 Dec 2026).
+    watch_pieces(keys, units, with_base)
     var outsides := {}
     if shells != null:
         for key in keys:
@@ -163,6 +172,13 @@ func run_units() -> void:
     var holders := {}
     for key in (units.keys() if with_base else keys):
         holders[key] = split_unit(key, units[key].parts)
+    var lost := guard.missing(holders.values() + outsides.values() + ([town] if with_base else []))
+    if not lost.is_empty():
+        printerr("BAKE UNIT: STOPPED, nothing was saved: %d pieces are missing or share a name (tools/bake_names.gd):" % lost.size())
+        for line in lost.slice(0, 20):
+            printerr("  ", line)
+        quit(1)
+        return
     for key in keys:
         keep_viewport_textures(holders[key])
     for key in keys:
@@ -193,6 +209,14 @@ func run_units() -> void:
     print("BAKE UNIT: report ", report)
     print("BAKE UNIT: ", "done" if failed == 0 else str(failed) + " failed")
     quit(0 if failed == 0 else 1)
+
+func watch_pieces(keys: Array, units: Dictionary, with_base: bool) -> void:
+    if with_base:
+        guard.watch(town)
+    for key in keys:
+        for path in units[key].parts:
+            if town.has_node(NodePath(path)):
+                guard.watch(town.get_node(NodePath(path)))
 
 ## Topmost nodes under `top` without an owner.
 func ownerless(top: Node) -> Array:

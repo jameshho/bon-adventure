@@ -89,8 +89,10 @@ lacks walls, with the old scenes too: `police_lobby` and `warehouse_reception` a
 
 ## For the next bake of these buildings
 
-- **Lost meshes.** `tools/shell_bake.gd` and `tools/light_bake.gd` add merged pieces with automatic names, which can equal a saved
-  piece's name; one of the two is then missing from the saved scene. It took the home's flowers and blue band once (seen
-  and fixed here). `soft_seats.gd` `fresh_names()` avoids it for the steps that call it; the tools themselves are unchanged.
+- **Lost meshes (fixed 24 Dec 2026).** The bake tools added merged pieces with automatic names, which can equal a saved piece's
+  name; one of the two was then missing from the saved scene. It took the home's flowers and blue band once.
+  `tools/bake_names.gd` now gives free names and stops the bake if a piece is lost. Replayed in scratch copies: old tools
+  2,831 nodes in `home.scn`, new tools 2,843 and every piece of the committed scene; with the naming switched off the
+  bake stopped and saved nothing. All 20 buildings and the base also baked again there without a false alarm.
 - **Distance models.** `shell_bake.gd` averages inside colors into a building's "Far stand-in". After baking the clothing store
   or the home, `keep_far.gd` puts the earlier ones back.

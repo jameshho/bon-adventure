@@ -15,6 +15,7 @@ extends RefCounted
 ## Left lit as before: everything outdoors, textured, metal, glowing or double-sided finishes, and
 ## whatever the shell merge left out (doors, word props, repeated heavy props).
 ## VT_LIGHT_BAKE=0 skips it.
+const BakeNames := preload("res://tools/bake_names.gd")
 const ROOM_MATERIAL := "res://materials/rooms/baked_room.tres"
 ## The same number as materials/rooms/baked_room.gdshader LIGHT_MAX.
 const LIGHT_MAX := 1.3
@@ -116,14 +117,13 @@ func run(parts: Array, cell_size: float) -> void:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_material(0, _room_material)
 		var piece := MeshInstance3D.new()
-		piece.name = "Baked room"
 		piece.mesh = mesh
 		piece.position = centre
 		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		piece.visibility_range_end = key[2]
 		piece.layers = key[3]
 		piece.set_meta("baked_merge", "room")
-		(key[0] as Node3D).add_child(piece)
+		BakeNames.add(key[0], piece, "Baked room")
 		piece.owner = town
 		count("baked room meshes")
 		count("room triangles", indices.size() / 3)

@@ -110,7 +110,8 @@ The unit scenes in `scenes/town/` are the source of truth. Two ways to change on
   The tool loads the whole modular town (every unit, whatever `dev_focus.txt` says), runs the
   steps the unit has not had yet, and saves only the named units. Applied steps are listed in
   the unit's `applied_steps` meta; never rename or remove a baked step (add a new one that
-  undoes it). Doors, signs, node references and generated meshes are handled as in the
+  undoes it). If it ends with `BAKE UNIT: STOPPED`, a piece got lost or two share a name: nothing was
+  saved, and the message names them (`tools/bake_names.gd`, 24 Dec 2026). Doors, signs, node references and generated meshes are handled as in the
   one-time full bake (its helpers now live in `bake_unit.gd`). Map and layout data and the
   outdoor world belong to the base: [changing the base world](#changing-the-base-world).
   Landscape helpers for steps: `natural_town_layout.gd` (`smooth`, `surface`, `patch`, `ribbon`,
@@ -301,6 +302,10 @@ little at runtime, and gives each unit a far stand-in:
   ([how](performance/README.md#baked-room-light-and-smaller-meshes--14-december-2026)). Baked
   surfaces are not baked again: to change a lamp, wall colour or baked room piece, restore the
   unit's scene from eb28079a (the hospital from `33b31ff0^`), add the step and bake again.
+- **Names** (24 Dec 2026): merged pieces get the first free plain name ("Baked room 7") from
+  `tools/bake_names.gd` `add()`, never an automatic one: Godot's automatic names can equal a saved
+  piece's, and one of the two is then lost, as once happened to the home's flowers
+  ([record](../evidence/soft-interiors-20261223/README.md#for-the-next-bake-of-these-buildings)). Use `add()` for any new kind of baked piece.
 
 Measurements and views: [building-shells-20261209](../evidence/building-shells-20261209/NOTES.md).
 

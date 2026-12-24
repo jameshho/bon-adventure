@@ -30,6 +30,7 @@ extends RefCounted
 ## door metadata are untouched. Running it again merges only new pieces and rebuilds the stand-in.
 ## VT_SHELL_WHY=1 prints, per unit, how many meshes each rule left out (and which script names).
 ## VT_SHELL_BAKE=0 (bake_unit.gd) skips the merge.
+const BakeNames := preload("res://tools/bake_names.gd")
 const RenderCulling := preload("res://scripts/world/render_culling.gd")
 const LightBake := preload("res://tools/light_bake.gd")
 const SHELL_CELL := 24.0
@@ -187,7 +188,7 @@ func _bake_unit(key: String, parts: Array) -> void:
 		if entry.nodes.is_empty():
 			continue
 		var piece := _merged_node(entry, group_key)
-		(group_key[1] as Node3D).add_child(piece)
+		BakeNames.add(group_key[1], piece, String(piece.name))
 		piece.owner = town
 		if group_key[0] == "shell":
 			far_sources.append(piece)

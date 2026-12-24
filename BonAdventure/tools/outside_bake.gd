@@ -11,6 +11,7 @@ extends RefCounted
 ##   itself, and walk-through word areas (a path); a thin solid pane behind each window.
 ## Everything is in town coordinates. scripts/world/closed_buildings.gd shows it in the game while the
 ## unit itself is not loaded.
+const BakeNames := preload("res://tools/bake_names.gd")
 const ModularTown := preload("res://scripts/world/modular_town.gd")
 const Interaction := preload("res://scripts/player/interaction_controller.gd")
 const GLASS_OPAQUE := preload("res://materials/glass/window_glass_opaque.tres")
@@ -57,7 +58,7 @@ func run(loaded_town: Node3D, shell_bake: RefCounted, key: String, entry: Dictio
 		if group.surfaces.is_empty():
 			continue
 		var piece: MeshInstance3D = shells._merged_node(group, group_key)
-		holder.add_child(piece)
+		BakeNames.add(holder, piece, String(piece.name))
 		piece.owner = town
 		pieces.append(piece)
 	shells._far_stand_in(pieces, holder)
