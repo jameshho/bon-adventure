@@ -60,10 +60,10 @@ fill-in-the-blank questions by **sitting at the desk** that shows the right answ
    open anywhere in the school; closing it counts as Finish. Play again scores the finished class
    first and starts the new one from 0 (22 Dec 2026; before, the second class's mistakes were
    added to the first: [why](MINIGAMES.md#results-screen)).
-6. **Leaving:** the card's exit button, Esc, or walking out of the school entrance (an `Area3D` just outside the
-   door, active only during a class) pauses the countdown and asks "Are you finished with class?"
+6. **Leaving:** the card's exit button, Esc, or walking out of the classroom (`School.CLASSROOM`, watched only during a
+   class; until 24 Dec 2026 only the school's entrance asked) pauses the countdown and asks "Are you finished with class?"
    - **Yes** ends the class.
-   - **No** puts the player just inside the entrance and resumes the same question with
+   - **No** puts the player just inside the classroom door and resumes the same question with
      the time it had left.
 
    A language change ends the class at once.

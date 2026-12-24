@@ -28,12 +28,14 @@ const MONTHS_POSTER := "Classroom poster months"
 ## the board; user, 8 Nov 2026). Runtime only: nothing baked uses it.
 const START := Vector3(-6.0, 0, -0.4)
 const START_LOOK := Vector3(0, 0, 1)
-## The entrance: the class's exit trigger just outside the door line, and the spot just inside
-## where "No, I'll stay" puts the player.
-const DOOR_Z := -12.2
-const DOORWAY := Vector3(0, 1.4, -12.95)
-const DOORWAY_SIZE := Vector3(4.6, 2.8, 1.3)
-const INSIDE := Vector3(0, 0, -10.4)
+## The classroom's floor (x, z): x from the outer side wall to the hall, z from the front wall to the
+## board. Leaving it during a class asks "Are you finished?" (24 Dec 2026, user; before, only the
+## school's front door asked, so one could walk off through the whole school).
+const CLASSROOM := Rect2(-11.9, -12.2, 10.2, 17.8)
+## Its door to the hall, from the hall side, and the spot just inside where "No, I'll stay" puts
+## the player.
+const DOORWAY := Vector3(-0.9, 1.4, -6.45)
+const INSIDE := Vector3(-3.4, 0, -6.45)
 const INSIDE_LOOK := Vector3(0, 0, 1)
 const LT_ROOM := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(3.38, -.018, 18.0))    # (x, z) -> (z + 3.38, -x + 18)
 ## The library turn as it acts on the library site's own frame (RelocatedSites/Library), for checks

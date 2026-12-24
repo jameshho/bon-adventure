@@ -299,20 +299,27 @@ func run():
 	button.pressed.emit()
 	tick(0.05)
 	check(session.state == "question", "Continue starts the next question at once")
-	# Exit: walking out of the door pauses and asks; "No" puts the player inside and resumes.
+	# Exit: leaving the classroom (24 Dec 2026: its own door, not the school's) pauses and asks; "No" puts the player inside and resumes.
 	var question_at: int = session.current
 	game.player.set_physics_process(false)
 	game.player.global_position = school.to_global(School.DOORWAY)
 	for i in 6:
 		await physics_frame
-	check(session.state == "paused" and game.shop_panel.is_quit_open(), "walking out of the doorway pauses and asks")
+	check(session.state == "paused" and game.shop_panel.is_quit_open(), "walking out of the classroom pauses and asks")
 	var paused_at: float = session.time_left
 	tick(3.0)
 	check(is_equal_approx(session.time_left, paused_at), "the countdown is paused while asking")
 	game.shop_panel.quit_answered.emit(false)
 	var inside: Vector3 = school.to_local(game.player.global_position)
-	check(session.state == "question" and session.current == question_at and inside.z > School.DOOR_Z + 1.0, "No: back inside, same question, time resumes")
+	check(session.state == "question" and session.current == question_at and School.CLASSROOM.grow(-0.5).has_point(Vector2(inside.x, inside.z)), "No: back inside, same question, time resumes")
 	check(game.player.controls_enabled, "controls back after No")
+	var in_room := true
+	for letter in session.desks:
+		var chair: Vector3 = school.to_local(session.desks[letter].chair.global_position)
+		in_room = in_room and School.CLASSROOM.grow(-0.5).has_point(Vector2(chair.x, chair.z))
+	for spot in [School.START, school.to_local(session.board.global_position), school.to_local(session.lana.global_position)]:
+		in_room = in_room and School.CLASSROOM.grow(0.2).has_point(Vector2(spot.x, spot.z))
+	check(in_room, "the start, desks, board and Lana lie inside the border")
 	for i in 4:
 		await physics_frame
 	check(session.state == "question" and not game.shop_panel.is_quit_open(), "no repeated question after stepping back in")

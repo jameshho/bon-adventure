@@ -29,10 +29,10 @@ extends Node
 ## screen with a short hint runs while a question is open (grammar_card.gd). After the last
 ## question Lana gives the points and offers Replay or Finish.
 ##
-## Leaving: walking out through the school entrance (an Area3D in the doorway, only while a
-## class runs), the card's leave button or Esc pauses the countdown and asks "Are you finished
+## Leaving: walking out of the classroom (24 Dec 2026, user; School.CLASSROOM, only while a class
+## runs; before, only the school's entrance), the card's leave button or Esc pauses the countdown and asks "Are you finished
 ## with class?" (the dialogue panel's quit card). Yes ends the class; No puts the player just
-## inside the entrance and resumes the question with the time it had left. A language change
+## inside the classroom and resumes the question with the time it had left. A language change
 ## ends the class at once. No coins or rewards (user decision, 6 Nov 2026); points only.
 ##
 ## Every text comes from data/phrases.json group "grammar" through the Lexicon; offers follow
@@ -102,7 +102,6 @@ var offered: bool:
 		if host != null:
 			host.offered = value
 var _rng := RandomNumberGenerator.new()
-var _doorway: Area3D
 
 ## Desks and boards: letter -> {"desk": Node3D, "chair": Node3D, "top": MeshInstance3D, "glow",
 ## "label": Label3D}; the board's sentence and pinyin labels.
@@ -171,9 +170,6 @@ func setup(shared_lexicon, shared_dialogue_panel, class_card, interaction_contro
 	zone = Zone.new()
 	add_child(zone)
 	zone.setup(player, main, "GrammarFade")
-	_doorway = zone.make_doorway(school, School.DOORWAY, School.DOORWAY_SIZE, "Grammar class doorway", func() -> void:
-		if state in ["question", "feedback"]:
-			ask_leave())
 	card.leave_requested.connect(ask_leave)
 	card.confirm_pressed.connect(confirm)
 
@@ -601,8 +597,8 @@ func _on_leave_answered(leave: bool) -> void:
 		end_class("grammar.left_early")
 		main.sync_player_controls()
 		return
-	# Stay: back inside the entrance if the doorway asked, then carry on with the time left.
-	if _doorway.overlaps_body(player) or _outside_school():
+	# Stay: back inside the classroom if its border asked, then carry on with the time left.
+	if _outside_classroom():
 		zone.place_player(school, School.INSIDE, School.INSIDE_LOOK)
 	state = _paused_from
 	main.sync_player_controls()
@@ -610,15 +606,18 @@ func _on_leave_answered(leave: bool) -> void:
 		# The leave question interrupted the walk back: carry on from where BonBon stands.
 		_start_walk_back(_walk_chair)
 
-func _outside_school() -> bool:
+func _outside_classroom() -> bool:
 	var p: Vector3 = school.to_local(player.global_position)
-	return p.z < School.DOOR_Z
+	return not School.CLASSROOM.has_point(Vector2(p.x, p.z))
 
 # --- Each frame: the "!", walking away, the countdown and the feedback --------------------------
 
 func _process(delta: float) -> void:
 	if host == null or not is_instance_valid(player):
 		return
+	# The classroom's border (wherever the player gets out): pause and ask, like the leave button.
+	if state in ["question", "feedback"] and _walk == "" and _outside_classroom():
+		ask_leave()
 	match state:
 		"question":
 			time_left -= delta
@@ -726,6 +725,6 @@ func _stop_walk() -> void:
 		main.sync_player_controls()
 
 ## Walking away closes a question box; during a class (the final score) only leaving the
-## school does, since the back desks are about WALK_AWAY_DISTANCE from Lana.
+## classroom does, since the back desks are about WALK_AWAY_DISTANCE from Lana.
 func _host_walked_away(distance: float) -> bool:
-	return _outside_school() if in_class() else distance > WALK_AWAY_DISTANCE
+	return _outside_classroom() if in_class() else distance > WALK_AWAY_DISTANCE
