@@ -5081,7 +5081,8 @@ doors stay where they were. Code: `scripts/buildings/chef_kitchen.gd`;
 **User decision (23 Dec 2026):** all interiors upgraded "for consistency and better looks", calm floors, no lag. Built,
 **not yet reviewed**. Layouts, words, seats, doors and old colliders stay. Code: step `soft_rooms` in each unit, drawn by
 `scripts/buildings/{home,school,chapel,mystery,barn}_rooms.gd` with `homes_kit.gd`;
-[pictures, cost and checks](../evidence/homes-looks-20261223/README.md).
+[pictures, cost and checks](../evidence/homes-looks-20261223/README.md); the school's second round:
+[pictures, cost and checks](../evidence/school-rooms-20261224/README.md).
 
 - **Shared look:** oak and cream, one calm colour per room, boards or tiles to hip height, brass knobs, plain bordered rugs.
 - **Beds:** a mattress or blanket stays under 0.6 m in the world and the headboard is its own mesh, or the player lies on the headboard.

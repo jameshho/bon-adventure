@@ -6,7 +6,7 @@ Built, **not yet reviewed**. Every picture: before left, after right.
 | Place | What changed | Pictures |
 | --- | --- | --- |
 | Home | Kitchen (blue cupboards, plaster hood, tiles, panelled island with round stools, lamps), bathrooms (soft tiles, panelled tubs, washstands), bedrooms and study (rounded beds, boards, curtains, lamps), garage (shelves, tool wall, painted floor) | `home-kitchen`, `home-bathroom`, `home-bedrooms`, `home-garage` |
-| School | Plain bordered rugs instead of loud stripes, work tables with legs and drawers, filled bookcases, children's drawings behind the bookcases, rounded lockers, nurse's beds and cabinet, calm canteen with a panelled counter | `school-library`, `school-classrooms`, `school-corridor`, `school-canteen`, `school-nurse` |
+| School (rooms redone since: [second round](../school-rooms-20261224/README.md)) | Plain bordered rugs instead of loud stripes, work tables with legs and drawers, filled bookcases, children's drawings behind the bookcases, rounded lockers, nurse's beds and cabinet, calm canteen with a panelled counter | `school-library`, `school-classrooms`, `school-corridor`, `school-canteen`, `school-nurse` |
 | Chapel | Rounded pews with cushions, sunrise stained glass, altar, organ with brass pipes, soft runner | `chapel-nave`, `chapel-windows` |
 | Mystery House | Hall (boards, star runner, velvet curtains, moon mirrors, paper stars), star room (boards, curtains, telescope, potion shelves), Madame Luna's draped table | `mystery-hall`, `mystery-room`, `mystery-corner` |
 | Barn, hen house | Honey boards instead of red, rounded bales, shelf of supplies; whitewashed coop, sage nest boxes, straw beds | `barn-inside`, `barn-loft`, `hen-house` |
