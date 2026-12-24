@@ -206,8 +206,9 @@ Topics tab ([design](../guides/JOURNAL.md)).
 [in the town](../evidence/ui-views-20261215/hud-town-844x390.jpg),
 [inside the library](../evidence/ui-views-20261215/hud-indoors-844x390.jpg).*
 
-The game also runs as an installable web app in landscape on phones and tablets. A floating
-joystick appears where the left thumb touches; buttons on the right jump, use (E) and run; drag
+The game also runs as an installable web app in landscape on phones and tablets. A big
+joystick stands in one fixed spot bottom left (24 Dec; it used to follow the thumb), and in a car it is a
+steering wheel that keeps going forward until you clearly pull back; buttons on the right jump, use (E) and run; drag
 to look, pinch to zoom, tap to use; a tap on something too far away says "Walk closer", and the
 HUD buttons show their names once you touch the screen (25 Nov, [view](../evidence/touch-fixes-20261125/README.md)).
 Since 24 Dec one **Menu** button holds passport, map, games, journal and settings there ([view](../evidence/phone-menu-20261224/menu-before-after.jpg)). A phone held upright shows the landscape game turned 90°.
@@ -320,10 +321,10 @@ Since 25 Nov shop windows reflect the sky of the hour: warmer in the morning, ro
 deep blue at night ([views](../evidence/bonbon-life-20261125/glass.png)).
 [Day-night cycle](../guides/performance/README.md#day-night-cycle--9-november-2026)
 
-**Winter evening, 24 to 30 December** (built 22-23 Dec 2026): for one week the town is in a violet dusk all day,
+**Winter evening, all year for now** (built 22-23 Dec 2026 for 24 to 30 December; 24 Dec 2026, user: it doesn't have to expire): the town is in a violet dusk all day,
 with snow on roofs, hedges and lawns, warm windows, three fir trees, strings of lights and a little falling
 snow. It starts and stops by the date of the device, at the next start of the game, and saves nothing. The clock
-stays at 18:42 that week (the usual changes of light every 15 minutes pause). Look at any time with `?festival=winter` in the web address; `?festival=none` gives the plain town. Dates:
+stays at 18:42 meanwhile (the usual changes of light every 15 minutes pause). Look at any time with `?festival=winter` in the web address; `?festival=none` gives the plain town. Dates:
 `data/festivals.json`. [Pictures and cost](../evidence/winter-festival-20261222/README.md)
 
 ## Characters

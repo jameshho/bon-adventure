@@ -14,6 +14,8 @@ extends SceneTree
 ## (card_and_run()).
 ## 25 Nov 2026 (P3-16): the icon-only HUD buttons (gear, journal, map, ▶ picker, Passport) carry
 ## a name tag for touch players: shown after a touch, hidden after a key press (name_tags()).
+## 24 Dec 2026 (user): the stick stays in one fixed spot and is bigger; a tap on it clicks nothing;
+## driving, it is a steering wheel with a remembered gear (steering_wheel()).
 ## Isolated HOME (Main runs):
 ## HOME=<scratch>/home VT_FOCUS=all VT_SPAWN=none godot --headless --path . --script res://docs/evidence/touch-controls-20261112/verify.gd
 ## Prints "TOUCH CONTROLS: N checks, M failures".
@@ -93,8 +95,7 @@ func run():
 	# The headless window (64 x 64) lies wholly under the minimap, which is not the stick's.
 	var map_side: float = game.hud.minimap_side
 	game.hud.minimap_side = 0.0
-	# The stick starts exactly under the finger (Roblox style, 14 Nov 2026).
-	var home: Vector2 = controls._stick_home
+	var home: Vector2 = controls._stick_center
 	var c: Vector2 = home
 	touch(1, home, true)
 	drag(1, home, c + Vector2(0, -r))
@@ -109,29 +110,13 @@ func run():
 	check(not Input.is_action_pressed("move_right"), "inside the dead zone: no movement")
 	touch(1, c, false)
 	check(not Input.is_action_pressed("move_right"), "joystick released: no movement")
-	# Floating stick: it starts under a finger anywhere in the left 40%, is pulled along one
-	# radius behind a finger that passes the ring's edge, and goes home on release. The headless
-	# window is smaller than the jump button (bottom right since 14 Nov 2026): park the buttons
-	# meanwhile. A phone-sized window (21 Nov 2026) leaves room for the ring to be pulled.
+	# One fixed spot (24 Dec 2026), checked in a phone-sized window.
 	var window_size := root.size
 	root.size = Vector2i(844, 390)
 	await frames(1)
 	r = controls._stick_radius
 	park_buttons(true)
 	var view: Vector2 = controls.get_viewport_rect().size
-	var start := Vector2(view.x * 0.3, view.y * 0.6)
-	touch(1, start, true)
-	check(controls._stick_center == start, "the stick appears under the finger")
-	var far := start + Vector2(r * 3.0, 0)
-	drag(1, start, far)
-	check(Input.get_action_strength("move_right") > 0.95 and controls._stick_center.distance_to(far - Vector2(r, 0)) < 0.01, "past the ring the stick follows one radius behind")
-	var back := far - Vector2(r * (1.0 + controls.FULL_SPEED), 0)
-	drag(1, far, back)
-	check(Input.get_action_strength("move_left") > 0.95 and not Input.is_action_pressed("move_right") and controls._stick_center.distance_to(far - Vector2(r, 0)) < 0.01, "back across the pulled stick: the other way, the stick stays put inside the ring")
-	far = back
-	touch(1, far, false)
-	await frames(1)
-	check(not Input.is_action_pressed("move_right") and controls._stick_center == controls._stick_home, "released: the stick goes home")
 	await stick_on_screen(r, view)
 	park_buttons(false)
 	root.size = window_size
@@ -202,18 +187,11 @@ func stick_and_view(game: Node, r: float, view: Vector2, world: Vector2) -> void
 	var player: Node = game.player
 	var yaw: float = player.camera_yaw
 	var pitch: float = player.camera_pitch
-	# iOS-style indices (Touch.identifier: never 0, never reused). The stick finger alone,
-	# starting high in the left half and pulled far past the rim.
-	var start := Vector2(view.x * 0.35, view.y * 0.05)
-	# Past 40% only the ring around the stick's resting place is the stick's (the headless
-	# 64 x 64 window is mostly that ring, so test the rule, not a fixed point).
-	var outside := Vector2(view.x * 0.45, view.y * 0.05)
-	check(controls.STICK_ZONE_WIDTH == 0.4 and controls._in_stick_zone(outside) == (outside.distance_to(controls._stick_home) <= controls._stick_radius * 1.25), "the stick's zone ends at 40% of the width")
+	# iOS-style indices (Touch.identifier: never 0, never reused). The stick finger alone, pulled
+	# far past the rim.
+	var start: Vector2 = controls._stick_center
 	touch(41, start, true)
-	check(controls._stick_finger == 41, "a thumb at the top of the left 40% starts the stick")
-	game.hud.minimap_side = 208.0
-	check(not controls._in_stick_zone(Vector2(120, 120)) and controls._in_stick_zone(Vector2(view.x * 0.2, 300)), "the minimap corner is not the stick's")
-	game.hud.minimap_side = 0.0
+	check(controls._stick_finger == 41, "a thumb on the ring takes the stick")
 	var at := start
 	for step in [Vector2(r, 0), Vector2(r * 2.0, -r), Vector2(-r * 3.0, r * 2.0), Vector2(0, -r * 4.0)]:
 		drag(41, at, at + step)
@@ -238,17 +216,16 @@ func stick_and_view(game: Node, r: float, view: Vector2, world: Vector2) -> void
 	drag(43, world, world + Vector2(80, 0))
 	touch(43, world + Vector2(80, 0), false)
 	check(player.camera_yaw == yaw, "a first finger taken by the GUI does not turn the view")
-	# A stick finger that lifts without moving is a tap.
-	var tap := Vector2(view.x * 0.2, view.y * 0.7)
-	game.interaction.pointer_position = Vector2.ZERO
-	touch(44, tap, true)
-	touch(44, tap, false)
-	check(game.interaction.pointer_position == tap, "a tap in the stick's zone clicks where it landed")
+	# A tap on the ring clicks nothing behind it (24 Dec 2026).
+	game.interaction.pointer_position = Vector2(-7, -7)
+	touch(44, start, true)
+	touch(44, start, false)
+	check(game.interaction.pointer_position == Vector2(-7, -7), "a tap on the ring clicks nothing")
 	# Strength reaches the player: a part push walks at part speed, the rim at full speed.
 	# Away from the house: the spawn faces the home's front wall, about 4 m off (22 Dec 2026).
 	player.camera_yaw += PI
 	yaw = player.camera_yaw
-	var home: Vector2 = controls._stick_home
+	var home: Vector2 = controls._stick_center
 	touch(45, home, true)
 	var c: Vector2 = controls._stick_center
 	var part: float = (controls.DEAD_ZONE + controls.FULL_SPEED) * 0.5
@@ -314,6 +291,9 @@ func card_and_run(game: Node) -> void:
 	park_buttons(true)
 	var on_card := Vector2(52, 30)
 	var stick_at := Vector2(10, 30)
+	# A small stick in the 64 x 64 window (the controls lay out again after park_buttons(false)).
+	controls._stick_center = stick_at
+	controls._stick_radius = 12.0
 	var show := func() -> void:
 		hud.show_card("Tree", "Árbol", "Everyday", "")
 		hud.popup_panel.position = Vector2(40, -60)
@@ -356,7 +336,7 @@ func card_and_run(game: Node) -> void:
 	interaction.pointer_position = Vector2(-7, -7)
 	touch(64, stick_at, true)
 	touch(64, stick_at, false)
-	check(interaction.pointer_position == stick_at, "with no card a stick tap still clicks where it landed")
+	check(interaction.pointer_position == Vector2(-7, -7), "with no card a tap on the stick clicks nothing")
 	interaction.clear_card()
 	# Run with a second finger while the first holds the stick (real events through the GUI).
 	var run: Button = controls.run_button
@@ -463,29 +443,123 @@ func dialogue_and_help(game: Node, view: Vector2) -> void:
 	await frames(2)
 	check(not game.hud.is_help_open() and player.controls_enabled, "the ✕ closes the guide and frees the player")
 
-## 21 Nov 2026 (user: dragged left on a phone the joystick went off the edge): the pulled ring
-## stays on screen, a start near an edge is never moved in, and the knob stays inside the ring.
+## 24 Dec 2026 (user): the ring never moves, wherever the finger lands or goes, stands whole on the
+## screen, and only a finger on or just beside it takes it.
 func stick_on_screen(r: float, view: Vector2) -> void:
-	check(view.x > 4.0 * r, "phone-sized window for the edge checks (%s, r %.0f)" % [view, r])
-	var inset: float = r + controls.STICK_EDGE
-	var start := Vector2(view.x * 0.3, view.y * 0.5)
+	var home: Vector2 = controls._stick_center
+	check(home.x - r > 6.0 and home.y + r < view.y - 6.0 and home.x + r < view.x * 0.45, "the ring stands whole on a phone's screen, clear of the middle (centre %s, r %.0f)" % [home, r])
+	check(r * 2.0 > view.y * 0.25, "the ring is big enough for a thumb (%.0f of %.0f px)" % [r * 2.0, view.y])
+	var start := home + Vector2(r * 0.5, 0)
 	touch(1, start, true)
-	drag(1, start, Vector2(-200, start.y))
-	check(absf(controls._stick_center.x - inset) < 0.01 and Input.get_action_strength("move_left") > 0.95, "dragged off the left edge: the ring stops %d px inside it, still walking left (x %.1f)" % [controls.STICK_EDGE, controls._stick_center.x])
-	drag(1, Vector2(-200, start.y), Vector2(-200, view.y + 300))
-	check(controls._stick_center.y <= view.y - inset + 0.01 and controls._stick_center.x >= inset - 0.01, "dragged off the bottom corner: the ring stays on screen (%s)" % controls._stick_center)
+	check(controls._stick_finger == 1 and Input.get_action_strength("move_right") > 0.5, "a finger right of the middle walks right at once")
+	for far in [Vector2(view.x, start.y), Vector2(-200, start.y), Vector2(-200, view.y + 300), Vector2(home.x, -100)]:
+		drag(1, start, far)
+		check(controls._stick_center == home, "finger at %s: the ring stays put" % far)
+	check(Input.get_action_strength("move_forward") > 0.95, "a finger far above still walks forward")
+	controls._process(0.016)
+	check(controls._drawn_knob.length() <= r + 0.01 and controls._stick_center == home, "the knob is drawn inside the ring")
+	touch(1, Vector2(home.x, -100), false)
+	check(not Input.is_action_pressed("move_forward") and controls._stick_center == home, "released: nothing held, same spot")
+	var beside := home + Vector2(r * (controls.STICK_GRAB + 0.1), 0)
+	check(controls._in_stick_zone(home + Vector2(r * 1.2, 0)) and not controls._in_stick_zone(beside), "just beside the ring still takes it, further out does not")
+	touch(1, beside, true)
+	check(controls._stick_finger == -1 and controls._world.has(1), "a finger beside it is a look around")
+	touch(1, beside, false)
 	await frames(1)
-	check(controls._drawn_knob.length() <= r + 0.01, "the knob is drawn inside the ring (%.1f of %.1f)" % [controls._drawn_knob.length(), r])
-	touch(1, Vector2(-200, view.y + 300), false)
+	await steering_wheel(home, r)
+
+## 24 Dec 2026 (user): the car could not decide between forward and reverse when he steered to the
+## side. A thumb wobbling around the level line keeps the gear; only a clear pull back reverses.
+func steering_wheel(home: Vector2, r: float) -> void:
+	var game: Node = root.get_child(root.get_child_count() - 1)
+	var car: Node = null
+	for vehicle in game.driveable_vehicles:
+		if not vehicle.is_aircraft() and not vehicle.has_rider():
+			car = vehicle
+			break
+	check(car != null, "a car to drive")
+	var before: Variant = game.active_vehicle
+	var at := func(degrees: float) -> Vector2: return home + Vector2(cos(deg_to_rad(degrees)), -sin(deg_to_rad(degrees))) * r
+	game.active_vehicle = car
+	controls._process(0.016)
+	touch(1, at.call(90), true)
+	check(Input.get_action_strength("move_forward") > 0.95 and Input.get_action_strength("move_right") == 0.0, "wheel up: straight ahead")
+	drag(1, at.call(90), at.call(84))
+	check(Input.get_action_strength("move_right") < 0.01, "a little off straight still goes straight")
+	var steady := true
+	for degrees in [10, -8, 5, -15, 0, -25, 12, -30]:
+		drag(1, home, at.call(degrees))
+		steady = steady and Input.get_action_strength("move_forward") > 0.5 and not Input.is_action_pressed("move_back") and Input.get_action_strength("move_right") > 0.8
+	check(steady, "steering right with a wobbling thumb: always forward, always right")
+	drag(1, home, at.call(-60))
+	check(Input.get_action_strength("move_back") > 0.6 and not Input.is_action_pressed("move_forward"), "a clear pull back: brake and reverse")
+	steady = true
+	for degrees in [-20, 8, -5, 15, 0]:
+		drag(1, home, at.call(degrees))
+		steady = steady and Input.get_action_strength("move_back") > 0.5 and not Input.is_action_pressed("move_forward")
+	check(steady, "reversing to the side with a wobbling thumb: always reverse")
+	drag(1, home, at.call(30))
+	check(Input.get_action_strength("move_forward") > 0.5, "a clear push up: forward again")
+	touch(1, home, false)
+	touch(1, at.call(180), true)
+	check(Input.get_action_strength("move_forward") > 0.5 and Input.get_action_strength("move_left") > 0.95, "a start straight to the side drives forward and turns")
+	# Out of the car with the finger down: walking again, exactly as pushed.
+	game.active_vehicle = before
+	controls._process(0.016)
+	check(not Input.is_action_pressed("move_forward") and Input.get_action_strength("move_left") > 0.95, "on foot the same push only walks left")
+	touch(1, at.call(180), false)
+	# The same wobble on the car's real physics: the raw push (as before) against the wheel.
+	var speeds: Array = []
+	for wheel in [false, true]:
+		speeds.append(await wobble_drive(game, car, wheel))
+	print("WOBBLE 6 s of steering right after 3 s straight, thumb +-15 degrees: raw gear changes %d, %.1f m/s down to %.1f; wheel gear changes %d, %.1f m/s down to %.1f" % (speeds[0] + speeds[1]))
+	check(speeds[0][1] > 8.0 and speeds[1][1] > 8.0, "the car really drives on the pad")
+	check(speeds[1][0] == 0 and speeds[1][2] > 4.0 and speeds[1][2] > speeds[0][2] + 2.0, "the car keeps its gear and keeps driving")
 	await frames(1)
-	var edge := Vector2(r * 0.4, view.y * 0.5)
-	touch(2, edge, true)
-	check(controls._stick_center == edge, "a start near the edge stays under the finger")
-	drag(2, edge, Vector2(-300, edge.y))
-	check(controls._stick_center.x == edge.x and Input.get_action_strength("move_left") > 0.95, "dragged left from there: the ring goes no further out (x %.1f)" % controls._stick_center.x)
-	touch(2, Vector2(-300, edge.y), false)
-	await frames(1)
-	check(not Input.is_action_pressed("move_left") and controls._stick_center == controls._stick_home, "released at the edge: the stick goes home")
+
+## Drives `car` on an open pad high above the town: [times gas changed sign, speed when the
+## steering starts, slowest speed after that].
+func wobble_drive(game: Node, car: Node, wheel: bool) -> Array:
+	var home_pose: Transform3D = car.global_transform
+	var pad := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(600, 1, 600)
+	shape.shape = box
+	pad.add_child(shape)
+	root.add_child(pad)
+	pad.global_position = Vector3(0, 300, 0)
+	# The physics knows the pad only after a step; without it the car fell instead of driving.
+	await physics_frame
+	await physics_frame
+	car.global_transform = Transform3D(car.global_basis, Vector3(0, 301.0, 0))
+	car.occupied = true
+	car.road_physics.reset()
+	var changes := 0
+	var last := 1.0
+	var slowest := INF
+	var start := 0.0
+	controls._gear = 0
+	for i in 540:
+		var push := Vector2(0, -1)
+		if i >= 180:
+			var angle := deg_to_rad(15.0) * sin(i * 0.12)
+			push = Vector2(cos(angle), -sin(angle))
+		if wheel:
+			push = controls.drive_input(push)
+		if absf(push.y) > 0.02 and signf(-push.y) != last:
+			last = signf(-push.y)
+			changes += 1
+		car.road_physics.step(car, 1.0 / 60.0, -push.y, push.x, false)
+		if i == 179:
+			start = Vector2(car.road_physics.velocity.x, car.road_physics.velocity.z).length()
+		if i >= 180:
+			slowest = minf(slowest, Vector2(car.road_physics.velocity.x, car.road_physics.velocity.z).length())
+	car.road_physics.reset()
+	car.occupied = false
+	car.global_transform = home_pose
+	pad.queue_free()
+	return [changes, start, slowest]
 
 ## P3-16: name tags on the icon-only HUD buttons, the opposite of the key hints.
 func name_tags(game: Node) -> void:
