@@ -1,9 +1,9 @@
 {
-  "note": "Festivals: the town dresses up for a week and goes back by itself (user, 22 Dec 2026). scripts/world/festival.gd. from / to are month-day, first and last day; a week may cross New Year. on: false switches one off. To see one at any time: ?festival=winter in the web address (?festival=none for a plain town), or VT_FESTIVAL=winter. Checks and bakes (godot --script) always get the plain town unless VT_FESTIVAL asks.",
+  "note": "Festivals: the town dresses up for a week and goes back by itself (user, 22 Dec 2026). scripts/world/festival.gd. from / to are month-day, first and last day; a week may cross New Year. on: false switches one off. Winter stays all year for now (user, 24 Dec 2026: \"it doesn't have to expire\"; it was 12-24 to 12-30). To see one at any time: ?festival=winter in the web address (?festival=none for a plain town), or VT_FESTIVAL=winter. Checks and bakes (godot --script) always get the plain town unless VT_FESTIVAL asks.",
   "winter": {
     "on": true,
-    "from": "12-24",
-    "to": "12-30",
+    "from": "01-01",
+    "to": "12-31",
     "light": "res://data/day_night_winter.json",
     "snow": "edf2ff",
     "ground": {

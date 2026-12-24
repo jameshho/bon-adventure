@@ -22,9 +22,12 @@ func run() -> void:
 	var last := str(data.winter.to)
 	check("first day", Festival.pick(data, "", first) == "winter")
 	check("last day", Festival.pick(data, "", last) == "winter")
-	check("a week", int(last.right(2)) - int(first.right(2)) == 6 and first.left(2) == last.left(2))
+	# Winter stays all year for now (user, 24 Dec 2026; it was the week of 24 to 30 December).
 	for day in ["12-23", "12-31", "01-01", "06-15"]:
-		check("plain on " + day, Festival.pick(data, "", day) == "")
+		check("winter on " + day, Festival.pick(data, "", day) == "winter")
+	var week := {"winter": {"on": true, "from": "12-24", "to": "12-30"}}
+	for day in ["12-23", "12-31", "01-01", "06-15"]:
+		check("a week: plain on " + day, Festival.pick(week, "", day) == "")
 	check("asked for in June", Festival.pick(data, "winter", "06-15") == "winter")
 	check("refused in its week", Festival.pick(data, "none", first) == "")
 	var turn := {"turn": {"on": true, "from": "12-29", "to": "01-04"}}
