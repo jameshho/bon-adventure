@@ -46,7 +46,10 @@ static func playground(town: Node3D) -> void:
 			_tower_roof(kit, group, CORAL if title.begins_with("East") else SEA_GREEN)
 			for old in ["Hipped roof", "Roof cap", "Flag pole", "Pennant"]:
 				_drop_views(group.get_node(old))
-		var count := soften(kit, group, group, entry[1], moving)
+		var arches := 0
+		if title == "Monkey bars":
+			arches = _arches(kit, group)
+		var count := arches + soften(kit, group, group, entry[1], moving)
 		_hang(group, kit.finish("Soft " + title), "Soft " + title)
 		for part in moving:
 			var own := Kit.new()
@@ -63,6 +66,48 @@ static func playground(town: Node3D) -> void:
 	sand.set_shader_parameter("ripple_strength", .035)
 	ground.material_override = sand
 	print("PLAYGROUND soft: ", ", ".join(report))
+
+## The climbing arch's two hoops: each a single tube whose segments share their rings (it was 16
+## straight cylinders, which left cracks at the joints).
+static func _arches(kit: Kit, group: Node3D) -> int:
+	var hoops := {}
+	var count := 0
+	for part in group.get_children():
+		if not str(part.name).begins_with("Arch") or str(part.name).begins_with("Arch foot"):
+			continue
+		for view: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
+			var place := group.global_transform.affine_inverse() * view.global_transform
+			hoops[snappedf(place.origin.x, .01)] = (view.mesh.get_aabb().size * place.basis.get_scale()).x * .5
+			_drop(view)
+			count += 1
+	assert(hoops.size() == 2 and count == 32, "playground: %d hoops from %d pieces" % [hoops.size(), count])
+	for x in hoops:
+		var line := PackedVector3Array()
+		for k in 17:
+			line.append(Vector3(x, .15 + 2.0 * sin(k * PI / 16.0), 1.75 * cos(k * PI / 16.0)))
+		_tube(kit, line, hoops[x], 8, Kit.hex(SEA_GREEN))
+	return count
+
+## A round tube along `line` (in one upright plane across x), its rings shared by both neighbours.
+static func _tube(kit: Kit, line: PackedVector3Array, radius: float, sides: int, tint: String) -> void:
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var ids := PackedInt32Array()
+	for i in line.size():
+		var ahead := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
+		var up := ahead.cross(Vector3.RIGHT).normalized()
+		for k in sides + 1:
+			var a := k * TAU / sides
+			var n := Vector3.RIGHT * cos(a) + up * sin(a)
+			verts.append(line[i] + n * radius)
+			norms.append(n)
+	for i in line.size() - 1:
+		for k in sides:
+			var o := i * (sides + 1) + k
+			var out := norms[o] + norms[o + 1]
+			kit._face(ids, verts, o, o + 1, o + sides + 2, out)
+			kit._face(ids, verts, o, o + sides + 2, o + sides + 1, out)
+	kit._emit(Vector3.ZERO, Vector3.ZERO, verts, norms, ids, tint, Kit.MATTE)
 
 ## Every plain box, bar and slab under `top` drawn again into `kit`, rounded and in the new colours; the
 ## old views go, their nodes and colliders stay. Returns how many views were replaced.
