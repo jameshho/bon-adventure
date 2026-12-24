@@ -8,6 +8,7 @@ extends Node3D
 
 const SPECIES := ["oak", "pine", "palm tree", "birch", "weeping willow", "cherry tree", "cypress", "maple"]
 const BARK := Color("7a5a43")
+const LEAF_STEPS := 12             # pieces along one palm leaf
 
 @export_enum("oak", "pine", "palm tree", "birch", "weeping willow", "cherry tree", "cypress", "maple") var species := "oak":
     set(value):
@@ -30,6 +31,8 @@ const BARK := Color("7a5a43")
 static var _materials := {}
 static var _spheres := {}
 static var _woods := {}
+static var _palm_parts := {}       # profile: [wood mesh, leaf mesh]
+static var _paint: StandardMaterial3D
 static var _willow_parts := []      # [wood mesh, leaf mesh, their material]
 var _rng := RandomNumberGenerator.new()
 var _crown := AABB()
@@ -256,24 +259,98 @@ func _cypress(body: Node3D) -> void:
         _lobe(body, Vector3(0, y, 0) + _jitter(0.08), Vector3(width, 2.6 * height, width), Color(greens[i % 2]))
     _lobe(body, Vector3(0, 7.0 * height, 0), Vector3(0.6, 1.2, 0.6), Color(greens[1]))
 
+## A bending trunk with rings, nuts and arching leaves with cut edges. One mesh each for wood and leaves,
+## shared by all palms of a profile (colours in the vertices), so the trunk stays as long as its crown does.
 func _palm(body: Node3D) -> void:
-    var bend: float = [1.0, 1.4, 0.6][profile]
-    var greens: Array = [["5d9446", "74a955"], ["548a40", "6b9f4e"], ["6aa04f", "82b45e"]][profile]
-    var bark := Color("a88a64")
-    _trunk(body, 1.2, 0.27, bark)
-    var points: Array[Vector3] = [Vector3(0, 1.2, 0)]
-    for i in range(1, 6):
-        var t := float(i) / 5.0
-        points.append(Vector3(t * t * 1.4 * bend, 1.2 + t * 5.2, 0))
-    for i in range(1, points.size()):
-        _wood(body, points[i - 1], points[i], lerpf(0.25, 0.17, float(i) / 5.0), bark, 0.92)
-    var top: Vector3 = points.back()
-    _lobe(body, top + Vector3(0, 0.1, 0), Vector3(0.7, 0.6, 0.7), Color("7a6a3e"))
-    for i in range(8):
-        var a := TAU * i / 8.0 + 0.2
-        var droop := deg_to_rad(_rng.randf_range(18, 34))
-        var basis := Basis(Vector3.UP, -a) * Basis(Vector3.FORWARD, -droop)
-        _leaf(body, top + basis * Vector3(1.4, 0, 0), Vector3(3.0, 0.08, 1.0), Color(greens[i % 2]), basis)
+    if not _palm_parts.has(profile): _palm_parts[profile] = _build_palm(profile)
+    var parts: Array = _palm_parts[profile]
+    _trunk(body, 1.2, 0.27)
+    var trunk: Node3D = body.get_node("Trunk")
+    var stump: Node = trunk.get_node("Wood")
+    trunk.remove_child(stump)
+    stump.free()
+    for entry in [["Wood", trunk, 0], ["Fronds", body, 1]]:
+        var view := MeshInstance3D.new()
+        view.name = entry[0]
+        view.mesh = parts[entry[2]]
+        view.material_override = _painted()
+        entry[1].add_child(view)
+    _crown = (parts[1] as ArrayMesh).get_aabb()
+
+static func _painted() -> StandardMaterial3D:
+    if _paint == null:
+        _paint = StandardMaterial3D.new()
+        _paint.vertex_color_use_as_albedo = true
+        _paint.vertex_color_is_srgb = true
+        _paint.roughness = 0.9
+    return _paint
+
+static func _build_palm(kind: int) -> Array:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 73 + kind
+    var bend: float = [1.0, 1.4, 0.6][kind]
+    var greens: Array = [["4f8f45", "7dba55", "a9cf6a"], ["478543", "70ab4f", "9cc463"], ["5a9a4c", "88c35f", "b4d877"]][kind]
+    var wood = load("res://scripts/buildings/monument_plaza.gd").Geo.new()
+    wood.color = Color("a88a64")
+    var points: Array = [Vector3(0, -0.15, 0)]
+    var radii: Array = [Vector2(0.42, 0.42)]
+    for i in 13:
+        var t := i / 12.0
+        points.append(Vector3(t * t * 1.4 * bend, 0.12 + t * 6.3, 0))
+        radii.append(Vector2.ONE * (lerpf(0.31, 0.17, sqrt(t)) + (0.022 if i % 2 == 0 else 0.0)))
+    wood.loft(points, radii, Vector3.BACK, 9)
+    var top: Vector3 = points[-1]
+    wood.color = Color("7d5a3a")
+    for i in 3:
+        var a := TAU * i / 3.0 + 0.5
+        var nut := top + Vector3(cos(a) * 0.24, -0.16, sin(a) * 0.24)
+        wood.loft([nut + Vector3.UP * 0.17, nut + Vector3.UP * 0.1, nut, nut + Vector3.DOWN * 0.11, nut + Vector3.DOWN * 0.17],
+            [Vector2(0.03, 0.03), Vector2(0.13, 0.13), Vector2(0.17, 0.17), Vector2(0.13, 0.13), Vector2(0.03, 0.03)], Vector3.RIGHT, 7)
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var count := 0
+    # [leaves, first angle above the horizon, length]: a lower ring that hangs, an upper one that arches.
+    for tier in [[7, 18.0, 2.7], [6, 48.0, 2.3]]:
+        for i in tier[0]:
+            var a: float = TAU * (i + (0.5 if tier[0] == 6 else 0.0) + rng.randf_range(-0.12, 0.12)) / tier[0]
+            var out := Vector3(cos(a), 0, sin(a))
+            var pitch := deg_to_rad(tier[1] + rng.randf_range(-6.0, 6.0))
+            var step: float = tier[2] * rng.randf_range(0.92, 1.08) / LEAF_STEPS
+            var at := top + Vector3.UP * 0.05
+            var path := PackedVector3Array([at])
+            for k in LEAF_STEPS:
+                at += (out * cos(pitch) + Vector3.UP * sin(pitch)) * step
+                pitch -= deg_to_rad(105.0) / LEAF_STEPS
+                path.append(at)
+            count = _palm_leaf(st, count, path, Vector3(-sin(a), 0, cos(a)), greens, rng.randf_range(-0.05, 0.05))
+    return [wood.commit(), st.commit()]
+
+## One arching leaf: a raised rib and two sides that slope down from it, their edges cut in steps; the
+## upper and the lower face have their own shading. Returns the new vertex count.
+static func _palm_leaf(st: SurfaceTool, base: int, path: PackedVector3Array, side: Vector3, greens: Array, tone: float) -> int:
+    var last := path.size() - 1
+    for face in [1.0, -1.0]:
+        for k in path.size():
+            var t := k / float(last)
+            var tangent := (path[mini(k + 1, last)] - path[maxi(k - 1, 0)]).normalized()
+            var up := side.cross(tangent).normalized()
+            var width := 0.46 * pow(sin(PI * (t * 0.86 + 0.1)), 0.7) * (1.0 if k % 2 == 0 else 0.62)
+            if k == last: width = 0.03
+            var tint := Color(greens[0]).lerp(Color(greens[1]), smoothstep(0.0, 0.5, t)).lerp(Color(greens[2]), smoothstep(0.6, 1.0, t))
+            tint = tint.lightened(tone) if tone > 0.0 else tint.darkened(-tone)
+            if face < 0.0: tint = tint.darkened(0.16)
+            for q in [-1.0, 0.0, 1.0]:
+                st.set_color(tint if q != 0.0 else tint.lightened(0.1))
+                st.set_normal(((up + side * q * 0.45) * face).normalized())
+                st.add_vertex(path[k] + side * q * width - up * absf(q) * width * 0.45 + up * face * 0.012)
+        for k in last:
+            for q in 2:
+                var a := base + k * 3 + q
+                var order := [a, a + 1, a + 3, a + 1, a + 4, a + 3]
+                if face < 0.0: order.reverse()
+                for index in order: st.add_index(index)
+        base += path.size() * 3
+    return base
 
 ## The big willow of the Public Garden (user, 23 Dec 2026): a sturdy trunk that leans towards +X (the
 ## water; public_garden.gd turns it), a round crown and long curtains of leaves that end just above the
