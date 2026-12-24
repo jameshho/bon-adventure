@@ -413,6 +413,10 @@ Phase 1 measurements and rendered evidence belong in the dated verification entr
 
 ## Tree species — Phase 2, 27 October 2026
 
+**24 December 2026:** oak, maple, birch, pine and hedge are one shared mesh each, trunk and crown together, with a lighter far
+version (`scripts/objects/soft_plants.gd`, [numbers](../../evidence/soft-trees-20261224/README.md)); the lobes below now hold for cherry
+tree, cypress, shrub, rose bush and fern only.
+
 `world_refinements.gd::tree_species()` runs after `compact_town()` and before
 `grass_surfaces()`/garden batching. It replaces, at their final positions and
 keeping root names:

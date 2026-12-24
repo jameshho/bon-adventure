@@ -7,6 +7,7 @@ extends Node3D
 ## Nominal sizes: shrub ~1.4 x 1.0, rose bush ~1.1 x 0.9, fern ~1.5 x 0.7 town units;
 ## hedge is `length` long, 0.8 tall and 0.6 deep.
 
+const SoftPlants = preload("res://scripts/objects/soft_plants.gd")
 const TreeSpecies = preload("res://scripts/objects/tree_species.gd")
 
 @export_enum("shrub", "hedge", "rose bush", "fern") var species := "shrub":
@@ -134,24 +135,13 @@ func _hedge(body: Node3D) -> void:
         body.add_child(look)
         _bounds = AABB(Vector3(-length * 0.5 - 0.05, 0, -0.31), Vector3(length + 0.1, 0.86, 0.62))
         return
-    var greens: Array = [["4f7a40", "5c8749"], ["5c8749", "4f7a40"], ["5c8749", "6a9452"]][mini(profile, 2)]
-    var core := MeshInstance3D.new()
-    core.name = "Hedge body"
-    var mesh := BoxMesh.new()
-    mesh.size = Vector3.ONE
-    core.mesh = mesh
-    core.material_override = TreeSpecies.shared_material(Color(greens[0]))
-    core.position = Vector3(0, 0.36, 0)
-    core.scale = Vector3(length - 0.3, 0.72, 0.5)
-    body.add_child(core)
-    _bounds = AABB(Vector3(-length * 0.5, 0, -0.3), Vector3(length, 0.8, 0.6))
-    # Soft rounded top and ends so the section does not read as a plain green box.
-    var count := maxi(2, int(round(length / 0.55)))
-    for i in range(count):
-        var x := lerpf(-length * 0.5 + 0.3, length * 0.5 - 0.3, float(i) / (count - 1))
-        _lobe(body, Vector3(x, 0.66 + _rng.randf_range(-0.03, 0.04), 0), Vector3(0.62, 0.32, 0.6), Color(greens[i % 2]))
-    for side in [-1.0, 1.0]:
-        _lobe(body, Vector3(side * (length * 0.5 - 0.25), 0.38, 0), Vector3(0.5, 0.76, 0.6), Color(greens[0]))
+    # One soft loaf (soft_plants.gd, 24 Dec 2026), shared by hedges of the same length and profile.
+    var view := MeshInstance3D.new()
+    view.name = "Hedge body"
+    view.mesh = SoftPlants.hedge(length, profile)
+    view.material_override = TreeSpecies.painted()
+    body.add_child(view)
+    _bounds = AABB(Vector3(-length * 0.5 - 0.05, 0, -0.31), Vector3(length + 0.1, 0.86, 0.62))
 
 func _rose_bush(body: Node3D) -> void:
     var blooms: Array = [["c9353f", "e0505a"], ["e98aa5", "f2a9bd"], ["f3e6d8", "f2d47a"]][mini(profile, 2)]

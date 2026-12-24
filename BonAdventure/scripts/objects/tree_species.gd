@@ -1,11 +1,12 @@
 @tool
 extends Node3D
 ## Stylized low-poly tree, one scene per species under scenes/props/nature/species/.
-## Most foliage uses shared SphereMesh/BoxMesh resources for garden batching.
-## All willows share two static ArrayMeshes; wood cylinders draw directly.
+## Oak, maple, birch and pine are one shared mesh each (soft_plants.gd, 24 Dec 2026); palms and willows
+## two. Cherry tree and cypress: lobes of a shared SphereMesh for garden batching, wood cylinders.
 ## Geometry is rebuilt in _ready and never saved into the scene (no owner).
 ## Nominal heights are about 7 town units; callers scale the root uniformly.
 
+const SoftPlants = preload("res://scripts/objects/soft_plants.gd")
 const SPECIES := ["oak", "pine", "palm tree", "birch", "weeping willow", "cherry tree", "cypress", "maple"]
 const BARK := Color("7a5a43")
 const LEAF_STEPS := 12             # pieces along one palm leaf
@@ -55,14 +56,11 @@ func _rebuild() -> void:
     body.rotation_degrees = lean
     _part(body, self)
     match species:
-        "oak": _oak(body)
-        "pine": _pine(body)
+        "oak", "maple", "birch", "pine": _soft_tree(body)
         "palm tree": _palm(body)
-        "birch": _birch(body)
         "weeping willow": _willow(body)
         "cherry tree": _cherry(body)
         "cypress": _cypress(body)
-        "maple": _maple(body)
     if draw_range > 0.0:
         for part in body.find_children("*", "GeometryInstance3D", true, false):
             (part as GeometryInstance3D).visibility_range_end = draw_range
@@ -117,17 +115,6 @@ func _lobe(parent: Node3D, point: Vector3, size: Vector3, tint: Color, tilt := V
     parent.add_child(lobe)
     _grow_crown(AABB(point - size * 0.5, size))
 
-func _leaf(parent: Node3D, point: Vector3, size: Vector3, tint: Color, basis: Basis) -> void:
-    var leaf := MeshInstance3D.new()
-    leaf.name = "Frond"
-    var mesh := BoxMesh.new()
-    mesh.size = Vector3.ONE
-    leaf.mesh = mesh
-    leaf.material_override = shared_material(tint)
-    leaf.transform = Transform3D(basis.scaled_local(size), point)
-    parent.add_child(leaf)
-    _grow_crown(AABB(point - Vector3.ONE * size.x * 0.5, Vector3.ONE * size.x))
-
 func _grow_crown(bounds: AABB) -> void:
     _crown = bounds if _crown.size == Vector3.ZERO else _crown.merge(bounds)
 
@@ -168,11 +155,14 @@ func _wood(parent: Node3D, a: Vector3, b: Vector3, radius: float, tint := BARK, 
 
 ## Generic "tree" word root with one solid trunk collider.
 func _trunk(parent: Node3D, height: float, radius: float, tint := BARK) -> void:
+    _wood(_solid_trunk(parent, height, radius), Vector3.ZERO, Vector3(0, height, 0), radius, tint)
+
+## The same without a drawing.
+func _solid_trunk(parent: Node3D, height: float, radius: float) -> Node3D:
     var trunk := Node3D.new()
     trunk.name = "Trunk"
     trunk.set_meta("word_key", "tree")
     parent.add_child(trunk)
-    _wood(trunk, Vector3.ZERO, Vector3(0, height, 0), radius, tint)
     var solid := StaticBody3D.new()
     solid.name = "Body"
     solid.collision_layer = 1
@@ -185,6 +175,7 @@ func _trunk(parent: Node3D, height: float, radius: float, tint := BARK) -> void:
     shape.position.y = height * 0.5
     solid.add_child(shape)
     trunk.add_child(solid)
+    return trunk
 
 func _jitter(amount: float) -> Vector3:
     return Vector3(_rng.randf_range(-amount, amount), _rng.randf_range(-amount, amount) * 0.5, _rng.randf_range(-amount, amount))
@@ -192,62 +183,16 @@ func _jitter(amount: float) -> Vector3:
 func _pick(colors: Array) -> Color:
     return Color(colors[_rng.randi_range(0, colors.size() - 1)])
 
-func _oak(body: Node3D) -> void:
-    var spread: float = [1.0, 1.12, 0.92][profile]
-    var greens: Array = [["5e8a45", "6f9a4f", "87ad5e"], ["587f40", "6a9449", "7fa557"], ["6b9450", "7da35a", "93b766"]][profile]
-    _trunk(body, 3.4, 0.36)
-    _wood(body, Vector3(0, 2.6, 0), Vector3(-1.3 * spread, 4.0, 0.4), 0.17)
-    _wood(body, Vector3(0, 2.9, 0), Vector3(1.2 * spread, 4.3, -0.5), 0.15)
-    _lobe(body, Vector3(0, 4.9, 0), Vector3(4.6, 3.0, 4.4) * spread, Color(greens[1]))
-    for i in range(6):
-        var a := TAU * i / 6.0 + _rng.randf_range(-0.3, 0.3)
-        var point := Vector3(cos(a) * 1.9 * spread, 4.5 + _rng.randf_range(-0.4, 0.9), sin(a) * 1.8 * spread)
-        _lobe(body, point, Vector3(2.5, 2.0, 2.4) * _rng.randf_range(0.85, 1.15), _pick(greens))
-    _lobe(body, Vector3(0.3, 6.3, -0.2), Vector3(2.8, 1.8, 2.6), Color(greens[2]))
-
-func _maple(body: Node3D) -> void:
-    var tints: Array = [["6f9a45", "84a94c", "a3b443"], ["7c9d44", "a3b443", "d0973f"], ["d0973f", "c9703a", "e0aa4a"]][profile]
-    _trunk(body, 3.0, 0.27)
-    _wood(body, Vector3(0, 2.3, 0), Vector3(-0.9, 3.7, 0.3), 0.12)
-    _wood(body, Vector3(0, 2.5, 0), Vector3(0.8, 3.9, -0.3), 0.12)
-    _lobe(body, Vector3(0, 4.7, 0), Vector3(3.6, 3.6, 3.4), _pick(tints))
-    for i in range(5):
-        var a := TAU * i / 5.0 + _rng.randf_range(-0.25, 0.25)
-        _lobe(body, Vector3(cos(a) * 1.4, 4.3 + _rng.randf_range(-0.3, 1.2), sin(a) * 1.4), Vector3(2.2, 2.1, 2.1), _pick(tints))
-    _lobe(body, Vector3(0, 6.3, 0), Vector3(2.2, 1.6, 2.1), Color(tints[0]))
-
-func _birch(body: Node3D) -> void:
-    var bark := Color("e7e2d6")
-    var greens: Array = [["86b05e", "9ec26c"], ["8fb862", "a6c773"], ["a3bb5f", "93b866"]][profile]
-    var stems := [Vector3.ZERO] if profile != 1 else [Vector3(-0.35, 0, 0), Vector3(0.4, 0, 0.2)]
-    for i in range(stems.size()):
-        var base: Vector3 = stems[i]
-        var top: Vector3 = base * 2.2 + Vector3(0, 5.4 - i * 0.6, 0)
-        if i == 0:
-            _trunk(body, 5.4, 0.17, bark)
-        else:
-            _wood(body, base, top, 0.14, bark)
-        # Dark bark marks; small boxes batch with other foliage boxes.
-        for m in range(4):
-            var y := 0.9 + m * 1.05 + _rng.randf_range(-0.2, 0.2)
-            _leaf(body, base.lerp(top, y / 5.4) + Vector3(0, 0, 0.13), Vector3(0.22, 0.07, 0.06), Color("3d3a36"), Basis(Vector3.UP, _rng.randf_range(0, TAU)))
-    _crown = AABB()
-    for i in range(7):
-        var a := TAU * i / 7.0
-        var y := 4.4 + (i % 3) * 0.9
-        _lobe(body, Vector3(cos(a) * 1.1, y, sin(a) * 1.0) + _jitter(0.3), Vector3(1.6, 1.3, 1.5), _pick(greens))
-    _lobe(body, Vector3(0, 6.6, 0), Vector3(1.5, 1.4, 1.4), Color(greens[1]))
-
-func _pine(body: Node3D) -> void:
-    var greens: Array = [["3f6b45", "4f7c4f"], ["365f40", "47734a"], ["456f43", "5a8452"]][profile]
-    var slim: float = [1.0, 0.85, 1.12][profile]
-    _trunk(body, 2.2, 0.24)
-    var tiers := 5
-    for i in range(tiers):
-        var t := float(i) / (tiers - 1)
-        var width := lerpf(4.0, 1.2, t) * slim
-        _lobe(body, Vector3(0, 2.2 + i * 1.15, 0), Vector3(width, 1.5, width), Color(greens[i % 2]))
-    _lobe(body, Vector3(0, 7.6, 0), Vector3(0.7, 1.3, 0.7), Color(greens[1]))
+## Oak, maple, birch and pine: one mesh, trunk and crown together (soft_plants.gd).
+func _soft_tree(body: Node3D) -> void:
+    var wide: Array = {"oak": [3.4, 0.36], "maple": [3.0, 0.27], "birch": [5.4, 0.17], "pine": [2.2, 0.24]}[species]
+    _solid_trunk(body, wide[0], wide[1])
+    var view := MeshInstance3D.new()
+    view.name = "Tree"
+    view.mesh = SoftPlants.tree(species, profile)
+    view.material_override = painted()
+    body.add_child(view)
+    _crown = SoftPlants.CROWNS[species][profile]
 
 func _cypress(body: Node3D) -> void:
     var greens: Array = [["4a7348", "5a8653"], ["426a44", "52794c"], ["557d4c", "678f58"]][profile]
@@ -264,20 +209,16 @@ func _cypress(body: Node3D) -> void:
 func _palm(body: Node3D) -> void:
     if not _palm_parts.has(profile): _palm_parts[profile] = _build_palm(profile)
     var parts: Array = _palm_parts[profile]
-    _trunk(body, 1.2, 0.27)
-    var trunk: Node3D = body.get_node("Trunk")
-    var stump: Node = trunk.get_node("Wood")
-    trunk.remove_child(stump)
-    stump.free()
+    var trunk := _solid_trunk(body, 1.2, 0.27)
     for entry in [["Wood", trunk, 0], ["Fronds", body, 1]]:
         var view := MeshInstance3D.new()
         view.name = entry[0]
         view.mesh = parts[entry[2]]
-        view.material_override = _painted()
+        view.material_override = painted()
         entry[1].add_child(view)
     _crown = (parts[1] as ArrayMesh).get_aabb()
 
-static func _painted() -> StandardMaterial3D:
+static func painted() -> StandardMaterial3D:
     if _paint == null:
         _paint = StandardMaterial3D.new()
         _paint.vertex_color_use_as_albedo = true
